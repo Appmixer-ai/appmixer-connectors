@@ -1,0 +1,795 @@
+{
+    "name": "E2E Okta - applications and make api call",
+    "description": "End-to-end test for the Okta connector: applications and make api call",
+    "flow": {
+        "8d56c66a-1529-4a71-b68a-8d60b141a47e": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2be5718e-d869-402d-96af-75b64b6d9261": {
+            "type": "appmixer.okta.core.CreateUser",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "8d56c66a-1529-4a71-b68a-8d60b141a47e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "8d56c66a-1529-4a71-b68a-8d60b141a47e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {},
+                                    "email": {
+                                        "0cb8a9fb-1ea2-453b-9ad5-4bd088fe5f45": {
+                                            "variable": "$.8d56c66a-1529-4a71-b68a-8d60b141a47e.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "activate": {}
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "Okta App User",
+                                    "email": "e2e.okta.apps.{{{0cb8a9fb-1ea2-453b-9ad5-4bd088fe5f45}}}@example.com",
+                                    "activate": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "05e51b51-53cc-497e-96cd-722b4dd1bbb0": {
+            "type": "appmixer.okta.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "2be5718e-d869-402d-96af-75b64b6d9261": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "2be5718e-d869-402d-96af-75b64b6d9261": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "e0cde4b0-e1a5-4a91-aecb-c170a4977cbc": {
+                                            "variable": "$.8d56c66a-1529-4a71-b68a-8d60b141a47e.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/apps",
+                                    "method": "POST",
+                                    "body": "{\"name\": \"bookmark\", \"label\": \"E2E Okta App {{{e0cde4b0-e1a5-4a91-aecb-c170a4977cbc}}}\", \"signOnMode\": \"BOOKMARK\", \"settings\": {\"app\": {\"requestIntegration\": false, \"url\": \"https://example.com/e2e\"}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "25231f93-8abe-4b77-99a9-6dc933b5a903": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "05e51b51-53cc-497e-96cd-722b4dd1bbb0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "05e51b51-53cc-497e-96cd-722b4dd1bbb0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "50563d76-3f0e-448e-9e31-66a0fe4743a3": {
+                                            "variable": "$.05e51b51-53cc-497e-96cd-722b4dd1bbb0.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.signOnMode"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{50563d76-3f0e-448e-9e31-66a0fe4743a3}}}",
+                                                "assertion": "equal",
+                                                "expected": "BOOKMARK"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "645ca1e0-be85-4497-8fed-c90c91c7bd04": {
+            "type": "appmixer.okta.core.FindApplications",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "05e51b51-53cc-497e-96cd-722b4dd1bbb0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "05e51b51-53cc-497e-96cd-722b4dd1bbb0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {
+                                        "e05a771a-178f-48fc-810c-0d1b4647c698": {
+                                            "variable": "$.8d56c66a-1529-4a71-b68a-8d60b141a47e.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "query": "E2E Okta App {{{e05a771a-178f-48fc-810c-0d1b4647c698}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f307a2da-2d58-4ceb-a146-5ef5cef1f05a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "source": {
+                "in": {
+                    "645ca1e0-be85-4497-8fed-c90c91c7bd04": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "645ca1e0-be85-4497-8fed-c90c91c7bd04": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a3401f5a-98f2-42a5-93e2-d82e8df82663": {
+                                            "variable": "$.645ca1e0-be85-4497-8fed-c90c91c7bd04.out.id",
+                                            "functions": []
+                                        },
+                                        "cb8602c6-aab3-4e60-9580-f4d05dcdb9eb": {
+                                            "variable": "$.645ca1e0-be85-4497-8fed-c90c91c7bd04.out.signOnMode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a3401f5a-98f2-42a5-93e2-d82e8df82663}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{cb8602c6-aab3-4e60-9580-f4d05dcdb9eb}}}",
+                                                "assertion": "equal",
+                                                "expected": "BOOKMARK"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d7bc978b-f74c-40b5-a84a-45b4dff51095": {
+            "type": "appmixer.okta.core.AssignUserToApp",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "645ca1e0-be85-4497-8fed-c90c91c7bd04": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "645ca1e0-be85-4497-8fed-c90c91c7bd04": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "appId": {
+                                        "fa409bf6-dccc-4a0c-9755-0254db89b610": {
+                                            "variable": "$.645ca1e0-be85-4497-8fed-c90c91c7bd04.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "userId": {
+                                        "db0909a3-8f24-4a77-b5c1-eaf1f035c552": {
+                                            "variable": "$.2be5718e-d869-402d-96af-75b64b6d9261.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "appId": "{{{fa409bf6-dccc-4a0c-9755-0254db89b610}}}",
+                                    "userId": "{{{db0909a3-8f24-4a77-b5c1-eaf1f035c552}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5727803f-22c5-43fe-9219-9507b0c7d13a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "d7bc978b-f74c-40b5-a84a-45b4dff51095": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d7bc978b-f74c-40b5-a84a-45b4dff51095": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "811c354e-bdb6-401a-afe5-2a9dbfc90877": {
+                                            "variable": "$.d7bc978b-f74c-40b5-a84a-45b4dff51095.out.id",
+                                            "functions": []
+                                        },
+                                        "1363ffc4-fefd-43ea-9d20-ca0f90b90ca0": {
+                                            "variable": "$.d7bc978b-f74c-40b5-a84a-45b4dff51095.out.scope",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{811c354e-bdb6-401a-afe5-2a9dbfc90877}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{1363ffc4-fefd-43ea-9d20-ca0f90b90ca0}}}",
+                                                "assertion": "equal",
+                                                "expected": "USER"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21ef687b-edcd-45c5-bfb4-0879f513511d": {
+            "type": "appmixer.okta.core.UnassignUserFromApp",
+            "x": 1104,
+            "y": 400,
+            "source": {
+                "in": {
+                    "d7bc978b-f74c-40b5-a84a-45b4dff51095": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d7bc978b-f74c-40b5-a84a-45b4dff51095": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "appId": {
+                                        "4c8ea831-169f-49fa-9854-e36af03e9956": {
+                                            "variable": "$.645ca1e0-be85-4497-8fed-c90c91c7bd04.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "userId": {
+                                        "9c052daf-8faf-4534-9479-0821d5766e84": {
+                                            "variable": "$.2be5718e-d869-402d-96af-75b64b6d9261.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "sendEmail": {}
+                                },
+                                "lambda": {
+                                    "appId": "{{{4c8ea831-169f-49fa-9854-e36af03e9956}}}",
+                                    "userId": "{{{9c052daf-8faf-4534-9479-0821d5766e84}}}",
+                                    "sendEmail": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7a752876-9db0-434b-959f-fb9cb91ecb0a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 400,
+            "source": {
+                "in": {
+                    "21ef687b-edcd-45c5-bfb4-0879f513511d": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "21ef687b-edcd-45c5-bfb4-0879f513511d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f5de5b58-ac68-42f0-8faf-fe494b485fc8": {
+                                            "variable": "$.21ef687b-edcd-45c5-bfb4-0879f513511d.out.appId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f5de5b58-ac68-42f0-8faf-fe494b485fc8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e666fce8-046a-44b1-bf57-e5b899e0f89b": {
+            "type": "appmixer.okta.core.MakeApiCall",
+            "x": 1312,
+            "y": 528,
+            "source": {
+                "in": {
+                    "21ef687b-edcd-45c5-bfb4-0879f513511d": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "21ef687b-edcd-45c5-bfb4-0879f513511d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {
+                                        "5d4aaf61-0b3b-4a14-9b64-072f40b311f6": {
+                                            "variable": "$.2be5718e-d869-402d-96af-75b64b6d9261.out.profile.login",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/users",
+                                    "method": "GET",
+                                    "parameters": "{\"filter\": \"profile.login eq \\\"{{{5d4aaf61-0b3b-4a14-9b64-072f40b311f6}}}\\\"\", \"limit\": \"1\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "822a9f12-6a96-46ba-a55b-b741048224d4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 528,
+            "source": {
+                "in": {
+                    "e666fce8-046a-44b1-bf57-e5b899e0f89b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e666fce8-046a-44b1-bf57-e5b899e0f89b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bbd46cd2-5c7c-4bb2-9189-d08e0bb8387f": {
+                                            "variable": "$.e666fce8-046a-44b1-bf57-e5b899e0f89b.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].profile.lastName"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bbd46cd2-5c7c-4bb2-9189-d08e0bb8387f}}}",
+                                                "assertion": "equal",
+                                                "expected": "Okta App User"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a59acbe2-93c5-47df-af61-d0ade8d89f2c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 656,
+            "source": {
+                "in": {
+                    "25231f93-8abe-4b77-99a9-6dc933b5a903": [
+                        "out"
+                    ],
+                    "f307a2da-2d58-4ceb-a146-5ef5cef1f05a": [
+                        "out"
+                    ],
+                    "5727803f-22c5-43fe-9219-9507b0c7d13a": [
+                        "out"
+                    ],
+                    "7a752876-9db0-434b-959f-fb9cb91ecb0a": [
+                        "out"
+                    ],
+                    "822a9f12-6a96-46ba-a55b-b741048224d4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "50882396-8422-4497-b07d-e9b489427434": {
+            "type": "appmixer.okta.core.MakeApiCall",
+            "x": 1936,
+            "y": 656,
+            "source": {
+                "in": {
+                    "a59acbe2-93c5-47df-af61-d0ade8d89f2c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a59acbe2-93c5-47df-af61-d0ade8d89f2c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "5724f272-e20a-479b-83dc-d511ed21c08b": {
+                                            "variable": "$.05e51b51-53cc-497e-96cd-722b4dd1bbb0.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/apps/{{{5724f272-e20a-479b-83dc-d511ed21c08b}}}/lifecycle/deactivate",
+                                    "method": "POST"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "878dedde-917f-4ac6-9a74-2af4b7d71199": {
+            "type": "appmixer.okta.core.MakeApiCall",
+            "x": 2144,
+            "y": 656,
+            "source": {
+                "in": {
+                    "50882396-8422-4497-b07d-e9b489427434": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "50882396-8422-4497-b07d-e9b489427434": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "f74ae18c-a169-47b6-849c-da658318a4f1": {
+                                            "variable": "$.05e51b51-53cc-497e-96cd-722b4dd1bbb0.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/apps/{{{f74ae18c-a169-47b6-849c-da658318a4f1}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6b89b9c4-281a-472d-ada7-2492fdd6deb6": {
+            "type": "appmixer.okta.core.DeleteUser",
+            "x": 2352,
+            "y": 656,
+            "source": {
+                "in": {
+                    "878dedde-917f-4ac6-9a74-2af4b7d71199": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "878dedde-917f-4ac6-9a74-2af4b7d71199": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "13ff1316-ef52-4bd1-a636-3cdd4e38e202": {
+                                            "variable": "$.2be5718e-d869-402d-96af-75b64b6d9261.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "sendEmail": {}
+                                },
+                                "lambda": {
+                                    "userId": "{{{13ff1316-ef52-4bd1-a636-3cdd4e38e202}}}",
+                                    "sendEmail": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9bb7ba9e-7b01-4808-ba81-d3816ca98a3a": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 656,
+            "source": {
+                "in": {
+                    "6b89b9c4-281a-472d-ada7-2492fdd6deb6": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "6b89b9c4-281a-472d-ada7-2492fdd6deb6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5e6f87cb-ce2e-4041-901d-db06bab5284e": {
+                                            "variable": "$.a59acbe2-93c5-47df-af61-d0ade8d89f2c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Okta - applications and make api call",
+                                    "result": "{{{5e6f87cb-ce2e-4041-901d-db06bab5284e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "2caf361a-8ca6-4266-9d5d-b87e1d1b662e": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data\n\nThe flow creates its own bookmark application with Make API Call (POST /api/v1/apps), assigns and unassigns the test user, then deactivates and deletes the app and deletes the user after AfterAll. The API token needs an admin role that may manage applications (Super Admin or App Admin)."
+        }
+    }
+}

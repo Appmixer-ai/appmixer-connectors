@@ -1,0 +1,617 @@
+{
+    "name": "E2E Okta - groups",
+    "description": "End-to-end test for the Okta connector: groups",
+    "flow": {
+        "0e39cda2-e0d6-407e-a5b0-bdea2312e609": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9a5fbc9c-7e4d-489c-9628-3a824d6a106c": {
+            "type": "appmixer.okta.core.CreateUser",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "0e39cda2-e0d6-407e-a5b0-bdea2312e609": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "0e39cda2-e0d6-407e-a5b0-bdea2312e609": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {},
+                                    "email": {
+                                        "11b356f1-be0f-4b84-ae3b-06618271d12a": {
+                                            "variable": "$.0e39cda2-e0d6-407e-a5b0-bdea2312e609.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "activate": {}
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "Okta Member",
+                                    "email": "e2e.okta.groups.{{{11b356f1-be0f-4b84-ae3b-06618271d12a}}}@example.com",
+                                    "activate": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be743632-43cf-4e2d-b8a9-0202c62e909f": {
+            "type": "appmixer.okta.core.CreateGroup",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "9a5fbc9c-7e4d-489c-9628-3a824d6a106c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9a5fbc9c-7e4d-489c-9628-3a824d6a106c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "2bd10353-0f62-4996-a9c8-b9a9523df739": {
+                                            "variable": "$.0e39cda2-e0d6-407e-a5b0-bdea2312e609.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "description": {}
+                                },
+                                "lambda": {
+                                    "name": "E2E Okta Group {{{2bd10353-0f62-4996-a9c8-b9a9523df739}}}",
+                                    "description": "Created by the Appmixer E2E test"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0eaa02c4-e20d-4925-b990-aabf5d7b4740": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "be743632-43cf-4e2d-b8a9-0202c62e909f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "be743632-43cf-4e2d-b8a9-0202c62e909f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "31d2c838-aabf-4e4e-8d7f-2d18f167d365": {
+                                            "variable": "$.be743632-43cf-4e2d-b8a9-0202c62e909f.out.id",
+                                            "functions": []
+                                        },
+                                        "f08d3511-8265-40c3-a63e-c30baca8f7b9": {
+                                            "variable": "$.be743632-43cf-4e2d-b8a9-0202c62e909f.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{31d2c838-aabf-4e4e-8d7f-2d18f167d365}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{f08d3511-8265-40c3-a63e-c30baca8f7b9}}}",
+                                                "assertion": "equal",
+                                                "expected": "OKTA_GROUP"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c31da2fd-fa05-409d-a8b4-84128745cb8a": {
+            "type": "appmixer.okta.core.AddUserToGroup",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "be743632-43cf-4e2d-b8a9-0202c62e909f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "be743632-43cf-4e2d-b8a9-0202c62e909f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "groupId": {
+                                        "1ae10cbd-626d-4102-89a5-8db572a077b4": {
+                                            "variable": "$.be743632-43cf-4e2d-b8a9-0202c62e909f.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "userId": {
+                                        "4ae3ade0-a665-4a36-a700-113991b43e9f": {
+                                            "variable": "$.9a5fbc9c-7e4d-489c-9628-3a824d6a106c.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "groupId": "{{{1ae10cbd-626d-4102-89a5-8db572a077b4}}}",
+                                    "userId": "{{{4ae3ade0-a665-4a36-a700-113991b43e9f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c5b17ad9-6b7e-43ce-812b-cbd4291fb5b7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "source": {
+                "in": {
+                    "c31da2fd-fa05-409d-a8b4-84128745cb8a": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c31da2fd-fa05-409d-a8b4-84128745cb8a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b8c69ade-c34a-48c9-af7c-4d3f363d6971": {
+                                            "variable": "$.c31da2fd-fa05-409d-a8b4-84128745cb8a.out.userId",
+                                            "functions": []
+                                        },
+                                        "c87308be-e863-41ef-90dd-b2e429773742": {
+                                            "variable": "$.c31da2fd-fa05-409d-a8b4-84128745cb8a.out.groupId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b8c69ade-c34a-48c9-af7c-4d3f363d6971}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c87308be-e863-41ef-90dd-b2e429773742}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4ff5a491-9983-4c08-84a6-54dd25f5c563": {
+            "type": "appmixer.okta.core.FindGroups",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "c31da2fd-fa05-409d-a8b4-84128745cb8a": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c31da2fd-fa05-409d-a8b4-84128745cb8a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {
+                                        "35a99c2d-bcbb-438f-b7b7-2b7fb7a0a4d5": {
+                                            "variable": "$.0e39cda2-e0d6-407e-a5b0-bdea2312e609.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "query": "E2E Okta Group {{{35a99c2d-bcbb-438f-b7b7-2b7fb7a0a4d5}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2e5017ca-ae28-4bf1-8d1e-265d88b5990b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "4ff5a491-9983-4c08-84a6-54dd25f5c563": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4ff5a491-9983-4c08-84a6-54dd25f5c563": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "36ca80a6-c5c6-46f4-af9f-84274427ed44": {
+                                            "variable": "$.4ff5a491-9983-4c08-84a6-54dd25f5c563.out.id",
+                                            "functions": []
+                                        },
+                                        "87c6ac9a-dace-46f8-8a73-8fc5f13c6fa9": {
+                                            "variable": "$.4ff5a491-9983-4c08-84a6-54dd25f5c563.out.profile.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{36ca80a6-c5c6-46f4-af9f-84274427ed44}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{87c6ac9a-dace-46f8-8a73-8fc5f13c6fa9}}}",
+                                                "assertion": "equal",
+                                                "expected": "Created by the Appmixer E2E test"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e7d5fd9f-70a0-44d3-b60f-2c52afb7c7b1": {
+            "type": "appmixer.okta.core.RemoveUserFromGroup",
+            "x": 1104,
+            "y": 400,
+            "source": {
+                "in": {
+                    "4ff5a491-9983-4c08-84a6-54dd25f5c563": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4ff5a491-9983-4c08-84a6-54dd25f5c563": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "groupId": {
+                                        "3f1f54a6-72ff-4ae6-b403-9964b1b7b133": {
+                                            "variable": "$.4ff5a491-9983-4c08-84a6-54dd25f5c563.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "userId": {
+                                        "52bd356a-21e8-403e-b655-d2dea4fd76c4": {
+                                            "variable": "$.9a5fbc9c-7e4d-489c-9628-3a824d6a106c.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "groupId": "{{{3f1f54a6-72ff-4ae6-b403-9964b1b7b133}}}",
+                                    "userId": "{{{52bd356a-21e8-403e-b655-d2dea4fd76c4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2799e66b-5587-4d37-ba55-444e32961269": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 400,
+            "source": {
+                "in": {
+                    "e7d5fd9f-70a0-44d3-b60f-2c52afb7c7b1": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e7d5fd9f-70a0-44d3-b60f-2c52afb7c7b1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "01ac9215-56c7-493a-816c-59a256ba13a6": {
+                                            "variable": "$.e7d5fd9f-70a0-44d3-b60f-2c52afb7c7b1.out.groupId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{01ac9215-56c7-493a-816c-59a256ba13a6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c78ab598-7e7a-46e7-962a-0ddc4f179937": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 528,
+            "source": {
+                "in": {
+                    "0eaa02c4-e20d-4925-b990-aabf5d7b4740": [
+                        "out"
+                    ],
+                    "c5b17ad9-6b7e-43ce-812b-cbd4291fb5b7": [
+                        "out"
+                    ],
+                    "2e5017ca-ae28-4bf1-8d1e-265d88b5990b": [
+                        "out"
+                    ],
+                    "2799e66b-5587-4d37-ba55-444e32961269": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85fd30ab-802d-428f-84dc-cd3d1704a969": {
+            "type": "appmixer.okta.core.DeleteGroup",
+            "x": 1728,
+            "y": 528,
+            "source": {
+                "in": {
+                    "c78ab598-7e7a-46e7-962a-0ddc4f179937": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c78ab598-7e7a-46e7-962a-0ddc4f179937": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "groupId": {
+                                        "1c7f82f4-0524-4041-8197-9cd44c3d45d7": {
+                                            "variable": "$.be743632-43cf-4e2d-b8a9-0202c62e909f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "groupId": "{{{1c7f82f4-0524-4041-8197-9cd44c3d45d7}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2258326b-d96f-4a4f-a530-cbd703e10a88": {
+            "type": "appmixer.okta.core.DeleteUser",
+            "x": 1936,
+            "y": 528,
+            "source": {
+                "in": {
+                    "85fd30ab-802d-428f-84dc-cd3d1704a969": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "85fd30ab-802d-428f-84dc-cd3d1704a969": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "1553ea6c-66c3-4c7f-9c5a-7232d156b51b": {
+                                            "variable": "$.9a5fbc9c-7e4d-489c-9628-3a824d6a106c.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "sendEmail": {}
+                                },
+                                "lambda": {
+                                    "userId": "{{{1553ea6c-66c3-4c7f-9c5a-7232d156b51b}}}",
+                                    "sendEmail": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "11805e2e-5ebe-4b8b-81e5-eac6b054176c": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 528,
+            "source": {
+                "in": {
+                    "2258326b-d96f-4a4f-a530-cbd703e10a88": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "2258326b-d96f-4a4f-a530-cbd703e10a88": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e2628189-04e7-4b04-ae0b-f5aaa85903b0": {
+                                            "variable": "$.c78ab598-7e7a-46e7-962a-0ddc4f179937.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Okta - groups",
+                                    "result": "{{{e2628189-04e7-4b04-ae0b-f5aaa85903b0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
