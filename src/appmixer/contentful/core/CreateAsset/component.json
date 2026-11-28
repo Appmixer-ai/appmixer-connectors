@@ -1,0 +1,229 @@
+{
+    "name": "appmixer.contentful.core.CreateAsset",
+    "label": "Create Asset",
+    "description": "Create an asset from a public file URL. Contentful downloads and processes the file; the component waits up to 30 seconds for the processing to finish. Publish the asset with Publish Asset.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:contentful"
+    },
+    "quota": {
+        "manager": "appmixer:contentful",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "environmentId": {
+                        "type": "string"
+                    },
+                    "locale": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "fileUrl": {
+                        "type": "string"
+                    },
+                    "fileName": {
+                        "type": "string"
+                    },
+                    "mimeType": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "title",
+                    "fileUrl",
+                    "mimeType"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "environmentId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Environment",
+                        "defaultValue": "master",
+                        "tooltip": "Pick an environment of the space, or type its ID. Empty means <b>master</b>.",
+                        "source": {
+                            "url": "/component/appmixer/contentful/core/ListEnvironments?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEnvironments#toSelectArray"
+                            }
+                        }
+                    },
+                    "locale": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Locale",
+                        "tooltip": "The locale of the title, description and file, e.g. <b>en-US</b>. Empty means the default locale of the environment.",
+                        "source": {
+                            "url": "/component/appmixer/contentful/core/ListLocales?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "messages": {
+                                    "in/environmentId": "inputs/in/environmentId"
+                                },
+                                "transform": "./ListLocales#toSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Title",
+                        "tooltip": "The title of the asset."
+                    },
+                    "description": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Description",
+                        "tooltip": "Optional description, e.g. the alt text of an image."
+                    },
+                    "fileUrl": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "File URL",
+                        "tooltip": "A public URL Contentful can download the file from, e.g. <code>https://example.com/hero.png</code>."
+                    },
+                    "fileName": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "File Name",
+                        "tooltip": "The name of the file, e.g. <b>hero.png</b>. Empty means the last part of the File URL."
+                    },
+                    "mimeType": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "MIME Type",
+                        "tooltip": "The MIME type of the file, e.g. <b>image/png</b>, <b>image/jpeg</b> or <b>application/pdf</b>."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "environmentId",
+                    "spaceId",
+                    "status",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "fields"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Asset ID",
+                        "example": "3wtvPBbBjiMKqKKga8I2Cu"
+                    },
+                    "environmentId": {
+                        "type": "string",
+                        "title": "Environment ID",
+                        "example": "master"
+                    },
+                    "spaceId": {
+                        "type": "string",
+                        "title": "Space ID",
+                        "example": "yadj1kx9rmg0"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "published"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "title": "Version",
+                        "example": 4
+                    },
+                    "publishedVersion": {
+                        "type": "integer",
+                        "title": "Published Version",
+                        "example": 3
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2026-11-20T14:42:00.384Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated At",
+                        "example": "2026-11-20T14:42:05.913Z"
+                    },
+                    "publishedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Published At",
+                        "example": "2026-11-20T14:42:05.913Z"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "example": "Hero image"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description",
+                        "example": "Main image of the home page"
+                    },
+                    "fileName": {
+                        "type": "string",
+                        "title": "File Name",
+                        "example": "hero.png"
+                    },
+                    "mimeType": {
+                        "type": "string",
+                        "title": "MIME Type",
+                        "example": "image/png"
+                    },
+                    "url": {
+                        "type": "string",
+                        "title": "URL",
+                        "example": "https://images.ctfassets.net/yadj1kx9rmg0/3wtvPBbBjiMKqKKga8I2Cu/9a1c0e8d/hero.png"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "title": "Size",
+                        "example": 102400
+                    },
+                    "fields": {
+                        "type": "object",
+                        "title": "Fields",
+                        "example": {
+                            "title": {
+                                "en-US": "Hero image"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDkgMTQ5Ij48cGF0aCBmaWxsPSIjMTc3M2ViIiBkPSJtNTQuMDksMjAuNjJjNSw0Ljk5LDYuOTEsMTIuMyw1LDE5LjEsNi4xNS0zLjcsMTMuMi01LjY1LDIwLjM4LTUuNjRoLjE1YzEwLjU1LjAzLDIwLjY1LDQuMjcsMjguMDcsMTEuNzdoMGM1Ljk1LDYuMjUsMTUuODMsNi40OSwyMi4wOC41NSw2LjI1LTUuOTUsNi40OS0xNS44My41NS0yMi4wOC0uMTUtLjE2LS4zLS4zMS0uNDYtLjQ2LTEzLjI1LTEzLjQtMzEuMy0yMC45NS01MC4xNS0yMWgtLjI3Yy0xNC4xMS0uMDMtMjcuOSw0LjE3LTM5LjYsMTIuMDVoLjQ0YzUuMTgtLjAxLDEwLjE1LDIuMDUsMTMuODEsNS43MloiLz48cGF0aCBmaWxsPSIjZTQ0ZjIwIiBkPSJtMTE4LjQ5LDk3LjU0Yy00LjEyLDAtOC4wOCwxLjYzLTExLDQuNTNoMGMtNy40NCw3LjQtMTcuNTEsMTEuNTYtMjgsMTEuNTVoLS4xNWMtNy4yLS4wMS0xNC4yNS0xLjk5LTIwLjQtNS43My40NywxLjcuNywzLjQ2LjcsNS4yMiwwLDEwLjc5LTguNzQsMTkuNTMtMTkuNTMsMTkuNTNoLS41MWMxMS42OSw3Ljk2LDI1LjQ5LDEyLjIzLDM5LjYzLDEyLjI1aC4yN2MxOC43NC4wMywzNi43My03LjM5LDUwLTIwLjYyLDYuMTItNi4wOCw2LjE3LTE1Ljk2LjA5LTIyLjA5LTIuOTMtMi45Ni02LjkzLTQuNjItMTEuMDktNC42MnYtLjAyWiIvPjxwYXRoIGZpbGw9IiNmZmRhMDAiIGQ9Im0yNi4yOCw5OS4yOWMzLjY1LTMuNjgsOC42My01Ljc0LDEzLjgxLTUuNzIsMS43OSwwLDMuNTcuMjQsNS4yOS43Mi03LjU5LTEyLjYyLTcuNTYtMjguNDEuMDgtNDEtMTAuNDEsMi44Ni0yMS4xNi0zLjI3LTI0LjAxLTEzLjY3LS40Ni0xLjY5LS43LTMuNDMtLjctNS4xOXYtLjUzYy0xNi4zMywyNC0xNi40MSw1NS41My0uMTksNzkuNjF2LS40MWMtLjAyLTUuMTgsMi4wNC0xMC4xNiw1LjcyLTEzLjgxWiIvPjxwYXRoIGZpbGw9IiMxNzczZWIiIGQ9Im00MC4yOCwxOC4zN2MtNC40NCwwLTcuNTUsMS44NC0xMS4zMiw1LjYxLTMuNTksMy41OC00LjcyLDYuNzItNC43MywxMC40NSwwLDguODYsNy4yLDE2LjA1LDE2LjA2LDE2LjA0LDguODYsMCwxNi4wNS03LjIsMTYuMDQtMTYuMDYsMC04Ljg2LTcuMTktMTYuMDQtMTYuMDUtMTYuMDRaIi8+PHBhdGggZmlsbD0iI2U0NGYyMCIgZD0ibTI0LDExMy4xMmMwLDQuNDMsMS44NCw3LjU1LDUuNiwxMS4zMSwzLjU5LDMuNTksNi43Miw0LjczLDEwLjQ1LDQuNzQsOC44NC0uMDMsMTUuOTgtNy4yMSwxNS45NS0xNi4wNS0uMDMtOC44NC03LjIxLTE1Ljk4LTE2LjA1LTE1Ljk1LTguODIuMDMtMTUuOTUsNy4xOC0xNS45NSwxNnYtLjA1WiIvPjwvc3ZnPg=="
+}
