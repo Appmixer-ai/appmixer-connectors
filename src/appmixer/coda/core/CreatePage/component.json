@@ -1,0 +1,155 @@
+{
+    "name": "appmixer.coda.core.CreatePage",
+    "label": "Create Page",
+    "description": "Create a page in a doc, optionally as a subpage and with Markdown or HTML content.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:coda"
+    },
+    "quota": {
+        "manager": "appmixer:coda",
+        "resources": "docContent",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "docId": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "subtitle": {
+                        "type": "string"
+                    },
+                    "parentPageId": {
+                        "type": "string"
+                    },
+                    "contentFormat": {
+                        "type": "string"
+                    },
+                    "content": {
+                        "type": "string"
+                    },
+                    "waitForCompletion": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "docId",
+                    "name"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "docId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Doc",
+                        "tooltip": "Pick a doc, or type its doc ID (the part after <code>_d</code> in the doc URL, e.g. <code>AbCDeFGH</code>).",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListDocs?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDocs#toSelectArray"
+                            }
+                        }
+                    },
+                    "name": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Name",
+                        "tooltip": "The name of the page."
+                    },
+                    "subtitle": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Subtitle",
+                        "tooltip": "The subtitle shown under the page name."
+                    },
+                    "parentPageId": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Parent Page ID",
+                        "tooltip": "Create the page as a subpage of this page (e.g. <code>canvas-tuVwxYz</code>)."
+                    },
+                    "contentFormat": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Content Format",
+                        "defaultValue": "markdown",
+                        "tooltip": "The format of Content.",
+                        "options": [
+                            {
+                                "label": "Markdown",
+                                "value": "markdown"
+                            },
+                            {
+                                "label": "HTML",
+                                "value": "html"
+                            }
+                        ]
+                    },
+                    "content": {
+                        "type": "textarea",
+                        "index": 6,
+                        "label": "Content",
+                        "tooltip": "The content of the page in the selected format. Leave empty for a blank page."
+                    },
+                    "waitForCompletion": {
+                        "type": "toggle",
+                        "index": 7,
+                        "label": "Wait for Completion",
+                        "defaultValue": true,
+                        "tooltip": "Coda queues writes and applies them a few seconds later. When on, the component waits (up to 30 seconds) until Coda reports the change as applied and outputs Completed = true; when off, it outputs right away."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "requestId",
+                    "completed"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Page ID",
+                        "example": "canvas-tuVwxYz"
+                    },
+                    "requestId": {
+                        "type": "string",
+                        "title": "Request ID",
+                        "example": "abc-123-def-456"
+                    },
+                    "completed": {
+                        "type": "boolean",
+                        "title": "Completed",
+                        "example": true
+                    },
+                    "warning": {
+                        "type": "string",
+                        "title": "Warning",
+                        "example": "Initial page HTML was invalid."
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0Y0NkE1NCIgZD0iTTIxLjE5NCAwSDIuODA2QTIuMDEgMi4wMSAwIDAgMCAuOCAydjIwYzAgMS4xLjkwMyAyIDIuMDA2IDJoMTguMzg4YTIuMDEgMi4wMSAwIDAgMCAyLjAwNi0ydi0uOTMzYy0uMDMzLTEuMi0uMDY3LTMuNy0uMDY3LTQuODM0IDAtLjYzMy0uNDY4LTEuMTY2LTEuMDctMS4xNjYtLjY2OCAwLTEuMTAzLjQtMS40MzcuNzMzLTEuMDAzLjktMi41MDggMS4wNjctMy44MTIuODMzLS42MDEtLjEzMy0xLjE3LS4zLTEuNjM4LS42LTEuNDM4LS44MzMtMi4zNzQtMi40LTIuMzc0LTQuMDY2IDAtMS42NjcuOTM2LTMuMiAyLjM3NC00LjA2Ny41MDItLjMgMS4wNy0uNDY3IDEuNjM4LS42IDEuMjctLjIzMyAyLjgwOS0uMDY3IDMuODEyLjgzMy4zNjcuMzM0LjgwMi43MzQgMS40MzcuNzM0LjYwMiAwIDEuMDctLjUzNCAxLjA3LTEuMTY3IDAtMS4xLjAzNC0zLjYzMy4wNjctNC44MzNWMmMwLTEuMS0uOTAzLTItMi4wMDYtMloiLz48L3N2Zz4="
+}

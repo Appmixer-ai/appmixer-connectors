@@ -1,0 +1,152 @@
+{
+    "name": "appmixer.coda.core.UpdateRow",
+    "label": "Update Row",
+    "description": "Update cells of a row in a base table. Cells not listed keep their values.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:coda"
+    },
+    "quota": {
+        "manager": "appmixer:coda",
+        "resources": "writes",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "docId": {
+                        "type": "string"
+                    },
+                    "tableId": {
+                        "type": "string"
+                    },
+                    "rowId": {
+                        "type": "string"
+                    },
+                    "cells": {
+                        "type": "string"
+                    },
+                    "disableParsing": {
+                        "type": "boolean"
+                    },
+                    "waitForCompletion": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "rowId",
+                    "cells"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "docId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Doc",
+                        "tooltip": "Pick a doc, or type its doc ID (the part after <code>_d</code> in the doc URL, e.g. <code>AbCDeFGH</code>).",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListDocs?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDocs#toSelectArray"
+                            }
+                        }
+                    },
+                    "tableId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Table",
+                        "tooltip": "Pick a table, or type its ID (e.g. <code>grid-pqRst-U</code>) or exact name. Writes work on base tables only, not on views.",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListTables?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/docId": "inputs/in/docId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTables#toSelectArray"
+                            }
+                        }
+                    },
+                    "rowId": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Row ID",
+                        "tooltip": "The ID of the row (e.g. <code>i-tuVwxYz</code>), from Find Rows, Create Row or a trigger. A row name also works; with duplicate names an arbitrary row is used."
+                    },
+                    "cells": {
+                        "type": "key-value",
+                        "keyLabel": "Column",
+                        "valueLabel": "Value",
+                        "addLabel": "Add cell",
+                        "removeLabel": "Remove cell",
+                        "index": 4,
+                        "label": "Cells",
+                        "tooltip": "One entry per cell to change: the column ID (<code>c-tuVwxYz</code>) or column name, and the new value."
+                    },
+                    "disableParsing": {
+                        "type": "toggle",
+                        "index": 5,
+                        "label": "Disable Parsing",
+                        "defaultValue": false,
+                        "tooltip": "When on, values are stored exactly as sent. When off, Coda parses text values into dates, numbers, currencies and so on."
+                    },
+                    "waitForCompletion": {
+                        "type": "toggle",
+                        "index": 6,
+                        "label": "Wait for Completion",
+                        "defaultValue": true,
+                        "tooltip": "Coda queues writes and applies them a few seconds later. When on, the component waits (up to 30 seconds) until Coda reports the change as applied and outputs Completed = true; when off, it outputs right away."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "requestId",
+                    "completed"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Row ID",
+                        "example": "i-tuVwxYz"
+                    },
+                    "requestId": {
+                        "type": "string",
+                        "title": "Request ID",
+                        "example": "abc-123-def-456"
+                    },
+                    "completed": {
+                        "type": "boolean",
+                        "title": "Completed",
+                        "example": true
+                    },
+                    "warning": {
+                        "type": "string",
+                        "title": "Warning",
+                        "example": "Initial page HTML was invalid."
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0Y0NkE1NCIgZD0iTTIxLjE5NCAwSDIuODA2QTIuMDEgMi4wMSAwIDAgMCAuOCAydjIwYzAgMS4xLjkwMyAyIDIuMDA2IDJoMTguMzg4YTIuMDEgMi4wMSAwIDAgMCAyLjAwNi0ydi0uOTMzYy0uMDMzLTEuMi0uMDY3LTMuNy0uMDY3LTQuODM0IDAtLjYzMy0uNDY4LTEuMTY2LTEuMDctMS4xNjYtLjY2OCAwLTEuMTAzLjQtMS40MzcuNzMzLTEuMDAzLjktMi41MDggMS4wNjctMy44MTIuODMzLS42MDEtLjEzMy0xLjE3LS4zLTEuNjM4LS42LTEuNDM4LS44MzMtMi4zNzQtMi40LTIuMzc0LTQuMDY2IDAtMS42NjcuOTM2LTMuMiAyLjM3NC00LjA2Ny41MDItLjMgMS4wNy0uNDY3IDEuNjM4LS42IDEuMjctLjIzMyAyLjgwOS0uMDY3IDMuODEyLjgzMy4zNjcuMzM0LjgwMi43MzQgMS40MzcuNzM0LjYwMiAwIDEuMDctLjUzNCAxLjA3LTEuMTY3IDAtMS4xLjAzNC0zLjYzMy4wNjctNC44MzNWMmMwLTEuMS0uOTAzLTItMi4wMDYtMloiLz48L3N2Zz4="
+}

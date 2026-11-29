@@ -1,0 +1,165 @@
+{
+    "name": "appmixer.coda.core.NewRow",
+    "label": "New Row",
+    "description": "Triggers when a row is added to a table. Checks the table every minute; the first check records the existing rows without triggering.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "tick": true,
+    "auth": {
+        "service": "appmixer:coda"
+    },
+    "quota": {
+        "manager": "appmixer:coda",
+        "resources": "reads",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "docId": {
+                    "type": "string"
+                },
+                "tableId": {
+                    "type": "string"
+                },
+                "valueFormat": {
+                    "type": "string"
+                },
+                "useColumnNames": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "tableId"
+            ]
+        },
+        "inspector": {
+            "inputs": {
+                "docId": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Doc",
+                    "tooltip": "Pick a doc, or type its doc ID or its exact name.",
+                    "source": {
+                        "url": "/component/appmixer/coda/core/ListDocs?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListDocs#toSelectArray"
+                        }
+                    }
+                },
+                "tableId": {
+                    "type": "text",
+                    "index": 2,
+                    "label": "Table",
+                    "tooltip": "Pick a table, or type its ID (e.g. <code>grid-pqRst-U</code>) or exact name.",
+                    "source": {
+                        "url": "/component/appmixer/coda/core/ListTables?outPort=out",
+                        "data": {
+                            "messages": {
+                                "in/docId": "properties/docId"
+                            },
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListTables#toSelectArray"
+                        }
+                    }
+                },
+                "valueFormat": {
+                    "type": "select",
+                    "index": 3,
+                    "label": "Value Format",
+                    "defaultValue": "simple",
+                    "tooltip": "How cell values are returned: simple values, simple values with arrays for multi-value cells, or rich values (structured objects).",
+                    "options": [
+                        {
+                            "label": "Simple",
+                            "value": "simple"
+                        },
+                        {
+                            "label": "Simple with arrays",
+                            "value": "simpleWithArrays"
+                        },
+                        {
+                            "label": "Rich",
+                            "value": "rich"
+                        }
+                    ]
+                },
+                "useColumnNames": {
+                    "type": "toggle",
+                    "index": 4,
+                    "label": "Use Column Names",
+                    "defaultValue": false,
+                    "tooltip": "Key the cell values by column name instead of column ID. Column IDs keep working when a column is renamed; names do not."
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "updatedAt",
+                    "values"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Row ID",
+                        "example": "i-tuVwxYz"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Apple"
+                    },
+                    "index": {
+                        "type": "integer",
+                        "title": "Index",
+                        "example": 7
+                    },
+                    "browserLink": {
+                        "type": "string",
+                        "title": "Browser Link",
+                        "example": "https://docs.superhuman.com/d/_dAbCDeFGH#Teams-and-Tasks_tpqRst-U/_rui-tuVwxYz"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2026-11-20T14:42:00.946Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated At",
+                        "example": "2026-11-21T09:10:21.932Z"
+                    },
+                    "values": {
+                        "type": "object",
+                        "title": "Values",
+                        "properties": {},
+                        "example": {
+                            "c-tuVwxYz": "Apple",
+                            "c-bCdeFgh": 12
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0Y0NkE1NCIgZD0iTTIxLjE5NCAwSDIuODA2QTIuMDEgMi4wMSAwIDAgMCAuOCAydjIwYzAgMS4xLjkwMyAyIDIuMDA2IDJoMTguMzg4YTIuMDEgMi4wMSAwIDAgMCAyLjAwNi0ydi0uOTMzYy0uMDMzLTEuMi0uMDY3LTMuNy0uMDY3LTQuODM0IDAtLjYzMy0uNDY4LTEuMTY2LTEuMDctMS4xNjYtLjY2OCAwLTEuMTAzLjQtMS40MzcuNzMzLTEuMDAzLjktMi41MDggMS4wNjctMy44MTIuODMzLS42MDEtLjEzMy0xLjE3LS4zLTEuNjM4LS42LTEuNDM4LS44MzMtMi4zNzQtMi40LTIuMzc0LTQuMDY2IDAtMS42NjcuOTM2LTMuMiAyLjM3NC00LjA2Ny41MDItLjMgMS4wNy0uNDY3IDEuNjM4LS42IDEuMjctLjIzMyAyLjgwOS0uMDY3IDMuODEyLjgzMy4zNjcuMzM0LjgwMi43MzQgMS40MzcuNzM0LjYwMiAwIDEuMDctLjUzNCAxLjA3LTEuMTY3IDAtMS4xLjAzNC0zLjYzMy4wNjctNC44MzNWMmMwLTEuMS0uOTAzLTItMi4wMDYtMloiLz48L3N2Zz4="
+}
