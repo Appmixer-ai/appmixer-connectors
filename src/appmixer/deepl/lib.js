@@ -267,6 +267,44 @@ module.exports = {
     },
 
     /**
+     * Languages of a DeepL feature, filtered by the side they can be used on (GET /v3/languages).
+     * Lives here, not in FindLanguages, because a component cannot require a sibling component:
+     * deployed component directories carry a version suffix.
+     * @param {object} context
+     * @param {object} options { resource, usableAs, cached }
+     * @returns {Promise<object[]>}
+     */
+    async fetchLanguages(context, { resource, usableAs, cached = false }) {
+
+        const params = { resource };
+        const data = cached
+            ? await module.exports.getCached(context, '/v3/languages', params)
+            : (await module.exports.apiRequest(context, { path: '/v3/languages', params })).data;
+        const languages = Array.isArray(data) ? data : [];
+        if (usableAs === 'source') {
+            return languages.filter(language => language.usable_as_source);
+        }
+        if (usableAs === 'target') {
+            return languages.filter(language => language.usable_as_target);
+        }
+        return languages;
+    },
+
+    /**
+     * All glossaries of the account. GET /v3/glossaries has no paging: one request returns them all.
+     * @param {object} context
+     * @param {object} [options] { cached }
+     * @returns {Promise<object[]>}
+     */
+    async fetchGlossaries(context, { cached = false } = {}) {
+
+        const data = cached
+            ? await module.exports.getCached(context, '/v3/glossaries')
+            : (await module.exports.apiRequest(context, { path: '/v3/glossaries' })).data;
+        return (data && Array.isArray(data.glossaries)) ? data.glossaries : [];
+    },
+
+    /**
      * Glossary entries as DeepL expects them: one entry per line, source and target separated by
      * a tab (TSV) or a comma (CSV). The Designer can turn a typed tab into spaces, so the
      * two-character sequence \t is accepted for a tab as well.

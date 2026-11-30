@@ -1,6 +1,6 @@
 'use strict';
 
-const { fetchGlossaries } = require('../FindGlossaries/FindGlossaries');
+const lib = require('../../lib');
 
 // A private dynamic source for glossary fields: one cached request, errors suppressed in the inspector.
 module.exports = {
@@ -8,7 +8,7 @@ module.exports = {
     async receive(context) {
 
         try {
-            const glossaries = await fetchGlossaries(context, { cached: true });
+            const glossaries = await lib.fetchGlossaries(context, { cached: true });
             return context.sendJson({ glossaries }, 'out');
         } catch (err) {
             if (context.properties.isSource) {

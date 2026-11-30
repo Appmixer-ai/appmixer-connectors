@@ -1,6 +1,6 @@
 'use strict';
 
-const { fetchLanguages } = require('../FindLanguages/FindLanguages');
+const lib = require('../../lib');
 
 // A private dynamic source for language fields: one cached request, errors suppressed in the inspector.
 module.exports = {
@@ -10,7 +10,7 @@ module.exports = {
         const { resource, usableAs } = context.messages.in.content;
 
         try {
-            const languages = await fetchLanguages(context, {
+            const languages = await lib.fetchLanguages(context, {
                 resource: resource || 'translate_text',
                 usableAs,
                 cached: true

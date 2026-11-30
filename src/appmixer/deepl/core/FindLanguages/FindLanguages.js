@@ -15,32 +15,9 @@ const ITEM_SCHEMA = {
     }
 };
 
-/**
- * Languages of a DeepL feature, filtered by the side they can be used on.
- * @param {object} context
- * @param {object} options { resource, usableAs, cached }
- * @returns {Promise<object[]>}
- */
-const fetchLanguages = async (context, { resource, usableAs, cached = false }) => {
-
-    const params = { resource };
-    const data = cached
-        ? await lib.getCached(context, '/v3/languages', params)
-        : (await lib.apiRequest(context, { path: '/v3/languages', params })).data;
-    const languages = Array.isArray(data) ? data : [];
-    if (usableAs === 'source') {
-        return languages.filter(language => language.usable_as_source);
-    }
-    if (usableAs === 'target') {
-        return languages.filter(language => language.usable_as_target);
-    }
-    return languages;
-};
-
 module.exports = {
 
     ITEM_SCHEMA,
-    fetchLanguages,
 
     async receive(context) {
 
@@ -54,7 +31,7 @@ module.exports = {
             throw new context.CancelError('Feature is required!');
         }
 
-        const languages = await fetchLanguages(context, { resource, usableAs });
+        const languages = await lib.fetchLanguages(context, { resource, usableAs });
         if (!languages.length) {
             return context.sendJson({}, 'notFound');
         }

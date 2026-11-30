@@ -26,24 +26,9 @@ const ITEM_SCHEMA = {
     }
 };
 
-/**
- * All glossaries of the account. GET /v3/glossaries has no paging: one request returns them all.
- * @param {object} context
- * @param {object} [options] { cached }
- * @returns {Promise<object[]>}
- */
-const fetchGlossaries = async (context, { cached = false } = {}) => {
-
-    const data = cached
-        ? await lib.getCached(context, '/v3/glossaries')
-        : (await lib.apiRequest(context, { path: '/v3/glossaries' })).data;
-    return (data && Array.isArray(data.glossaries)) ? data.glossaries : [];
-};
-
 module.exports = {
 
     ITEM_SCHEMA,
-    fetchGlossaries,
 
     async receive(context) {
 
@@ -54,7 +39,7 @@ module.exports = {
         }
 
         const needle = name ? String(name).toLowerCase() : '';
-        const glossaries = (await fetchGlossaries(context))
+        const glossaries = (await lib.fetchGlossaries(context))
             .filter(glossary => !needle || String(glossary.name || '').toLowerCase().includes(needle));
         if (!glossaries.length) {
             return context.sendJson({}, 'notFound');
