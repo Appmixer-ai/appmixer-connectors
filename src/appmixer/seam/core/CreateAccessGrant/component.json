@@ -1,0 +1,653 @@
+{
+    "name": "appmixer.seam.core.CreateAccessGrant",
+    "label": "Create Access Grant",
+    "description": "Give a guest access to doors for a time window: Seam picks the credential each lock system supports (PIN code, mobile key, card or cloud key) and programs it. Emits the access grant on \"out\" right away, then the issued credentials on \"issued\" once every access method is issued. Seam programs credentials of future stays close to their start, so when they are not issued within \"Wait Up To (Minutes)\" the component emits on \"pending\"; use the Access Method Issued trigger to receive them later.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:seam"
+    },
+    "quota": {
+        "manager": "appmixer:seam",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "userIdentityId": {
+                        "type": "string"
+                    },
+                    "guestFullName": {
+                        "type": "string"
+                    },
+                    "guestEmail": {
+                        "type": "string"
+                    },
+                    "guestPhone": {
+                        "type": "string"
+                    },
+                    "guestKey": {
+                        "type": "string"
+                    },
+                    "deviceIds": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "entranceIds": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "spaceIds": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "startsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "endsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "accessModes": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "pinCode": {
+                        "type": "string"
+                    },
+                    "reservationKey": {
+                        "type": "string"
+                    },
+                    "accessGrantKey": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "waitMinutes": {
+                        "type": "integer"
+                    },
+                    "correlationId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "accessModes"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "userIdentityId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "User Identity",
+                        "tooltip": "Pick an existing guest (user identity), or type its ID. Leave empty to create the guest from the fields below.",
+                        "source": {
+                            "url": "/component/appmixer/seam/core/ListUserIdentities?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListUserIdentities#toSelectArray"
+                            }
+                        }
+                    },
+                    "guestFullName": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Guest Full Name",
+                        "tooltip": "Full name of a new guest. Used when User Identity is empty."
+                    },
+                    "guestEmail": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Guest Email",
+                        "tooltip": "Email address of a new guest. Must be unique within the workspace."
+                    },
+                    "guestPhone": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Guest Phone",
+                        "tooltip": "Phone number of a new guest in E.164 format, e.g. +15555550110. Must be unique within the workspace."
+                    },
+                    "guestKey": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Guest Key",
+                        "tooltip": "Your own ID of a new guest, e.g. the guest ID of your PMS."
+                    },
+                    "deviceIds": {
+                        "type": "multiselect",
+                        "index": 6,
+                        "label": "Devices",
+                        "tooltip": "Smart locks the guest gets access to. Set at least one of Devices, Entrances or Spaces.",
+                        "source": {
+                            "url": "/component/appmixer/seam/core/ListDevices?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDevices#toSelectArray"
+                            }
+                        }
+                    },
+                    "entranceIds": {
+                        "type": "multiselect",
+                        "index": 7,
+                        "label": "Entrances",
+                        "tooltip": "Doors of an access control system (hotel rooms, common doors) the guest gets access to.",
+                        "source": {
+                            "url": "/component/appmixer/seam/core/ListEntrances?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEntrances#toSelectArray"
+                            }
+                        }
+                    },
+                    "spaceIds": {
+                        "type": "multiselect",
+                        "index": 8,
+                        "label": "Spaces",
+                        "tooltip": "Spaces (groups of doors, e.g. a room with its lobby and elevator) the guest gets access to.",
+                        "source": {
+                            "url": "/component/appmixer/seam/core/ListSpaces?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSpaces#toSelectArray"
+                            }
+                        }
+                    },
+                    "startsAt": {
+                        "type": "date-time",
+                        "index": 9,
+                        "label": "Starts At",
+                        "tooltip": "When the access starts. Leave empty to start now."
+                    },
+                    "endsAt": {
+                        "type": "date-time",
+                        "index": 10,
+                        "label": "Ends At",
+                        "tooltip": "When the access ends."
+                    },
+                    "accessModes": {
+                        "type": "multiselect",
+                        "index": 11,
+                        "label": "Access Methods",
+                        "tooltip": "How the guest gets in. Seam creates one access method per selected mode.",
+                        "defaultValue": [
+                            "code"
+                        ],
+                        "options": [
+                            {
+                                "label": "PIN Code",
+                                "value": "code"
+                            },
+                            {
+                                "label": "Mobile Key",
+                                "value": "mobile_key"
+                            },
+                            {
+                                "label": "Card",
+                                "value": "card"
+                            },
+                            {
+                                "label": "Cloud Key",
+                                "value": "cloud_key"
+                            }
+                        ]
+                    },
+                    "pinCode": {
+                        "type": "text",
+                        "index": 12,
+                        "label": "Preferred PIN Code",
+                        "tooltip": "Optional PIN code of 4 to 9 digits for the PIN Code method. It is a preference: when the lock rejects it or it is already in use, Seam issues another code. Always use the code from the output."
+                    },
+                    "reservationKey": {
+                        "type": "text",
+                        "index": 13,
+                        "label": "Reservation Key",
+                        "tooltip": "Your reservation ID, e.g. the PMS booking number. Required for guest credentials on dormakaba Ambiance and Community, ASSA ABLOY Visionline and Vostio and Salto Space."
+                    },
+                    "accessGrantKey": {
+                        "type": "text",
+                        "index": 14,
+                        "label": "Access Grant Key",
+                        "tooltip": "Your own unique key of the access grant within the workspace. Seam rejects a second grant with the same key, so a retried flow does not create a duplicate."
+                    },
+                    "name": {
+                        "type": "text",
+                        "index": 15,
+                        "label": "Name",
+                        "tooltip": "Name of the access grant, e.g. \"Room 204 - Jane Doe\"."
+                    },
+                    "waitMinutes": {
+                        "type": "number",
+                        "index": 16,
+                        "label": "Wait Up To (Minutes)",
+                        "tooltip": "How long to wait for Seam to issue the credentials before emitting on \"pending\". Checked once a minute. 0 checks once and does not wait.",
+                        "defaultValue": 30
+                    },
+                    "correlationId": {
+                        "type": "text",
+                        "index": 17,
+                        "label": "Correlation ID",
+                        "tooltip": "Any value of your own (e.g. the reservation ID). It is returned on every output port, so you can tell which grant a later \"issued\" or \"pending\" message belongs to."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "access_grant_id",
+                    "workspace_id",
+                    "user_identity_id",
+                    "display_name",
+                    "starts_at",
+                    "created_at",
+                    "display_status",
+                    "access_method_ids",
+                    "space_ids",
+                    "requested_access_methods",
+                    "errors",
+                    "warnings"
+                ],
+                "properties": {
+                    "correlationId": {
+                        "type": "string",
+                        "title": "Correlation ID",
+                        "example": "RES-48213"
+                    },
+                    "access_grant_id": {
+                        "type": "string",
+                        "title": "Access Grant ID",
+                        "example": "704eadf0-a0a2-4715-b0e1-2f002dc1b6e0"
+                    },
+                    "access_grant_key": {
+                        "type": "string",
+                        "title": "Access Grant Key",
+                        "example": "booking-48213-room-204"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Room 204 - Jane Doe"
+                    },
+                    "display_name": {
+                        "type": "string",
+                        "title": "Display Name",
+                        "example": "Room 204 - Jane Doe"
+                    },
+                    "user_identity_id": {
+                        "type": "string",
+                        "title": "User Identity ID",
+                        "example": "43947360-cdc8-4db6-8b22-e079416d1d8b"
+                    },
+                    "reservation_key": {
+                        "type": "string",
+                        "title": "Reservation Key",
+                        "example": "RES-48213"
+                    },
+                    "starts_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Starts At",
+                        "example": "2026-12-01T15:00:00.000Z"
+                    },
+                    "ends_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Ends At",
+                        "example": "2026-12-04T11:00:00.000Z"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2026-11-30T09:12:44.000Z"
+                    },
+                    "display_status": {
+                        "type": "string",
+                        "title": "Display Status",
+                        "example": "Active"
+                    },
+                    "instant_key_url": {
+                        "type": "string",
+                        "title": "Instant Key URL",
+                        "example": "https://ik.seam.co/ABCXYZ"
+                    },
+                    "access_method_ids": {
+                        "type": "array",
+                        "title": "Access Method IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31"
+                        ]
+                    },
+                    "space_ids": {
+                        "type": "array",
+                        "title": "Space IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "5afeb047-3277-4102-b8c4-99edf05b91d2"
+                        ]
+                    },
+                    "requested_access_methods": {
+                        "type": "array",
+                        "title": "Requested Access Methods",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "mode": {
+                                    "type": "string",
+                                    "title": "Mode",
+                                    "example": "code"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "title": "Code",
+                                    "example": "4829"
+                                },
+                                "display_name": {
+                                    "type": "string",
+                                    "title": "Display Name",
+                                    "example": "PIN Code"
+                                },
+                                "created_access_method_ids": {
+                                    "type": "array",
+                                    "title": "Created Access Method IDs",
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "example": [
+                                        "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31"
+                                    ]
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "mode": "code",
+                                "display_name": "PIN Code",
+                                "created_access_method_ids": [
+                                    "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31"
+                                ]
+                            }
+                        ]
+                    },
+                    "errors": {
+                        "type": "array",
+                        "title": "Errors",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "error_code": {
+                                    "type": "string",
+                                    "title": "Error Code",
+                                    "example": "failed_to_issue"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "title": "Message",
+                                    "example": "Seam could not issue the access method before the access grant started."
+                                }
+                            }
+                        },
+                        "example": []
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "warning_code": {
+                                    "type": "string",
+                                    "title": "Warning Code",
+                                    "example": "requested_code_unavailable"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "title": "Message",
+                                    "example": "The requested PIN code is already in use on the lock."
+                                }
+                            }
+                        },
+                        "example": []
+                    },
+                    "workspace_id": {
+                        "type": "string",
+                        "title": "Workspace ID",
+                        "example": "398d80b7-3f96-47c2-b85a-6f8ba21d07be"
+                    }
+                }
+            }
+        },
+        {
+            "name": "issued",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "correlationId": {
+                        "type": "string",
+                        "title": "Correlation ID",
+                        "example": "RES-48213"
+                    },
+                    "access_grant_id": {
+                        "type": "string",
+                        "title": "Access Grant ID",
+                        "example": "704eadf0-a0a2-4715-b0e1-2f002dc1b6e0"
+                    },
+                    "access_grant_key": {
+                        "type": "string",
+                        "title": "Access Grant Key",
+                        "example": "booking-48213-room-204"
+                    },
+                    "reservation_key": {
+                        "type": "string",
+                        "title": "Reservation Key",
+                        "example": "RES-48213"
+                    },
+                    "code": {
+                        "type": "string",
+                        "title": "Code",
+                        "example": "4829"
+                    },
+                    "instant_key_url": {
+                        "type": "string",
+                        "title": "Instant Key URL",
+                        "example": "https://ik.seam.co/ABCXYZ"
+                    },
+                    "access_methods": {
+                        "type": "array",
+                        "title": "Access Methods",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "access_method_id": {
+                                    "type": "string",
+                                    "title": "Access Method ID",
+                                    "example": "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31"
+                                },
+                                "mode": {
+                                    "type": "string",
+                                    "title": "Mode",
+                                    "example": "code"
+                                },
+                                "display_name": {
+                                    "type": "string",
+                                    "title": "Display Name",
+                                    "example": "PIN Code"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "title": "Code",
+                                    "example": "4829"
+                                },
+                                "instant_key_url": {
+                                    "type": "string",
+                                    "title": "Instant Key URL",
+                                    "example": "https://ik.seam.co/ABCXYZ"
+                                },
+                                "is_issued": {
+                                    "type": "boolean",
+                                    "title": "Is Issued",
+                                    "example": true
+                                },
+                                "issued_at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "title": "Issued At",
+                                    "example": "2026-11-30T09:12:51.000Z"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "access_method_id": "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31",
+                                "mode": "code",
+                                "display_name": "PIN Code",
+                                "code": "4829",
+                                "is_issued": true,
+                                "issued_at": "2026-11-30T09:12:51.000Z"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "name": "pending",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "correlationId": {
+                        "type": "string",
+                        "title": "Correlation ID",
+                        "example": "RES-48213"
+                    },
+                    "access_grant_id": {
+                        "type": "string",
+                        "title": "Access Grant ID",
+                        "example": "704eadf0-a0a2-4715-b0e1-2f002dc1b6e0"
+                    },
+                    "access_grant_key": {
+                        "type": "string",
+                        "title": "Access Grant Key",
+                        "example": "booking-48213-room-204"
+                    },
+                    "reservation_key": {
+                        "type": "string",
+                        "title": "Reservation Key",
+                        "example": "RES-48213"
+                    },
+                    "code": {
+                        "type": "string",
+                        "title": "Code",
+                        "example": "4829"
+                    },
+                    "instant_key_url": {
+                        "type": "string",
+                        "title": "Instant Key URL",
+                        "example": "https://ik.seam.co/ABCXYZ"
+                    },
+                    "access_methods": {
+                        "type": "array",
+                        "title": "Access Methods",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "access_method_id": {
+                                    "type": "string",
+                                    "title": "Access Method ID",
+                                    "example": "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31"
+                                },
+                                "mode": {
+                                    "type": "string",
+                                    "title": "Mode",
+                                    "example": "code"
+                                },
+                                "display_name": {
+                                    "type": "string",
+                                    "title": "Display Name",
+                                    "example": "PIN Code"
+                                },
+                                "code": {
+                                    "type": "string",
+                                    "title": "Code",
+                                    "example": "4829"
+                                },
+                                "instant_key_url": {
+                                    "type": "string",
+                                    "title": "Instant Key URL",
+                                    "example": "https://ik.seam.co/ABCXYZ"
+                                },
+                                "is_issued": {
+                                    "type": "boolean",
+                                    "title": "Is Issued",
+                                    "example": true
+                                },
+                                "issued_at": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "title": "Issued At",
+                                    "example": "2026-11-30T09:12:51.000Z"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "access_method_id": "a4f7c8b1-23d9-4c4e-9e57-6b1f0c2d8e31",
+                                "mode": "code",
+                                "display_name": "PIN Code",
+                                "code": "4829",
+                                "is_issued": true,
+                                "issued_at": "2026-11-30T09:12:51.000Z"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfMjI0MV8xMDE0MjMpIj48cGF0aCBkPSJNMCA2QzAgMi42ODYyOSAyLjY4NjI5IDAgNiAwSDI2QzI5LjMxMzcgMCAzMiAyLjY4NjI5IDMyIDZWMjZDMzIgMjkuMzEzNyAyOS4zMTM3IDMyIDI2IDMySDZDMi42ODYyOSAzMiAwIDI5LjMxMzcgMCAyNlY2WiIgZmlsbD0iIzA5MEEwQiIvPjxwYXRoIGQ9Ik0xMi43NTkgNi42OTczOUMxNS41MjA1IDQuOTgyODcgMTkuMTE4MSA1LjQyMDI4IDIxLjQwNDIgNy43NDE2N0wyMS41MTM4IDcuODU1MzhMMjEuNTE0MiA3Ljg1NjAzTDIzLjUxODQgOS45ODc5OEwyMy41NjYzIDEwLjA0MDNDMjQuNTUxNiAxMS4xNDQyIDI0LjMzNTggMTIuODY1OCAyMy4wODI4IDEzLjY2NTdMMjMuMDgzIDEzLjY2NTlMMjIuODA5OCAxMy44NDNMMjMuMTU3MiAxNC4yMTM3TDIzLjE1ODMgMTQuMjE0OEwyMy4yNzAxIDE0LjMzNzhDMjUuNTcxMiAxNi45NDU5IDI1LjAyNDkgMjEuMDE1NSAyMi4wODEzIDIyLjkyMzFMMjIuMDgxNSAyMi45MjMzTDE4LjI4NDIgMjUuMzk3OUwxOC4yODE4IDI1LjM5OTRDMTguMDcxMyAyNS41MzU1IDE3Ljg1NDggMjUuNjU2NyAxNy42MzM2IDI1Ljc2MzFMMTcuNTM4NSAyNS44MDc5QzE1LjI0MTQgMjYuODYzNSAxMi40OTQxIDI2LjMzNyAxMC43Mzc4IDI0LjQ0ODlMOC4wNTA3IDIxLjU2OThDNy4wMjk0MSAyMC40ODMxIDcuMjQ2MzkgMTguNzIzNSA4LjUxMDExIDE3LjkxNjZMOS4zNDE0OSAxNy4zNzcxTDguNzU0OTEgMTYuNzQ4OEM3LjY1ODUgMTUuNTc3MSA3LjIxNDgzIDE0LjAyMTMgNy4zMTg3MSAxMi41ODU0QzcuNDIyMDUgMTEuMTU3MiA4LjA3NzU4IDkuNzU0NDUgOS4yOTc0NCA4Ljk1ODQ2TDEyLjYyNTYgNi43ODI0NkwxMi42MjYgNi43ODIwM0wxMi43NTkgNi42OTczOVpNOS4zMjI4MyAxOS4xNjk0QzkuMzIwNjggMTkuMTcwOCA5LjMxODQ4IDE5LjE3MjIgOS4zMTYzMiAxOS4xNzM1QzguODUyNTYgMTkuNDY3NiA4Ljc2MzMgMjAuMTAxOSA5LjEwNTM4IDIwLjUwOTVMOS4xMzk4OSAyMC41NDgxTDkuMTQyNDkgMjAuNTUwOUwxMS44MzA0IDIzLjQzMDlMMTEuODMxMyAyMy40MzE4TDExLjg5MzYgMjMuNDk3M0MxMy4yMDU3IDI0Ljg1MjQgMTUuMjA5OCAyNS4yMjE4IDE2Ljg5MDMgMjQuNDYxOUMxOC4wMzE0IDIzLjgzMiAxOC41NTc1IDIyLjM2MDEgMTcuOTE0OCAyMS4xMjgyTDE2LjIxMDkgMjIuMjIyM0MxNi4yMDY5IDIyLjIyNDkgMTYuMjAyOSAyMi4yMjc1IDE2LjE5ODkgMjIuMjI5OUMxNS4zNzY1IDIyLjczNjEgMTQuMzI0NiAyMi42MzI1IDEzLjYyNzEgMjEuOTYyOEwxMy41NjA3IDIxLjg5NjJMMTMuNTU1IDIxLjg5MDNMMTAuMzc2NyAxOC40ODU4TDkuMzIyODMgMTkuMTY5NFpNMTMuMjUxNCAxMi43NDY0QzEzLjI0ODYgMTIuNzQ4MyAxMy4yNDU4IDEyLjc1MDMgMTMuMjQzIDEyLjc1MjFDMTIuOTQyOCAxMi45NDMyIDEyLjg4NzggMTMuMzc2IDEzLjEzMzQgMTMuNjQwNUwxOC4xODgxIDE5LjA1NzlMMTguMTkwOSAxOS4wNjA5QzE4LjE5NjQgMTkuMDY2OSAxOC4yMDEzIDE5LjA3MzMgMTguMjA2NyAxOS4wNzkzTDE4LjIwNzIgMTkuMDc5MUwxOC4yMzU0IDE5LjExMTdMMTguNjExNyAxOS41NDdDMTkuNDkyMiAyMC41MDY1IDE5Ljc5MjMgMjEuNjUgMTkuNjYwMyAyMi43MTg0TDIxLjI2NjIgMjEuNjcyTDIxLjI2NzkgMjEuNjcwOUwyMS4zNzA0IDIxLjYwMjZDMjMuNDkyNyAyMC4xNDE2IDIzLjgzMjYgMTcuMTI0OCAyMi4wNjY4IDE1LjIzNDFMMjEuNTM2NiAxNC42Njg1TDIwLjM1MjMgMTUuNDM2NUMyMC4zNTExIDE1LjQzNzMgMjAuMzQ5OSAxNS40MzgxIDIwLjM0ODcgMTUuNDM4OUMxOS41MzU2IDE1Ljk1OTMgMTguNDc5NSAxNS44NDM3IDE3Ljc4NjYgMTUuMTc4M0wxNy43MjA2IDE1LjExMjNMMTcuNzE2MSAxNS4xMDczTDE0LjY0NjQgMTEuODMxOUwxMy4yNTE0IDEyLjc0NjRaTTEzLjM3NzEgMTAuNTExOEMxMi42MDAxIDkuNjU1NjEgMTEuMjQyOSA5LjQ3MzUzIDEwLjExMzggMTAuMjA5MUM5LjM3MTczIDEwLjY5MzIgOC44ODYyNyAxMS42MTUzIDguODA4MjkgMTIuNjkzM0M4LjczMzI4IDEzLjczMDIgOS4wNDUwNyAxNC44MjQ5IDkuNzc0IDE1LjY1MDFMOS44NDU4MyAxNS43MjkxTDkuODQ2NyAxNS43Mjk3TDE0LjY0MSAyMC44NjUxTDE0LjY3OTggMjAuOTAyNUMxNC44Nzk2IDIxLjA3ODggMTUuMTY5OSAyMS4xMDc5IDE1LjQxMzUgMjAuOTU5M0wxNi45ODA4IDE5Ljk1M0wxMi4wNDAzIDE0LjY1ODFMMTIuMDM5IDE0LjY1NjhDMTEuMTc3NSAxMy43MjkgMTEuMzMyNyAxMi4yMDQ5IDEyLjQzMjkgMTEuNDk3NUwxMy41OTQ3IDEwLjczNTZMMTMuMzk1NSAxMC41MzE0QzEzLjM4OTMgMTAuNTI1IDEzLjM4MzEgMTAuNTE4NSAxMy4zNzcxIDEwLjUxMThaTTIwLjQyNjEgOC44Nzg2QzE4LjYwMzEgNi45NDMzNCAxNS42NTQ1IDYuNTg5MDQgMTMuNDQyMiA4LjAzMjY4TDEyLjgxODEgOC40NDA2N0MxMy40MzgxIDguNjM3MDcgMTQuMDEwMyA4Ljk5MDU3IDE0LjQ3NDcgOS40OTkwNEwxNS4yOTY4IDEwLjM0MjFMMTUuMzA3IDEwLjM1MjhMMTguODAwOSAxNC4wODExTDE4Ljg0MDYgMTQuMTE5M0MxOS4wNDQ4IDE0LjI5OTUgMTkuMzMwNCAxNC4zMTc1IDE5LjU0MzUgMTQuMTgxMUwyMi4yNzA1IDEyLjQxMjlMMjIuMjc2OCAxMi40MDg4QzIyLjc0NzYgMTIuMTEwMiAyMi44NDE3IDExLjQ0NjUgMjIuNDMyNiAxMS4wMTM0TDIyLjQzMTMgMTEuMDEyMUwyMC40MjYxIDguODc4NloiIGZpbGw9IiNFRUVGRjIiLz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMF8yMjQxXzEwMTQyMyI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJ3aGl0ZSIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg=="
+}

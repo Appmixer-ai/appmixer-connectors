@@ -1,0 +1,463 @@
+{
+    "name": "E2E Seam - devices and locks",
+    "description": "Find a virtual August lock, read it, unlock it and lock it again.",
+    "flow": {
+        "ffabfad8-ba50-4446-9d77-56ab8688793d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6d76ae1a-178f-41d9-acff-ea48b1d8a93e": {
+            "type": "appmixer.seam.core.FindDevices",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ffabfad8-ba50-4446-9d77-56ab8688793d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ffabfad8-ba50-4446-9d77-56ab8688793d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "manufacturer": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "manufacturer": "august",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f5510364-c33c-41a3-a42a-96cf1041dc58": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6d76ae1a-178f-41d9-acff-ea48b1d8a93e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6d76ae1a-178f-41d9-acff-ea48b1d8a93e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "56a60646-7216-4171-b8fe-59d8cdcbc06d": {
+                                            "variable": "$.6d76ae1a-178f-41d9-acff-ea48b1d8a93e.out.device_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{56a60646-7216-4171-b8fe-59d8cdcbc06d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9ffdb067-bf8c-40b9-9de1-9aa3ed230c67": {
+            "type": "appmixer.seam.core.GetDevice",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6d76ae1a-178f-41d9-acff-ea48b1d8a93e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6d76ae1a-178f-41d9-acff-ea48b1d8a93e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "deviceId": {
+                                        "2cfd98b2-ee75-46c4-80d9-df70f7118915": {
+                                            "functions": [],
+                                            "variable": "$.6d76ae1a-178f-41d9-acff-ea48b1d8a93e.out.device_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "deviceId": "{{{2cfd98b2-ee75-46c4-80d9-df70f7118915}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0619314c-4adc-46c0-8da5-c25103abc3f7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9ffdb067-bf8c-40b9-9de1-9aa3ed230c67": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9ffdb067-bf8c-40b9-9de1-9aa3ed230c67": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5f6d7932-614c-4121-b7d3-7f28185cf13b": {
+                                            "variable": "$.9ffdb067-bf8c-40b9-9de1-9aa3ed230c67.out.device_type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5f6d7932-614c-4121-b7d3-7f28185cf13b}}}",
+                                                "assertion": "equal",
+                                                "expected": "august_lock"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6bae8731-be65-4b6f-9e28-590294af9b74": {
+            "type": "appmixer.seam.core.UnlockDoor",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9ffdb067-bf8c-40b9-9de1-9aa3ed230c67": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9ffdb067-bf8c-40b9-9de1-9aa3ed230c67": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "deviceId": {
+                                        "07a451c2-02d3-4e35-bb88-186c7071060d": {
+                                            "functions": [],
+                                            "variable": "$.6d76ae1a-178f-41d9-acff-ea48b1d8a93e.out.device_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "deviceId": "{{{07a451c2-02d3-4e35-bb88-186c7071060d}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7709014d-4de7-46a6-b826-751f92f1386f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6bae8731-be65-4b6f-9e28-590294af9b74": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6bae8731-be65-4b6f-9e28-590294af9b74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "08b57d84-f705-41b9-888d-121c70aeb03b": {
+                                            "variable": "$.6bae8731-be65-4b6f-9e28-590294af9b74.out.status",
+                                            "functions": []
+                                        },
+                                        "a2dc1ee8-6ebe-49ae-be28-df490b5fd5f1": {
+                                            "variable": "$.6bae8731-be65-4b6f-9e28-590294af9b74.out.action_type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{08b57d84-f705-41b9-888d-121c70aeb03b}}}",
+                                                "assertion": "equal",
+                                                "expected": "success"
+                                            },
+                                            {
+                                                "field": "{{{a2dc1ee8-6ebe-49ae-be28-df490b5fd5f1}}}",
+                                                "assertion": "equal",
+                                                "expected": "UNLOCK_DOOR"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6966fd49-1240-4100-aead-827e8349399e": {
+            "type": "appmixer.seam.core.LockDoor",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6bae8731-be65-4b6f-9e28-590294af9b74": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6bae8731-be65-4b6f-9e28-590294af9b74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "deviceId": {
+                                        "be5d0d47-5bce-455f-b10a-086b5d3eae64": {
+                                            "functions": [],
+                                            "variable": "$.6d76ae1a-178f-41d9-acff-ea48b1d8a93e.out.device_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "deviceId": "{{{be5d0d47-5bce-455f-b10a-086b5d3eae64}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8f10ae4b-4eed-4c08-8b59-7c732d0fa759": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6966fd49-1240-4100-aead-827e8349399e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6966fd49-1240-4100-aead-827e8349399e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3c243a9c-d737-41f0-b455-dc219fbf5d45": {
+                                            "variable": "$.6966fd49-1240-4100-aead-827e8349399e.out.status",
+                                            "functions": []
+                                        },
+                                        "c96ec450-8ebd-4ecd-8f55-1e235ca440ed": {
+                                            "variable": "$.6966fd49-1240-4100-aead-827e8349399e.out.action_type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3c243a9c-d737-41f0-b455-dc219fbf5d45}}}",
+                                                "assertion": "equal",
+                                                "expected": "success"
+                                            },
+                                            {
+                                                "field": "{{{c96ec450-8ebd-4ecd-8f55-1e235ca440ed}}}",
+                                                "assertion": "equal",
+                                                "expected": "LOCK_DOOR"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c15a259b-540e-48eb-9b0b-1108404b37df": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f5510364-c33c-41a3-a42a-96cf1041dc58": [
+                        "out"
+                    ],
+                    "0619314c-4adc-46c0-8da5-c25103abc3f7": [
+                        "out"
+                    ],
+                    "7709014d-4de7-46a6-b826-751f92f1386f": [
+                        "out"
+                    ],
+                    "8f10ae4b-4eed-4c08-8b59-7c732d0fa759": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d672dff1-8fe4-412b-a705-4192ac948127": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c15a259b-540e-48eb-9b0b-1108404b37df": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "c15a259b-540e-48eb-9b0b-1108404b37df": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "721b1ad7-498e-47a4-a7de-449241a74d8c": {
+                                            "functions": [],
+                                            "variable": "$.c15a259b-540e-48eb-9b0b-1108404b37df.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - devices and locks",
+                                    "result": "{{{721b1ad7-498e-47a4-a7de-449241a74d8c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "ce432655-9633-4419-9026-fcf566d0a2c4": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nThe flow uses the first **virtual August lock** of the Seam sandbox workspace. In Seam Console open **Devices > Add Devices**, pick **August** and log in with jane@example.com / 1234 (2FA: Email, code 123456). The flow unlocks the lock and locks it again."
+        }
+    }
+}

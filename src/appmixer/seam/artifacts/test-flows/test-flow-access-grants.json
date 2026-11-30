@@ -1,0 +1,1095 @@
+{
+    "name": "E2E Seam - access grants",
+    "description": "Find a virtual August lock, create a guest and an access grant with a PIN code, wait for the code to be issued, read, find, update and clean up.",
+    "flow": {
+        "4770f822-5bc3-4181-8dcf-41c9a497eff5": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cb643fef-ac89-44ff-a40d-cf2f0c934853": {
+            "type": "appmixer.seam.core.FindDevices",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4770f822-5bc3-4181-8dcf-41c9a497eff5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4770f822-5bc3-4181-8dcf-41c9a497eff5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "manufacturer": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "manufacturer": "august",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dc6d46af-360e-4aae-8ec0-5611f55426dd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cb643fef-ac89-44ff-a40d-cf2f0c934853": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cb643fef-ac89-44ff-a40d-cf2f0c934853": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b299bd73-ed59-462d-8d8f-1869cd16017d": {
+                                            "variable": "$.cb643fef-ac89-44ff-a40d-cf2f0c934853.out.device_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b299bd73-ed59-462d-8d8f-1869cd16017d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e010e88f-a6cd-43ed-96fe-2666b5704d90": {
+            "type": "appmixer.seam.core.CreateUserIdentity",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cb643fef-ac89-44ff-a40d-cf2f0c934853": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cb643fef-ac89-44ff-a40d-cf2f0c934853": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fullName": {},
+                                    "userIdentityKey": {
+                                        "ce96b0f6-31c8-4d5f-ad5b-7908ccd3bb8d": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fullName": "E2E Seam Guest",
+                                    "userIdentityKey": "e2e-seam-guest-{{{ce96b0f6-31c8-4d5f-ad5b-7908ccd3bb8d}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c4e48b34-7d30-4b96-bea5-e02701b90d93": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e010e88f-a6cd-43ed-96fe-2666b5704d90": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e010e88f-a6cd-43ed-96fe-2666b5704d90": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5352b2ff-4ec5-4cc1-8d84-4642a34d5f4b": {
+                                            "variable": "$.e010e88f-a6cd-43ed-96fe-2666b5704d90.out.user_identity_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5352b2ff-4ec5-4cc1-8d84-4642a34d5f4b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd": {
+            "type": "appmixer.seam.core.GetUserIdentity",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e010e88f-a6cd-43ed-96fe-2666b5704d90": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e010e88f-a6cd-43ed-96fe-2666b5704d90": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userIdentityId": {
+                                        "5d4a915b-8bfc-4f88-bb18-61a0dc182836": {
+                                            "functions": [],
+                                            "variable": "$.e010e88f-a6cd-43ed-96fe-2666b5704d90.out.user_identity_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userIdentityId": "{{{5d4a915b-8bfc-4f88-bb18-61a0dc182836}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d1d2e1b9-65b6-49c0-9a70-145d3e0742b6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e5d59779-4d50-4b90-aa1c-b695a9bf5bc9": {
+                                            "variable": "$.bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd.out.full_name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e5d59779-4d50-4b90-aa1c-b695a9bf5bc9}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Seam Guest"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b07dd375-6ded-482a-bc33-2fa9232f93ed": {
+            "type": "appmixer.seam.core.CreateAccessGrant",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf8d2f2d-b1a6-4c05-9eda-c60cdbd8fbfd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userIdentityId": {
+                                        "5e1fc89f-4cac-48de-b0a3-2912d96e2104": {
+                                            "functions": [],
+                                            "variable": "$.e010e88f-a6cd-43ed-96fe-2666b5704d90.out.user_identity_id"
+                                        }
+                                    },
+                                    "deviceIds": {
+                                        "9211896b-9243-4400-a78c-3e31346eb080": {
+                                            "functions": [],
+                                            "variable": "$.cb643fef-ac89-44ff-a40d-cf2f0c934853.out.device_id"
+                                        }
+                                    },
+                                    "startsAt": {
+                                        "26a287e2-c528-4130-8a0d-d4ccc7fb62a0": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endsAt": {
+                                        "ce00a1d2-757d-4940-9ff2-6316a428e113": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "accessModes": {},
+                                    "name": {},
+                                    "accessGrantKey": {
+                                        "f5913d5d-69f7-49f3-972c-cec77a342166": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "waitMinutes": {},
+                                    "correlationId": {}
+                                },
+                                "lambda": {
+                                    "userIdentityId": "{{{5e1fc89f-4cac-48de-b0a3-2912d96e2104}}}",
+                                    "deviceIds": "{{{9211896b-9243-4400-a78c-3e31346eb080}}}",
+                                    "startsAt": "{{{26a287e2-c528-4130-8a0d-d4ccc7fb62a0}}}",
+                                    "endsAt": "{{{ce00a1d2-757d-4940-9ff2-6316a428e113}}}",
+                                    "accessModes": "code",
+                                    "name": "E2E Seam Grant",
+                                    "accessGrantKey": "e2e-seam-grant-{{{f5913d5d-69f7-49f3-972c-cec77a342166}}}",
+                                    "waitMinutes": 5,
+                                    "correlationId": "e2e-seam-correlation"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "78d6c28d-ca1a-4dbe-a26c-0688f4b0ea46": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b07dd375-6ded-482a-bc33-2fa9232f93ed": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b07dd375-6ded-482a-bc33-2fa9232f93ed": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "07812727-f141-4420-afd5-3b73891ede43": {
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_id",
+                                            "functions": []
+                                        },
+                                        "2f55b0d6-e0fc-443f-9ce2-950ad0364330": {
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.correlationId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{07812727-f141-4420-afd5-3b73891ede43}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{2f55b0d6-e0fc-443f-9ce2-950ad0364330}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-seam-correlation"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ab1871c5-6f69-4b70-bb58-05447190e9f0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b07dd375-6ded-482a-bc33-2fa9232f93ed": [
+                        "issued"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b07dd375-6ded-482a-bc33-2fa9232f93ed": {
+                            "issued": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7e0dac90-9091-47a6-b281-311ab69993af": {
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.issued.correlationId",
+                                            "functions": []
+                                        },
+                                        "ef0e9fca-cb54-4a8c-94a4-edd061bde5db": {
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.issued.code",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7e0dac90-9091-47a6-b281-311ab69993af}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-seam-correlation"
+                                            },
+                                            {
+                                                "field": "{{{ef0e9fca-cb54-4a8c-94a4-edd061bde5db}}}",
+                                                "assertion": "regex",
+                                                "regex": "^\\d{4,9}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "058f38d0-f35d-48f9-b75e-183e0a803bf6": {
+            "type": "appmixer.seam.core.GetAccessGrant",
+            "x": 1104,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b07dd375-6ded-482a-bc33-2fa9232f93ed": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b07dd375-6ded-482a-bc33-2fa9232f93ed": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "d9007063-7d21-4e14-b445-1fc0fe2f63ac": {
+                                            "functions": [],
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{d9007063-7d21-4e14-b445-1fc0fe2f63ac}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7dd92c9b-0ee7-48c7-9738-01b1e694566c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "058f38d0-f35d-48f9-b75e-183e0a803bf6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "058f38d0-f35d-48f9-b75e-183e0a803bf6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0ad310ba-63a5-4a0e-92a6-74901db9a330": {
+                                            "variable": "$.058f38d0-f35d-48f9-b75e-183e0a803bf6.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0ad310ba-63a5-4a0e-92a6-74901db9a330}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Seam Grant"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cc544167-bd07-4ad8-8eb4-264eab95808e": {
+            "type": "appmixer.seam.core.UpdateAccessGrant",
+            "x": 1312,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "058f38d0-f35d-48f9-b75e-183e0a803bf6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "058f38d0-f35d-48f9-b75e-183e0a803bf6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "4d7ccf19-5b2b-4c6b-8462-a978e002a7cd": {
+                                            "functions": [],
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_id"
+                                        }
+                                    },
+                                    "name": {}
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{4d7ccf19-5b2b-4c6b-8462-a978e002a7cd}}}",
+                                    "name": "E2E Seam Grant Updated"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cff6ac46-a61e-4550-aadb-d5f96f468d44": {
+            "type": "appmixer.seam.core.FindAccessGrants",
+            "x": 1520,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cc544167-bd07-4ad8-8eb4-264eab95808e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cc544167-bd07-4ad8-8eb4-264eab95808e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantKey": {
+                                        "8180663c-4294-449a-a648-e9f469987aea": {
+                                            "functions": [],
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_key"
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "accessGrantKey": "{{{8180663c-4294-449a-a648-e9f469987aea}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bd8aab46-d7ae-4ab6-b8c0-a22f6af8338e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cff6ac46-a61e-4550-aadb-d5f96f468d44": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cff6ac46-a61e-4550-aadb-d5f96f468d44": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "08beca31-f422-40f2-ae96-a4205a5afca0": {
+                                            "variable": "$.cff6ac46-a61e-4550-aadb-d5f96f468d44.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{08beca31-f422-40f2-ae96-a4205a5afca0}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Seam Grant Updated"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e220a572-2ba6-494f-936d-15533ac3c100": {
+            "type": "appmixer.seam.core.FindAccessMethods",
+            "x": 1728,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cff6ac46-a61e-4550-aadb-d5f96f468d44": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cff6ac46-a61e-4550-aadb-d5f96f468d44": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "12874e7a-eae4-4326-886c-6bd147a0062a": {
+                                            "functions": [],
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_id"
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{12874e7a-eae4-4326-886c-6bd147a0062a}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e2d62510-bd16-4bed-9e49-3a328e381ffd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e220a572-2ba6-494f-936d-15533ac3c100": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e220a572-2ba6-494f-936d-15533ac3c100": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5894b8bd-9446-4940-8ef2-204a70b4498f": {
+                                            "variable": "$.e220a572-2ba6-494f-936d-15533ac3c100.out.mode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5894b8bd-9446-4940-8ef2-204a70b4498f}}}",
+                                                "assertion": "equal",
+                                                "expected": "code"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ee7e9c6c-38b8-4dda-ab88-f6cbb5b85e3f": {
+            "type": "appmixer.seam.core.GetAccessMethod",
+            "x": 1936,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e220a572-2ba6-494f-936d-15533ac3c100": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e220a572-2ba6-494f-936d-15533ac3c100": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessMethodId": {
+                                        "fa1ab0b6-fcb0-4adc-b93e-5dd5ac3d4807": {
+                                            "functions": [],
+                                            "variable": "$.e220a572-2ba6-494f-936d-15533ac3c100.out.access_method_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessMethodId": "{{{fa1ab0b6-fcb0-4adc-b93e-5dd5ac3d4807}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b98d5209-7a3e-4293-9213-fb2bdaea8ee9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ee7e9c6c-38b8-4dda-ab88-f6cbb5b85e3f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ee7e9c6c-38b8-4dda-ab88-f6cbb5b85e3f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "32f8cda1-acd7-4769-bc58-3130a0618270": {
+                                            "variable": "$.ee7e9c6c-38b8-4dda-ab88-f6cbb5b85e3f.out.access_method_id",
+                                            "functions": []
+                                        },
+                                        "a787ad2c-ab9e-4b82-8c89-d76974f5b5f7": {
+                                            "variable": "$.ee7e9c6c-38b8-4dda-ab88-f6cbb5b85e3f.out.mode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{32f8cda1-acd7-4769-bc58-3130a0618270}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a787ad2c-ab9e-4b82-8c89-d76974f5b5f7}}}",
+                                                "assertion": "equal",
+                                                "expected": "code"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a3485fcc-427f-4e8c-ba58-8a0183647c39": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dc6d46af-360e-4aae-8ec0-5611f55426dd": [
+                        "out"
+                    ],
+                    "c4e48b34-7d30-4b96-bea5-e02701b90d93": [
+                        "out"
+                    ],
+                    "d1d2e1b9-65b6-49c0-9a70-145d3e0742b6": [
+                        "out"
+                    ],
+                    "78d6c28d-ca1a-4dbe-a26c-0688f4b0ea46": [
+                        "out"
+                    ],
+                    "ab1871c5-6f69-4b70-bb58-05447190e9f0": [
+                        "out"
+                    ],
+                    "7dd92c9b-0ee7-48c7-9738-01b1e694566c": [
+                        "out"
+                    ],
+                    "bd8aab46-d7ae-4ab6-b8c0-a22f6af8338e": [
+                        "out"
+                    ],
+                    "e2d62510-bd16-4bed-9e49-3a328e381ffd": [
+                        "out"
+                    ],
+                    "b98d5209-7a3e-4293-9213-fb2bdaea8ee9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8fc27148-a580-4cfb-94f3-af67519bfd64": {
+            "type": "appmixer.seam.core.DeleteAccessMethod",
+            "x": 2560,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a3485fcc-427f-4e8c-ba58-8a0183647c39": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a3485fcc-427f-4e8c-ba58-8a0183647c39": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessMethodId": {
+                                        "bb7c1d12-d197-47da-9853-e2c69cefbc9a": {
+                                            "functions": [],
+                                            "variable": "$.e220a572-2ba6-494f-936d-15533ac3c100.out.access_method_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessMethodId": "{{{bb7c1d12-d197-47da-9853-e2c69cefbc9a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "299ce89c-736a-4cab-8a09-d3b9014388e7": {
+            "type": "appmixer.seam.core.DeleteAccessGrant",
+            "x": 2768,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8fc27148-a580-4cfb-94f3-af67519bfd64": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8fc27148-a580-4cfb-94f3-af67519bfd64": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "d1d5b297-a4c1-4030-ba8d-a83df2373057": {
+                                            "functions": [],
+                                            "variable": "$.b07dd375-6ded-482a-bc33-2fa9232f93ed.out.access_grant_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{d1d5b297-a4c1-4030-ba8d-a83df2373057}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dc442697-9a7c-4d66-beb1-2d4e91d77e61": {
+            "type": "appmixer.seam.core.DeleteUserIdentity",
+            "x": 2976,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "299ce89c-736a-4cab-8a09-d3b9014388e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "299ce89c-736a-4cab-8a09-d3b9014388e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userIdentityId": {
+                                        "a9c6fea5-259b-46a4-b963-e1779eab7ede": {
+                                            "functions": [],
+                                            "variable": "$.e010e88f-a6cd-43ed-96fe-2666b5704d90.out.user_identity_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userIdentityId": "{{{a9c6fea5-259b-46a4-b963-e1779eab7ede}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "faf9e3da-17a4-4f17-a665-e84102412a79": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3184,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dc442697-9a7c-4d66-beb1-2d4e91d77e61": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "dc442697-9a7c-4d66-beb1-2d4e91d77e61": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0c109150-d3e0-47a8-9900-f47564119c69": {
+                                            "functions": [],
+                                            "variable": "$.a3485fcc-427f-4e8c-ba58-8a0183647c39.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - access grants",
+                                    "result": "{{{0c109150-d3e0-47a8-9900-f47564119c69}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "f0f4d4a0-f87b-4e8e-8f62-1e8e3d7653fc": {
+            "x": 64,
+            "y": 1200,
+            "width": 720,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nThe flow uses the first **virtual August lock** of the Seam sandbox workspace. In Seam Console open **Devices > Add Devices**, pick **August** and log in with jane@example.com / 1234 (2FA: Email, code 123456). In a sandbox Seam issues PIN codes on virtual August locks almost instantly; Create Access Grant waits up to 5 minutes for the **issued** port."
+        }
+    }
+}
