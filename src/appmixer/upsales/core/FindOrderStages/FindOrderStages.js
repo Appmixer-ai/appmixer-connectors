@@ -33,14 +33,22 @@ module.exports = {
     // https://api.upsales.com/ - Opportunity & Order stages: GET /orderstages
     async receive(context) {
 
-        const { probability, outputType } = context.messages.in.content;
+        const { opportunityStagesOnly, probability, outputType } = context.messages.in.content;
 
         if (context.properties.generateOutputPortOptions) {
             return lib.getOutputPortOptions(context, outputType, ITEM_SCHEMA.properties, { label: 'Stages', value: 'result' });
         }
 
+        let stageProbability;
+        if (opportunityStagesOnly === true || opportunityStagesOnly === 'true') {
+            // Open opportunity stages; 0 and 100 are the closed (lost/won) stages.
+            stageProbability = ['gte:1', 'lte:99'];
+        } else if (probability !== undefined && probability !== null && probability !== '') {
+            stageProbability = Number(probability);
+        }
+
         const query = {
-            probability: probability === undefined || probability === null || probability === '' ? undefined : Number(probability),
+            probability: stageProbability,
             limit: lib.MAX_PAGE_SIZE
         };
 

@@ -14,6 +14,7 @@ const CreateTicket = require('../../core/CreateTicket/CreateTicket');
 const UpdateTicket = require('../../core/UpdateTicket/UpdateTicket');
 const AddTicketComment = require('../../core/AddTicketComment/AddTicketComment');
 const UpdateActivity = require('../../core/UpdateActivity/UpdateActivity');
+const FindOrderStages = require('../../core/FindOrderStages/FindOrderStages');
 
 class CancelError extends Error {
     constructor(message) {
@@ -179,6 +180,29 @@ describe('upsales CreateOpportunity', function() {
             content: { companyId: '2', userId: '1', stageId: '12', description: 'x', date: '2026-12-01', productId: '3', price: 1 }
         });
         await assert.rejects(CreateOpportunity.receive(context), CancelError);
+    });
+});
+
+describe('upsales FindOrderStages', function() {
+
+    it('Opportunity Stages Only asks for probability 1 to 99 and ignores Probability', async function() {
+        const context = createContext({
+            responder: async () => list([{ id: 9, name: 'Prospect 1', probability: 25 }]),
+            content: { opportunityStagesOnly: true, probability: 100, outputType: 'first' }
+        });
+        await FindOrderStages.receive(context);
+        assert.deepStrictEqual(query(context.requests[0]).getAll('probability'), ['gte:1', 'lte:99']);
+        assert.strictEqual(context.sent[0].port, 'out');
+    });
+
+    it('sends an exact Probability when Opportunity Stages Only is off', async function() {
+        const context = createContext({
+            responder: async () => list([]),
+            content: { probability: 100, outputType: 'first' }
+        });
+        await FindOrderStages.receive(context);
+        assert.deepStrictEqual(query(context.requests[0]).getAll('probability'), ['100']);
+        assert.strictEqual(context.sent[0].port, 'notFound');
     });
 });
 
