@@ -1,29 +1,18 @@
-undefined MCP Server
+Upstash MCP Server
 -------------------------------
 
-Upstash is a serverless database platform that offers different products, including Redis, QStash and Vector database (@upstash/mcp-server 0.2.0). Documentation: <a target=_blank href='https://upstash.com/docs/redis/integrations/mcp'>https://upstash.com/docs/redis/integrations/mcp</a>
+Upstash is a serverless data platform: Redis, QStash and Workflow, Vector and Search, Box and Blob. Documentation: https://upstash.com/docs/agent-resources/mcp
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-@upstash/mcp-server@0.2.0
+The connector calls the official remote MCP server hosted by Upstash over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.upstash.com/mcp
 
-appmixer @upstash/mcp-server /Users/jirihofman/prace/clientio/appmixer-connectors/src/appmixer/mcpservers/ --verbose --replace --label undefined --desc Upstash is a serverless database platform that offers different products, including Redis, QStash and Vector database --icon https://upstash.com/logo/upstash-icon-white-bg.png --env UPSTASH_EMAIL,UPSTASH_API_KEY --scriptArgs run --docs https://upstash.com/docs/redis/integrations/mcp
+No MCP server runs next to the engine. The tools (`redis_*`, `qstash_*`, `workflow_*`, `index_*`, `vector_*`, `search_*`, `box_*`, `blob_*`, `console_*` - close to 80) come from the remote server. An AI agent pays for every tool definition in its context: select only the tools a flow needs in the **Tools** field of MCP - Upstash.
 
 Authentication
 --------------
 
-{
-  'UPSTASH_EMAIL': {
-    'type': 'text',
-    'name': 'UPSTASH_EMAIL'
-  },
-  'UPSTASH_API_KEY': {
-    'type': 'text',
-    'name': 'UPSTASH_API_KEY'
-  }
-}
-
+`UPSTASH_EMAIL` and `UPSTASH_API_KEY` - the account email and a developer API key from the Upstash console. They are sent as `Authorization: Bearer <email>:<api key>` to the MCP server only.
