@@ -48,7 +48,10 @@ const AUTH_OVERRIDES = {
     qliksense: { tenant: 'kv-test.eu.qlikcloud.com' },
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
-    gorgias: { subdomain: 'kv-test' }
+    gorgias: { subdomain: 'kv-test' },
+    // The Environment select picks one of Worldline's hosts (lib.js refuses anything else), so the
+    // placeholder token is not a valid value.
+    worldline: { environment: 'test' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
