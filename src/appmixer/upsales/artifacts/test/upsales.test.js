@@ -182,6 +182,29 @@ describe('upsales CreateOpportunity', function() {
     });
 });
 
+describe('upsales date-only inputs', function() {
+
+    // The engine validates inputs before receive(). A "format": "date" schema rejects
+    // date-times such as g_now or a mapped modDate, which lib.toDate would accept.
+    it('accept date-times (no "format": "date" in the input schema)', function() {
+        const fs = require('fs');
+        const path = require('path');
+        const coreDir = path.join(__dirname, '../../core');
+        const offending = [];
+        fs.readdirSync(coreDir).forEach(name => {
+            const file = path.join(coreDir, name, 'component.json');
+            if (!fs.existsSync(file)) return;
+            const component = JSON.parse(fs.readFileSync(file, 'utf8'));
+            (component.inPorts || []).forEach(port => {
+                Object.entries(port.schema?.properties || {}).forEach(([key, prop]) => {
+                    if (prop.format === 'date') offending.push(`${name}.${key}`);
+                });
+            });
+        });
+        assert.deepStrictEqual(offending, []);
+    });
+});
+
 describe('upsales polling triggers', function() {
 
     it('NewCompany: first tick stores the newest id and emits nothing', async function() {
