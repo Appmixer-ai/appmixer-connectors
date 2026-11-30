@@ -8,13 +8,22 @@ const Module = require('module');
 
 // Every stdio MCP connector's lib.js logs the StdioClientTransport params when DEBUG is on.
 // The params env is the account's auth (API keys, tokens, passwords): it must never reach the flow log.
+// Connectors that call the vendor's remote MCP server send the auth in HTTP headers instead; the same
+// holds for them, and the URL they call is a fixed https one.
 
 const MCP_DIR = path.join(__dirname, '../../src/appmixer/mcpservers');
 const SECRET = 'super-secret-token-value-3001';
 
-const stdioLibs = fs.readdirSync(MCP_DIR)
+const allLibs = fs.readdirSync(MCP_DIR)
     .map(name => path.join(MCP_DIR, name, 'lib.js'))
-    .filter(file => fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes('StdioClientTransport'));
+    .filter(file => fs.existsSync(file));
+const stdioLibs = allLibs.filter(file => fs.readFileSync(file, 'utf8').includes('StdioClientTransport'));
+// Remote connectors with a fixed vendor URL: mcpCall(context, auth, method, args). The generic
+// streamable_http_mcp takes the URL and headers from the user, so it has five parameters.
+const remoteLibs = allLibs.filter(file => {
+    const source = fs.readFileSync(file, 'utf8');
+    return source.includes('StreamableHTTPClientTransport') && !/mcpCall: async \(context, url, headers,/.test(source);
+});
 
 // Fakes for the MCP SDK and pidusage, so lib.js can run without the connectors' node_modules.
 const stubs = {
@@ -30,6 +39,13 @@ const stubs = {
             constructor(params) {
                 this.params = params;
                 this._process = { pid: process.pid };
+            }
+        }
+    },
+    '@modelcontextprotocol/sdk/client/streamableHttp.js': {
+        StreamableHTTPClientTransport: class {
+            constructor(url, options) {
+                stubs.lastHttpTransport = { url, options };
             }
         }
     },
@@ -54,8 +70,9 @@ describe('mcpservers lib.js DEBUG logging', function() {
         Module._load = originalLoad;
     });
 
-    it('finds the stdio MCP connectors', function() {
-        assert(stdioLibs.length >= 20, `expected at least 20 stdio lib.js files, found ${stdioLibs.length}`);
+    it('finds the MCP connectors', function() {
+        const found = stdioLibs.length + remoteLibs.length;
+        assert(found >= 21, `expected at least 21 stdio or remote lib.js files, found ${found}`);
     });
 
     stdioLibs.forEach(file => {
@@ -87,6 +104,35 @@ describe('mcpservers lib.js DEBUG logging', function() {
             assert.deepStrictEqual(connected.params.env, { API_KEY: '***', AUTH_PASSWORD: '***' });
             // The real env still goes to the MCP server process.
             assert.strictEqual(env.API_KEY, SECRET);
+        });
+    });
+
+    remoteLibs.forEach(file => {
+        const connector = path.basename(path.dirname(file));
+
+        it(`${connector}: calls a fixed https URL and does not log the account credentials`, async function() {
+            delete require.cache[require.resolve(file)];
+            const lib = require(file);
+            const logs = [];
+            // Whatever auth field the connector reads, it gets the secret.
+            const auth = new Proxy({ API_KEY: SECRET }, {
+                get: (target, key) => (typeof key === 'string' && key !== 'toJSON' ? SECRET : target[key])
+            });
+            const context = {
+                flowId: 'flow',
+                componentId: 'component',
+                config: { DEBUG: 'true' },
+                auth,
+                log: async (entry) => { logs.push(entry); }
+            };
+            stubs.lastHttpTransport = null;
+
+            const result = await lib.mcpCall(context, auth, 'listTools', []);
+
+            assert.deepStrictEqual(result, { tools: [] });
+            assert(!JSON.stringify(logs).includes(SECRET), 'a secret from the account was written to the log');
+            assert(stubs.lastHttpTransport, 'the Streamable HTTP transport is used');
+            assert.strictEqual(new URL(stubs.lastHttpTransport.url).protocol, 'https:');
         });
     });
 });

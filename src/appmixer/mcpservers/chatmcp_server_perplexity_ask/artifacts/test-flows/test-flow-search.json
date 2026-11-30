@@ -1,0 +1,282 @@
+{
+    "name": "E2E Perplexity MCP - Search",
+    "description": "Perplexity remote MCP server (https://api.perplexity.ai/mcp, API key as Bearer): ListTools offers perplexity_search; CallTool perplexity_search returns web results for \"capital of France\". Read-only, nothing to clean up; every run is billed at the Perplexity API rates.",
+    "flow": {
+        "d083e0a8-40d4-57d0-ba63-8b7fe296a726": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a09ecf63-b218-5cd9-aad2-3b967d1168f3": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d083e0a8-40d4-57d0-ba63-8b7fe296a726": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d083e0a8-40d4-57d0-ba63-8b7fe296a726": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a09ecf63-b218-5cd9-aad2-3b967d1168f3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a09ecf63-b218-5cd9-aad2-3b967d1168f3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b74d0618-2322-547e-b8cc-d7d2c4bfb48e": {
+                                            "variable": "$.a09ecf63-b218-5cd9-aad2-3b967d1168f3.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "a488e660-ccc5-5bcc-acaa-087420b72405": {
+                                            "variable": "$.a09ecf63-b218-5cd9-aad2-3b967d1168f3.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='perplexity_search')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b74d0618-2322-547e-b8cc-d7d2c4bfb48e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a488e660-ccc5-5bcc-acaa-087420b72405}}}",
+                                                "assertion": "equal",
+                                                "expected": "perplexity_search"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c0356863-bcc6-51b6-8554-a794a7795608": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {},
+                                    "max_results": {}
+                                },
+                                "lambda": {
+                                    "query": "capital of France",
+                                    "max_results": 3
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "perplexity_search"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c0356863-bcc6-51b6-8554-a794a7795608": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c0356863-bcc6-51b6-8554-a794a7795608": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "52b4274f-5892-563e-9766-25c64e0b747e": {
+                                            "variable": "$.c0356863-bcc6-51b6-8554-a794a7795608.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{52b4274f-5892-563e-9766-25c64e0b747e}}}",
+                                                "assertion": "regex",
+                                                "regex": "URL: https?://"
+                                            },
+                                            {
+                                                "field": "{{{52b4274f-5892-563e-9766-25c64e0b747e}}}",
+                                                "assertion": "regex",
+                                                "regex": "France"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2f57ce94-ca3b-51f3-9166-fb0b13815053": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ],
+                    "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85dbab88-3a25-5d3e-9071-0d65364a2ee4": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2f57ce94-ca3b-51f3-9166-fb0b13815053": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "2f57ce94-ca3b-51f3-9166-fb0b13815053": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c3da20ae-9b52-51a4-99ef-4e564581f42e": {
+                                            "variable": "$.2f57ce94-ca3b-51f3-9166-fb0b13815053.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Perplexity MCP - Search",
+                                    "result": "{{{c3da20ae-9b52-51a4-99ef-4e564581f42e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
