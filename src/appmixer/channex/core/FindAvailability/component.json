@@ -1,0 +1,151 @@
+{
+    "name": "appmixer.channex.core.FindAvailability",
+    "label": "Find Availability",
+    "description": "Read the availability (rooms left to sell) of the room types of a property for a date range, one row per room type and date. Channex answers the whole date range in one response (one page, no paging); keep the range short (up to 31 days works well) and narrow it, or pick one room type, if the result is too large.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "roomTypeId": {
+                        "type": "string"
+                    },
+                    "dateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "dateFrom",
+                    "dateTo"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID. Required.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "roomTypeId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Room Type",
+                        "tooltip": "Only rows of this room type. Optional.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRoomTypes?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRoomTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "dateFrom": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "Date From",
+                        "tooltip": "First date of the range.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "dateTo": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Date To",
+                        "tooltip": "Last date of the range, included.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 5,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the rows as one complete list, the first item only, one item at a time, or stored in a CSV file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/channex/core/FindAvailability?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/dateFrom": "dummy",
+                        "in/dateTo": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

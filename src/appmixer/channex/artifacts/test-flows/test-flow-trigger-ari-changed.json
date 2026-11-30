@@ -1,0 +1,421 @@
+{
+    "name": "E2E Channex - ARI Changed trigger",
+    "description": "ARI Changed (global webhook, own changes included) fires for an availability update the flow makes on a property it creates; the property is deleted afterwards.",
+    "flow": {
+        "3398623f-2fb5-499e-90a0-dc7350705c38": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "899bca88-fa10-402b-9588-c16a7bf09ea0": {
+            "type": "appmixer.channex.core.CreateProperty",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "3398623f-2fb5-499e-90a0-dc7350705c38": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3398623f-2fb5-499e-90a0-dc7350705c38": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {
+                                        "f7a73e7c-dd99-4a83-a3bd-cf67bb13d12c": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "currency": {},
+                                    "propertyType": {},
+                                    "timezone": {},
+                                    "email": {},
+                                    "country": {},
+                                    "city": {}
+                                },
+                                "lambda": {
+                                    "title": "E2E Channex ARI Trigger {{{f7a73e7c-dd99-4a83-a3bd-cf67bb13d12c}}}",
+                                    "currency": "GBP",
+                                    "propertyType": "hotel",
+                                    "timezone": "Europe/London",
+                                    "email": "e2e-channex@appmixer-test.com",
+                                    "country": "GB",
+                                    "city": "London"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b94965bb-1fd6-47e5-956b-1f9ff66a526c": {
+            "type": "appmixer.channex.core.CreateRoomType",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "899bca88-fa10-402b-9588-c16a7bf09ea0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "899bca88-fa10-402b-9588-c16a7bf09ea0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "ef71ebb0-3460-45c7-b301-de75e28a9e6a": {
+                                            "variable": "$.899bca88-fa10-402b-9588-c16a7bf09ea0.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {},
+                                    "countOfRooms": {},
+                                    "occAdults": {},
+                                    "occChildren": {},
+                                    "occInfants": {},
+                                    "roomKind": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{ef71ebb0-3460-45c7-b301-de75e28a9e6a}}}",
+                                    "title": "E2E Double Room",
+                                    "countOfRooms": 5,
+                                    "occAdults": 2,
+                                    "occChildren": 0,
+                                    "occInfants": 0,
+                                    "roomKind": "room"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9193e3e5-fbca-4674-bb9b-a463215b0a89": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "b94965bb-1fd6-47e5-956b-1f9ff66a526c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b94965bb-1fd6-47e5-956b-1f9ff66a526c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eb09b70f-d0d7-46c3-ad0b-72cb901258c2": {
+            "type": "appmixer.channex.core.UpdateAvailability",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "9193e3e5-fbca-4674-bb9b-a463215b0a89": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9193e3e5-fbca-4674-bb9b-a463215b0a89": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "872e05ec-91ea-4d65-a995-58345a98e774": {
+                                            "variable": "$.899bca88-fa10-402b-9588-c16a7bf09ea0.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "roomTypeId": {
+                                        "052dca71-cbfc-4fc5-abdf-5eb8fac97516": {
+                                            "variable": "$.b94965bb-1fd6-47e5-956b-1f9ff66a526c.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "dateFrom": {
+                                        "0d6e64eb-fdfe-473a-8b0a-6d6963f39526": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 28800
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "availability": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{872e05ec-91ea-4d65-a995-58345a98e774}}}",
+                                    "roomTypeId": "{{{052dca71-cbfc-4fc5-abdf-5eb8fac97516}}}",
+                                    "dateFrom": "{{{0d6e64eb-fdfe-473a-8b0a-6d6963f39526}}}",
+                                    "availability": 2
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7be28a85-5260-4392-b2dd-1b48a654afb8": {
+            "type": "appmixer.channex.core.AriChanged",
+            "x": 272,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "ignoreOwnChanges": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f9aa307f-f55c-4ba9-b653-d5eb922882ff": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "source": {
+                "in": {
+                    "7be28a85-5260-4392-b2dd-1b48a654afb8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7be28a85-5260-4392-b2dd-1b48a654afb8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0cb43a28-f6f6-4348-ba89-08ceceee5000": {
+                                            "variable": "$.7be28a85-5260-4392-b2dd-1b48a654afb8.out.event",
+                                            "functions": []
+                                        },
+                                        "4fffb8a0-7ebe-4378-b9d3-60ebdf60fa39": {
+                                            "variable": "$.7be28a85-5260-4392-b2dd-1b48a654afb8.out.property_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0cb43a28-f6f6-4348-ba89-08ceceee5000}}}",
+                                                "assertion": "equal",
+                                                "expected": "ari"
+                                            },
+                                            {
+                                                "field": "{{{4fffb8a0-7ebe-4378-b9d3-60ebdf60fa39}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "09709e21-485a-4e3c-be55-81e88e9e82af": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "f9aa307f-f55c-4ba9-b653-d5eb922882ff": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fa8d723b-74ff-45b6-9ee5-b325f0b0d656": {
+            "type": "appmixer.channex.core.DeleteProperty",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "09709e21-485a-4e3c-be55-81e88e9e82af": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "09709e21-485a-4e3c-be55-81e88e9e82af": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "12e6d06e-777d-4731-8105-331d75169310": {
+                                            "variable": "$.7be28a85-5260-4392-b2dd-1b48a654afb8.out.property_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "force": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{12e6d06e-777d-4731-8105-331d75169310}}}",
+                                    "force": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7b2511ba-df53-4fc8-a2a9-047bc8866953": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "fa8d723b-74ff-45b6-9ee5-b325f0b0d656": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "fa8d723b-74ff-45b6-9ee5-b325f0b0d656": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a3ff3899-8867-4912-858b-75a6ca055a85": {
+                                            "variable": "$.09709e21-485a-4e3c-be55-81e88e9e82af.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Channex - ARI Changed trigger",
+                                    "result": "{{{a3ff3899-8867-4912-858b-75a6ca055a85}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "484d0f4f-c536-424b-b675-0f406d58d37e": {
+            "x": 64,
+            "y": -240,
+            "width": 720,
+            "height": 224,
+            "content": "## Test data assumption\n\nThe trigger listens to **every property** of the account (global webhook) with **Ignore Changes Of This Account** off, because the flow provokes the change with the same account. Another ARI change on the account during the run could reach the Assert first: run it on a quiet Staging account. Keep the **Wait** before Update Availability: it lets the webhook registration settle."
+        }
+    }
+}

@@ -1,0 +1,509 @@
+{
+    "name": "E2E Channex - guest messages, reviews and sync errors (manual)",
+    "description": "New Guest Message, New Review and Channel Sync Error need a property connected to a real OTA channel. A guest message is answered with Send Booking Message, a review with Reply To Review.",
+    "flow": {
+        "5c9cd05b-2b17-46e2-86be-bba3e645ce25": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0e3dc5d1-209a-4b00-8e72-71f296638993": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "5c9cd05b-2b17-46e2-86be-bba3e645ce25": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "5c9cd05b-2b17-46e2-86be-bba3e645ce25": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "61529bf8-2402-4045-8fa6-243764e74d69": {
+            "type": "appmixer.channex.core.NewGuestMessage",
+            "x": 64,
+            "y": 144,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "da33a4ea-8c73-4d80-9bcd-5b261b2b501b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "source": {
+                "in": {
+                    "61529bf8-2402-4045-8fa6-243764e74d69": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "61529bf8-2402-4045-8fa6-243764e74d69": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "688a8317-f912-46be-a644-38f0d5d12352": {
+                                            "variable": "$.61529bf8-2402-4045-8fa6-243764e74d69.out.id",
+                                            "functions": []
+                                        },
+                                        "8689f8f3-6643-44d5-949e-68218ed8f8ba": {
+                                            "variable": "$.61529bf8-2402-4045-8fa6-243764e74d69.out.event",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{688a8317-f912-46be-a644-38f0d5d12352}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{8689f8f3-6643-44d5-949e-68218ed8f8ba}}}",
+                                                "assertion": "equal",
+                                                "expected": "message"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9413caf7-ff78-4af5-b784-cee78b58705b": {
+            "type": "appmixer.channex.core.SendBookingMessage",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "61529bf8-2402-4045-8fa6-243764e74d69": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "61529bf8-2402-4045-8fa6-243764e74d69": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "bookingId": {
+                                        "0f66564e-a493-49a0-b3c9-8a208cefbada": {
+                                            "variable": "$.61529bf8-2402-4045-8fa6-243764e74d69.out.booking_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "message": {}
+                                },
+                                "lambda": {
+                                    "bookingId": "{{{0f66564e-a493-49a0-b3c9-8a208cefbada}}}",
+                                    "message": "Thank you for your message. (Appmixer E2E test)"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f4bf77e5-5f4c-4118-b01a-20770754cd51": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "9413caf7-ff78-4af5-b784-cee78b58705b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9413caf7-ff78-4af5-b784-cee78b58705b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "185f2e84-3ea3-4da8-ac4b-e0bbf6960fc5": {
+                                            "variable": "$.9413caf7-ff78-4af5-b784-cee78b58705b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{185f2e84-3ea3-4da8-ac4b-e0bbf6960fc5}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0e47dd92-3687-4e56-8b53-0dab28d3b792": {
+            "type": "appmixer.channex.core.NewReview",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "includeUpdated": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "24962e36-95ea-4628-adca-48175e2d99b4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "0e47dd92-3687-4e56-8b53-0dab28d3b792": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "0e47dd92-3687-4e56-8b53-0dab28d3b792": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1b60722e-b72b-46f9-8cd1-20f911eb5ca8": {
+                                            "variable": "$.0e47dd92-3687-4e56-8b53-0dab28d3b792.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1b60722e-b72b-46f9-8cd1-20f911eb5ca8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ffb143fb-3288-4322-beff-ec10a8a591d1": {
+            "type": "appmixer.channex.core.ReplyToReview",
+            "x": 480,
+            "y": 272,
+            "source": {
+                "in": {
+                    "0e47dd92-3687-4e56-8b53-0dab28d3b792": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "0e47dd92-3687-4e56-8b53-0dab28d3b792": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "reviewId": {
+                                        "0ebef9ac-2876-431b-8af3-9d997e8c5a3f": {
+                                            "variable": "$.0e47dd92-3687-4e56-8b53-0dab28d3b792.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "reply": {}
+                                },
+                                "lambda": {
+                                    "reviewId": "{{{0ebef9ac-2876-431b-8af3-9d997e8c5a3f}}}",
+                                    "reply": "Thank you for your review. (Appmixer E2E test)"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7e7cde2f-c2f8-428d-a9f3-b91a1b4240aa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "ffb143fb-3288-4322-beff-ec10a8a591d1": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ffb143fb-3288-4322-beff-ec10a8a591d1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3cd2d170-a534-4e6a-bd4b-69f49249fe0d": {
+                                            "variable": "$.ffb143fb-3288-4322-beff-ec10a8a591d1.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3cd2d170-a534-4e6a-bd4b-69f49249fe0d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eec2584b-707b-489a-b034-a5b9a9915c41": {
+            "type": "appmixer.channex.core.ChannelSyncError",
+            "x": 64,
+            "y": 400,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "includeRateErrors": true,
+                    "includeSyncWarnings": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "89e043ac-16f3-43a2-b0e2-3abbb12b26ec": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 400,
+            "source": {
+                "in": {
+                    "eec2584b-707b-489a-b034-a5b9a9915c41": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "eec2584b-707b-489a-b034-a5b9a9915c41": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "59566331-8201-4d1b-a0d1-a6979df665b6": {
+                                            "variable": "$.eec2584b-707b-489a-b034-a5b9a9915c41.out.event",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{59566331-8201-4d1b-a0d1-a6979df665b6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^(sync_error|rate_error)$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e8119830-60b6-4667-9765-e63ada280765": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "da33a4ea-8c73-4d80-9bcd-5b261b2b501b": [
+                        "out"
+                    ],
+                    "f4bf77e5-5f4c-4118-b01a-20770754cd51": [
+                        "out"
+                    ],
+                    "24962e36-95ea-4628-adca-48175e2d99b4": [
+                        "out"
+                    ],
+                    "7e7cde2f-c2f8-428d-a9f3-b91a1b4240aa": [
+                        "out"
+                    ],
+                    "89e043ac-16f3-43a2-b0e2-3abbb12b26ec": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a9998464-3227-4843-9327-e3a65f354332": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "e8119830-60b6-4667-9765-e63ada280765": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "e8119830-60b6-4667-9765-e63ada280765": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "9d9877f8-659b-4ce0-a727-8cc6a7c3620e": {
+                                            "variable": "$.e8119830-60b6-4667-9765-e63ada280765.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Channex - guest messages, reviews and sync errors (manual)",
+                                    "result": "{{{9d9877f8-659b-4ce0-a727-8cc6a7c3620e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "a29ad409-4791-4959-ba99-f8f04f58ad79": {
+            "x": 64,
+            "y": -300,
+            "width": 760,
+            "height": 280,
+            "content": "## Manual test: needs a real OTA channel\n\nThese events come only from Booking.com, Expedia or Airbnb; Channex has no API to provoke them.\n\n1. Use a property with a connected OTA channel and the **Messages & Reviews** application installed.\n2. Start the flow.\n3. Within 10 minutes: send a message as the guest of a booking of that property, have a review arrive (or wait for one), and cause a channel sync error (for example, map a rate plan to a room the channel rejects).\n4. The flow answers the message and the review and asserts each event.\n\nAfterAll waits 600 s; without the manual steps the flow times out."
+        }
+    }
+}

@@ -1,0 +1,932 @@
+{
+    "name": "E2E Channex - bookings",
+    "description": "Creates a property with a room type and a rate plan, installs Booking CRS, creates a booking, reads it back, finds it, acknowledges its revision and deletes the property.",
+    "flow": {
+        "4a3cf93c-e7f2-4c2e-a851-97f260136892": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3235c0ab-9700-46d1-9a12-a79a48cb79c8": {
+            "type": "appmixer.channex.core.CreateProperty",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "4a3cf93c-e7f2-4c2e-a851-97f260136892": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a3cf93c-e7f2-4c2e-a851-97f260136892": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {
+                                        "4b10baa8-65df-4b99-8e68-29be51be13d3": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "currency": {},
+                                    "propertyType": {},
+                                    "timezone": {},
+                                    "email": {},
+                                    "country": {},
+                                    "city": {}
+                                },
+                                "lambda": {
+                                    "title": "E2E Channex Bookings {{{4b10baa8-65df-4b99-8e68-29be51be13d3}}}",
+                                    "currency": "GBP",
+                                    "propertyType": "hotel",
+                                    "timezone": "Europe/London",
+                                    "email": "e2e-channex@appmixer-test.com",
+                                    "country": "GB",
+                                    "city": "London"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "485ce7ce-b745-4c9d-aca3-f5d244f4fa1b": {
+            "type": "appmixer.channex.core.CreateRoomType",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "3235c0ab-9700-46d1-9a12-a79a48cb79c8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3235c0ab-9700-46d1-9a12-a79a48cb79c8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "7380fe05-6af4-4c83-8bfc-c2dc7fa4f8e9": {
+                                            "variable": "$.3235c0ab-9700-46d1-9a12-a79a48cb79c8.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {},
+                                    "countOfRooms": {},
+                                    "occAdults": {},
+                                    "occChildren": {},
+                                    "occInfants": {},
+                                    "roomKind": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{7380fe05-6af4-4c83-8bfc-c2dc7fa4f8e9}}}",
+                                    "title": "E2E Double Room",
+                                    "countOfRooms": 5,
+                                    "occAdults": 2,
+                                    "occChildren": 0,
+                                    "occInfants": 0,
+                                    "roomKind": "room"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73f482bc-98c8-4610-ba61-d6c381ba56cb": {
+            "type": "appmixer.channex.core.CreateRatePlan",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "485ce7ce-b745-4c9d-aca3-f5d244f4fa1b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "485ce7ce-b745-4c9d-aca3-f5d244f4fa1b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "37a7c7b3-64cf-4b15-bcd2-9676de7db2e6": {
+                                            "variable": "$.3235c0ab-9700-46d1-9a12-a79a48cb79c8.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "roomTypeId": {
+                                        "6d0cfd09-9d5e-4efc-a6a8-337c4528f25b": {
+                                            "variable": "$.485ce7ce-b745-4c9d-aca3-f5d244f4fa1b.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {},
+                                    "sellMode": {},
+                                    "mealType": {},
+                                    "occupancy": {},
+                                    "rate": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{37a7c7b3-64cf-4b15-bcd2-9676de7db2e6}}}",
+                                    "roomTypeId": "{{{6d0cfd09-9d5e-4efc-a6a8-337c4528f25b}}}",
+                                    "title": "E2E Best Available Rate",
+                                    "sellMode": "per_room",
+                                    "mealType": "room_only",
+                                    "occupancy": 2,
+                                    "rate": "100.00"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d3d2ceca-9746-4697-b1ab-3fa5f118d184": {
+            "type": "appmixer.channex.core.InstallApplication",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "73f482bc-98c8-4610-ba61-d6c381ba56cb": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "73f482bc-98c8-4610-ba61-d6c381ba56cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "89883211-eb70-4d58-8554-b2c565ccd891": {
+                                            "variable": "$.3235c0ab-9700-46d1-9a12-a79a48cb79c8.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "applicationCode": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{89883211-eb70-4d58-8554-b2c565ccd891}}}",
+                                    "applicationCode": "booking_crs"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2f8ad2cb-d35f-44e1-b4ae-8ca8417bf00a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 16,
+            "source": {
+                "in": {
+                    "d3d2ceca-9746-4697-b1ab-3fa5f118d184": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d3d2ceca-9746-4697-b1ab-3fa5f118d184": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e9a7081b-2296-4a0c-a807-07b024eff213": {
+                                            "variable": "$.d3d2ceca-9746-4697-b1ab-3fa5f118d184.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e9a7081b-2296-4a0c-a807-07b024eff213}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e": {
+            "type": "appmixer.channex.core.CreateBooking",
+            "x": 1104,
+            "y": 144,
+            "source": {
+                "in": {
+                    "d3d2ceca-9746-4697-b1ab-3fa5f118d184": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d3d2ceca-9746-4697-b1ab-3fa5f118d184": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "0352654c-ff03-440b-9a75-a430d8efd6d6": {
+                                            "variable": "$.3235c0ab-9700-46d1-9a12-a79a48cb79c8.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "roomTypeId": {
+                                        "d5a5cbb5-86d7-47da-8a1c-ecb64c591b4a": {
+                                            "variable": "$.485ce7ce-b745-4c9d-aca3-f5d244f4fa1b.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "ratePlanId": {
+                                        "488aa8d7-8561-4f1e-b0e1-531f928dc8ca": {
+                                            "variable": "$.73f482bc-98c8-4610-ba61-d6c381ba56cb.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "arrivalDate": {
+                                        "8c78a286-845c-426c-b21b-8ef7993354dc": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 57600
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "departureDate": {
+                                        "b2765a20-1fc0-4e95-8f0c-b20af6ab2b4a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 60480
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "currency": {},
+                                    "pricePerNight": {},
+                                    "adults": {},
+                                    "children": {},
+                                    "infants": {},
+                                    "customerName": {},
+                                    "customerSurname": {},
+                                    "customerEmail": {},
+                                    "otaName": {},
+                                    "otaReservationCode": {
+                                        "e0c89a2b-c8f7-466d-8855-1daf14cc50a9": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "notes": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{0352654c-ff03-440b-9a75-a430d8efd6d6}}}",
+                                    "roomTypeId": "{{{d5a5cbb5-86d7-47da-8a1c-ecb64c591b4a}}}",
+                                    "ratePlanId": "{{{488aa8d7-8561-4f1e-b0e1-531f928dc8ca}}}",
+                                    "arrivalDate": "{{{8c78a286-845c-426c-b21b-8ef7993354dc}}}",
+                                    "departureDate": "{{{b2765a20-1fc0-4e95-8f0c-b20af6ab2b4a}}}",
+                                    "currency": "GBP",
+                                    "pricePerNight": "100.00",
+                                    "adults": 2,
+                                    "children": 0,
+                                    "infants": 0,
+                                    "customerName": "Jane",
+                                    "customerSurname": "E2E",
+                                    "customerEmail": "e2e-channex-guest@appmixer-test.com",
+                                    "otaName": "Offline",
+                                    "otaReservationCode": "E2E-{{{e0c89a2b-c8f7-466d-8855-1daf14cc50a9}}}",
+                                    "notes": "Created by the Appmixer E2E test"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cf83012f-d042-422c-99cc-acb506db22a3": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 144,
+            "source": {
+                "in": {
+                    "fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "76ed8fad-742e-4055-bfe7-352c2395a640": {
+                                            "variable": "$.fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e.out.id",
+                                            "functions": []
+                                        },
+                                        "8630e0d9-e618-4778-baf9-d3f35ef70454": {
+                                            "variable": "$.fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e.out.revision_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{76ed8fad-742e-4055-bfe7-352c2395a640}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{8630e0d9-e618-4778-baf9-d3f35ef70454}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3617c907-1936-4c1b-8b0f-9f4c63289c59": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "30s"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f8f40e2f-78d9-4fb8-bad6-3efaf9b11510": {
+            "type": "appmixer.channex.core.GetBooking",
+            "x": 1520,
+            "y": 400,
+            "source": {
+                "in": {
+                    "3617c907-1936-4c1b-8b0f-9f4c63289c59": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3617c907-1936-4c1b-8b0f-9f4c63289c59": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "bookingId": {
+                                        "629f8c63-2bbf-4469-90b6-e5947e4b9791": {
+                                            "variable": "$.fe1b48c7-c87a-4361-9e3c-e2c55f8edc9e.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "bookingId": "{{{629f8c63-2bbf-4469-90b6-e5947e4b9791}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0dd510e7-34f3-4109-94e8-8e1f14246f2f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "source": {
+                "in": {
+                    "f8f40e2f-78d9-4fb8-bad6-3efaf9b11510": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8f40e2f-78d9-4fb8-bad6-3efaf9b11510": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3cb8a1ce-dec3-4d09-9582-ad264ca25b8f": {
+                                            "variable": "$.f8f40e2f-78d9-4fb8-bad6-3efaf9b11510.out.property_id",
+                                            "functions": []
+                                        },
+                                        "c3379288-244e-4e0e-b408-3fef408380ea": {
+                                            "variable": "$.f8f40e2f-78d9-4fb8-bad6-3efaf9b11510.out.customer.name",
+                                            "functions": []
+                                        },
+                                        "fb81a07b-994b-4c55-b73b-b14063dc0a93": {
+                                            "variable": "$.f8f40e2f-78d9-4fb8-bad6-3efaf9b11510.out.ota_reservation_code",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3cb8a1ce-dec3-4d09-9582-ad264ca25b8f}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c3379288-244e-4e0e-b408-3fef408380ea}}}",
+                                                "assertion": "equal",
+                                                "expected": "Jane"
+                                            },
+                                            {
+                                                "field": "{{{fb81a07b-994b-4c55-b73b-b14063dc0a93}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7644a760-1399-4212-91aa-af837344be68": {
+            "type": "appmixer.channex.core.FindBookings",
+            "x": 1728,
+            "y": 528,
+            "source": {
+                "in": {
+                    "f8f40e2f-78d9-4fb8-bad6-3efaf9b11510": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8f40e2f-78d9-4fb8-bad6-3efaf9b11510": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "arrivalFrom": {
+                                        "5080db94-7251-41e9-b7d4-5d8b66d38b7a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 57600
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "arrivalTo": {
+                                        "d8a9886c-2ca3-49ab-9c4f-ef7f376a7b0a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 57600
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "arrivalFrom": "{{{5080db94-7251-41e9-b7d4-5d8b66d38b7a}}}",
+                                    "arrivalTo": "{{{d8a9886c-2ca3-49ab-9c4f-ef7f376a7b0a}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f831b3b1-c066-4105-ac58-f7a75e04f55d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 528,
+            "source": {
+                "in": {
+                    "7644a760-1399-4212-91aa-af837344be68": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7644a760-1399-4212-91aa-af837344be68": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b86721ff-883c-4557-83a1-38520803035a": {
+                                            "variable": "$.7644a760-1399-4212-91aa-af837344be68.out.ota_reservation_code",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b86721ff-883c-4557-83a1-38520803035a}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a9e91e8-e5ef-4e6f-be0e-1c1b82f7caeb": {
+            "type": "appmixer.channex.core.AcknowledgeBookingRevision",
+            "x": 1936,
+            "y": 656,
+            "source": {
+                "in": {
+                    "7644a760-1399-4212-91aa-af837344be68": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7644a760-1399-4212-91aa-af837344be68": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "revisionId": {
+                                        "27bafd91-4bd1-436a-87c9-ef99b53ab629": {
+                                            "variable": "$.f8f40e2f-78d9-4fb8-bad6-3efaf9b11510.out.revision_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "revisionId": "{{{27bafd91-4bd1-436a-87c9-ef99b53ab629}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7ada8219-de91-4b45-9d1b-f59d0d4c1aab": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 656,
+            "source": {
+                "in": {
+                    "4a9e91e8-e5ef-4e6f-be0e-1c1b82f7caeb": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a9e91e8-e5ef-4e6f-be0e-1c1b82f7caeb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "64844cfd-2a7c-4dc5-b4c8-2f471caa7bbb": {
+                                            "variable": "$.4a9e91e8-e5ef-4e6f-be0e-1c1b82f7caeb.out.revisionId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{64844cfd-2a7c-4dc5-b4c8-2f471caa7bbb}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "99aba7c2-97a2-4ee4-b2ee-099b83fba99f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 784,
+            "source": {
+                "in": {
+                    "2f8ad2cb-d35f-44e1-b4ae-8ca8417bf00a": [
+                        "out"
+                    ],
+                    "cf83012f-d042-422c-99cc-acb506db22a3": [
+                        "out"
+                    ],
+                    "0dd510e7-34f3-4109-94e8-8e1f14246f2f": [
+                        "out"
+                    ],
+                    "f831b3b1-c066-4105-ac58-f7a75e04f55d": [
+                        "out"
+                    ],
+                    "7ada8219-de91-4b45-9d1b-f59d0d4c1aab": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "00a0c54c-6ff3-4380-9d10-b81f27c2cc2c": {
+            "type": "appmixer.channex.core.DeleteProperty",
+            "x": 2560,
+            "y": 784,
+            "source": {
+                "in": {
+                    "99aba7c2-97a2-4ee4-b2ee-099b83fba99f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "99aba7c2-97a2-4ee4-b2ee-099b83fba99f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "propertyId": {
+                                        "b957a8e7-053b-4afb-a3fc-04731695605c": {
+                                            "variable": "$.3235c0ab-9700-46d1-9a12-a79a48cb79c8.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "force": {}
+                                },
+                                "lambda": {
+                                    "propertyId": "{{{b957a8e7-053b-4afb-a3fc-04731695605c}}}",
+                                    "force": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6135f580-e2e8-440a-89bb-f4d3d5700802": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2768,
+            "y": 784,
+            "source": {
+                "in": {
+                    "00a0c54c-6ff3-4380-9d10-b81f27c2cc2c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "00a0c54c-6ff3-4380-9d10-b81f27c2cc2c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "4dcb68e5-0199-4cd5-8b54-aab4206577b2": {
+                                            "variable": "$.99aba7c2-97a2-4ee4-b2ee-099b83fba99f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Channex - bookings",
+                                    "result": "{{{4dcb68e5-0199-4cd5-8b54-aab4206577b2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
