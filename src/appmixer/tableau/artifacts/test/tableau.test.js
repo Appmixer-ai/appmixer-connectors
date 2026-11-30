@@ -183,6 +183,31 @@ describe('tableau', function() {
             await MakeApiCall.receive(context);
             assert.strictEqual(context.sent[0].data.statusCode, 200);
         });
+
+        it('sends no body on GET and reports Tableau\'s error text', async function() {
+
+            const context = createContext({
+                handler: options => {
+                    if (options.url.endsWith('/auth/signin')) return signInResponse('token-1');
+                    assert.strictEqual(options.data, undefined);
+                    throw httpError(409, { error: { code: '409006', summary: 'Conflict', detail: 'Project name exists' } });
+                },
+                content: { url: '/sites/{site-id}/projects', method: 'GET', body: '{"left":"over"}' }
+            });
+            await assert.rejects(
+                MakeApiCall.receive(context),
+                /Tableau API error 409 \(409006\): Conflict - Project name exists/
+            );
+        });
+
+        it('rejects malformed key-value input with a CancelError (no retry)', async function() {
+
+            const context = createContext({
+                handler: options => (options.url.endsWith('/auth/signin') ? signInResponse('token-1') : assert.fail('no request expected')),
+                content: { url: '/sites/{site-id}/projects', method: 'GET', parameters: '{"pageSize": five}' }
+            });
+            await assert.rejects(MakeApiCall.receive(context), err => err instanceof context.CancelError);
+        });
     });
 
     describe('webhook cleanup and CSV', function() {
@@ -483,6 +508,22 @@ describe('tableau', function() {
             assert.strictEqual(context.sent.length, 1);
         });
 
+        it('asks for the jobs completed in the window and fires for a job created days earlier', async function() {
+
+            let jobs = [];
+            const handler = options => (options.url.endsWith('/auth/signin') ? signInResponse('token-1') : page(jobs));
+            const context = createContext({ handler, properties: { jobType: 'refresh_extracts' } });
+            await JobFinished.tick(context);
+            const request = context.requests.find(r => r.url.endsWith('/jobs'));
+            assert.strictEqual(request.params.sort, 'completedAt:desc');
+            assert.match(request.params.filter, /^completedAt:gte:\d{4}-\d\d-\d\dT[^,]+,jobType:eq:refresh_extracts$/);
+
+            context.state = { known: ['other'], floor: null };
+            jobs = [{ id: 'old', status: 'Success', createdAt: '2026-11-10T08:00:00Z', endedAt: '2026-11-17T10:00:00Z' }];
+            await JobFinished.tick(context);
+            assert.deepStrictEqual(context.sent.map(s => s.data.id), ['old']);
+        });
+
         it('keeps the state when Tableau answers with an empty page', async function() {
 
             let jobs = [{ id: 'j1', status: 'Success', createdAt: '2026-11-17T10:00:00Z' }];
@@ -567,6 +608,36 @@ describe('tableau', function() {
             await NewWorkbook.receive(context);
             assert.strictEqual(context.sent.length, 1);
             assert.deepStrictEqual(context.responses, [200, 200, 200, 200]);
+        });
+
+        it('emits the event on the retry of a delivery whose emit failed', async function() {
+
+            const context = await started();
+            const query = { [lib.WEBHOOK_SECRET_PARAM]: context.savedState.webhookSecret };
+            let fail = true;
+            const original = context.httpRequest;
+            context.httpRequest = async options => {
+                if (fail && options.url.endsWith('/workbooks/wb-1')) {
+                    fail = false;
+                    throw httpError(503, {});
+                }
+                return original(options);
+            };
+
+            context.messages = event('site-1', query);
+            await assert.rejects(NewWorkbook.receive(context), /503/);
+            assert.strictEqual(context.sent.length, 0);
+
+            // The engine retries the same message.
+            await NewWorkbook.receive(context);
+            assert.strictEqual(context.sent.length, 1);
+        });
+
+        it('stops without a saved state (start failed before saving it)', async function() {
+
+            const context = createContext({ handler: () => signInResponse('token-1') });
+            context.loadState = async () => undefined;
+            await NewWorkbook.stop(context);
         });
     });
 });

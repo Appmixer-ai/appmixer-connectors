@@ -692,6 +692,12 @@ async function unregisterWebhooks(context, ids = []) {
     }
 }
 
+function webhookCacheKey(context, event) {
+
+    return 'tableau-webhook-' + context.componentId + '-'
+        + crypto.createHash('sha256').update(JSON.stringify(event)).digest('hex');
+}
+
 /**
  * True when the webhook call carries the secret saved for this component's registrations.
  * Fails closed: no secret in the state or in the call, or a mismatch.
@@ -723,7 +729,14 @@ async function handleWebhook(context, events, emit) {
     try {
         const event = await readWebhookEvent(context, events);
         if (event) {
-            await emit(event);
+            try {
+                await emit(event);
+            } catch (err) {
+                // The delivery was marked as seen before the emit; forget it, so that the engine's
+                // retry of this message emits the event instead of dropping it as a duplicate.
+                await context.staticCache.set(webhookCacheKey(context, event), false, 1000);
+                throw err;
+            }
         }
     } finally {
         // Acknowledge even when the emit failed: Tableau retries non-2xx deliveries and disables a
@@ -750,8 +763,7 @@ async function readWebhookEvent(context, events) {
         await context.log({ step: 'Ignoring a Tableau event of another site.', event });
         return null;
     }
-    const cacheKey = 'tableau-webhook-' + context.componentId + '-'
-        + crypto.createHash('sha256').update(JSON.stringify(event)).digest('hex');
+    const cacheKey = webhookCacheKey(context, event);
     let lock;
     try {
         lock = await context.lock(context.componentId, { ttl: 10000, retryDelay: 500, maxRetryCount: 20 });
@@ -783,7 +795,7 @@ async function saveBinary(context, { path, params, fileName }) {
  */
 function viewFilterParams(context, value) {
 
-    const filters = kvToObject(value);
+    const filters = kvToObject(value, context);
     return Object.keys(filters).reduce((params, field) => {
         const name = field.startsWith('vf_') ? field : 'vf_' + field;
         params[name] = String(filters[field]);
@@ -846,7 +858,7 @@ function parseJsonInput(context, value, label) {
  * Convert a key-value inspector input into a plain object. The Designer stores the rows as the JSON
  * string of an object; a plain object and an array of {key, value} rows are accepted too.
  */
-function kvToObject(value) {
+function kvToObject(value, context) {
 
     let input = value;
     if (typeof input === 'string') {
@@ -856,7 +868,9 @@ function kvToObject(value) {
         try {
             input = JSON.parse(input);
         } catch (error) {
-            throw new Error('Key-value inputs must be a JSON object of key-value pairs.');
+            // An input the user has to fix: a CancelError, so the engine does not retry the message.
+            const ErrorClass = context && context.CancelError ? context.CancelError : Error;
+            throw new ErrorClass('Key-value inputs must be a JSON object of key-value pairs.');
         }
     }
     if (!input || typeof input !== 'object') {
@@ -919,6 +933,7 @@ module.exports = {
     resolveApiUrl,
     parseJsonInput,
     kvToObject,
+    tableauErrorMessage,
 
     async sendArrayOutput({
         context,

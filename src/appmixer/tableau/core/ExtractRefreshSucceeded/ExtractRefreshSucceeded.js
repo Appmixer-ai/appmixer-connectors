@@ -19,7 +19,7 @@ module.exports = {
 
     async stop(context) {
 
-        const { webhookIds } = await context.loadState();
+        const { webhookIds } = (await context.loadState()) || {};
         return lib.unregisterWebhooks(context, webhookIds);
     },
 

@@ -7,8 +7,10 @@ const LOOKBACK_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 1000;
 
 /**
- * One page of the jobs created in the lookback window, newest first, mapped, plus whether more
- * jobs matched than were read. Shared by tick() and test().
+ * One page of the jobs that finished in the lookback window, the last finished first, mapped, plus
+ * whether more jobs matched than were read. The window is on the completion time (filter key
+ * completedAt, returned as endedAt), so a job created long before it finishes is still seen.
+ * Shared by tick() and test().
  */
 async function requestJobs(context, pageSize) {
 
@@ -16,9 +18,9 @@ async function requestJobs(context, pageSize) {
     const since = new Date(Date.now() - LOOKBACK_MS).toISOString();
     const params = {
         pageSize,
-        sort: 'createdAt:desc',
+        sort: 'completedAt:desc',
         filter: lib.buildFilter(context, [
-            ['createdAt', 'gte', since, 'Created At'],
+            ['completedAt', 'gte', since, 'Completed At'],
             ['jobType', 'eq', jobType, 'Job Type']
         ])
     };
@@ -50,7 +52,7 @@ module.exports = {
         if (known) {
             const { floor } = context.state;
             const newJobs = finished.filter(job => !known.has(job.id)
-                && (!floor || job.createdAt > floor)
+                && (!floor || job.endedAt > floor)
                 && matchesStatus(context, job));
             for (const job of newJobs) {
                 await context.sendJson(job, 'out');
@@ -61,7 +63,7 @@ module.exports = {
         await context.saveState({
             // The first tick only records the jobs that are already finished.
             known: finished.map(job => job.id),
-            floor: oldest && truncated ? oldest.createdAt : null
+            floor: oldest && truncated ? oldest.endedAt : null
         });
     },
 
