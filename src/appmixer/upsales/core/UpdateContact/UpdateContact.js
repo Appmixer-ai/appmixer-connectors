@@ -15,8 +15,7 @@ module.exports = {
             phone,
             cellPhone,
             title,
-            notes,
-            customFields
+            notes
         } = context.messages.in.content;
 
         if (!contactId) {
@@ -32,7 +31,7 @@ module.exports = {
             title,
             notes,
             client: lib.ref(companyId),
-            custom: lib.parseCustomFields(context, customFields)
+            custom: lib.customFieldsFromInput(context, context.messages.in.content)
         });
 
         // https://api.upsales.com/ - Contacts: PUT /contacts/{id}

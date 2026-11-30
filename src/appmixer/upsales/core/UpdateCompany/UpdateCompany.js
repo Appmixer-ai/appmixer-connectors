@@ -13,8 +13,7 @@ module.exports = {
             webpage,
             notes,
             userId,
-            parentId,
-            customFields
+            parentId
         } = context.messages.in.content;
 
         if (!companyId) {
@@ -28,7 +27,7 @@ module.exports = {
             notes,
             users: userId ? [lib.ref(userId)] : undefined,
             parent: lib.ref(parentId),
-            custom: lib.parseCustomFields(context, customFields)
+            custom: lib.customFieldsFromInput(context, context.messages.in.content)
         });
 
         // https://api.upsales.com/ - Company: PUT /accounts/{id}

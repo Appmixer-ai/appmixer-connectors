@@ -15,6 +15,10 @@ const UpdateTicket = require('../../core/UpdateTicket/UpdateTicket');
 const AddTicketComment = require('../../core/AddTicketComment/AddTicketComment');
 const UpdateActivity = require('../../core/UpdateActivity/UpdateActivity');
 const FindOrderStages = require('../../core/FindOrderStages/FindOrderStages');
+const UpdateCompany = require('../../core/UpdateCompany/UpdateCompany');
+const UpdateContact = require('../../core/UpdateContact/UpdateContact');
+const ListCustomFields = require('../../core/ListCustomFields/ListCustomFields');
+const ListTicketStatuses = require('../../core/ListTicketStatuses/ListTicketStatuses');
 
 class CancelError extends Error {
     constructor(message) {
@@ -484,5 +488,74 @@ describe('upsales UpdateActivity', function() {
         });
         await UpdateActivity.receive(context);
         assert.deepStrictEqual(context.requests[0].data, { custom: [{ fieldId: 2, value: 'INV-1' }] });
+    });
+
+    it('does not send a null priority', async function() {
+        const context = createContext({
+            responder: async () => ({ data: { error: null, data: { id: 5 } } }),
+            content: { activityId: '5', description: 'Call back', priority: null }
+        });
+        await UpdateActivity.receive(context);
+        assert.ok(!('priority' in context.requests[0].data));
+    });
+});
+
+describe('upsales custom field inspector', function() {
+
+    const fields = [
+        { id: 3, name: 'Customer number', datatype: 'String' },
+        { id: 4, name: 'Segment', datatype: 'Select', default: ['A', 'B'] },
+        { id: 5, name: 'Score', datatype: 'Integer', obligatoryField: true },
+        { id: 6, name: 'Total', datatype: 'Calculation' },
+        { id: 7, name: 'Hidden', datatype: 'String', visible: false }
+    ];
+
+    it('ListCustomFields reads /customfields/{entity} and toInspector makes custom_<id> inputs', async function() {
+        const context = createContext({ responder: async () => list(fields), content: { entity: 'ticket' } });
+        await ListCustomFields.receive(context);
+        assert.strictEqual(new URL(context.requests[0].url).pathname, '/api/v2/customfields/ticket');
+        const { inputs } = ListCustomFields.toInspector(context.sent[0].data);
+        assert.deepStrictEqual(Object.keys(inputs), ['custom_3', 'custom_4', 'custom_5']);
+        assert.strictEqual(inputs.custom_3.type, 'text');
+        assert.deepStrictEqual(inputs.custom_4.options, [{ label: 'A', value: 'A' }, { label: 'B', value: 'B' }]);
+        assert.strictEqual(inputs.custom_5.type, 'number');
+        assert.ok(inputs.custom_3.index > 99);
+    });
+
+    it('ListCustomFields as a source swallows errors and rejects an unknown entity', async function() {
+        const failing = createContext({ responder: async () => { throw new Error('boom'); }, content: { entity: 'account' } });
+        failing.properties.isSource = true;
+        await ListCustomFields.receive(failing);
+        assert.deepStrictEqual(failing.sent[0].data, { items: [] });
+        const unknown = createContext({ responder: async () => list([]), content: { entity: '../users' } });
+        await assert.rejects(ListCustomFields.receive(unknown), CancelError);
+        assert.strictEqual(unknown.requests.length, 0);
+    });
+
+    it('Update Ticket/Company/Contact send the generated inputs, which win over the JSON array', async function() {
+        const cases = [
+            [UpdateTicket, { ticketId: '101' }, '/api/v2/tickets/101'],
+            [UpdateCompany, { companyId: '12' }, '/api/v2/accounts/12'],
+            [UpdateContact, { contactId: '7' }, '/api/v2/contacts/7']
+        ];
+        for (const [component, ids, path] of cases) {
+            const context = createContext({
+                responder: async () => ({ data: { error: null, data: { id: 1 } } }),
+                content: { ...ids, customFields: '[{"fieldId": 3, "value": "old"}, {"fieldId": 9, "value": "x"}]',
+                    custom_3: 'new', custom_4: 'B', custom_5: '' }
+            });
+            await component.receive(context);
+            assert.strictEqual(new URL(context.requests[0].url).pathname, path);
+            assert.deepStrictEqual(context.requests[0].data.custom,
+                [{ fieldId: 3, value: 'new' }, { fieldId: 9, value: 'x' }, { fieldId: 4, value: 'B' }]);
+        }
+    });
+
+    it('ListTicketStatuses feeds the status dropdowns', async function() {
+        const context = createContext({ responder: async () => list([{ id: 1, name: 'Open' }, { id: 2, name: 'Closed' }]) });
+        await ListTicketStatuses.receive(context);
+        assert.strictEqual(new URL(context.requests[0].url).pathname, '/api/v2/ticketStatus');
+        assert.deepStrictEqual(ListTicketStatuses.toSelectArray(context.sent[0].data),
+            [{ label: 'Open', value: '1' }, { label: 'Closed', value: '2' }]);
     });
 });

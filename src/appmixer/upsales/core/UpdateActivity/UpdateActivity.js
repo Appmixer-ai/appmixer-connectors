@@ -26,7 +26,7 @@ module.exports = {
             notes,
             date: lib.toDate(context, date, 'Due Date'),
             closeDate: lib.toDate(context, closeDate, 'Completed On'),
-            priority: priority === undefined || priority === '' ? undefined : Number(priority),
+            priority: priority === undefined || priority === null || priority === '' ? undefined : Number(priority),
             users: userId ? [lib.ref(userId)] : undefined,
             custom: lib.parseCustomFields(context, customFields)
         });

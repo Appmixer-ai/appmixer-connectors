@@ -41,7 +41,7 @@ module.exports = {
             contacts: contactId ? [lib.ref(contactId)] : undefined,
             users: [lib.ref(userId)],
             activityType: { id: activityTypeId },
-            priority: priority === undefined || priority === '' ? undefined : Number(priority),
+            priority: priority === undefined || priority === null || priority === '' ? undefined : Number(priority),
             isAppointment: 0,
             custom: lib.parseCustomFields(context, customFields)
         });

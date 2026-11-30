@@ -14,8 +14,7 @@ module.exports = {
             userId,
             companyId,
             contactId,
-            priority,
-            customFields
+            priority
         } = context.messages.in.content;
 
         if (!ticketId) {
@@ -30,7 +29,7 @@ module.exports = {
             client: lib.ref(companyId),
             contact: lib.ref(contactId),
             priority: priority === undefined || priority === null || priority === '' ? undefined : Number(priority),
-            custom: lib.parseCustomFields(context, customFields)
+            custom: lib.customFieldsFromInput(context, context.messages.in.content)
         });
 
         // https://api.upsales.com/ - Support tickets: PUT /tickets/{id}
