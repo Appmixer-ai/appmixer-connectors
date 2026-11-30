@@ -1,0 +1,249 @@
+'use strict';
+
+// https://docs.mailkube.com/api-reference/overview
+const API_ORIGIN = 'https://api.mailkube.com';
+const API_BASE_URL = `${API_ORIGIN}/mta/v1`;
+
+// bundle.json is not deployed with the connector, so the version lives here too;
+// a unit test keeps the two equal.
+const VERSION = '1.0.0';
+
+// The API refuses a request without a User-Agent (400 missing_user_agent) or with a
+// browser one (403 browser_not_allowed). An installation can replace this one with the
+// `userAgent` key of the connector's service configuration.
+const DEFAULT_USER_AGENT = `appmixer-mailkube/${VERSION}`;
+
+// A 429 is retried after Retry-After (capped), or after 1, 2, 4 s when the header is missing.
+// https://docs.mailkube.com/api-reference/rate-limits
+const MAX_RETRIES = 3;
+const MAX_RETRY_DELAY_MS = 30000;
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const retryDelay = (response, attempt) => {
+
+    const retryAfter = Number(response.headers?.['retry-after']);
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+        return Math.min(retryAfter * 1000, MAX_RETRY_DELAY_MS);
+    }
+    return Math.min(1000 * Math.pow(2, attempt), MAX_RETRY_DELAY_MS);
+};
+
+// auth.js callbacks may run without context.CancelError.
+const cancelError = (context, message) => {
+
+    return context.CancelError ? new context.CancelError(message) : new Error(message);
+};
+
+/**
+ * The error envelope is { name, message, statusCode }, with the request ID in X-Request-Id.
+ * @param {object} response axios response of the failed request
+ * @param {Error} error the error context.httpRequest threw
+ * @returns {{ code: string|undefined, message: string }}
+ */
+const describeError = (response, error) => {
+
+    let body = response.data;
+    if (Buffer.isBuffer(body)) {
+        body = body.toString('utf8');
+    }
+    if (typeof body === 'string') {
+        try {
+            body = JSON.parse(body);
+        } catch (err) {
+            // Not JSON (a proxy's HTML page): keep the text.
+        }
+    }
+    const code = body && typeof body === 'object' && typeof body.name === 'string' ? body.name : undefined;
+    const detail = (body && typeof body === 'object' ? body.message : body) || error.message;
+    const requestId = response.headers?.['x-request-id'];
+    const message = `Mailkube API error (${response.status}${code ? ' ' + code : ''}): ${detail}`
+        + (requestId ? ` Request ID: ${requestId}.` : '');
+    return { code, message };
+};
+
+const userAgent = (context) => {
+
+    const configured = typeof context.config?.userAgent === 'string' ? context.config.userAgent.trim() : '';
+    // A value that could split the header is never sent.
+    return configured && !/[\r\n]/.test(configured) ? configured : DEFAULT_USER_AGENT;
+};
+
+const authHeaders = (context) => {
+
+    const apiKey = context.auth?.apiKey || context.apiKey;
+    return {
+        'Authorization': `Bearer ${apiKey}`,
+        'User-Agent': userAgent(context)
+    };
+};
+
+module.exports = {
+
+    API_ORIGIN,
+    API_BASE_URL,
+    VERSION,
+    DEFAULT_USER_AGENT,
+
+    /**
+     * The User-Agent every request carries: the service configuration's `userAgent`,
+     * or appmixer-mailkube/<version>.
+     * @param {object} context Appmixer component or auth context
+     * @returns {string}
+     */
+    userAgent,
+
+    /**
+     * The one place that turns a connected account into request headers. Components
+     * read the key from context.auth, auth.js callbacks from context.apiKey.
+     * @param {object} context Appmixer component or auth context
+     * @returns {object}
+     */
+    authHeaders,
+
+    /**
+     * The only caller of context.httpRequest. A 429 is retried after Retry-After. Other
+     * client errors cannot be fixed by retrying, so they become CancelError, except 409
+     * concurrent_idempotent_requests, which a retry resolves. 5xx and the last 429 are
+     * thrown as plain errors, which the engine retries.
+     * @param {object} context Appmixer component or auth context
+     * @param {object} options { method, path (under /mta/v1) or url (absolute), params, data, headers }
+     * @returns {Promise<object>} the response
+     */
+    async request(context, { method = 'GET', path, url, params, data, headers = {} }) {
+
+        const options = {
+            method,
+            url: url || `${API_BASE_URL}${path}`,
+            headers: { ...headers, ...authHeaders(context) }
+        };
+        if (params && Object.keys(params).length) {
+            options.params = params;
+        }
+        if (data !== undefined) {
+            options.data = data;
+            // Attachments travel base64-encoded in the JSON body: lift axios's size caps.
+            options.maxBodyLength = Infinity;
+            options.maxContentLength = Infinity;
+        }
+
+        const send = async (attempt) => {
+            try {
+                return await context.httpRequest(options);
+            } catch (error) {
+                const response = error?.response;
+                if (!response) {
+                    throw error;
+                }
+                const status = response.status;
+                if (status === 429 && attempt < MAX_RETRIES) {
+                    await sleep(retryDelay(response, attempt));
+                    return send(attempt + 1);
+                }
+                const { code, message } = describeError(response, error);
+                const failure = status >= 400 && status < 500 && status !== 429
+                    && code !== 'concurrent_idempotent_requests'
+                    ? cancelError(context, message)
+                    : new Error(message);
+                failure.status = status;
+                failure.code = code;
+                throw failure;
+            }
+        };
+        return send(0);
+    },
+
+    /**
+     * Resolve a user supplied endpoint (relative path or absolute URL) against the
+     * Mailkube API base and refuse anything that would send the account's API key
+     * somewhere else. Uses the WHATWG URL parser, so protocol-relative input such as
+     * '//example.com/x' is rejected as a foreign origin.
+     * @param {object} context Appmixer component context (for CancelError)
+     * @param {string} url relative path (e.g. '/scheduled-emails') or absolute URL on the API host
+     * @returns {string} absolute URL on the API host
+     */
+    resolveApiUrl(context, url) {
+
+        const isAbsolute = /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//');
+        const candidate = isAbsolute ? url : `${API_BASE_URL}/${url.replace(/^\/+/, '')}`;
+
+        let parsed;
+        try {
+            parsed = new URL(candidate, API_BASE_URL);
+        } catch (error) {
+            throw new context.CancelError(`API Endpoint Path is not a valid URL: ${url}`);
+        }
+
+        if (parsed.username || parsed.password) {
+            throw new context.CancelError('API Endpoint Path must not contain credentials.');
+        }
+
+        if (parsed.origin !== API_ORIGIN) {
+            throw new context.CancelError(`API Endpoint Path must target ${API_ORIGIN}, got ${parsed.origin}.`);
+        }
+
+        return parsed.toString();
+    },
+
+    /**
+     * Parse a textarea JSON input. Empty input means "nothing"; an object is
+     * passed through (the designer may already have parsed a variable).
+     * @param {object} context Appmixer component context (for CancelError)
+     * @param {string|object} value raw input
+     * @param {string} label human readable input name for the error message
+     * @returns {*}
+     */
+    parseJsonInput(context, value, label) {
+
+        if (value === null || value === undefined || value === '') {
+            return undefined;
+        }
+        if (typeof value === 'object') {
+            return value;
+        }
+        try {
+            return JSON.parse(value);
+        } catch (error) {
+            throw new context.CancelError(`${label} must be valid JSON.`);
+        }
+    },
+
+    /**
+     * Convert a key-value inspector input into a plain object.
+     * The Designer stores the rows as the JSON string of an object
+     * ('{"Accept":"application/json"}'). A plain object and an array of
+     * {key, value} rows (also as a JSON string) are accepted too.
+     * @param {object} context Appmixer component context (for CancelError)
+     * @param {string|object|Array<{key: string, value: *}>} value
+     * @param {string} label human readable input name for the error message
+     * @returns {object}
+     */
+    kvToObject(context, value, label) {
+
+        let input = value;
+        if (typeof input === 'string') {
+            if (!input.trim()) {
+                return {};
+            }
+            try {
+                input = JSON.parse(input);
+            } catch (error) {
+                throw new context.CancelError(`${label} must be a JSON object of key-value pairs.`);
+            }
+        }
+        if (!input || typeof input !== 'object') {
+            return {};
+        }
+        const entries = Array.isArray(input)
+            ? input.filter(row => row && typeof row === 'object').map(row => [row.key, row.value])
+            : Object.entries(input);
+        const result = {};
+        for (const [key, val] of entries) {
+            if (typeof key !== 'string' || !key) {
+                continue;
+            }
+            result[key] = val;
+        }
+        return result;
+    }
+};
