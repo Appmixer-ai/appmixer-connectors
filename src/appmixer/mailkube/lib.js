@@ -18,6 +18,10 @@ const DEFAULT_USER_AGENT = `appmixer-mailkube/${VERSION}`;
 const MAX_RETRIES = 3;
 const MAX_RETRY_DELAY_MS = 30000;
 
+// The largest message any Mailkube plan accepts, attachments included.
+// https://docs.mailkube.com/docs/sending-your-first-email
+const MAX_ATTACHMENTS_BYTES = 25 * 1024 * 1024;
+
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const retryDelay = (response, attempt) => {
@@ -245,5 +249,95 @@ module.exports = {
             result[key] = val;
         }
         return result;
+    },
+
+    /**
+     * The API takes one address per string. An array passes through; a string is split on
+     * commas and line breaks outside double quotes, so "Doe, Jane" <jane@example.com> stays whole.
+     * @param {string|string[]} value
+     * @returns {string[]}
+     */
+    addressList(value) {
+
+        if (Array.isArray(value)) {
+            return value.map(address => String(address).trim()).filter(Boolean);
+        }
+        if (typeof value !== 'string') {
+            return [];
+        }
+        const addresses = [''];
+        let quoted = false;
+        for (let i = 0; i < value.length; i++) {
+            const char = value[i];
+            if (quoted && char === '\\') {
+                addresses[addresses.length - 1] += value.slice(i, i + 2);
+                i++;
+            } else if (!quoted && /[,\r\n]/.test(char)) {
+                addresses.push('');
+            } else {
+                quoted = char === '"' ? !quoted : quoted;
+                addresses[addresses.length - 1] += char;
+            }
+        }
+        return addresses.map(address => address.trim()).filter(Boolean);
+    },
+
+    /**
+     * The API refuses an offset-less date-time: send the instant in UTC.
+     * @param {object} context Appmixer component context (for CancelError)
+     * @param {string|number} value a date-time, or a timestamp in milliseconds
+     * @param {string} label human readable input name for the error message
+     * @returns {string} ISO 8601 in UTC
+     */
+    isoInstant(context, value, label) {
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+            throw new context.CancelError(`${label} must be a valid date and time.`);
+        }
+        return date.toISOString();
+    },
+
+    /**
+     * Read the files of the Attachments input ({ ADD: [{ fileId }] }) into the API's
+     * { filename, content (base64), content_type } entries. The sizes are checked before any
+     * file is loaded. content_type is sent only when known: the API refuses a blank one.
+     * @param {object} context Appmixer component context
+     * @param {object} attachments the Attachments input
+     * @returns {Promise<object[]|undefined>}
+     */
+    async attachmentList(context, attachments) {
+
+        const fileIds = (attachments?.ADD || []).map(row => row?.fileId).filter(Boolean);
+        if (!fileIds.length) {
+            return undefined;
+        }
+        const files = await Promise.all(fileIds.map(fileId => context.getFileInfo(fileId)));
+        const total = files.reduce((sum, file) => sum + (Number(file.length) || 0), 0);
+        if (total > MAX_ATTACHMENTS_BYTES) {
+            throw new context.CancelError(`The attachments total ${total} bytes. Mailkube accepts messages up to 25 MB, attachments included.`);
+        }
+        return Promise.all(fileIds.map(async (fileId, index) => {
+            const content = await context.loadFile(fileId);
+            const attachment = { filename: files[index].filename, content: Buffer.from(content).toString('base64') };
+            if (files[index].contentType) {
+                attachment.content_type = files[index].contentType;
+            }
+            return attachment;
+        }));
+    },
+
+    /**
+     * Remove undefined, null, empty-string, empty-array and empty-object values, so an
+     * optional input left empty is not sent.
+     * @param {object} obj
+     * @returns {object}
+     */
+    compact(obj) {
+
+        const isEmpty = value => value === undefined || value === null || value === ''
+            || (Array.isArray(value) && !value.length)
+            || (value.constructor === Object && !Object.keys(value).length);
+        return Object.fromEntries(Object.entries(obj).filter(([, value]) => !isEmpty(value)));
     }
 };

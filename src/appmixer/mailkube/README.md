@@ -8,8 +8,17 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 
 | Component | Endpoint | Output |
 | -- | -- | -- |
+| Send Email | `POST /emails` | The email `id` and `message_id`; for a scheduled send also `object`, `status`, `scheduled_at` and `batch_id`. |
 | Get API Key | `GET /api-keys/me` | The key's name and ID, its sending domain, organization and allowed source IPs, and the plan with its send quotas (`plan` is `null` without a subscription). Sends nothing. |
 | Make API Call | Any path on `https://api.mailkube.com` | The status code, headers and body. Other hosts are refused, so the key is not sent elsewhere. |
+
+## Send Email
+
+- One of HTML Body, Text Body or Template ID is required. The API checks the rest and its message reaches the flow: a template excludes HTML and text, a Batch ID needs Schedule At.
+- To, CC, BCC and Reply To split on commas and new lines outside double quotes, so `Jane Doe <jane@example.com>` and `"Doe, Jane" <jane@example.com>` each stay one recipient.
+- Attachments are files picked in the Designer, sent base64-encoded. The whole message counts against the plan's message size limit (25 MB on the largest plan); a send whose files add up to more than 25 MB stops before any request.
+- Schedule At sends later, at most 30 days ahead, and needs the Launch plan or above. Mailkube counts a scheduled send against the quota when it is scheduled.
+- Idempotency Key makes the engine's retries safe: Mailkube sends the email once per key.
 
 ## User-Agent
 
@@ -18,7 +27,7 @@ The Mailkube API refuses a request without a `User-Agent` header, or with a brow
 ## Errors and limits
 
 - A client error other than 429 stops the message with the Mailkube error name, message and request ID, for example `Mailkube API error (422 validation_error): ... Request ID: ...`. A 5xx is thrown as a plain error, so the engine retries it.
-- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 60 calls per minute for scheduled emails and Make API Call, 15 per minute for Get API Key.
+- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 10 sends per second (600 per minute), 60 calls per minute for scheduled emails and Make API Call, 15 per minute for Get API Key. The plan's send rate (4 per second on Free, up to 10) applies per organization.
 
 ## Tests
 

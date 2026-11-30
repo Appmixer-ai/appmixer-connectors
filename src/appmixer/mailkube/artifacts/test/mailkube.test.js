@@ -453,6 +453,240 @@ describe('appmixer.mailkube', function() {
         });
     });
 
+    describe('lib Send Email helpers', function() {
+
+        const context = { CancelError: class CancelError extends Error {} };
+
+        it('splits addresses on commas and line breaks outside double quotes', function() {
+
+            assert.deepStrictEqual(lib.addressList('a@example.com, b@example.com\nc@example.com\r\n'),
+                ['a@example.com', 'b@example.com', 'c@example.com']);
+            assert.deepStrictEqual(lib.addressList('Jane Doe <jane@example.com>, "Doe, John" <john@example.com>'),
+                ['Jane Doe <jane@example.com>', '"Doe, John" <john@example.com>']);
+            assert.deepStrictEqual(lib.addressList('"A \\"B, C\\"" <a@example.com>,x@example.com'),
+                ['"A \\"B, C\\"" <a@example.com>', 'x@example.com']);
+            assert.deepStrictEqual(lib.addressList('"trailing \\'), ['"trailing \\']);
+            assert.deepStrictEqual(lib.addressList([' a@example.com ', '', 'b@example.com']), ['a@example.com', 'b@example.com']);
+            assert.deepStrictEqual(lib.addressList(' , '), []);
+            assert.deepStrictEqual(lib.addressList(undefined), []);
+        });
+
+        it('normalizes a date-time to UTC and refuses an invalid one', function() {
+
+            assert.strictEqual(lib.isoInstant(context, '2026-12-14T10:00:00+01:00', 'Schedule At'), '2026-12-14T09:00:00.000Z');
+            assert.strictEqual(lib.isoInstant(context, '2026-12-14T09:00:00Z', 'Schedule At'), '2026-12-14T09:00:00.000Z');
+            assert.strictEqual(lib.isoInstant(context, Date.UTC(2026, 11, 14, 9), 'Schedule At'), '2026-12-14T09:00:00.000Z');
+            assert.throws(() => lib.isoInstant(context, 'next week', 'Schedule At'),
+                { message: 'Schedule At must be a valid date and time.' });
+        });
+
+        it('drops empty values only', function() {
+
+            assert.deepStrictEqual(lib.compact({ a: undefined, b: null, c: '', d: [], e: {}, f: 0, g: false, h: ['x'], i: { k: 1 }, j: 'v' }),
+                { f: 0, g: false, h: ['x'], i: { k: 1 }, j: 'v' });
+        });
+
+        describe('attachmentList', function() {
+
+            const files = {
+                f1: { info: { filename: 'report.pdf', contentType: 'application/pdf', length: 4 }, content: Buffer.from([0x25, 0x50, 0xff, 0x00]) },
+                f2: { info: { filename: 'notes', length: 2 }, content: Buffer.from('hi') }
+            };
+            const fileContext = (overrides = {}) => createMockContext({
+                getFileInfo: sinon.stub().callsFake(async fileId => files[fileId].info),
+                loadFile: sinon.stub().callsFake(async fileId => files[fileId].content),
+                ...overrides
+            });
+
+            it('reads each picked file into base64, with its content type when known', async function() {
+
+                const ctx = fileContext();
+
+                const result = await lib.attachmentList(ctx, { ADD: [{ fileId: 'f1' }, {}, null, { fileId: 'f2' }] });
+
+                assert.deepStrictEqual(result, [
+                    { filename: 'report.pdf', content: Buffer.from([0x25, 0x50, 0xff, 0x00]).toString('base64'), content_type: 'application/pdf' },
+                    { filename: 'notes', content: 'aGk=' }
+                ]);
+                assert.strictEqual(Buffer.from(result[0].content, 'base64').equals(files.f1.content), true);
+            });
+
+            it('returns nothing without files', async function() {
+
+                const ctx = fileContext();
+
+                for (const value of [undefined, '', {}, { ADD: [] }, { ADD: [{ fileId: '' }] }]) {
+                    assert.strictEqual(await lib.attachmentList(ctx, value), undefined);
+                }
+                assert.strictEqual(ctx.getFileInfo.callCount, 0);
+            });
+
+            it('refuses files over 25 MB in total before loading any', async function() {
+
+                const ctx = fileContext({
+                    getFileInfo: sinon.stub().resolves({ filename: 'big.bin', length: 13 * 1024 * 1024 })
+                });
+
+                await assert.rejects(lib.attachmentList(ctx, { ADD: [{ fileId: 'a' }, { fileId: 'b' }] }), error => {
+                    assert(error instanceof ctx.CancelError);
+                    assert.strictEqual(error.message, 'The attachments total 27262976 bytes. Mailkube accepts messages up to 25 MB, attachments included.');
+                    return true;
+                });
+                assert.strictEqual(ctx.loadFile.callCount, 0);
+            });
+
+            it('counts a file without a length as empty', async function() {
+
+                const ctx = fileContext({ getFileInfo: sinon.stub().resolves({ filename: 'x.txt' }) });
+                ctx.loadFile = sinon.stub().resolves(Buffer.from('x'));
+
+                assert.deepStrictEqual(await lib.attachmentList(ctx, { ADD: [{ fileId: 'x' }] }), [{ filename: 'x.txt', content: 'eA==' }]);
+            });
+
+            it('passes a file read failure on', async function() {
+
+                const ctx = fileContext({ loadFile: sinon.stub().rejects(new Error('File not found')) });
+
+                await assert.rejects(lib.attachmentList(ctx, { ADD: [{ fileId: 'f1' }] }), /File not found/);
+            });
+        });
+    });
+
+    describe('Send Email', function() {
+
+        const SendEmail = load('SendEmail');
+        const minimal = { from: 'Acme <hello@example.com>', to: 'user@example.com', subject: 'Welcome', html: '<p>Hi</p>' };
+
+        it('asserts each required input before any request', async function() {
+
+            const cases = [
+                [{ ...minimal, from: '' }, 'From is required!'],
+                [{ ...minimal, to: ' , ' }, 'To is required!'],
+                [{ ...minimal, subject: undefined }, 'Subject is required!'],
+                [{ ...minimal, html: '' }, 'HTML Body, Text Body or Template ID is required!']
+            ];
+            for (const [input, message] of cases) {
+                const context = createContext(input);
+                await assert.rejects(SendEmail.receive(context),
+                    error => error instanceof context.CancelError && error.message === message);
+                assert.strictEqual(context.api.requests.length, 0);
+            }
+        });
+
+        it('sends an immediate email and omits empty optionals', async function() {
+
+            const context = createContext({
+                ...minimal, text: '', cc: '', bcc: undefined, replyTo: ' ', headers: '', tags: '{}', variables: '',
+                templateVersion: null, topic: '', attachments: { ADD: [] }, scheduledAt: '', batchId: '', idempotencyKey: ''
+            });
+
+            await SendEmail.receive(context);
+
+            const request = lastRequest(context);
+            assert.strictEqual(request.method, 'POST');
+            assert.strictEqual(request.url, `${BASE}/emails`);
+            assert.deepStrictEqual(request.data, {
+                from: 'Acme <hello@example.com>', to: ['user@example.com'], subject: 'Welcome', html: '<p>Hi</p>'
+            });
+            assert.deepStrictEqual(header(request, 'Idempotency-Key'), []);
+            const [output, port] = context.sendJson.firstCall.args;
+            assert.strictEqual(port, 'out');
+            assert.deepStrictEqual(Object.keys(output), ['id', 'message_id']);
+            assert.strictEqual(output.message_id, `<${output.id}@msg.mailkube.com>`);
+        });
+
+        it('maps every input to the API\'s names', async function() {
+
+            const context = createContext({
+                from: 'hello@example.com',
+                to: 'a@example.com, "Doe, Jane" <jane@example.com>',
+                subject: 'Your order',
+                templateId: '6b1f4c2e-8d3a-4f5b-9c7e-1a2b3c4d5e6f',
+                templateVersion: 3,
+                variables: JSON.stringify({ name: 'Jane', total: 42, items: ['a'] }),
+                cc: 'c@example.com\nd@example.com',
+                bcc: ['e@example.com'],
+                replyTo: 'support@example.com',
+                headers: JSON.stringify({ 'X-Order': 1001 }),
+                tags: JSON.stringify({ campaign: 'december', wave: 2 }),
+                topic: 'orders',
+                scheduledAt: '2026-12-14T10:00:00+01:00',
+                batchId: 'orders-12',
+                idempotencyKey: 'order-1001'
+            });
+
+            await SendEmail.receive(context);
+
+            const request = lastRequest(context);
+            assert.deepStrictEqual(request.data, {
+                from: 'hello@example.com',
+                to: ['a@example.com', '"Doe, Jane" <jane@example.com>'],
+                subject: 'Your order',
+                cc: ['c@example.com', 'd@example.com'],
+                bcc: ['e@example.com'],
+                reply_to: ['support@example.com'],
+                headers: { 'X-Order': '1001' },
+                tags: [{ name: 'campaign', value: 'december' }, { name: 'wave', value: '2' }],
+                template_id: '6b1f4c2e-8d3a-4f5b-9c7e-1a2b3c4d5e6f',
+                template_version: '3',
+                variables: { name: 'Jane', total: '42', items: '["a"]' },
+                topic: 'orders',
+                scheduled_at: '2026-12-14T09:00:00.000Z',
+                batch_id: 'orders-12'
+            });
+            assert.deepStrictEqual(header(request, 'Idempotency-Key'), ['order-1001']);
+            const [output] = context.sendJson.firstCall.args;
+            assert.deepStrictEqual(output, {
+                id: output.id,
+                message_id: output.message_id,
+                object: 'scheduled_email',
+                status: 'scheduled',
+                scheduled_at: '2026-12-14T09:00:00.000Z',
+                batch_id: 'orders-12'
+            });
+        });
+
+        it('sends the picked files as attachments', async function() {
+
+            const context = createContext({
+                ...minimal,
+                attachments: { ADD: [{ fileId: 'invoice' }] }
+            });
+            context.getFileInfo = sinon.stub().resolves({ filename: 'INV-1.pdf', contentType: 'application/pdf', length: 9 });
+            context.loadFile = sinon.stub().resolves(Buffer.from('%PDF-1.7\n'));
+
+            await SendEmail.receive(context);
+
+            assert.deepStrictEqual(lastRequest(context).data.attachments, [
+                { filename: 'INV-1.pdf', content: Buffer.from('%PDF-1.7\n').toString('base64'), content_type: 'application/pdf' }
+            ]);
+        });
+
+        it('makes no request when an attachment or the schedule cannot be read', async function() {
+
+            const unreadable = createContext({ ...minimal, attachments: { ADD: [{ fileId: 'gone' }] } });
+            unreadable.getFileInfo = sinon.stub().rejects(new Error('File not found'));
+            await assert.rejects(SendEmail.receive(unreadable), /File not found/);
+
+            const badDate = createContext({ ...minimal, scheduledAt: 'tomorrow-ish' });
+            await assert.rejects(SendEmail.receive(badDate), /Schedule At must be a valid date and time\./);
+
+            assert.strictEqual(unreadable.api.requests.length + badDate.api.requests.length, 0);
+        });
+
+        it('passes the API\'s refusal on as a CancelError', async function() {
+
+            const context = createContext({ ...minimal, batchId: 'b1' });
+            context.api.failNext(httpError(422, 'validation_error', 'batch_id: Valid only together with scheduled_at.'));
+
+            await assert.rejects(SendEmail.receive(context), error => {
+                assert(error instanceof context.CancelError);
+                assert.match(error.message, /^Mailkube API error \(422 validation_error\): batch_id: Valid only/);
+                return true;
+            });
+        });
+    });
+
     describe('Get API Key', function() {
 
         it('passes GET /api-keys/me through', async function() {
@@ -472,7 +706,7 @@ describe('appmixer.mailkube', function() {
 
             const { rules } = require(path.join(ROOT, 'quota.js'));
             const limits = Object.fromEntries(rules.map(rule => [rule.resource, [rule.limit, rule.window]]));
-            assert.deepStrictEqual(limits, { scheduled: [60, 60000], apiKey: [15, 60000] });
+            assert.deepStrictEqual(limits, { send: [10, 1000], scheduled: [60, 60000], apiKey: [15, 60000] });
             for (const rule of rules) {
                 assert.strictEqual(rule.throttling, 'window-sliding');
                 assert.strictEqual(rule.scope, 'userId');
