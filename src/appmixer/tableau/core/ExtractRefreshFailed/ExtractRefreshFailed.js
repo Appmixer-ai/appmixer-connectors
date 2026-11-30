@@ -26,16 +26,7 @@ module.exports = {
     async receive(context) {
 
         if (context.messages.webhook) {
-            try {
-                const event = await lib.readWebhookEvent(context, selectedEvents(context));
-                if (event) {
-                    await context.sendJson(event, 'out');
-                }
-            } finally {
-                // Acknowledge even when the emit failed: Tableau retries non-2xx deliveries and
-                // disables a webhook after repeated failures.
-                await context.response();
-            }
+            return lib.handleWebhook(context, selectedEvents(context), event => context.sendJson(event, 'out'));
         }
     },
 

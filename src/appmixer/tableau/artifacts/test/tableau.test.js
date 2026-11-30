@@ -52,6 +52,7 @@ function createContext({ handler, content, properties = {}, state = {} } = {}) {
         sendJson: async (data, port) => { context.sent.push({ data, port }); },
         setTimeout: async (data, ms) => { context.timeouts.push({ data, ms }); },
         saveState: async value => { context.savedState = value; },
+        loadState: async () => context.savedState || state,
         getWebhookUrl: () => 'https://api.appmixer.example/flows/1/components/component-1'
     };
     return context;
@@ -181,6 +182,29 @@ describe('tableau', function() {
             });
             await MakeApiCall.receive(context);
             assert.strictEqual(context.sent[0].data.statusCode, 200);
+        });
+    });
+
+    describe('webhook cleanup and CSV', function() {
+
+        it('deletes every webhook even when deleting one of them fails', async function() {
+
+            const deleted = [];
+            const handler = options => {
+                if (options.url.endsWith('/auth/signin')) return signInResponse('token-1');
+                deleted.push(options.url.split('/').pop());
+                if (options.url.endsWith('/hook-1')) throw httpError(500, {});
+                return { data: {} };
+            };
+            const context = createContext({ handler });
+            await assert.rejects(lib.unregisterWebhooks(context, ['hook-1', 'hook-2']), /500/);
+            assert.deepStrictEqual(deleted, ['hook-1', 'hook-2']);
+        });
+
+        it('keeps a column that the first record does not have', function() {
+
+            const csv = lib.toCsv([{ id: '1', name: 'A' }, { id: '2', name: 'B', certificationNote: 'ok' }]);
+            assert.strictEqual(csv, 'id,name,certificationNote\n1,A,\n2,B,ok');
         });
     });
 
@@ -475,25 +499,65 @@ describe('tableau', function() {
 
     describe('NewWorkbook', function() {
 
-        it('ignores events of another site and emits the workbook of a valid event', async function() {
+        async function started() {
 
             const handler = options => {
                 if (options.url.endsWith('/auth/signin')) return signInResponse('token-1');
+                if (options.method === 'POST' && options.url.endsWith('/webhooks')) {
+                    return { data: { webhook: { id: 'hook-1' } } };
+                }
                 return { data: { workbook: { id: 'wb-1', name: 'Sales' } } };
             };
-            const event = (siteId) => ({ webhook: { content: { data: {
-                resource: 'WORKBOOK', event_type: 'WorkbookCreated', resource_name: 'Sales',
-                site_luid: siteId, resource_luid: 'wb-1', created_at: '2026-11-17T10:00:00Z'
-            } } } });
             const context = createContext({ handler });
-            let responses = 0;
-            context.response = async () => { responses += 1; };
+            context.responses = [];
+            context.response = async (body, status = 200) => { context.responses.push(status); };
+            await NewWorkbook.start(context);
+            return context;
+        }
 
-            context.messages = event('other-site');
+        const event = (siteId, query) => ({ webhook: { content: { query, data: {
+            resource: 'WORKBOOK', event_type: 'WorkbookCreated', resource_name: 'Sales',
+            site_luid: siteId, resource_luid: 'wb-1', created_at: '2026-11-17T10:00:00Z'
+        } } } });
+
+        it('registers the webhook with a per-registration secret in the URL', async function() {
+
+            const context = await started();
+            const registration = context.requests.find(r => r.method === 'POST' && r.url.endsWith('/webhooks'));
+            const url = new URL(registration.data.webhook['webhook-destination']['webhook-destination-http'].url);
+            const secret = url.searchParams.get(lib.WEBHOOK_SECRET_PARAM);
+            assert.match(secret, /^[0-9a-f]{64}$/);
+            assert.strictEqual(context.savedState.webhookSecret, secret);
+            assert.deepStrictEqual(context.savedState.webhookIds, ['hook-1']);
+        });
+
+        it('rejects calls without the secret or with a wrong one (403, no API request, nothing emitted)', async function() {
+
+            const context = await started();
+            const requestsBefore = context.requests.length;
+
+            context.messages = event('site-1', {});
+            await NewWorkbook.receive(context);
+            context.messages = event('site-1', { [lib.WEBHOOK_SECRET_PARAM]: 'f'.repeat(64) });
+            await NewWorkbook.receive(context);
+
+            assert.deepStrictEqual(context.responses, [403, 403]);
+            assert.strictEqual(context.sent.length, 0);
+            assert.strictEqual(context.requests.length, requestsBefore);
+        });
+
+        it('ignores events of another site or without a site, emits a valid event once', async function() {
+
+            const context = await started();
+            const query = { [lib.WEBHOOK_SECRET_PARAM]: context.savedState.webhookSecret };
+
+            context.messages = event('other-site', query);
+            await NewWorkbook.receive(context);
+            context.messages = event(undefined, query);
             await NewWorkbook.receive(context);
             assert.strictEqual(context.sent.length, 0);
 
-            context.messages = event('site-1');
+            context.messages = event('site-1', query);
             await NewWorkbook.receive(context);
             assert.strictEqual(context.sent.length, 1);
             assert.strictEqual(context.sent[0].data.eventType, 'WorkbookCreated');
@@ -502,7 +566,7 @@ describe('tableau', function() {
             // Tableau may deliver an event twice.
             await NewWorkbook.receive(context);
             assert.strictEqual(context.sent.length, 1);
-            assert.strictEqual(responses, 3);
+            assert.deepStrictEqual(context.responses, [200, 200, 200, 200]);
         });
     });
 });

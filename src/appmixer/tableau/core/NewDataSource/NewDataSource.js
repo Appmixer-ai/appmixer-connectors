@@ -26,17 +26,10 @@ module.exports = {
     async receive(context) {
 
         if (context.messages.webhook) {
-            try {
-                const event = await lib.readWebhookEvent(context, EVENTS);
-                if (event) {
-                    const { data } = await lib.apiRequest(context, { path: '/datasources/' + lib.encodeId(event.resourceId) });
-                    await context.sendJson(await toOutput(context, data.datasource, event), 'out');
-                }
-            } finally {
-                // Acknowledge even when the emit failed: Tableau retries non-2xx deliveries and
-                // disables a webhook after repeated failures.
-                await context.response();
-            }
+            return lib.handleWebhook(context, EVENTS, async event => {
+                const { data } = await lib.apiRequest(context, { path: '/datasources/' + lib.encodeId(event.resourceId) });
+                await context.sendJson(await toOutput(context, data.datasource, event), 'out');
+            });
         }
     },
 

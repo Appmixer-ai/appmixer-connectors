@@ -7,6 +7,9 @@ const pathModule = require('path');
 // A server rejects a version newer than its own, so the connector pins a conservative one.
 const API_VERSION = '3.19';
 
+// Query parameter of the webhook destination URL that carries the per-registration secret.
+const WEBHOOK_SECRET_PARAM = 'appmixerSecret';
+
 // The "incremental" attribute of Update Data Source Now / Update Workbook Now exists since 3.28;
 // only an incremental refresh request is sent with this version.
 const INCREMENTAL_API_VERSION = '3.28';
@@ -629,7 +632,12 @@ function mapWebhookEvent(payload = {}) {
  */
 async function registerWebhooks(context, events) {
 
-    const url = context.getWebhookUrl();
+    // Tableau does not sign webhook deliveries, but the destination URL is ours: a random secret per
+    // registration in the URL proves that a call comes from the webhooks registered here.
+    const secret = crypto.randomBytes(32).toString('hex');
+    const destination = new URL(context.getWebhookUrl());
+    destination.searchParams.set(WEBHOOK_SECRET_PARAM, secret);
+    const url = destination.toString();
     const ids = [];
     try {
         for (const event of events) {
@@ -649,32 +657,84 @@ async function registerWebhooks(context, events) {
             ids.push(data.webhook.id);
         }
     } catch (err) {
-        await unregisterWebhooks(context, ids);
+        try {
+            await unregisterWebhooks(context, ids);
+        } catch (cleanupErr) {
+            // Keep the original error (and its hint); the cleanup failure is only logged.
+            await context.log({ step: 'Could not delete the webhooks registered before the failure.', error: cleanupErr.message });
+        }
         if (err.response && err.response.status === 403) {
             throw new Error(err.message + ' Tableau webhooks can be created by site administrators only.');
         }
         throw err;
     }
-    return context.saveState({ webhookIds: ids });
+    return context.saveState({ webhookIds: ids, webhookSecret: secret });
 }
 
+/**
+ * Deletes every webhook, also when deleting one of them fails, then throws the first error.
+ */
 async function unregisterWebhooks(context, ids = []) {
 
+    const errors = [];
     for (const id of ids) {
         try {
             await apiRequest(context, { method: 'DELETE', path: '/webhooks/' + encodeId(id) });
         } catch (err) {
             // Already deleted in Tableau: nothing left to clean up.
             if (!err.response || err.response.status !== 404) {
-                throw err;
+                errors.push(err);
             }
         }
+    }
+    if (errors.length) {
+        throw errors[0];
     }
 }
 
 /**
- * Reads a webhook delivery. Tableau does not sign webhooks, so only events of the account's own
- * site and of the registered event types are accepted, and duplicate deliveries are dropped.
+ * True when the webhook call carries the secret saved for this component's registrations.
+ * Fails closed: no secret in the state or in the call, or a mismatch.
+ */
+async function isAuthenticWebhook(context) {
+
+    const { webhookSecret } = await context.loadState() || {};
+    const query = (context.messages.webhook.content || {}).query || {};
+    const received = query[WEBHOOK_SECRET_PARAM];
+    if (typeof webhookSecret !== 'string' || !webhookSecret || typeof received !== 'string') {
+        return false;
+    }
+    const expected = Buffer.from(webhookSecret);
+    const actual = Buffer.from(received);
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+/**
+ * Handles a webhook call of a trigger: rejects calls without the registration secret (403, nothing
+ * emitted, no API request), reads the event and passes it to `emit`, and acknowledges the delivery.
+ * @param {function(object): Promise} emit called with the mapped event of an accepted delivery
+ */
+async function handleWebhook(context, events, emit) {
+
+    if (!(await isAuthenticWebhook(context))) {
+        await context.log({ step: 'Rejecting a webhook call without the secret of this trigger\'s registrations.' });
+        return context.response({ error: 'Forbidden' }, 403);
+    }
+    try {
+        const event = await readWebhookEvent(context, events);
+        if (event) {
+            await emit(event);
+        }
+    } finally {
+        // Acknowledge even when the emit failed: Tableau retries non-2xx deliveries and disables a
+        // webhook after repeated failures.
+        await context.response();
+    }
+}
+
+/**
+ * Reads an authenticated webhook delivery (see handleWebhook): only events of the account's own site
+ * and of the registered event types are accepted, and duplicate deliveries are dropped.
  * @returns {Promise<object|null>} the mapped event, or null when it must be ignored
  */
 async function readWebhookEvent(context, events) {
@@ -686,7 +746,7 @@ async function readWebhookEvent(context, events) {
         return null;
     }
     const session = await getSession(context);
-    if (event.siteId && event.siteId !== session.siteId) {
+    if (!event.siteId || event.siteId !== session.siteId) {
         await context.log({ step: 'Ignoring a Tableau event of another site.', event });
         return null;
     }
@@ -847,8 +907,11 @@ module.exports = {
     mapBackgroundJob,
     mapTask,
     mapWebhookEvent,
+    WEBHOOK_SECRET_PARAM,
     registerWebhooks,
     unregisterWebhooks,
+    isAuthenticWebhook,
+    handleWebhook,
     readWebhookEvent,
     saveBinary,
     viewFilterParams,
@@ -943,7 +1006,10 @@ const toCsv = (records) => {
     if (!records.length) return '';
     // Cells are taken by header column, not Object.values(record), so a record with
     // a different key order or a missing key stays under the right header.
-    const columns = Object.keys(records[0]);
+    // The mappers drop empty fields, so the header is the union of the keys of all records.
+    const columns = [...new Set(records.flatMap(record => Object.keys(record)))];
     const rows = records.map(record => columns.map(column => csvCell(record[column])).join(','));
     return [columns.map(csvCell).join(','), ...rows].join('\n');
 };
+
+module.exports.toCsv = toCsv;
