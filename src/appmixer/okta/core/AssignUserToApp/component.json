@@ -1,0 +1,147 @@
+{
+    "name": "appmixer.okta.core.AssignUserToApp",
+    "label": "Assign User to Application",
+    "description": "Assign a user to an application, so they get single sign-on (and provisioning, when the app has it).",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:okta"
+    },
+    "quota": {
+        "manager": "appmixer:okta",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "appId": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "string"
+                    },
+                    "userName": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "appId",
+                    "userId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "appId": {
+                        "type": "text",
+                        "label": "Application",
+                        "tooltip": "Pick an active application, or type the application ID (e.g. 0oafxqCAJWWGELFTYASJ) or map it from Find Applications.",
+                        "source": {
+                            "url": "/component/appmixer/okta/core/ListApplications?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListApplications#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "userId": {
+                        "type": "text",
+                        "label": "User ID",
+                        "tooltip": "The ID of the user (e.g. 00ub0oNGTSWTBKOLGLNR), from Create User or Find Users.",
+                        "index": 2
+                    },
+                    "userName": {
+                        "type": "text",
+                        "label": "App Username",
+                        "tooltip": "Optional username of the user in the application. Leave empty when the app derives it from the Okta profile; apps whose sign-on scheme does not take a username reject it.",
+                        "index": 3
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "appId",
+                    "scope",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "User ID",
+                        "example": "00ud4tVDDXYVKPXKVLCO"
+                    },
+                    "appId": {
+                        "type": "string",
+                        "title": "Application ID",
+                        "example": "0oafxqCAJWWGELFTYASJ"
+                    },
+                    "scope": {
+                        "type": "string",
+                        "title": "Scope",
+                        "example": "USER"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "ACTIVE"
+                    },
+                    "syncState": {
+                        "type": "string",
+                        "title": "Sync State",
+                        "example": "DISABLED"
+                    },
+                    "externalId": {
+                        "type": "string",
+                        "title": "External ID",
+                        "example": "70c14cc17d3745e8a9f98d599a68329c"
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created",
+                        "example": "2026-11-21T03:52:45.000Z"
+                    },
+                    "lastUpdated": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Last Updated",
+                        "example": "2026-11-21T03:52:46.000Z"
+                    },
+                    "statusChanged": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Status Changed",
+                        "example": "2026-11-21T03:52:46.000Z"
+                    },
+                    "credentials": {
+                        "type": "object",
+                        "title": "Credentials",
+                        "properties": {
+                            "userName": {
+                                "type": "string",
+                                "title": "Credentials.User Name",
+                                "example": "rae.cloud@example.com"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwN0RDMSIgZD0iTTEyIDBDNS4zODkgMCAwIDUuMzUgMCAxMnM1LjM1IDEyIDEyIDEyIDEyLTUuMzUgMTItMTJTMTguNjExIDAgMTIgMHptMCAxOGMtMy4zMjUgMC02LTIuNjc1LTYtNnMyLjY3NS02IDYtNiA2IDIuNjc1IDYgNi0yLjY3NSA2LTYgNnoiLz48L3N2Zz4="
+}
