@@ -8,6 +8,8 @@ const MakeApiCall = require('../../core/MakeApiCall/MakeApiCall');
 const RefreshWorkbookExtract = require('../../core/RefreshWorkbookExtract/RefreshWorkbookExtract');
 const RefreshDataSourceExtract = require('../../core/RefreshDataSourceExtract/RefreshDataSourceExtract');
 const RunExtractRefreshTask = require('../../core/RunExtractRefreshTask/RunExtractRefreshTask');
+const FindExtractRefreshTasks = require('../../core/FindExtractRefreshTasks/FindExtractRefreshTasks');
+const FindGroupUsers = require('../../core/FindGroupUsers/FindGroupUsers');
 const JobFinished = require('../../core/JobFinished/JobFinished');
 const NewWorkbook = require('../../core/NewWorkbook/NewWorkbook');
 
@@ -179,6 +181,42 @@ describe('tableau', function() {
             });
             await MakeApiCall.receive(context);
             assert.strictEqual(context.sent[0].data.statusCode, 200);
+        });
+    });
+
+    describe('FindExtractRefreshTasks', function() {
+
+        const tasks = { data: { tasks: { task: [
+            { extractRefresh: { id: 't-wb', type: 'RefreshExtractTask', workbook: { id: 'wb-1' } } },
+            { extractRefresh: { id: 't-ds', type: 'RefreshExtractTask', datasource: { id: 'ds-1' } } }
+        ] } } };
+        const handler = options => (options.url.endsWith('/auth/signin') ? signInResponse('token-1') : tasks);
+
+        it('returns the tasks of one data source', async function() {
+
+            const context = createContext({ handler, content: { datasourceId: 'ds-1', outputType: 'array' } });
+            await FindExtractRefreshTasks.receive(context);
+            assert.strictEqual(context.sent[0].port, 'out');
+            assert.deepStrictEqual(context.sent[0].data.result.map(t => t.id), ['t-ds']);
+        });
+
+        it('sends notFound when no task matches', async function() {
+
+            const context = createContext({ handler, content: { workbookId: 'wb-other', outputType: 'array' } });
+            await FindExtractRefreshTasks.receive(context);
+            assert.deepStrictEqual(context.sent, [{ data: {}, port: 'notFound' }]);
+        });
+    });
+
+    describe('FindGroupUsers', function() {
+
+        it('sends notFound for an empty group', async function() {
+
+            const handler = options => (options.url.endsWith('/auth/signin')
+                ? signInResponse('token-1') : { data: { users: {} } });
+            const context = createContext({ handler, content: { groupId: 'g-1', outputType: 'array' } });
+            await FindGroupUsers.receive(context);
+            assert.deepStrictEqual(context.sent, [{ data: {}, port: 'notFound' }]);
         });
     });
 

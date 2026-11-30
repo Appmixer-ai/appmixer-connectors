@@ -24,14 +24,22 @@ module.exports = {
 
     async receive(context) {
 
-        const { outputType } = context.messages.in.content;
+        const { workbookId, datasourceId, outputType } = context.messages.in.content;
 
         if (context.properties.generateOutputPortOptions) {
             return lib.getOutputPortOptions(context, outputType, ITEM_SCHEMA.properties, { label: 'Tasks', value: 'result' });
         }
 
+        // The endpoint returns every task of the site in one response and accepts no filter, so the
+        // Workbook ID / Data Source ID filters apply to that response.
         const { data } = await lib.apiRequest(context, { path: '/tasks/extractRefreshes' });
-        const records = lib.toList(data.tasks, 'task').map(lib.mapTask);
+        const records = lib.toList(data.tasks, 'task').map(lib.mapTask)
+            .filter(task => !workbookId || task.workbookId === String(workbookId).trim())
+            .filter(task => !datasourceId || task.datasourceId === String(datasourceId).trim());
+
+        if (records.length === 0) {
+            return context.sendJson({}, 'notFound');
+        }
 
         return lib.sendArrayOutput({ context, outputType, records });
     }

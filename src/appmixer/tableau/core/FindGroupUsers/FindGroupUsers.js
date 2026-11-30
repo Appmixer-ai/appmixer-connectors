@@ -41,6 +41,10 @@ module.exports = {
         });
         const records = lib.toList(data.users, 'user').map(lib.mapUser);
 
+        if (records.length === 0) {
+            return context.sendJson({}, 'notFound');
+        }
+
         return lib.sendArrayOutput({ context, outputType, records });
     }
 };
