@@ -1,48 +1,107 @@
 {
     "name": "E2E Firecrawl MCP - List and Call Tool",
-    "description": "Spawns the bundled server.js (Firecrawl v2 API): ListTools returns all 6 tools, CallTool firecrawl_scrape returns example.com as markdown (1 credit).",
+    "description": "Firecrawl remote MCP server (https://mcp.firecrawl.dev/v2/mcp, API key as Bearer): ListTools offers firecrawl_scrape; CallTool firecrawl_scrape returns example.com as markdown with its title and status 200 (1 credit). Read-only, nothing to clean up.",
     "flow": {
-        "ddb91ded-a268-44db-b036-4f0a28995dc3": {
+        "fdd8ff6c-b644-5d62-a0cb-d58260df427c": {
             "type": "appmixer.utils.controls.OnStart",
-            "x": 64, "y": 16, "source": {}, "version": "1.0.0", "config": {},
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         },
-        "52337830-99e2-48cc-aa26-932336950c27": {
+        "98123966-810b-5e72-a4ea-5280cc7e1462": {
             "type": "appmixer.mcpservers.firecrawl_mcp.ListTools",
-            "x": 272, "y": 16, "version": "1.0.0",
-            "source": { "in": { "ddb91ded-a268-44db-b036-4f0a28995dc3": ["out"] } },
-            "config": {
-                "transform": { "in": { "ddb91ded-a268-44db-b036-4f0a28995dc3": { "out": { "type": "json2new", "modifiers": {}, "lambda": {} } } } }
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fdd8ff6c-b644-5d62-a0cb-d58260df427c": [
+                        "out"
+                    ]
+                }
             },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
-        },
-        "3529b6bb-aa4e-4324-aecf-3fe9a3cab1c4": {
-            "type": "appmixer.utils.test.Assert",
-            "x": 480, "y": 16, "version": "1.0.0",
-            "source": { "in": { "52337830-99e2-48cc-aa26-932336950c27": ["out"] } },
             "config": {
                 "transform": {
                     "in": {
-                        "52337830-99e2-48cc-aa26-932336950c27": {
+                        "fdd8ff6c-b644-5d62-a0cb-d58260df427c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1dbdb526-b022-54ee-8de7-4cad1d793052": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "98123966-810b-5e72-a4ea-5280cc7e1462": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "98123966-810b-5e72-a4ea-5280cc7e1462": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "76c1fe1a-9fd3-4d05-912b-06071c4eb55d": {
-                                            "variable": "$.52337830-99e2-48cc-aa26-932336950c27.out.tools",
-                                            "functions": [{ "name": "g_length" }]
+                                        "6703f711-8dd4-5b18-aa0e-2e661c35db12": {
+                                            "variable": "$.98123966-810b-5e72-a4ea-5280cc7e1462.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
                                         },
-                                        "6622675d-0a1b-431b-8ce5-a8554164d56a": {
-                                            "variable": "$.52337830-99e2-48cc-aa26-932336950c27.out.tools",
-                                            "functions": [{ "name": "g_jsonPath", "params": [{ "value": "$[0].name" }] }]
+                                        "9964d694-f0ec-5a6f-88ff-924cc0eda970": {
+                                            "variable": "$.98123966-810b-5e72-a4ea-5280cc7e1462.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='firecrawl_scrape')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
                                         }
                                     }
                                 },
                                 "lambda": {
                                     "expression": {
                                         "AND": [
-                                            { "field": "{{{76c1fe1a-9fd3-4d05-912b-06071c4eb55d}}}", "assertion": "equal", "expected": "6" },
-                                            { "field": "{{{6622675d-0a1b-431b-8ce5-a8554164d56a}}}", "assertion": "equal", "expected": "firecrawl_scrape" }
+                                            {
+                                                "field": "{{{6703f711-8dd4-5b18-aa0e-2e661c35db12}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{9964d694-f0ec-5a6f-88ff-924cc0eda970}}}",
+                                                "assertion": "equal",
+                                                "expected": "firecrawl_scrape"
+                                            }
                                         ]
                                     }
                                 }
@@ -51,42 +110,74 @@
                     }
                 }
             },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         },
-        "c0af1328-f558-475b-aada-840882c77ed6": {
+        "2d374ddf-9152-5342-a47c-ad2cd3740ee7": {
             "type": "appmixer.mcpservers.firecrawl_mcp.CallTool",
-            "x": 688, "y": 144, "version": "1.0.0",
-            "source": { "in": { "3529b6bb-aa4e-4324-aecf-3fe9a3cab1c4": ["out"] } },
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1dbdb526-b022-54ee-8de7-4cad1d793052": [
+                        "out"
+                    ]
+                }
+            },
             "config": {
-                "properties": { "tool": "firecrawl_scrape" },
                 "transform": {
                     "in": {
-                        "3529b6bb-aa4e-4324-aecf-3fe9a3cab1c4": {
+                        "1dbdb526-b022-54ee-8de7-4cad1d793052": {
                             "out": {
                                 "type": "json2new",
-                                "modifiers": { "url": {}, "formats": {} },
-                                "lambda": { "url": "https://example.com", "formats": ["markdown"] }
+                                "modifiers": {
+                                    "url": {},
+                                    "formats": {}
+                                },
+                                "lambda": {
+                                    "url": "https://example.com",
+                                    "formats": [
+                                        "markdown"
+                                    ]
+                                }
                             }
                         }
                     }
+                },
+                "properties": {
+                    "tool": "firecrawl_scrape"
                 }
             },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         },
-        "d2d2474f-e562-41ad-b729-a56fe7e69589": {
+        "51631b66-77fb-5ec1-a289-3c53f1bda404": {
             "type": "appmixer.utils.test.Assert",
-            "x": 896, "y": 144, "version": "1.0.0",
-            "source": { "in": { "c0af1328-f558-475b-aada-840882c77ed6": ["out"] } },
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2d374ddf-9152-5342-a47c-ad2cd3740ee7": [
+                        "out"
+                    ]
+                }
+            },
             "config": {
                 "transform": {
                     "in": {
-                        "c0af1328-f558-475b-aada-840882c77ed6": {
+                        "2d374ddf-9152-5342-a47c-ad2cd3740ee7": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "2dd86b2a-b59c-4255-9560-b315f856809a": {
-                                            "variable": "$.c0af1328-f558-475b-aada-840882c77ed6.out.output",
+                                        "9e35aa4b-2112-5b5a-91d4-02b18ee56574": {
+                                            "variable": "$.2d374ddf-9152-5342-a47c-ad2cd3740ee7.out.output",
                                             "functions": []
                                         }
                                     }
@@ -94,7 +185,16 @@
                                 "lambda": {
                                     "expression": {
                                         "AND": [
-                                            { "field": "{{{2dd86b2a-b59c-4255-9560-b315f856809a}}}", "assertion": "regex", "regex": "\"title\": \"Example Domain\"" }
+                                            {
+                                                "field": "{{{9e35aa4b-2112-5b5a-91d4-02b18ee56574}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"title\": \"Example Domain\""
+                                            },
+                                            {
+                                                "field": "{{{9e35aa4b-2112-5b5a-91d4-02b18ee56574}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"statusCode\": 200"
+                                            }
                                         ]
                                     }
                                 }
@@ -103,44 +203,82 @@
                     }
                 }
             },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         },
-        "01a4fd25-6153-4182-8c28-865b20b11218": {
+        "40b6caa9-13b7-5f13-a7bb-db023e291ae8": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1104, "y": 144, "version": "1.0.0",
-            "source": { "in": { "3529b6bb-aa4e-4324-aecf-3fe9a3cab1c4": ["out"], "d2d2474f-e562-41ad-b729-a56fe7e69589": ["out"] } },
-            "config": { "properties": { "timeout": 180 } },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
-        },
-        "770d5355-6eef-4882-8267-0df72515a238": {
-            "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 1312, "y": 144, "version": "1.0.0",
-            "source": { "in": { "01a4fd25-6153-4182-8c28-865b20b11218": ["out"] } },
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1dbdb526-b022-54ee-8de7-4cad1d793052": [
+                        "out"
+                    ],
+                    "51631b66-77fb-5ec1-a289-3c53f1bda404": [
+                        "out"
+                    ]
+                }
+            },
             "config": {
-                "properties": { "successStoreId": "64f6f1f9193228000754082f", "failedStoreId": "64f6f1f0193228000754082e" },
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21c2bd45-d6d5-5218-8669-115f1703ffd1": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "40b6caa9-13b7-5f13-a7bb-db023e291ae8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
                 "transform": {
                     "in": {
-                        "01a4fd25-6153-4182-8c28-865b20b11218": {
+                        "40b6caa9-13b7-5f13-a7bb-db023e291ae8": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "recipients": {},
                                     "testCase": {},
                                     "result": {
-                                        "b061f7eb-5f6c-4679-9de7-a6abf2f2664a": { "variable": "$.01a4fd25-6153-4182-8c28-865b20b11218.out", "functions": [] }
+                                        "ec4a7a40-0db5-5bfb-a7bd-c2d3228ec078": {
+                                            "variable": "$.40b6caa9-13b7-5f13-a7bb-db023e291ae8.out",
+                                            "functions": []
+                                        }
                                     }
                                 },
                                 "lambda": {
                                     "recipients": "test@appmixer.ai",
                                     "testCase": "E2E Firecrawl MCP - List and Call Tool",
-                                    "result": "{{{b061f7eb-5f6c-4679-9de7-a6abf2f2664a}}}"
+                                    "result": "{{{ec4a7a40-0db5-5bfb-a7bd-c2d3228ec078}}}"
                                 }
                             }
                         }
                     }
                 }
             },
-            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         }
     }
 }
