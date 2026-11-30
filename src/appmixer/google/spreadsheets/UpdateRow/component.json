@@ -1,0 +1,171 @@
+{
+    "name": "appmixer.google.spreadsheets.UpdateRow",
+    "description": "Update the cells of an existing row, chosen by its row number. Only the columns you fill in are changed; the other cells of the row keep their values. There has to be a header row in your worksheet.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:google",
+        "scope": [
+            "https://www.googleapis.com/auth/spreadsheets",
+            "https://www.googleapis.com/auth/spreadsheets.readonly",
+            "https://www.googleapis.com/auth/drive.readonly"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:google:spreadsheets",
+        "maxWait": 10000,
+        "resources": "write",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "rowNumber": {
+                        "type": "integer",
+                        "minimum": 2
+                    },
+                    "valueInputOption": {
+                        "type": "string",
+                        "enum": [
+                            "USER_ENTERED",
+                            "RAW"
+                        ]
+                    }
+                },
+                "required": [
+                    "rowNumber"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "rowNumber": {
+                        "type": "number",
+                        "label": "Row number",
+                        "index": 1,
+                        "tooltip": "Number of the row to update, as shown in Google Sheets. Row 1 is the header row, so the first data row is 2."
+                    },
+                    "valueInputOption": {
+                        "type": "select",
+                        "label": "Value input",
+                        "index": 2,
+                        "defaultValue": "USER_ENTERED",
+                        "tooltip": "User entered: values are parsed as if typed into the Google Sheets UI (numbers, dates and formulas starting with = are converted). Raw: values are stored exactly as given.",
+                        "options": [
+                            {
+                                "label": "User entered",
+                                "value": "USER_ENTERED"
+                            },
+                            {
+                                "label": "Raw",
+                                "value": "RAW"
+                            }
+                        ]
+                    }
+                }
+            },
+            "source": {
+                "url": "/component/appmixer/google/spreadsheets/ListColumns?outPort=out",
+                "data": {
+                    "properties": {
+                        "sheetId": "properties/sheetId",
+                        "worksheetId": "properties/worksheetId"
+                    },
+                    "transform": "./ListColumns#columnsToInspector"
+                }
+            }
+        }
+    ],
+    "properties": {
+        "schema": {
+            "properties": {
+                "sheetId": {
+                    "type": "string"
+                },
+                "worksheetId": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "sheetId",
+                "worksheetId"
+            ]
+        },
+        "inspector": {
+            "inputs": {
+                "sheetId": {
+                    "type": "text",
+                    "label": "Spreadsheet",
+                    "index": 1,
+                    "source": {
+                        "url": "/component/appmixer/google/spreadsheets/ListSheets?outPort=out",
+                        "data": {
+                            "transform": "./ListSheets#sheetsToSelectArray"
+                        }
+                    },
+                    "tooltip": "Select spreadsheet."
+                },
+                "worksheetId": {
+                    "type": "text",
+                    "label": "Worksheet",
+                    "index": 2,
+                    "source": {
+                        "url": "/component/appmixer/google/spreadsheets/ListWorksheets?outPort=out",
+                        "data": {
+                            "properties": {
+                                "sheetId": "properties/sheetId"
+                            },
+                            "transform": "./ListWorksheets#worksheetsToSelectArray"
+                        }
+                    },
+                    "tooltip": "Select worksheet."
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "spreadsheetId": {
+                        "type": "string",
+                        "title": "Spreadsheet ID",
+                        "example": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8"
+                    },
+                    "rowNumber": {
+                        "type": "integer",
+                        "title": "Row Number",
+                        "example": 12
+                    },
+                    "updatedRange": {
+                        "type": "string",
+                        "title": "Updated Range",
+                        "example": "Sheet1!A12:D12"
+                    },
+                    "updatedRows": {
+                        "type": "integer",
+                        "title": "Updated Rows",
+                        "example": 1
+                    },
+                    "updatedColumns": {
+                        "type": "integer",
+                        "title": "Updated Columns",
+                        "example": 4
+                    },
+                    "updatedCells": {
+                        "type": "integer",
+                        "title": "Updated Cells",
+                        "example": 4
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA2NCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjY0Ij48cGF0aCBkPSJNMzAgMEg0QzEuOCAwIDAgMS44IDAgNHY1NmMwIDIuMiAxLjggNCA0IDRoNDBjMi4yIDAgNC0xLjggNC00VjE4eiIgZmlsbD0iIzBmOWQ1OCIvPjxwYXRoIGQ9Ik0zMCAwdjE0YzAgMi4yIDEuOCA0IDQgNGgxNHoiIGZpbGw9IiM4N2NlYWMiLz48cGF0aCBkPSJNMzEgMThsMTcgMTdWMTh6IiBmaWxsPSIjMGI4MDQzIiBvcGFjaXR5PSIuNCIvPjxwYXRoIGQ9Ik0xMSAzMHYyMGgyNlYzMHptMyAzaDguNXYzLjVIMTR6bTExLjUgMEgzNHYzLjVoLTguNXpNMTQgMzkuNWg4LjVWNDNIMTR6bTExLjUgMEgzNFY0M2gtOC41ek0xNCA0Nmg4LjV2MUgxNHptMTEuNSAwSDM0djFoLTguNXoiIGZpbGw9IiNmZmYiLz48L3N2Zz4="
+}

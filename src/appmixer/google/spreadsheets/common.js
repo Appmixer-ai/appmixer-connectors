@@ -115,4 +115,72 @@ function isBadRequestError(err) {
     return Number(status) === 400;
 }
 
-module.exports = { getHeader, loadFile, normalizeHeader, toCellValue, isBadRequestError };
+/**
+ * Quote a worksheet title for use in an A1 range ('My Sheet'!A1). Single quotes
+ * inside the title are doubled, as the Sheets A1 notation requires.
+ * @param {string} title
+ * @returns {string}
+ */
+function quoteSheetTitle(title) {
+    return `'${String(title).replace(/'/g, '\'\'')}'`;
+}
+
+/**
+ * Split a comma-separated list (or an array) into trimmed, non-empty strings.
+ * @param {string|Array} value
+ * @returns {string[]}
+ */
+function parseList(value) {
+    if (value === undefined || value === null || value === '') return [];
+    const items = Array.isArray(value) ? value : String(value).split(',');
+    return items.map(item => String(item).trim()).filter(item => item.length > 0);
+}
+
+/**
+ * Find the worksheet a Worksheet input points to. The input is normally the
+ * "<sheetId>/<title>" value of the Worksheet dropdown; a bare numeric sheet ID or a
+ * worksheet title (for example mapped from another component) is looked up in the
+ * spreadsheet.
+ * @param {Object} context
+ * @param {Object} sheets - @googleapis/sheets client
+ * @param {Object} auth - OAuth2 client
+ * @param {string} spreadsheetId
+ * @param {string|number} worksheetId
+ * @returns {Promise<{gid: number, title: string}>}
+ */
+async function resolveWorksheet(context, sheets, auth, spreadsheetId, worksheetId) {
+
+    const value = String(worksheetId ?? '').trim();
+    if (!value) {
+        throw new context.CancelError('Worksheet is required!');
+    }
+    const slash = value.indexOf('/');
+    if (slash > 0 && /^\d+$/.test(value.slice(0, slash)) && value.length > slash + 1) {
+        return { gid: Number(value.slice(0, slash)), title: value.slice(slash + 1) };
+    }
+
+    const { data } = await sheets.spreadsheets.get({
+        auth,
+        spreadsheetId,
+        fields: 'sheets.properties(sheetId,title)'
+    });
+    const worksheets = (data.sheets || []).map(sheet => sheet.properties || {});
+    const found = /^\d+$/.test(value)
+        ? worksheets.find(ws => String(ws.sheetId) === value)
+        : worksheets.find(ws => ws.title === value);
+    if (!found) {
+        throw new context.CancelError(`Worksheet "${value}" was not found in the spreadsheet.`);
+    }
+    return { gid: found.sheetId, title: found.title };
+}
+
+module.exports = {
+    getHeader,
+    loadFile,
+    normalizeHeader,
+    toCellValue,
+    isBadRequestError,
+    quoteSheetTitle,
+    parseList,
+    resolveWorksheet
+};
