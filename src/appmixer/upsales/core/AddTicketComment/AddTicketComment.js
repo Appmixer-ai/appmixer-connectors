@@ -21,16 +21,14 @@ module.exports = {
         const body = lib.compact({
             description,
             isPublic: isPublic === true || isPublic === 'true',
-            user: lib.ref(userId)
+            user: lib.ref(userId),
+            ticket: lib.ref(ticketId)
         });
 
-        // https://api.upsales.com/ - Support tickets: POST /tickets/{id}/comment. Only this
-        // endpoint runs the reply and notification handling (not a PUT of the comments array).
-        const { data } = await lib.request(context, {
-            method: 'POST',
-            path: '/tickets/' + encodeURIComponent(ticketId) + '/comment',
-            data: body
-        });
+        // https://api.upsales.com/ - Comments: POST /comments with a ticket reference.
+        // POST /tickets/{id}/comment answers 400 error.invalid.params for every body
+        // (checked live on 2026-11-30, the documented example included).
+        const { data } = await lib.request(context, { method: 'POST', path: '/comments', data: body });
         return context.sendJson(data.data, 'out');
     }
 };
