@@ -382,6 +382,22 @@ module.exports = {
     },
 
     /**
+     * A batch ID as a path segment: 1 to 64 characters. The API's route cannot match one
+     * holding "/", and "." or ".." would change the path, so those are refused.
+     * @param {object} context Appmixer component context (for CancelError)
+     * @param {string} batchId
+     * @returns {string} the encoded segment
+     */
+    batchIdSegment(context, batchId) {
+
+        const value = String(batchId);
+        if (value.length > 64 || value.includes('/') || value === '.' || value === '..') {
+            throw new context.CancelError('Batch ID must be 1 to 64 characters, without "/", and not "." or "..".');
+        }
+        return encodeURIComponent(value);
+    },
+
+    /**
      * Normalize multiselect input (array or string) to an array.
      * Strings are treated as single values or comma-separated lists.
      * @param {string|string[]} input

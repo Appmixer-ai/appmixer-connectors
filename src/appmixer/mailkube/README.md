@@ -13,6 +13,8 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 | Find Scheduled Emails | `GET /scheduled-emails` | Up to 10 scheduled, canceled or failed emails, latest scheduled time first, filtered by status, batch and send time. `notFound` carries the filters when nothing matches. |
 | Update Scheduled Email | `PATCH /scheduled-emails/{id}` | `{}`. Moves the send time, and the batch when one is given. |
 | Cancel Scheduled Email | `DELETE /scheduled-emails/{id}` | `{}`. |
+| Update Scheduled Email Batch | `PATCH /scheduled-emails/batches/{batch_id}` | `object`, `batch_id`, `rescheduled_count` and the new `scheduled_at`. |
+| Cancel Scheduled Email Batch | `DELETE /scheduled-emails/batches/{batch_id}` | `object`, `batch_id` and `canceled_count`. |
 | Get API Key | `GET /api-keys/me` | The key's name and ID, its sending domain, organization and allowed source IPs, and the plan with its send quotas (`plan` is `null` without a subscription). Sends nothing. |
 | Make API Call | Any path on `https://api.mailkube.com` | The status code, headers and body. Other hosts are refused, so the key is not sent elsewhere. |
 
@@ -28,6 +30,8 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 
 - Find Scheduled Emails makes one request and returns one page: at most 10 emails, latest scheduled time first. Narrow the filters when the email you need is not among them. The list holds emails scheduled within 31 days of now; a sent email has left it.
 - Only an email whose status is `scheduled` can be updated or canceled; the API refuses the others with `scheduled_email_not_pending`.
+- The batch components act on the emails of the batch that are still scheduled and return the API's count. An unknown batch is not an error: its count is 0, so a flow can branch on the count.
+- A Batch ID is 1 to 64 characters; one holding `/`, or `.` and `..`, is refused before a request.
 - Scheduled Email IDs are the UUIDs Send Email returns; any other value is refused before a request.
 
 ## User-Agent
@@ -37,11 +41,11 @@ The Mailkube API refuses a request without a `User-Agent` header, or with a brow
 ## Errors and limits
 
 - A client error other than 429 stops the message with the Mailkube error name, message and request ID, for example `Mailkube API error (422 validation_error): ... Request ID: ...`. A 5xx is thrown as a plain error, so the engine retries it.
-- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 10 sends per second (600 per minute), 60 calls per minute for scheduled emails and Make API Call, 15 per minute for Get API Key. The plan's send rate (4 per second on Free, up to 10) applies per organization.
+- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 10 sends per second (600 per minute), 60 calls per minute for scheduled emails and Make API Call, 20 per minute for batch operations, 15 per minute for Get API Key. The plan's send rate (4 per second on Free, up to 10) applies per organization.
 
 ## Tests
 
-`artifacts/test/mailkube.test.js` has unit tests against `artifacts/test/fakeMailkubeApi.js`, an in-memory fake of the Mailkube API installed as `context.httpRequest`. No test reaches the live API.
+`artifacts/test/mailkube.test.js` has unit tests against `artifacts/test/fakeMailkubeApi.js`, an in-memory fake of the Mailkube API installed as `context.httpRequest`. `artifacts/test/flow.test.js` chains the components the way a flow runs them, each output feeding the next input, against the same fake. No test reaches the live API.
 
 ```bash
 npm run test-unit -- mailkube

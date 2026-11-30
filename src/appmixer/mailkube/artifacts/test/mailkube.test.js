@@ -1009,6 +1009,72 @@ describe('appmixer.mailkube', function() {
         });
     });
 
+    describe('Scheduled Email Batch', function() {
+
+        const UpdateScheduledEmailBatch = load('UpdateScheduledEmailBatch');
+        const CancelScheduledEmailBatch = load('CancelScheduledEmailBatch');
+
+        it('encodes the batch ID and refuses one that would change the path', function() {
+
+            const context = { CancelError: class CancelError extends Error {} };
+            assert.strictEqual(lib.batchIdSegment(context, 'spring sale #1?'), 'spring%20sale%20%231%3F');
+            assert.strictEqual(lib.batchIdSegment(context, 'x'.repeat(64)), 'x'.repeat(64));
+            for (const bad of ['.', '..', 'a/b', 'x'.repeat(65)]) {
+                assert.throws(() => lib.batchIdSegment(context, bad), /Batch ID must be 1 to 64 characters/);
+            }
+        });
+
+        it('reschedules the batch and passes the count through', async function() {
+
+            const context = createContext({ batchId: 'spring sale', scheduledAt: '2026-12-20T10:00:00+01:00' });
+            await schedule(context.api, [2, 3], 'spring sale');
+
+            await UpdateScheduledEmailBatch.receive(context);
+
+            const request = lastRequest(context);
+            assert.strictEqual(request.method, 'PATCH');
+            assert.strictEqual(request.url, `${BASE}/scheduled-emails/batches/spring%20sale`);
+            assert.deepStrictEqual(request.data, { scheduled_at: '2026-12-20T09:00:00.000Z' });
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [{
+                object: 'scheduled_email.batch',
+                batch_id: 'spring sale',
+                rescheduled_count: 2,
+                scheduled_at: '2026-12-20T09:00:00.000Z'
+            }, 'out']);
+        });
+
+        it('cancels the batch and reports 0 for an unknown one', async function() {
+
+            const context = createContext({ batchId: 'b1' });
+            await schedule(context.api, [2], 'b1');
+
+            await CancelScheduledEmailBatch.receive(context);
+            await CancelScheduledEmailBatch.receive(context);
+
+            assert.strictEqual(lastRequest(context).method, 'DELETE');
+            assert.strictEqual(lastRequest(context).url, `${BASE}/scheduled-emails/batches/b1`);
+            assert.deepStrictEqual(context.sendJson.args.map(args => args[0].canceled_count), [1, 0]);
+            assert.deepStrictEqual(context.sendJson.firstCall.args,
+                [{ object: 'scheduled_email.batch', batch_id: 'b1', canceled_count: 1 }, 'out']);
+        });
+
+        it('asserts its inputs before any request', async function() {
+
+            const cases = [
+                [UpdateScheduledEmailBatch, { scheduledAt: '2026-12-20T09:00:00Z' }, /Batch ID is required!/],
+                [UpdateScheduledEmailBatch, { batchId: 'b1' }, /Schedule At is required!/],
+                [UpdateScheduledEmailBatch, { batchId: '..', scheduledAt: '2026-12-20T09:00:00Z' }, /Batch ID must be/],
+                [CancelScheduledEmailBatch, {}, /Batch ID is required!/],
+                [CancelScheduledEmailBatch, { batchId: 'a/b' }, /Batch ID must be/]
+            ];
+            for (const [component, input, message] of cases) {
+                const context = createContext(input);
+                await assert.rejects(component.receive(context), message);
+                assert.strictEqual(context.api.requests.length, 0);
+            }
+        });
+    });
+
     describe('Get API Key', function() {
 
         it('passes GET /api-keys/me through', async function() {
@@ -1028,7 +1094,12 @@ describe('appmixer.mailkube', function() {
 
             const { rules } = require(path.join(ROOT, 'quota.js'));
             const limits = Object.fromEntries(rules.map(rule => [rule.resource, [rule.limit, rule.window]]));
-            assert.deepStrictEqual(limits, { send: [10, 1000], scheduled: [60, 60000], apiKey: [15, 60000] });
+            assert.deepStrictEqual(limits, {
+                send: [10, 1000],
+                scheduled: [60, 60000],
+                batch: [20, 60000],
+                apiKey: [15, 60000]
+            });
             for (const rule of rules) {
                 assert.strictEqual(rule.throttling, 'window-sliding');
                 assert.strictEqual(rule.scope, 'userId');
