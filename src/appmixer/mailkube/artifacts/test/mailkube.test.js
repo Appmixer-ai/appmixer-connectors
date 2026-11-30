@@ -453,13 +453,26 @@ describe('appmixer.mailkube', function() {
         });
     });
 
+    describe('Get API Key', function() {
+
+        it('passes GET /api-keys/me through', async function() {
+
+            const context = createContext();
+
+            await load('GetApiKey').receive(context);
+
+            assert.strictEqual(lastRequest(context).url, `${BASE}/api-keys/me`);
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [createFakeMailkubeApi.API_KEY, 'out']);
+        });
+    });
+
     describe('quota.js', function() {
 
         it('follows the documented per-key limits', function() {
 
             const { rules } = require(path.join(ROOT, 'quota.js'));
             const limits = Object.fromEntries(rules.map(rule => [rule.resource, [rule.limit, rule.window]]));
-            assert.deepStrictEqual(limits, { scheduled: [60, 60000] });
+            assert.deepStrictEqual(limits, { scheduled: [60, 60000], apiKey: [15, 60000] });
             for (const rule of rules) {
                 assert.strictEqual(rule.throttling, 'window-sliding');
                 assert.strictEqual(rule.scope, 'userId');

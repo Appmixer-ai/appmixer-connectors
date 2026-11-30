@@ -8,6 +8,7 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 
 | Component | Endpoint | Output |
 | -- | -- | -- |
+| Get API Key | `GET /api-keys/me` | The key's name and ID, its sending domain, organization and allowed source IPs, and the plan with its send quotas (`plan` is `null` without a subscription). Sends nothing. |
 | Make API Call | Any path on `https://api.mailkube.com` | The status code, headers and body. Other hosts are refused, so the key is not sent elsewhere. |
 
 ## User-Agent
@@ -17,7 +18,7 @@ The Mailkube API refuses a request without a `User-Agent` header, or with a brow
 ## Errors and limits
 
 - A client error other than 429 stops the message with the Mailkube error name, message and request ID, for example `Mailkube API error (422 validation_error): ... Request ID: ...`. A 5xx is thrown as a plain error, so the engine retries it.
-- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 60 calls per minute for scheduled emails and Make API Call.
+- A 429 is retried up to 3 times after `Retry-After`. The connector quota follows the [per-key limits](https://docs.mailkube.com/api-reference/rate-limits): 60 calls per minute for scheduled emails and Make API Call, 15 per minute for Get API Key.
 
 ## Tests
 
