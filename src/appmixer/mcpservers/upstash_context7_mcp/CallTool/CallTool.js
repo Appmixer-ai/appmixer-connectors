@@ -22,6 +22,11 @@ module.exports = {
         );
         const text = result?.content?.[0]?.text;
         const output = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
+        // A tool that failed answers isError with the reason as its text; sending it on `out`
+        // would pass it off as a result.
+        if (result?.isError) {
+            throw new context.CancelError(`Tool ${context.properties.tool} failed: ${output}`);
+        }
         return context.sendJson({ output }, 'out');
     },
 
