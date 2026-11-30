@@ -9,6 +9,10 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 | Component | Endpoint | Output |
 | -- | -- | -- |
 | Send Email | `POST /emails` | The email `id` and `message_id`; for a scheduled send also `object`, `status`, `scheduled_at` and `batch_id`. |
+| Get Scheduled Email | `GET /scheduled-emails/{id}` | The scheduled email: status, send time, batch, subject, recipient summary, topic and tags. |
+| Find Scheduled Emails | `GET /scheduled-emails` | Up to 10 scheduled, canceled or failed emails, latest scheduled time first, filtered by status, batch and send time. `notFound` carries the filters when nothing matches. |
+| Update Scheduled Email | `PATCH /scheduled-emails/{id}` | `{}`. Moves the send time, and the batch when one is given. |
+| Cancel Scheduled Email | `DELETE /scheduled-emails/{id}` | `{}`. |
 | Get API Key | `GET /api-keys/me` | The key's name and ID, its sending domain, organization and allowed source IPs, and the plan with its send quotas (`plan` is `null` without a subscription). Sends nothing. |
 | Make API Call | Any path on `https://api.mailkube.com` | The status code, headers and body. Other hosts are refused, so the key is not sent elsewhere. |
 
@@ -19,6 +23,12 @@ Create an API key in Mailkube under [Domain → Credentials → API](https://app
 - Attachments are files picked in the Designer, sent base64-encoded. The whole message counts against the plan's message size limit (25 MB on the largest plan); a send whose files add up to more than 25 MB stops before any request.
 - Schedule At sends later, at most 30 days ahead, and needs the Launch plan or above. Mailkube counts a scheduled send against the quota when it is scheduled.
 - Idempotency Key makes the engine's retries safe: Mailkube sends the email once per key.
+
+## Scheduled emails
+
+- Find Scheduled Emails makes one request and returns one page: at most 10 emails, latest scheduled time first. Narrow the filters when the email you need is not among them. The list holds emails scheduled within 31 days of now; a sent email has left it.
+- Only an email whose status is `scheduled` can be updated or canceled; the API refuses the others with `scheduled_email_not_pending`.
+- Scheduled Email IDs are the UUIDs Send Email returns; any other value is refused before a request.
 
 ## User-Agent
 

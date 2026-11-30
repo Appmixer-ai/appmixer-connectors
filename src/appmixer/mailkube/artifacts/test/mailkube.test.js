@@ -39,6 +39,28 @@ const createAuthContext = ({ config, api = createFakeMailkubeApi() } = {}) => {
     return context;
 };
 
+// Schedules emails straight on the fake API, `days` ahead each, and returns their IDs.
+const schedule = async (api, days, batchId) => {
+
+    const ids = [];
+    for (const day of days) {
+        const { data } = await api({
+            method: 'POST',
+            url: `${BASE}/emails`,
+            headers: { 'Authorization': 'Bearer mk_test', 'User-Agent': 'seed/1.0' },
+            data: {
+                from: 'hello@example.com',
+                to: ['user@example.com'],
+                subject: `Day ${day}`,
+                scheduled_at: new Date(Date.now() + day * 86400000).toISOString(),
+                batch_id: batchId
+            }
+        });
+        ids.push(data.id);
+    }
+    return ids;
+};
+
 const lastRequest = context => context.api.requests[context.api.requests.length - 1];
 const header = (request, name) => Object.entries(request.headers)
     .filter(([key]) => key.toLowerCase() === name.toLowerCase())
@@ -684,6 +706,306 @@ describe('appmixer.mailkube', function() {
                 assert.match(error.message, /^Mailkube API error \(422 validation_error\): batch_id: Valid only/);
                 return true;
             });
+        });
+    });
+
+    describe('lib Find helpers', function() {
+
+        const context = { CancelError: class CancelError extends Error {} };
+
+        it('accepts a scheduled email UUID only', function() {
+
+            const id = '8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6';
+            assert.strictEqual(lib.emailIdSegment(context, ` ${id} `), id);
+            for (const bad of ['..', 'abc', `${id}/x`, `../${id}`, 42]) {
+                assert.throws(() => lib.emailIdSegment(context, bad),
+                    /Scheduled Email ID must be the UUID Send Email returned/);
+            }
+        });
+
+        it('normalizes a multiselect from an array or a comma string', function() {
+
+            assert.deepStrictEqual(lib.normalizeMultiselectInput(['scheduled'], context, 'Status'), ['scheduled']);
+            assert.deepStrictEqual(lib.normalizeMultiselectInput('scheduled, failed,', context, 'Status'), ['scheduled', 'failed']);
+            assert.throws(() => lib.normalizeMultiselectInput(5, context, 'Status'), /Status must be a string or an array/);
+        });
+
+        it('sends each output type', async function() {
+
+            const records = [{ id: 'a', tags: [{ name: 'n', value: 'v' }] }, { id: 'b', tags: null }];
+
+            const first = createContext();
+            await lib.sendArrayOutput({ context: first, outputType: 'first', records });
+            assert.deepStrictEqual(first.sendJson.args, [[{ ...records[0], index: 0, count: 2 }, 'out']]);
+
+            const each = createContext();
+            await lib.sendArrayOutput({ context: each, outputType: 'object', records });
+            assert.deepStrictEqual(each.sendJson.args.map(args => args[0].index), [0, 1]);
+
+            const all = createContext();
+            await lib.sendArrayOutput({ context: all, records });
+            assert.deepStrictEqual(all.sendJson.args, [[{ result: records, count: 2 }, 'out']]);
+
+            const file = createContext();
+            file.saveFileStream = sinon.stub().resolves({ fileId: 'file-1' });
+            await lib.sendArrayOutput({ context: file, outputType: 'file', records });
+            const [fileName, buffer] = file.saveFileStream.firstCall.args;
+            assert.strictEqual(fileName, 'mailkube-objects-export-Foo.csv');
+            assert.strictEqual(buffer.toString(), 'id,tags\na,"[{""name"":""n"",""value"":""v""}]"\nb,');
+            assert.deepStrictEqual(file.sendJson.args, [[{ fileId: 'file-1' }, 'out']]);
+
+            const prefixed = createContext({}, { config: { outputFilePrefix: 'acme' } });
+            prefixed.flowDescriptor = { 'componentId-1': {} };
+            prefixed.saveFileStream = sinon.stub().resolves({ fileId: 'file-2' });
+            await lib.sendArrayOutput({ context: prefixed, outputType: 'file', records: [] });
+            assert.deepStrictEqual(prefixed.saveFileStream.firstCall.args.map(String), ['acme-componentId-1.csv', '']);
+        });
+
+        it('refuses an empty first item and an unknown output type', async function() {
+
+            const context = createContext();
+            await assert.rejects(lib.sendArrayOutput({ context, outputType: 'first', records: [] }), /No records available/);
+            await assert.rejects(lib.sendArrayOutput({ context, outputType: 'xml', records: [{}] }), /Unsupported outputType xml/);
+        });
+
+        it('describes the output port for each output type', async function() {
+
+            const itemSchema = { id: { type: 'string', title: 'ID' } };
+            const options = async outputType => {
+                const context = createContext();
+                await lib.getOutputPortOptions(context, outputType, itemSchema, { label: 'Items', value: 'result' });
+                return context.sendJson.firstCall && context.sendJson.firstCall.args;
+            };
+
+            assert.deepStrictEqual((await options('first'))[0].map(option => option.value), ['index', 'count', 'id']);
+            assert.deepStrictEqual((await options('object'))[0][2], { label: 'ID', value: 'id', schema: { type: 'string' } });
+            assert.deepStrictEqual(await options('array'), [[{
+                label: 'Items', value: 'result',
+                schema: { type: 'array', items: { type: 'object', properties: itemSchema } }
+            }], 'out']);
+            assert.deepStrictEqual(await options('file'), [[{ label: 'File ID', value: 'fileId' }], 'out']);
+            assert.strictEqual(await options('xml'), null);
+        });
+    });
+
+    describe('Get Scheduled Email', function() {
+
+        const GetScheduledEmail = load('GetScheduledEmail');
+
+        it('gets the email by ID', async function() {
+
+            const context = createContext();
+            const [id] = await schedule(context.api, [3], 'b1');
+            context.messages.in.content = { id };
+
+            await GetScheduledEmail.receive(context);
+
+            assert.strictEqual(lastRequest(context).method, 'GET');
+            assert.strictEqual(lastRequest(context).url, `${BASE}/scheduled-emails/${id}`);
+            const [output, port] = context.sendJson.firstCall.args;
+            assert.strictEqual(port, 'out');
+            assert.strictEqual(output.id, id);
+            assert.strictEqual(output.status, 'scheduled');
+            assert.strictEqual(output.batch_id, 'b1');
+        });
+
+        it('requires a UUID before any request, and stops on an unknown one', async function() {
+
+            const missing = createContext({});
+            await assert.rejects(GetScheduledEmail.receive(missing), /Scheduled Email ID is required!/);
+            const bad = createContext({ id: '../api-keys/me' });
+            await assert.rejects(GetScheduledEmail.receive(bad), error => error instanceof bad.CancelError);
+            assert.strictEqual(missing.api.requests.length + bad.api.requests.length, 0);
+
+            const unknown = createContext({ id: '00000000-0000-4000-8000-000000000000' });
+            await assert.rejects(GetScheduledEmail.receive(unknown), /404 scheduled_email_not_found/);
+        });
+    });
+
+    describe('Find Scheduled Emails', function() {
+
+        const FindScheduledEmails = load('FindScheduledEmails');
+
+        it('sends the filters as query parameters', async function() {
+
+            const context = createContext({
+                status: ['scheduled', 'failed'],
+                batchId: 'b1',
+                scheduledAtFrom: '2026-12-01T01:00:00+01:00',
+                scheduledAtTo: '2026-12-31T00:00:00Z'
+            });
+
+            await FindScheduledEmails.receive(context);
+
+            assert.strictEqual(context.api.requests.length, 1);
+            assert.strictEqual(lastRequest(context).url, `${BASE}/scheduled-emails`);
+            assert.deepStrictEqual(lastRequest(context).params, {
+                status: 'scheduled,failed',
+                batch_id: 'b1',
+                scheduled_at_gte: '2026-12-01T00:00:00.000Z',
+                scheduled_at_lte: '2026-12-31T00:00:00.000Z'
+            });
+        });
+
+        it('takes a comma-separated status and sends no empty filter', async function() {
+
+            const context = createContext({ status: 'canceled,failed', batchId: '', scheduledAtFrom: '', scheduledAtTo: '' });
+
+            await FindScheduledEmails.receive(context);
+
+            assert.deepStrictEqual(lastRequest(context).params, { status: 'canceled,failed' });
+        });
+
+        it('reads one page, latest scheduled first, even when more exist', async function() {
+
+            const context = createContext({ outputType: 'array' });
+            await schedule(context.api, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+            const before = context.api.requests.length;
+
+            await FindScheduledEmails.receive(context);
+
+            assert.strictEqual(context.api.requests.length, before + 1);
+            const [output, port] = context.sendJson.firstCall.args;
+            assert.strictEqual(port, 'out');
+            assert.strictEqual(output.count, 10);
+            assert.deepStrictEqual(output.result.map(email => email.subject).slice(0, 2), ['Day 12', 'Day 11']);
+        });
+
+        it('sends the first match with its index', async function() {
+
+            const context = createContext({ batchId: 'b2', outputType: 'first' });
+            const [id] = await schedule(context.api, [2], 'b2');
+            await schedule(context.api, [3], 'other');
+
+            await FindScheduledEmails.receive(context);
+
+            assert.deepStrictEqual(context.sendJson.firstCall.args[0].id, id);
+            assert.deepStrictEqual(context.sendJson.firstCall.args[0].count, 1);
+        });
+
+        it('sends the filters to notFound when nothing matches', async function() {
+
+            const context = createContext({ status: ['failed'], batchId: 'none' });
+
+            await FindScheduledEmails.receive(context);
+
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [{ status: 'failed', batch_id: 'none' }, 'notFound']);
+        });
+
+        it('treats a body without data as nothing found', async function() {
+
+            const context = createContext({});
+            context.httpRequest = sinon.stub().resolves({ status: 200, data: {} });
+
+            await FindScheduledEmails.receive(context);
+
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [{}, 'notFound']);
+        });
+
+        it('refuses an invalid bound before any request', async function() {
+
+            const context = createContext({ scheduledAtTo: 'soon' });
+
+            await assert.rejects(FindScheduledEmails.receive(context), /Scheduled To must be a valid date and time\./);
+            assert.strictEqual(context.api.requests.length, 0);
+        });
+
+        it('describes its output without a request', async function() {
+
+            const context = createContext({ outputType: 'array' });
+            context.properties = { generateOutputPortOptions: true };
+
+            await FindScheduledEmails.receive(context);
+
+            assert.strictEqual(context.api.requests.length, 0);
+            const [[option]] = context.sendJson.firstCall.args;
+            assert.strictEqual(option.value, 'result');
+            assert.deepStrictEqual(option.schema.items.properties, FindScheduledEmails.ITEM_SCHEMA.properties);
+        });
+
+        it('exports the same item schema Get Scheduled Email declares', function() {
+
+            const get = require(path.join(ROOT, 'core/GetScheduledEmail/component.json'));
+            assert.deepStrictEqual(FindScheduledEmails.ITEM_SCHEMA, get.outPorts[0].schema);
+        });
+    });
+
+    describe('Update Scheduled Email', function() {
+
+        const UpdateScheduledEmail = load('UpdateScheduledEmail');
+
+        it('reschedules with PATCH and sends {}', async function() {
+
+            const context = createContext();
+            const [id] = await schedule(context.api, [3], 'b1');
+            context.messages.in.content = { id, scheduledAt: '2026-12-20T10:00:00+01:00', batchId: '' };
+
+            await UpdateScheduledEmail.receive(context);
+
+            const request = lastRequest(context);
+            assert.strictEqual(request.method, 'PATCH');
+            assert.strictEqual(request.url, `${BASE}/scheduled-emails/${id}`);
+            assert.deepStrictEqual(request.data, { scheduled_at: '2026-12-20T09:00:00.000Z' });
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [{}, 'out']);
+            assert.strictEqual(context.api.scheduled.get(id).batch_id, 'b1');
+        });
+
+        it('moves the email to another batch', async function() {
+
+            const context = createContext();
+            const [id] = await schedule(context.api, [3], 'b1');
+            context.messages.in.content = { id, scheduledAt: '2026-12-20T09:00:00Z', batchId: 'b2' };
+
+            await UpdateScheduledEmail.receive(context);
+
+            assert.deepStrictEqual(lastRequest(context).data, { scheduled_at: '2026-12-20T09:00:00.000Z', batch_id: 'b2' });
+            assert.strictEqual(context.api.scheduled.get(id).batch_id, 'b2');
+        });
+
+        it('asserts its required inputs before any request', async function() {
+
+            const id = '8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6';
+            for (const [input, message] of [[{ scheduledAt: '2026-12-20T09:00:00Z' }, /Scheduled Email ID is required!/],
+                [{ id }, /Schedule At is required!/], [{ id, scheduledAt: 'x' }, /Schedule At must be a valid date and time/]]) {
+                const context = createContext(input);
+                await assert.rejects(UpdateScheduledEmail.receive(context), message);
+                assert.strictEqual(context.api.requests.length, 0);
+            }
+        });
+    });
+
+    describe('Cancel Scheduled Email', function() {
+
+        const CancelScheduledEmail = load('CancelScheduledEmail');
+
+        it('cancels with DELETE and sends {}, then refuses a second cancel', async function() {
+
+            const context = createContext();
+            const [id] = await schedule(context.api, [3]);
+            context.messages.in.content = { id };
+
+            await CancelScheduledEmail.receive(context);
+
+            assert.strictEqual(lastRequest(context).method, 'DELETE');
+            assert.strictEqual(lastRequest(context).url, `${BASE}/scheduled-emails/${id}`);
+            assert.strictEqual('data' in lastRequest(context) && lastRequest(context).data, undefined);
+            assert.deepStrictEqual(context.sendJson.firstCall.args, [{}, 'out']);
+            assert.strictEqual(context.api.scheduled.get(id).status, 'canceled');
+
+            await assert.rejects(CancelScheduledEmail.receive(context), error => {
+                assert(error instanceof context.CancelError);
+                assert.match(error.message, /^Mailkube API error \(422 scheduled_email_not_pending\)/);
+                return true;
+            });
+        });
+
+        it('requires a UUID before any request', async function() {
+
+            const missing = createContext({ id: '' });
+            await assert.rejects(CancelScheduledEmail.receive(missing), /Scheduled Email ID is required!/);
+            const bad = createContext({ id: 'batch-1' });
+            await assert.rejects(CancelScheduledEmail.receive(bad), /must be the UUID/);
+            assert.strictEqual(missing.api.requests.length + bad.api.requests.length, 0);
         });
     });
 
