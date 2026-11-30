@@ -1,6 +1,6 @@
 {
     "name": "E2E GitHub MCP - List and Call Tool",
-    "description": "GitHub remote MCP server (https://api.githubcopilot.com/mcp/, personal access token as Bearer): ListTools offers get_me; CallTool get_me returns the token's user; CallTool get_file_contents reads the README of octocat/Hello-World and the Output carries the file content, which the server sends as a second, embedded part. Read-only, nothing to clean up. Needs an account with a real personal access token.",
+    "description": "GitHub remote MCP server (https://api.githubcopilot.com/mcp/, personal access token as Bearer): ListTools offers get_me; CallTool get_me returns the token's user; CallTool get_file_contents reads the README of octocat/Hello-World and the Output carries the file content, which the server sends as a second, embedded part. Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up. Needs an account with a real personal access token.",
     "flow": {
         "87439fcb-c90e-570a-942f-aa0e7e379bdc": {
             "type": "appmixer.utils.controls.OnStart",
@@ -283,10 +283,293 @@
                 "onError": "stopFlow"
             }
         },
+        "af5550a0-849a-5f2d-bc80-609de02f6c72": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8346c5f0-930a-50da-8971-f4c857c8f968": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8346c5f0-930a-50da-8971-f4c857c8f968": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "366d9ba6-4ad2-57ae-9684-64996200336a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/af5550a0-849a-5f2d-bc80-609de02f6c72"
+                                                        },
+                                                        {
+                                                            "value": "/components/6604a815-bd6a-58de-ae49-80e2b4eb2c17"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{366d9ba6-4ad2-57ae-9684-64996200336a}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fd829ead-4397-5f27-bcc8-cb7ecec26f05": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "af5550a0-849a-5f2d-bc80-609de02f6c72": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "af5550a0-849a-5f2d-bc80-609de02f6c72": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8f6eaddc-9a36-535e-8f55-e81585328338": {
+                                            "variable": "$.af5550a0-849a-5f2d-bc80-609de02f6c72.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='get_file_contents')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8f6eaddc-9a36-535e-8f55-e81585328338}}}",
+                                                "assertion": "equal",
+                                                "expected": "get_file_contents"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e12f2525-7b0a-5f2e-8ac9-b4c502c758a2": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fd829ead-4397-5f27-bcc8-cb7ecec26f05": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fd829ead-4397-5f27-bcc8-cb7ecec26f05": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "bc65d647-90e8-5b97-ac60-cd8ecef9e862": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/e12f2525-7b0a-5f2e-8ac9-b4c502c758a2"
+                                                        },
+                                                        {
+                                                            "value": "/components/6604a815-bd6a-58de-ae49-80e2b4eb2c17"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{bc65d647-90e8-5b97-ac60-cd8ecef9e862}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"get_file_contents\", \"arguments\": {\"owner\": \"octocat\", \"repo\": \"Hello-World\", \"path\": \"README\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "44963ba5-0701-5b17-8b85-322e36284efc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e12f2525-7b0a-5f2e-8ac9-b4c502c758a2": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e12f2525-7b0a-5f2e-8ac9-b4c502c758a2": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "216fbb90-ff87-5143-9815-093886a6149f": {
+                                            "variable": "$.e12f2525-7b0a-5f2e-8ac9-b4c502c758a2.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{216fbb90-ff87-5143-9815-093886a6149f}}}",
+                                                "assertion": "regex",
+                                                "regex": "Hello World!"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6604a815-bd6a-58de-ae49-80e2b4eb2c17": {
+            "type": "appmixer.mcpservers.modelcontextprotocol_server_github.MCPServer",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "07c7fe95-44ec-55ed-9cd4-63619f3738a1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6604a815-bd6a-58de-ae49-80e2b4eb2c17": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6604a815-bd6a-58de-ae49-80e2b4eb2c17": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9be790ba-8c0a-5868-b935-d58903dbc94a": {
+                                            "variable": "$.6604a815-bd6a-58de-ae49-80e2b4eb2c17.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9be790ba-8c0a-5868-b935-d58903dbc94a}}}",
+                                                "assertion": "regex",
+                                                "regex": "Hello World!"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
         "21c3554f-08bd-5a6f-ad32-bf2cd478a7f6": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1520,
-            "y": 272,
+            "x": 2352,
+            "y": 528,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -297,6 +580,15 @@
                         "out"
                     ],
                     "8346c5f0-930a-50da-8971-f4c857c8f968": [
+                        "out"
+                    ],
+                    "fd829ead-4397-5f27-bcc8-cb7ecec26f05": [
+                        "out"
+                    ],
+                    "44963ba5-0701-5b17-8b85-322e36284efc": [
+                        "out"
+                    ],
+                    "07c7fe95-44ec-55ed-9cd4-63619f3738a1": [
                         "out"
                     ]
                 }
@@ -313,8 +605,8 @@
         },
         "d62ed2de-1b2b-5b4f-a5ce-c1e5535b41c0": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 1728,
-            "y": 272,
+            "x": 2560,
+            "y": 528,
             "version": "1.0.0",
             "source": {
                 "in": {
