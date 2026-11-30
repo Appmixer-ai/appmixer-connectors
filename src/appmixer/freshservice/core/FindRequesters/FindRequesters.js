@@ -65,12 +65,12 @@ module.exports = {
         let requesters;
         if (filter) {
             // The query reads a search index (it can lag a few minutes behind changes).
-            requesters = await lib.filterPages(context, '/requesters', 'requesters', { ...params, query: filter });
+            requesters = await lib.filterPage(context, '/requesters', 'requesters', { ...params, query: filter });
         } else if (email) {
             // The email filter of the list is exact and reads the users themselves.
-            requesters = await lib.listPages(context, '/requesters', 'requesters', { ...params, email: String(email).trim() });
+            requesters = await lib.listPage(context, '/requesters', 'requesters', { ...params, email: String(email).trim() });
         } else {
-            requesters = await lib.listPages(context, '/requesters', 'requesters', params);
+            requesters = await lib.listPage(context, '/requesters', 'requesters', params);
         }
 
         const records = requesters.map(lib.withoutNulls);

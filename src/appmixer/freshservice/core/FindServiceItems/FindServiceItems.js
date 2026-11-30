@@ -42,14 +42,18 @@ module.exports = {
 
         try {
             const params = lib.compact({ category_id: lib.optionalId(context, categoryId, 'Category ID') });
-            // The catalog serves at most 30 items a page.
-            const fetch = () => lib.listPages(context, '/service_catalog/items', 'service_items', params, {
+            // One page; the catalog serves at most 30 items a page.
+            const fetch = () => lib.listPage(context, '/service_catalog/items', 'service_items', params, {
                 pageSize: lib.CATALOG_PAGE_SIZE
             });
             // Called from the Place Service Request inspector: cached, the designer calls it in bursts.
             const items = context.properties.isSource
                 ? await lib.cached(context, { path: '/service_catalog/items', params }, fetch)
                 : await fetch();
+
+            if (!items.length && !context.properties.isSource) {
+                return context.sendJson({ categoryId: categoryId || null }, 'notFound');
+            }
 
             return await lib.sendArrayOutput({ context, outputType, records: items.map(lib.withoutNulls) });
         } catch (err) {

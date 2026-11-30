@@ -253,7 +253,7 @@ describe('Freshservice', function() {
 
     describe('find', function() {
 
-        it('sends a filter query in double quotes and reads pages up to the total', async function() {
+        it('sends a filter query in double quotes and reads one page', async function() {
 
             const page1 = Array.from({ length: 30 }, (_, i) => ticket(i + 1, '2026-11-21T10:00:00Z'));
             const context = createContext({
@@ -261,10 +261,10 @@ describe('Freshservice', function() {
                 responses: [{ data: { tickets: page1, total: 31 } }, { data: { tickets: [ticket(31, '2026-11-21T10:00:00Z')], total: 31 } }]
             });
             await FindTickets.receive(context);
+            assert.strictEqual(context.requests.length, 1);
             assert.strictEqual(context.requests[0].url, `${BASE}/tickets/filter`);
             assert.deepStrictEqual(context.requests[0].params, { query: '"status:2 AND priority:4"', page: 1 });
-            assert.strictEqual(context.requests[1].params.page, 2);
-            assert.strictEqual(context.sent[0].data.count, 31);
+            assert.strictEqual(context.sent[0].data.count, 30);
         });
 
         it('keeps a query the user already quoted and limits its length', function() {

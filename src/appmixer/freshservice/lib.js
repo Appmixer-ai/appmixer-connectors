@@ -307,6 +307,28 @@ const listPages = async (context, path, key, params = {}, options = {}) => {
 };
 
 /**
+ * Read ONE page of a list ({ <key>: [...] }) with the given page size. Find components read one page.
+ */
+const listPage = async (context, path, key, params = {}, { pageSize = PAGE_SIZE } = {}) => {
+
+    const { data } = await request(context, {
+        method: 'GET',
+        path,
+        params: { ...params, page: 1, per_page: pageSize }
+    });
+    return data && Array.isArray(data[key]) ? data[key] : [];
+};
+
+/**
+ * Read ONE page of a filter query (?query="..."): Freshservice serves 30 records a page.
+ */
+const filterPage = async (context, path, key, params = {}) => {
+
+    const { data } = await request(context, { method: 'GET', path, params: { ...params, page: 1 } });
+    return data && Array.isArray(data[key]) ? data[key] : [];
+};
+
+/**
  * Read a filter query (?query="...") page by page: 30 records a page, until the reported
  * total is read, up to maxPages pages.
  */
@@ -560,6 +582,8 @@ module.exports = {
     filterQuery,
     listPages,
     filterPages,
+    listPage,
+    filterPage,
     ticketFields,
     cached,
     pagesSince,

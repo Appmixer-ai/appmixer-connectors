@@ -77,11 +77,11 @@ module.exports = {
         }
 
         const filter = lib.filterQuery(context, query);
-        // A query goes to the filter endpoint (30 a page, Freshservice serves 10 pages at most);
-        // without one, the list of the last 30 days, newest first.
+        // One page: a query goes to the filter endpoint (30 a page); without one, the list of
+        // the last 30 days, newest first (100 a page).
         const tickets = filter
-            ? await lib.filterPages(context, '/tickets/filter', 'tickets', { query: filter })
-            : await lib.listPages(context, '/tickets', 'tickets', { order_type: 'desc' });
+            ? await lib.filterPage(context, '/tickets/filter', 'tickets', { query: filter })
+            : await lib.listPage(context, '/tickets', 'tickets', { order_type: 'desc' });
 
         const records = tickets.map(lib.withoutNulls);
         if (!records.length) {
