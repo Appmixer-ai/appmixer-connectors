@@ -33,7 +33,9 @@ const SUPEROFFICE_STATE = { IsRunning: true, Api: 'https://online.superoffice.co
 
 // Service config of the components that validate it instead of taking any placeholder.
 const CONFIG = {
-    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' }
+    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' },
+    // DATEV refuses any environment other than "sandbox" or "production".
+    'src/appmixer/datev/core/MakeApiCall/MakeApiCall.js': { environment: 'sandbox' }
 };
 
 // Account fields a connector validates before any request (it refuses to send the
@@ -49,6 +51,13 @@ const AUTH_OVERRIDES = {
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
     gorgias: { subdomain: 'kv-test' }
+};
+
+// API Endpoint Path of the connectors that accept only a path on their own APIs, keyed by the
+// connector directory. DATEV pins the path to an API name (/accounting-clients/...) because it sends
+// the token to <api name>.api.datev.de.
+const URL_OVERRIDES = {
+    datev: '/accounting-clients/v2/kv-test'
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
@@ -111,7 +120,7 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
             in: {
                 content: {
                     ...EXTRA_INPUTS,
-                    url: '/kv-test',
+                    url: URL_OVERRIDES[connector] || '/kv-test',
                     method: 'GET',
                     headers: JSON.stringify({ 'X-Kv-Test': 'header-value' }),
                     parameters: JSON.stringify({ kvtest: 'param-value' })
