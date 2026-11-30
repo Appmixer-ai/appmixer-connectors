@@ -20,14 +20,17 @@ module.exports = {
                 arguments: context.messages.in.content
             }]
         );
-        // lara-mcp 2.x puts a one-line summary in content[0] and the data in structuredContent.
+        const text = result?.content?.[0]?.text;
+        const output = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
+        // A tool that failed answers isError with the reason as its text; sending it on `out`
+        // would pass it off as a result.
+        if (result?.isError) {
+            throw new context.CancelError(`Tool ${context.properties.tool} failed: ${output}`);
+        }
+        // Lara puts a one-line summary in content[0] and the data in structuredContent.
         if (result?.structuredContent) {
             return context.sendJson({ output: JSON.stringify(result.structuredContent, null, 2) }, 'out');
         }
-        const output = typeof result?.content[0].text === 'string'
-            ? result?.content[0].text
-            : JSON.stringify(result?.content[0].text, null, 2);
-
         return context.sendJson({ output }, 'out');
     },
 

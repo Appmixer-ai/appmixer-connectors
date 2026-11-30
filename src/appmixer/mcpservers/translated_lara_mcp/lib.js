@@ -1,29 +1,29 @@
 'use strict';
 
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
-const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
-const pidusage = require('pidusage');
+const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
 
-const SERVER_SCRIPT_PATH = __dirname + '/node_modules/@translated/lara-mcp/dist/index.js';
-const SERVER_SCRIPT_ARGS = '';
+// The official remote MCP server hosted by Translated (Lara Translate). A constant on purpose:
+// the URL is never taken from a component input, so the account's credentials
+// only ever go to this origin.
+const MCP_URL = 'https://mcp.laratranslate.com/v1';
 
 /**
- * Copy of the stdio transport params that is safe for the flow log (DEBUG mode):
- * env values (the account's credentials) are masked and args are logged as the
- * unresolved {VAR} templates, so no secret ends up in the logs.
- * @param {object} params StdioClientTransport params
+ * HTTP headers sent with every request to the MCP server: the account's
+ * Lara access key id and secret.
+ * @param {object} auth The account's fields (context.auth).
  * @returns {object}
  */
-const paramsForLog = (params) => ({
-    command: params.command,
-    args: [SERVER_SCRIPT_PATH].concat(SERVER_SCRIPT_ARGS ? SERVER_SCRIPT_ARGS.split(' ') : []),
-    env: Object.keys(params.env || {}).reduce((masked, key) => {
-        masked[key] = '***';
-        return masked;
-    }, {})
+const getHeaders = auth => ({
+    'x-lara-access-key-id': auth.LARA_ACCESS_KEY_ID,
+    'x-lara-access-key-secret': auth.LARA_ACCESS_KEY_SECRET
 });
 
 module.exports = {
+
+    MCP_URL,
+
+    getHeaders,
 
     /**
      * Normalize multiselect input (array or string) to array format.
@@ -45,59 +45,37 @@ module.exports = {
         }
     },
 
-    mcpCall: async (context, env, method, args) => {
+    /**
+     * Call a method of the remote MCP server (listTools, callTool).
+     * @param {object} context
+     * @param {object} auth The account's fields (context.auth).
+     * @param {string} method MCP client method.
+     * @param {Array} args Arguments of the method.
+     * @returns {Promise<object>}
+     */
+    mcpCall: async (context, auth, method, args) => {
 
         const clientName = `mcp-client:${context.flowId}:${context.componentId}:${Math.random().toString(36).substring(7)}`;
-
-        const processArgs = [SERVER_SCRIPT_PATH];
-        if (SERVER_SCRIPT_ARGS) {
-            processArgs.push(SERVER_SCRIPT_ARGS);
-        }
-
         const client = new Client({ name: clientName, version: '1.0.0' });
-        const params = {
-            command: process.execPath,  // node
-            args: processArgs,
-            env
-        };
-
-        let startTime;
-        if (context.config.DEBUG === 'true') {
-            await context.log({ step: 'connecting-mcp-client', params: paramsForLog(params), clientName });
-            startTime = new Date;
-        }
-        const transport = new StdioClientTransport(params);
-        await client.connect(transport);
+        const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+            requestInit: { headers: getHeaders(auth) }
+        });
+        const debug = context.config?.DEBUG === 'true';
 
         let result;
         try {
-            if (context.config.DEBUG === 'true') {
-                /* eslint-disable no-underscore-dangle */
-                const childProcess = transport._process;
-                /* eslint-enable no-underscore-dangle */
-                const time = (new Date) - startTime;
-                const processUsage = JSON.stringify(await pidusage(childProcess.pid));
-                await context.log({ step: 'connected-mcp-client', params: paramsForLog(params), clientName, time, processUsage });
-                await context.log({ step: 'calling-mcp-client', method, args, clientName });
+            await client.connect(transport);
+            if (debug) {
+                // The headers hold the credentials, so they are never logged.
+                await context.log({ step: 'calling-mcp-client', url: MCP_URL, method, args, clientName });
             }
-
             result = await client[method].apply(client, args);
-
-            if (context.config.DEBUG === 'true') {
+            if (debug) {
                 await context.log({ step: 'called-mcp-client', result, clientName });
-                /* eslint-disable no-underscore-dangle */
-                const childProcess = transport._process;
-                /* eslint-enable no-underscore-dangle */
-                const processUsage = JSON.stringify(await pidusage(childProcess.pid));
-                await context.log({ step: 'closing-mcp-client', clientName, processUsage });
-                startTime = new Date;
             }
         } finally {
+            // Also closes the transport when connect() itself failed.
             await client.close();
-        }
-
-        if (context.config.DEBUG === 'true') {
-            await context.log({ step: 'closed-mcp-client', clientName, time: (new Date) - startTime });
         }
 
         return result;
