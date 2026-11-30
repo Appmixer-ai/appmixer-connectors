@@ -20,10 +20,12 @@ module.exports = {
                 arguments: context.messages.in.content
             }]
         );
-        const output = typeof result?.content[0].text === 'string'
-            ? result?.content[0].text
-            : JSON.stringify(result?.content[0].text, null, 2);
-
+        const output = lib.resultToText(result);
+        // A tool that failed answers isError with the reason as its text; sending it on `out`
+        // would pass it off as a result.
+        if (result?.isError) {
+            throw new context.CancelError(`Tool ${context.properties.tool} failed: ${output}`);
+        }
         return context.sendJson({ output }, 'out');
     },
 

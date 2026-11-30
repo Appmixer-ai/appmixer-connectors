@@ -1,0 +1,362 @@
+{
+    "name": "E2E GitHub MCP - List and Call Tool",
+    "description": "GitHub remote MCP server (https://api.githubcopilot.com/mcp/, personal access token as Bearer): ListTools offers get_me; CallTool get_me returns the token's user; CallTool get_file_contents reads the README of octocat/Hello-World and the Output carries the file content, which the server sends as a second, embedded part. Read-only, nothing to clean up. Needs an account with a real personal access token.",
+    "flow": {
+        "87439fcb-c90e-570a-942f-aa0e7e379bdc": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "db398338-3a50-5afb-a958-400520b27d1a": {
+            "type": "appmixer.mcpservers.modelcontextprotocol_server_github.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "87439fcb-c90e-570a-942f-aa0e7e379bdc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "87439fcb-c90e-570a-942f-aa0e7e379bdc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "037b3e17-8952-56e4-abe7-b45705387393": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "db398338-3a50-5afb-a958-400520b27d1a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "db398338-3a50-5afb-a958-400520b27d1a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ff5c9223-32e1-5d15-8966-57ceacca1714": {
+                                            "variable": "$.db398338-3a50-5afb-a958-400520b27d1a.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "9febabde-5810-59e3-a637-e1c1c3ee2e2e": {
+                                            "variable": "$.db398338-3a50-5afb-a958-400520b27d1a.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='get_me')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ff5c9223-32e1-5d15-8966-57ceacca1714}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{9febabde-5810-59e3-a637-e1c1c3ee2e2e}}}",
+                                                "assertion": "equal",
+                                                "expected": "get_me"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3bab0efe-7b9f-591f-8238-e55facb83fb7": {
+            "type": "appmixer.mcpservers.modelcontextprotocol_server_github.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "037b3e17-8952-56e4-abe7-b45705387393": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "037b3e17-8952-56e4-abe7-b45705387393": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "get_me"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3bab0efe-7b9f-591f-8238-e55facb83fb7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3bab0efe-7b9f-591f-8238-e55facb83fb7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e60228d5-5ed9-56e6-8c5d-32bfcda13167": {
+                                            "variable": "$.3bab0efe-7b9f-591f-8238-e55facb83fb7.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e60228d5-5ed9-56e6-8c5d-32bfcda13167}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"login\":\"[A-Za-z0-9-]+\""
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1206ceb-922d-5fda-a535-7b33332e5134": {
+            "type": "appmixer.mcpservers.modelcontextprotocol_server_github.CallTool",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "owner": {},
+                                    "repo": {},
+                                    "path": {}
+                                },
+                                "lambda": {
+                                    "owner": "octocat",
+                                    "repo": "Hello-World",
+                                    "path": "README"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "get_file_contents"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8346c5f0-930a-50da-8971-f4c857c8f968": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b1206ceb-922d-5fda-a535-7b33332e5134": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1206ceb-922d-5fda-a535-7b33332e5134": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d56d7151-d6b9-5883-a81a-74ba0441a030": {
+                                            "variable": "$.b1206ceb-922d-5fda-a535-7b33332e5134.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d56d7151-d6b9-5883-a81a-74ba0441a030}}}",
+                                                "assertion": "regex",
+                                                "regex": "Hello World!"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21c3554f-08bd-5a6f-ad32-bf2cd478a7f6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "037b3e17-8952-56e4-abe7-b45705387393": [
+                        "out"
+                    ],
+                    "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": [
+                        "out"
+                    ],
+                    "8346c5f0-930a-50da-8971-f4c857c8f968": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d62ed2de-1b2b-5b4f-a5ce-c1e5535b41c0": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "21c3554f-08bd-5a6f-ad32-bf2cd478a7f6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "21c3554f-08bd-5a6f-ad32-bf2cd478a7f6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e719a824-54ba-524e-b039-49bdc11c6fd5": {
+                                            "variable": "$.21c3554f-08bd-5a6f-ad32-bf2cd478a7f6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E GitHub MCP - List and Call Tool",
+                                    "result": "{{{e719a824-54ba-524e-b039-49bdc11c6fd5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
