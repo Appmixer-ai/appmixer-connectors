@@ -10,6 +10,9 @@ module.exports = {
         if (!displayId) {
             throw new context.CancelError('Service Item is required!');
         }
+        if (!email) {
+            throw new context.CancelError('Requester Email is required!');
+        }
         const id = lib.requireId(context, displayId, 'Service Item');
 
         const body = lib.compact({

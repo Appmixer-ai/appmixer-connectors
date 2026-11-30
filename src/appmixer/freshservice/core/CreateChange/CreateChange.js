@@ -14,7 +14,9 @@ module.exports = {
             ['priority', 'Priority'],
             ['impact', 'Impact'],
             ['risk', 'Risk'],
-            ['changeType', 'Change Type']
+            ['changeType', 'Change Type'],
+            ['plannedStartDate', 'Planned Start Date'],
+            ['plannedEndDate', 'Planned End Date']
         ];
         for (const [key, label] of required) {
             const value = content[key];
