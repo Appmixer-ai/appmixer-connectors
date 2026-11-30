@@ -1,0 +1,343 @@
+{
+    "name": "E2E Worldline - increment authorization",
+    "description": "Increment Authorization on a pre-authorization paid through Hosted Checkout, then Cancel Payment (cleanup).",
+    "flow": {
+        "b197fa66-cd84-442c-a316-ab608351f73b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 416,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "31714a32-8e9b-4dc5-aac7-4904316e9f67": {
+            "type": "appmixer.worldline.core.CreateHostedCheckout",
+            "x": 272,
+            "y": 416,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b197fa66-cd84-442c-a316-ab608351f73b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b197fa66-cd84-442c-a316-ab608351f73b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "amount": {},
+                                    "currencyCode": {},
+                                    "merchantReference": {},
+                                    "returnUrl": {},
+                                    "authorizationMode": {}
+                                },
+                                "lambda": {
+                                    "amount": 1000,
+                                    "currencyCode": "EUR",
+                                    "merchantReference": "E2E-INC",
+                                    "returnUrl": "https://example.com/worldline/return",
+                                    "authorizationMode": "PRE_AUTHORIZATION"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6b93d43a-1f87-4e2a-aa13-4ec954ab2334": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 416,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "31714a32-8e9b-4dc5-aac7-4904316e9f67": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "31714a32-8e9b-4dc5-aac7-4904316e9f67": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d32fd99b-b1f0-4556-bf5d-80e15e1d6bf1": {
+                                            "variable": "$.31714a32-8e9b-4dc5-aac7-4904316e9f67.out.redirectUrl",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d32fd99b-b1f0-4556-bf5d-80e15e1d6bf1}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f4632886-44af-4108-83e0-9671862aa8e8": {
+            "type": "appmixer.worldline.core.PaymentEvent",
+            "x": 272,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "eventTypes": [
+                        "payment.pending_capture"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ecec16ae-f3ca-457e-be48-f6bab5a2374a": {
+            "type": "appmixer.worldline.core.IncrementAuthorization",
+            "x": 480,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f4632886-44af-4108-83e0-9671862aa8e8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f4632886-44af-4108-83e0-9671862aa8e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentId": {
+                                        "81e95b3c-71c1-4687-90ad-16ec8566e7fd": {
+                                            "functions": [],
+                                            "variable": "$.f4632886-44af-4108-83e0-9671862aa8e8.out.paymentId"
+                                        }
+                                    },
+                                    "amount": {},
+                                    "currencyCode": {}
+                                },
+                                "lambda": {
+                                    "paymentId": "{{{81e95b3c-71c1-4687-90ad-16ec8566e7fd}}}",
+                                    "amount": 500,
+                                    "currencyCode": "EUR"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8dc350b3-b40c-413b-8e3e-60377cf166d0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ecec16ae-f3ca-457e-be48-f6bab5a2374a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ecec16ae-f3ca-457e-be48-f6bab5a2374a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "11120e97-4ffb-498a-a086-e34b0e2506a1": {
+                                            "variable": "$.ecec16ae-f3ca-457e-be48-f6bab5a2374a.out.id",
+                                            "functions": []
+                                        },
+                                        "15f8e933-f713-4390-aa15-28787d48536f": {
+                                            "variable": "$.ecec16ae-f3ca-457e-be48-f6bab5a2374a.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{11120e97-4ffb-498a-a086-e34b0e2506a1}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{15f8e933-f713-4390-aa15-28787d48536f}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d65a3938-6f10-450f-8f07-ba7619cbb11e": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6b93d43a-1f87-4e2a-aa13-4ec954ab2334": [
+                        "out"
+                    ],
+                    "8dc350b3-b40c-413b-8e3e-60377cf166d0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 900
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a60ba870-1f04-4404-a0cb-e801d27b2fb2": {
+            "type": "appmixer.worldline.core.CancelPayment",
+            "x": 1104,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d65a3938-6f10-450f-8f07-ba7619cbb11e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d65a3938-6f10-450f-8f07-ba7619cbb11e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentId": {
+                                        "5292988e-143d-4e27-b91f-398c62b951e4": {
+                                            "functions": [],
+                                            "variable": "$.f4632886-44af-4108-83e0-9671862aa8e8.out.paymentId"
+                                        }
+                                    },
+                                    "isFinal": {}
+                                },
+                                "lambda": {
+                                    "paymentId": "{{{5292988e-143d-4e27-b91f-398c62b951e4}}}",
+                                    "isFinal": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a596e4d-22f8-421d-a97f-8ca39fa81b65": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 544,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a60ba870-1f04-4404-a0cb-e801d27b2fb2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "a60ba870-1f04-4404-a0cb-e801d27b2fb2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "2cf54254-9a9b-454f-a8d2-26e49553bd92": {
+                                            "functions": [],
+                                            "variable": "$.d65a3938-6f10-450f-8f07-ba7619cbb11e.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - increment authorization",
+                                    "result": "{{{2cf54254-9a9b-454f-a8d2-26e49553bd92}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "8f0b6e9e-f78b-4d63-bbd9-0a727d667130": {
+            "x": 64,
+            "y": 16,
+            "width": 720,
+            "height": 340,
+            "content": "## ⚠️ Manual step — pay the hosted checkout\n\nCapture, refund, cancel and increment need an authorized payment, which only a customer can create. During the run (AfterAll waits 15 minutes):\n\n1. Open the **Redirect URL** that Create Hosted Checkout returns (merchant reference `E2E-INC`; see the component log of the run).\n2. Pay with the test card `4330264936344675`, any future expiry date, any 3-digit CVC.\n3. Payment Event (`payment.pending_capture`) then drives the rest of the flow.\n\nNeeds the webhook endpoint `<API URL>/plugins/appmixer/worldline/webhooks/<PSPID>` in Merchant Portal > Developer > Webhooks and the account connected with the webhook keys. Run one payment flow at a time: every pending-capture payment of the PSPID fires the trigger.\n\nIncrement Authorization depends on the acquirer and the card brand; a 403/409 for every test card means the test acquirer does not support it."
+        }
+    }
+}
