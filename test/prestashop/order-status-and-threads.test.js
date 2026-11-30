@@ -81,6 +81,44 @@ describe('prestashop ChangeOrderStatus', function() {
         await assert.rejects(ChangeOrderStatus.receive(mockContext({ content: { orderStateId: '7' } })), /Order ID/);
         await assert.rejects(ChangeOrderStatus.receive(mockContext({ content: { orderId: '1' } })), /Order Status/);
     });
+
+    function httpError(status) {
+        return Object.assign(new Error(`Request failed with status code ${status}`), { response: { status } });
+    }
+
+    // POST fails with `postStatus`; the follow-up GETs answer per path.
+    function failingContext(postStatus, getStatus) {
+        const context = mockContext({ content: { orderId: '99', orderStateId: '7' } });
+        context.httpRequest = async (options) => {
+            context.requests.push(options);
+            if (options.method === 'POST') throw httpError(postStatus);
+            const status = Object.keys(getStatus).find(p => options.url.endsWith(p));
+            if (status && getStatus[status] !== 200) throw httpError(getStatus[status]);
+            return { data: {} };
+        };
+        return context;
+    }
+
+    it('reports an unknown order instead of PrestaShop\'s 403', async function() {
+
+        const context = failingContext(403, { '/orders/99': 404, '/order_states/7': 200 });
+        await assert.rejects(ChangeOrderStatus.receive(context),
+            err => err instanceof CancelError && /Order 99 not found/.test(err.message));
+    });
+
+    it('reports an unknown order status instead of PrestaShop\'s empty 500', async function() {
+
+        const context = failingContext(500, { '/orders/99': 200, '/order_states/7': 404 });
+        await assert.rejects(ChangeOrderStatus.receive(context),
+            err => err instanceof CancelError && /Order status 7 not found/.test(err.message));
+    });
+
+    it('rethrows the original error when both order and status exist', async function() {
+
+        const context = failingContext(500, { '/orders/99': 200, '/order_states/7': 200 });
+        await assert.rejects(ChangeOrderStatus.receive(context),
+            err => !(err instanceof CancelError) && /status code 500/.test(err.message));
+    });
 });
 
 describe('prestashop ListOrderStatuses', function() {

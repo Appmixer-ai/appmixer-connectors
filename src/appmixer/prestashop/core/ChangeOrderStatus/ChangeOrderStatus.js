@@ -25,14 +25,35 @@ module.exports = {
 
         const params = sendEmail ? { sendemail: 1 } : {};
 
-        const data = await lib.psRequest(context, {
-            method: 'POST',
-            path: '/order_histories',
-            params,
-            data: xml,
-            headers: { 'Content-Type': 'text/xml' }
-        });
+        let data;
+        try {
+            data = await lib.psRequest(context, {
+                method: 'POST',
+                path: '/order_histories',
+                params,
+                data: xml,
+                headers: { 'Content-Type': 'text/xml' }
+            });
+        } catch (err) {
+            // PrestaShop answers an unknown order with 403 "No permission for this key on this shop"
+            // and an unknown status with an empty 500. Find out which input is wrong.
+            await assertExists(context, `/orders/${orderId}`, `Order ${orderId} not found.`);
+            await assertExists(context, `/order_states/${orderStateId}`, `Order status ${orderStateId} not found.`);
+            throw err;
+        }
 
         return context.sendJson(data.order_history || data, 'out');
     }
 };
+
+async function assertExists(context, path, message) {
+
+    try {
+        await lib.psRequest(context, { path, params: { display: '[id]' } });
+    } catch (err) {
+        if (err.response?.status === 404) {
+            throw new context.CancelError(message);
+        }
+        // Anything else (network, auth) says nothing about the input; let the original error surface.
+    }
+}
