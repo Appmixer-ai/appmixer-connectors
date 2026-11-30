@@ -1,0 +1,129 @@
+{
+    "name": "appmixer.datev.core.ImportBookingFile",
+    "label": "Import Booking File",
+    "description": "Send a DATEV-Format file (for example from Create Booking Batch File) to the client's tax advisor through the Buchungsdatenservice and wait for DATEV's verdict. DATEV checks the file in the background: the component checks the job once a minute and sends the job when DATEV accepted the file. If DATEV rejects the file, the component fails with DATEV's validation details; if DATEV has not decided within the timeout, it fails too. DATEV accepts a file only once per transfer, so use a Reference ID and Find Booking File Imports to avoid sending the same bookings twice.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:datev",
+        "scope": [
+            "datev:accounting:extf-files-import"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:datev",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "fileId": {
+                        "type": "string"
+                    },
+                    "referenceId": {
+                        "type": "string",
+                        "maxLength": 254
+                    },
+                    "timeoutMinutes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 240
+                    }
+                },
+                "required": [
+                    "fileId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "fileId": {
+                        "type": "filepicker",
+                        "index": 1,
+                        "label": "File",
+                        "tooltip": "The DATEV-Format file, at most 50 MB and 99,999 bookings. Its name must start with <code>EXTF_</code> and end with <code>.csv</code> (at most 51 characters in between). The consultant and client number in its header must be the ones of the connected account."
+                    },
+                    "referenceId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Reference ID",
+                        "tooltip": "Optional reference of your own for this transfer, at most 254 characters of letters, digits, umlauts, space and <code>- _ . + ? ;</code>, for example <code>night-audit-2026-11-30</code>. DATEV keeps it with the job; Find Booking File Imports can search for it."
+                    },
+                    "timeoutMinutes": {
+                        "type": "number",
+                        "index": 3,
+                        "label": "Timeout (minutes)",
+                        "defaultValue": 60,
+                        "tooltip": "How long to wait for DATEV's verdict, 1 to 240 minutes. Default: 60."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Job ID",
+                        "example": "8a772151-6c21-40fe-96ae-4d42cbeeda5a"
+                    },
+                    "filename": {
+                        "type": "string",
+                        "title": "File Name",
+                        "example": "EXTF_Buchungsstapel_20261101_20261130.csv"
+                    },
+                    "result": {
+                        "type": "string",
+                        "title": "Result",
+                        "example": "succeeded"
+                    },
+                    "number_of_accounting_records": {
+                        "type": "integer",
+                        "title": "Number of Accounting Records",
+                        "example": 42
+                    },
+                    "date_from": {
+                        "type": "string",
+                        "title": "Date From",
+                        "example": "2026-11-01"
+                    },
+                    "date_to": {
+                        "type": "string",
+                        "title": "Date To",
+                        "example": "2026-11-30"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label",
+                        "example": "Buchungsstapel"
+                    },
+                    "reference_id": {
+                        "type": "string",
+                        "title": "Reference ID",
+                        "example": "night-audit-2026-11-30"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "title": "Timestamp",
+                        "example": "2026-11-30T17:55:42Z"
+                    },
+                    "fileId": {
+                        "type": "string",
+                        "title": "File ID",
+                        "example": "5f8a3c2e-9b1d-4e6f-8a7c-2d4b6e8f0a1c"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQVRFViI+PHBhdGggZmlsbD0iIzlCRDU0NyIgZD0iTTAgLjE2NXYxNi45MTc0aDIzLjkxNDdWLjE2NTFabS4wMTcgMTguMTg0MnY1LjQ4NTdoMS45ODA5YzEuNDc1NCAwIDIuNzQyOS0xLjE4MzIgMi43NDI5LTIuNzAwNS0uMDQyLTEuNjg2LTEuMDk4Mi0yLjc4NTItMi41NzM2LTIuNzg1MnptNi42MiAwLTIuMTA3OSA1LjQ4NTdINS43MDZsMS42NDIyLTQuMzQyOCAxLjM1NDYgMy40NTRoLTEuNTI0di44ODg4aDMuMDM5MmwtMi4xNTAyLTUuNDg1N1ptMi42NDk4IDB2LjkzMTJoMS43Nzc4djQuNTU0NWgxLjIxOXYtNC41NTQ1aDEuNzI3di0uOTMxMnptNS4xODk0IDB2NS40ODU3aDMuNzkyNnYtLjg4ODloLTIuNjE1OXYtMS41MTUzaDIuMzE5NnYtLjkzMTNoLTIuMzE5NnYtMS4yMTloMi40ODg5di0uOTMxMnptMy45NjIgMCAyLjE1MDIgNS40ODU3aDEuMzAzN0wyNCAxOC4zNDkyaC0yLjkwMzd2LjkzMTJoMS4zODg0bC0xLjI2OTkgMy4zMjctMS41NTc3LTQuMjU4MnptLTE3LjI4NjkuOTMxMmguOTMxM2MuOTI3MSAwIDEuNTU3Ni42NzM1IDEuNTE1MyAxLjgxMTctLjA0MiAxLjE4MDQtLjg0MjUgMS44MTE2LTEuODExNiAxLjgxMTZoLS42MzVaIi8+PC9zdmc+"
+}
