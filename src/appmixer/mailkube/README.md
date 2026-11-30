@@ -50,3 +50,8 @@ The Mailkube API refuses a request without a `User-Agent` header, or with a brow
 ```bash
 npm run test-unit -- mailkube
 ```
+
+The end-to-end flows in `artifacts/test-flows/` run against the live API and need a key whose plan includes scheduled sending. They schedule emails 14 days ahead and cancel them, so a passing run delivers nothing; a run charges 3 recipients to the quota. `artifacts/test-flows/README.md` has the details.
+
+- `test-flow-mailkube-scheduled-email.json`: Get API Key, Send Email (scheduled), Get, Update and Find Scheduled Email, then Cancel Scheduled Email.
+- `test-flow-mailkube-batch.json`: Get API Key, two Send Email in one batch, Make API Call with a `batch_id` query parameter, Update Scheduled Email Batch, then Cancel Scheduled Email Batch.
