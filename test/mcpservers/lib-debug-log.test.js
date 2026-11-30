@@ -114,9 +114,12 @@ describe('mcpservers lib.js DEBUG logging', function() {
             delete require.cache[require.resolve(file)];
             const lib = require(file);
             const logs = [];
-            // Whatever auth field the connector reads, it gets the secret.
+            // Whatever auth field the connector reads, it gets the secret. A base URL field
+            // (CIRCLECI_BASE_URL, GITLAB_API_URL) stays empty: it is not a credential.
             const auth = new Proxy({ API_KEY: SECRET }, {
-                get: (target, key) => (typeof key === 'string' && key !== 'toJSON' ? SECRET : target[key])
+                get: (target, key) => (typeof key === 'string' && key !== 'toJSON' && !/URL$/.test(key)
+                    ? SECRET
+                    : target[key])
             });
             const context = {
                 flowId: 'flow',
