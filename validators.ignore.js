@@ -401,5 +401,11 @@ module.exports = [
         messageIncludes: 'ignoreAuth=true',
         paths: ['salesforce/crm/RecordUpdated/component.json'],
         reason: 'The out port source is GetObjectFields, which calls the Salesforce describe API of the connected org (instance URL and token from the account) to list the fields of the chosen object. It needs the caller\'s account; with ignoreAuth=true the designer would call it unauthenticated and the variable picker would fail.'
+    },
+    {
+        validator: 'component-schemas',
+        messageIncludes: 'is missing from schema.properties',
+        paths: ['google/spreadsheets/UpdateRow/component.json'],
+        reason: 'The in port adds one input per sheet column from the ListColumns source. Any static schema.properties makes the engine check the transformation with additionalProperties: false (gridvalidator generateLambdaValidator), and every mapped column then fails the flow start with "Component transformation validation error". Same shape as CreateRow; rowNumber is validated in UpdateRow.js. The rule skips such ports from appmixer-cli #501 on; drop this entry then.'
     }
 ];
