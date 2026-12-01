@@ -85,7 +85,10 @@ third was raised 83 s in, and the run recorded success 7 s later — the baselin
 suppressed the first two and the trigger fired only on the new one.
 
 Because step 3 is manual, **exclude this flow from unattended sweeps** — left alone it
-times out with no result, which is expected rather than a regression. Its `AfterAll`
+times out with no result, which is expected rather than a regression. The flow says so
+itself: `customFields.manual` holds the reason, and the pipeline's Testing stage skips a
+flow that has it (reported as ⏭️ manual) instead of waiting for the timeout. The designer
+shows the steps above as a sticky note. Its `AfterAll`
 timeout is 900 s to leave room for the manual step; the runner needs a matching window
 (`AGENT_TIMEOUT_MS=1200000 appmixer e2e run <flowId> --timeout 900`), since the runner's
 own 10-minute hard kill would otherwise fire first.
