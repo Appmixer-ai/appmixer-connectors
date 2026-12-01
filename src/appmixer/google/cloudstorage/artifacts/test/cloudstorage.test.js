@@ -9,6 +9,7 @@ const UploadObject = require('../../UploadObject/UploadObject');
 const CopyObject = require('../../CopyObject/CopyObject');
 const ComposeObjects = require('../../ComposeObjects/ComposeObjects');
 const FindObjects = require('../../FindObjects/FindObjects');
+const FindBuckets = require('../../FindBuckets/FindBuckets');
 const UpdateObjectMetadata = require('../../UpdateObjectMetadata/UpdateObjectMetadata');
 const DownloadObject = require('../../DownloadObject/DownloadObject');
 const NewOrUpdatedObject = require('../../NewOrUpdatedObject/NewOrUpdatedObject');
@@ -258,6 +259,34 @@ describe('Google Cloud Storage', () => {
             await FindObjects.receive(context);
             assert.strictEqual(sent[0].data.name, 'a.txt');
             assert.strictEqual(sent[0].data.count, 2);
+        });
+    });
+
+    describe('FindBuckets', () => {
+
+        it('filters by prefix in the project and sends notFound for no match', async () => {
+            const { context, sent, requests } = mockContext({ content: { projectId: 'p-1', prefix: 'none-', outputType: 'array' } });
+            await FindBuckets.receive(context);
+            assert.strictEqual(requests[0].url, 'https://storage.googleapis.com/storage/v1/b');
+            assert.deepStrictEqual(requests[0].params, { project: 'p-1', maxResults: 1000, prefix: 'none-' });
+            assert.deepStrictEqual(sent, [{ data: {}, port: 'notFound' }]);
+        });
+
+        it('omits the prefix when it is empty and emits the buckets', async () => {
+            const { context, sent, requests } = mockContext({
+                content: { projectId: 'p-1', outputType: 'first' },
+                answer: () => ({ data: { items: [{ id: 'a', name: 'a' }, { id: 'b', name: 'b' }] } })
+            });
+            await FindBuckets.receive(context);
+            assert.deepStrictEqual(requests[0].params, { project: 'p-1', maxResults: 1000 });
+            assert.strictEqual(sent[0].data.name, 'a');
+            assert.strictEqual(sent[0].data.count, 2);
+        });
+
+        it('requires the project ID', async () => {
+            const { context, requests } = mockContext({ content: { outputType: 'array' } });
+            await assert.rejects(FindBuckets.receive(context), CancelError);
+            assert.strictEqual(requests.length, 0);
         });
     });
 

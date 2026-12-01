@@ -10,7 +10,7 @@ module.exports = {
 
     async receive(context) {
 
-        const { projectId, outputType } = context.messages.in.content;
+        const { projectId, prefix, outputType } = context.messages.in.content;
 
         if (context.properties.generateOutputPortOptions) {
             return lib.getOutputPortOptions(context, outputType, ITEM_SCHEMA.properties, {
@@ -23,11 +23,18 @@ module.exports = {
             throw new context.CancelError('Project ID is required!');
         }
 
-        const data = await lib.request(context, {
-            path: '/b',
-            params: { project: projectId, maxResults: lib.PAGE_SIZE }
-        });
+        const params = { project: projectId, maxResults: lib.PAGE_SIZE };
+        if (prefix) {
+            params.prefix = prefix;
+        }
 
-        return lib.sendArrayOutput({ context, outputType, records: data?.items || [] });
+        const data = await lib.request(context, { path: '/b', params });
+        const buckets = data?.items || [];
+
+        if (buckets.length === 0) {
+            return context.sendJson({}, 'notFound');
+        }
+
+        return lib.sendArrayOutput({ context, outputType, records: buckets });
     }
 };
