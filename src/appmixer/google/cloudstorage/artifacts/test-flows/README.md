@@ -8,8 +8,8 @@
 
 ## Tenant-bound values
 
-- **projectId** `appmixer-e2e-gcs` — the SetVariable of every flow and the New Bucket trigger property.
-  Replace it with a Google Cloud project the E2E account can create buckets in (billing enabled,
+- **projectId** `appmixer-qa` (Google Cloud project "AppMixer QA") — the SetVariable of every flow and the New Bucket trigger property.
+  On another tenant, replace it with a Google Cloud project the E2E account can create buckets in (billing enabled,
   Cloud Storage JSON API enabled). Buckets are created in `US-CENTRAL1` (always-free tier region).
 - **appmixer-e2e-gcs-trigger** — a bucket in that project, created once by hand. The New or Updated
   Object trigger watches its `e2e-trigger/` prefix; the triggers flow uploads one object there and
