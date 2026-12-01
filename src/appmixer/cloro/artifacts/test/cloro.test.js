@@ -165,7 +165,7 @@ describe('cloro connector', function() {
 
         assert.strictEqual(request.method, 'POST');
         assert.strictEqual(request.url, 'https://api.cloro.dev/v1/monitor/bing');
-        assert.strictEqual(request.timeout, 120000);
+        assert.strictEqual(request.timeout, 300000);
         assert.deepStrictEqual(request.data, { query: 'search engine results page', country: 'DE' });
         assert.strictEqual(request.headers.Authorization, 'Bearer test-api-key-material');
         // No AI Overview was asked for, so only the results are sent.
@@ -245,7 +245,7 @@ describe('cloro connector', function() {
             await getAIAnswer.receive(context);
 
             assert.strictEqual(request.url, `https://api.cloro.dev${path}`);
-            assert.strictEqual(request.timeout, 120000);
+            assert.strictEqual(request.timeout, 300000);
             assert.deepStrictEqual(request.data, {
                 prompt: 'What is a search engine results page?',
                 country: 'US',
@@ -287,6 +287,33 @@ describe('cloro connector', function() {
         });
 
         await assert.rejects(getAIAnswer.receive(context), /cloro: INSUFFICIENT_CREDITS: Not enough credits/);
+    });
+
+    it('puts the cloro error details on a failed request', async function() {
+
+        const context = contextFor({ engine: 'meta_ai', prompt: 'hi', country: 'RU' }, async () => {
+            const err = new Error('Request failed with status code 400');
+            err.response = {
+                status: 400,
+                data: {
+                    success: false,
+                    error: {
+                        code: 'VALIDATION_ERROR',
+                        message: 'Request validation failed',
+                        details: [{
+                            field: 'country',
+                            message: 'This model is not available in this country. Please select a different country.'
+                        }]
+                    }
+                }
+            };
+            throw err;
+        });
+
+        await assert.rejects(getAIAnswer.receive(context), {
+            message: 'cloro: VALIDATION_ERROR: Request validation failed ' +
+                '(country: This model is not available in this country. Please select a different country.)'
+        });
     });
 
     it('reads the credit balance', async function() {
