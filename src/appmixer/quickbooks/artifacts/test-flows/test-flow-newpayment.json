@@ -1,0 +1,485 @@
+{
+    "name": "E2E QuickBooks NewPayment trigger",
+    "type": "automation",
+    "notes": {
+        "02b4f55d-cfdc-4211-8a42-32563af17977": {
+            "x": 64,
+            "y": 272,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Webhook setup and timing\n\nNew Payment fires from the QuickBooks webhook (plugin endpoint `/plugins/appmixer/quickbooks/webhooks`). The Intuit app must have **Payment** events enabled in its webhook settings, otherwise the trigger never fires and AfterAll times out.\n\nThe **Wait 1m** before the provoking Create Payment must stay. Webhooks can take minutes, so AfterAll waits 420 s. Cleanup deletes the payment created by this flow (not the trigger output, which could be another payment in the company) and voids the invoice."
+        }
+    },
+    "flow": {
+        "75b8ef71-76ca-48d7-95ce-9d0e934eeeba": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0856af7a-586c-412a-ac01-8e907e8dc411": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "75b8ef71-76ca-48d7-95ce-9d0e934eeeba": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "75b8ef71-76ca-48d7-95ce-9d0e934eeeba": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fcc10eb8-0c23-4e6d-a2db-8478152ba2bd": {
+            "type": "appmixer.quickbooks.accounting.CreateCustomer",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0856af7a-586c-412a-ac01-8e907e8dc411": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0856af7a-586c-412a-ac01-8e907e8dc411": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "displayName": {
+                                        "d0c90314-e64d-4e23-b0f6-9947fab292eb": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "givenName": {},
+                                    "familyName": {},
+                                    "companyName": {},
+                                    "primaryEmailAddrAddress": {}
+                                },
+                                "lambda": {
+                                    "displayName": "E2E QB NewPayment Customer {{{d0c90314-e64d-4e23-b0f6-9947fab292eb}}}",
+                                    "givenName": "E2E",
+                                    "familyName": "Tester",
+                                    "companyName": "E2E Test Co",
+                                    "primaryEmailAddrAddress": "e2e-customer@appmixer-test.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8313acc1-8295-4b59-b445-c6e6ced193d2": {
+            "type": "appmixer.quickbooks.accounting.CreateInvoice",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.2",
+            "source": {
+                "in": {
+                    "fcc10eb8-0c23-4e6d-a2db-8478152ba2bd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fcc10eb8-0c23-4e6d-a2db-8478152ba2bd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "customerId": {
+                                        "3eb52223-b749-47d8-ac97-e1d514fe2e96": {
+                                            "functions": [],
+                                            "variable": "$.fcc10eb8-0c23-4e6d-a2db-8478152ba2bd.out.Id"
+                                        }
+                                    },
+                                    "lineItemsJSON": {}
+                                },
+                                "lambda": {
+                                    "customerId": "{{{3eb52223-b749-47d8-ac97-e1d514fe2e96}}}",
+                                    "lineItemsJSON": "[{ \"DetailType\": \"SalesItemLineDetail\", \"Amount\": 50, \"Description\": \"E2E NewPayment invoice\", \"SalesItemLineDetail\": { \"Qty\": 1 } }]"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3acdc507-e333-4218-be78-6ec62a7b5b59": {
+            "type": "appmixer.quickbooks.accounting.CreatePayment",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8313acc1-8295-4b59-b445-c6e6ced193d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8313acc1-8295-4b59-b445-c6e6ced193d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "customerId": {
+                                        "908f1f20-b7af-4186-b429-e03e646b1855": {
+                                            "functions": [],
+                                            "variable": "$.fcc10eb8-0c23-4e6d-a2db-8478152ba2bd.out.Id"
+                                        }
+                                    },
+                                    "totalAmount": {
+                                        "017dc80a-0cd9-4584-ada3-f5e5d2d21e9e": {
+                                            "functions": [],
+                                            "variable": "$.8313acc1-8295-4b59-b445-c6e6ced193d2.out.Balance"
+                                        }
+                                    },
+                                    "invoices": {
+                                        "30958610-db26-492a-87ec-2114dc9ff138": {
+                                            "functions": [],
+                                            "variable": "$.8313acc1-8295-4b59-b445-c6e6ced193d2.out.Id"
+                                        },
+                                        "03683027-72ea-437f-8f24-f6d1c3c491c6": {
+                                            "functions": [],
+                                            "variable": "$.8313acc1-8295-4b59-b445-c6e6ced193d2.out.Balance"
+                                        }
+                                    },
+                                    "paymentRefNum": {}
+                                },
+                                "lambda": {
+                                    "customerId": "{{{908f1f20-b7af-4186-b429-e03e646b1855}}}",
+                                    "totalAmount": "{{{017dc80a-0cd9-4584-ada3-f5e5d2d21e9e}}}",
+                                    "invoices": {
+                                        "AND": [
+                                            {
+                                                "invoiceId": "{{{30958610-db26-492a-87ec-2114dc9ff138}}}",
+                                                "amount": "{{{03683027-72ea-437f-8f24-f6d1c3c491c6}}}"
+                                            }
+                                        ]
+                                    },
+                                    "paymentRefNum": "E2E-NEWPAYMENT"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4120bdae-c12c-4ddc-9401-451c12b5f1be": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3acdc507-e333-4218-be78-6ec62a7b5b59": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3acdc507-e333-4218-be78-6ec62a7b5b59": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7f74c3ec-bce3-4dcb-8e31-fec51f3d06a3": {
+                                            "functions": [],
+                                            "variable": "$.3acdc507-e333-4218-be78-6ec62a7b5b59.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7f74c3ec-bce3-4dcb-8e31-fec51f3d06a3}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "717cf032-d36f-431b-b215-136bb5a89d04": {
+            "type": "appmixer.quickbooks.accounting.NewPayment",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4c3c97bd-ada7-4389-b249-7f25d947febd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "717cf032-d36f-431b-b215-136bb5a89d04": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "717cf032-d36f-431b-b215-136bb5a89d04": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e15c62ab-6a78-4fb8-9318-638c10349491": {
+                                            "functions": [],
+                                            "variable": "$.717cf032-d36f-431b-b215-136bb5a89d04.out.Id"
+                                        },
+                                        "ce26a6cf-cee9-4401-b098-0e0a0b6a71db": {
+                                            "functions": [],
+                                            "variable": "$.717cf032-d36f-431b-b215-136bb5a89d04.out.TotalAmt"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e15c62ab-6a78-4fb8-9318-638c10349491}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{ce26a6cf-cee9-4401-b098-0e0a0b6a71db}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c9a6003c-1a53-4153-bc2a-753637627bba": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4120bdae-c12c-4ddc-9401-451c12b5f1be": [
+                        "out"
+                    ],
+                    "4c3c97bd-ada7-4389-b249-7f25d947febd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c8851fae-94ec-49a3-b71a-8ef073270a25": {
+            "type": "appmixer.quickbooks.core.MakeApiCall",
+            "x": 1520,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c9a6003c-1a53-4153-bc2a-753637627bba": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c9a6003c-1a53-4153-bc2a-753637627bba": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {},
+                                    "body": {
+                                        "76a76ab7-6d89-4cd1-ab7f-b6b3369c9163": {
+                                            "variable": "$.3acdc507-e333-4218-be78-6ec62a7b5b59.out.Id",
+                                            "functions": []
+                                        },
+                                        "ded4ab39-a298-4797-815d-89e72ab66695": {
+                                            "variable": "$.3acdc507-e333-4218-be78-6ec62a7b5b59.out.SyncToken",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/payment",
+                                    "method": "POST",
+                                    "parameters": "{\"operation\":\"delete\"}",
+                                    "body": "{\"Id\": \"{{{76a76ab7-6d89-4cd1-ab7f-b6b3369c9163}}}\", \"SyncToken\": \"{{{ded4ab39-a298-4797-815d-89e72ab66695}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f1416879-648b-4d89-901f-b336a04719cb": {
+            "type": "appmixer.quickbooks.accounting.VoidInvoice",
+            "x": 1728,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c8851fae-94ec-49a3-b71a-8ef073270a25": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c8851fae-94ec-49a3-b71a-8ef073270a25": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "invoiceId": {
+                                        "82f1878f-3722-4353-94fe-14c00224a451": {
+                                            "functions": [],
+                                            "variable": "$.8313acc1-8295-4b59-b445-c6e6ced193d2.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "invoiceId": "{{{82f1878f-3722-4353-94fe-14c00224a451}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "45d9e9c0-9af7-4933-999a-78297b27c5a6": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 144,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "f1416879-648b-4d89-901f-b336a04719cb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f1416879-648b-4d89-901f-b336a04719cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "b29941a3-f10c-4b1a-83fc-e2459143017b": {
+                                            "functions": [],
+                                            "variable": "$.c9a6003c-1a53-4153-bc2a-753637627bba.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E QuickBooks NewPayment trigger",
+                                    "result": "{{{b29941a3-f10c-4b1a-83fc-e2459143017b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
