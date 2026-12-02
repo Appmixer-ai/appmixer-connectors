@@ -1,0 +1,214 @@
+{
+    "name": "appmixer.catalystone.core.GetReview",
+    "label": "Get Review",
+    "description": "Get the rating data of a performance review by ID. Requires the Performance Reviews API to be enabled for your tenant.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:catalystone"
+    },
+    "quota": {
+        "manager": "appmixer:catalystone",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "reviewId": {
+                        "type": "string"
+                    },
+                    "includeDetails": {
+                        "type": "boolean",
+                        "default": false
+                    }
+                },
+                "required": [
+                    "reviewId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "reviewId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Review ID",
+                        "tooltip": "The review's ID, for example from Find Reviews."
+                    },
+                    "includeDetails": {
+                        "type": "toggle",
+                        "index": 2,
+                        "label": "Include Employee and Review Cycle",
+                        "defaultValue": false,
+                        "tooltip": "Embed the employee's name and the review cycle (with its rating flags) in the review."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "employeeId",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Review ID",
+                        "example": "12345"
+                    },
+                    "employeeId": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "COMPLETED"
+                    },
+                    "startDate": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Start Date",
+                        "example": "2024-01-15"
+                    },
+                    "completedDate": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Completed Date",
+                        "example": "2024-06-15"
+                    },
+                    "overallRating": {
+                        "type": "object",
+                        "title": "Overall Rating",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "title": "Overall Rating.Name",
+                                "example": "Exceeds Expectations"
+                            },
+                            "description": {
+                                "type": "string",
+                                "title": "Overall Rating.Description",
+                                "example": "Consistently exceeds performance expectations in all key areas"
+                            },
+                            "value": {
+                                "type": "string",
+                                "title": "Overall Rating.Value",
+                                "example": "4.0"
+                            }
+                        }
+                    },
+                    "potentialRating": {
+                        "type": "object",
+                        "title": "Potential Rating",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "title": "Potential Rating.Name",
+                                "example": "High Potential"
+                            },
+                            "description": {
+                                "type": "string",
+                                "title": "Potential Rating.Description",
+                                "example": "Demonstrates strong potential for advancement to senior roles"
+                            },
+                            "value": {
+                                "type": "string",
+                                "title": "Potential Rating.Value",
+                                "example": "5.0"
+                            }
+                        }
+                    },
+                    "_embedded": {
+                        "type": "object",
+                        "title": "Embedded",
+                        "properties": {
+                            "employee": {
+                                "type": "object",
+                                "title": "Embedded.Employee",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "title": "Embedded.Employee.ID",
+                                        "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                                    },
+                                    "firstName": {
+                                        "type": "string",
+                                        "title": "Embedded.Employee.First Name",
+                                        "example": "John"
+                                    },
+                                    "middleName": {
+                                        "type": "string",
+                                        "title": "Embedded.Employee.Middle Name",
+                                        "example": "K."
+                                    },
+                                    "lastName": {
+                                        "type": "string",
+                                        "title": "Embedded.Employee.Last Name",
+                                        "example": "Doe"
+                                    },
+                                    "employmentStatus": {
+                                        "type": "string",
+                                        "title": "Embedded.Employee.Employment Status",
+                                        "example": "EMPLOYED"
+                                    }
+                                }
+                            },
+                            "reviewCycle": {
+                                "type": "object",
+                                "title": "Embedded.Review Cycle",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "title": "Embedded.Review Cycle.ID",
+                                        "example": "101"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "title": "Embedded.Review Cycle.Name",
+                                        "example": "Annual Performance Review 2024"
+                                    },
+                                    "startDate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "title": "Embedded.Review Cycle.Start Date",
+                                        "example": "2024-01-01"
+                                    },
+                                    "dueDate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "title": "Embedded.Review Cycle.Due Date",
+                                        "example": "2024-06-30"
+                                    },
+                                    "overallRatingEnabled": {
+                                        "type": "boolean",
+                                        "title": "Embedded.Review Cycle.Overall Rating Enabled",
+                                        "example": true
+                                    },
+                                    "potentialRatingEnabled": {
+                                        "type": "boolean",
+                                        "title": "Embedded.Review Cycle.Potential Rating Enabled",
+                                        "example": true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTE3OSA4MzggODM4Ij48cGF0aCBmaWxsPSIjMzYyNDRlIiBkPSJNMzE0LjI4LDM0NC4zN2MtMS4wOC0yLjMzLTMuMDgtMi42Ni01LjE1LTEuNS0zLjM4LDEuOS02Ljg5LDMuMTctMTAuNTksNC43MS0xNi43OCw2Ljk4LTM2LjcxLDEwLjMtNTguNTMsMTAuNWgwcy0uMDEsMC0uMDEsMGMtMzYuMjYtLjM0LTY3LjI5LTkuMjYtODcuMzUtMjkuMzItLjE1LS4xNi0uMzEtLjMxLS40Ni0uNDctLjE2LS4xNS0uMzEtLjMxLS40Ny0uNDYtMjAuMDUtMjAuMDYtMjguOTgtNTEuMDktMjkuMzItODcuMzR2LS4wMmMuMzQtMzYuMjUsOS4yNy02Ny4yOSwyOS4zMi04Ny4zNC4xNS0uMTUuMzEtLjMxLjQ2LS40Ni4xNS0uMTYuMzEtLjMxLjQ3LS40NywyMC4wNi0yMC4wNSw1MS4xLTI4Ljk4LDg3LjM1LTI5LjMyaDAsLjAxYzIzLjY5LjIyLDQ1LjE2LDQuMTEsNjIuNzksMTIuMzgsMi4xMywxLDQuMTgsMS45OSw2LjI3LDMuMDFzNC40LjEyLDUuMzMtMS45OGMxLjAxLTIuMjgsMS45LTQuNDksMi44MS02LjgxLDExLjk0LTMwLjIxLDI4LjYyLTU4LjAyLDQ5LjEzLTgyLjUzLDEuMDctMS4yNywyLjIzLTIuNjUsMy4zMi0zLjkxLDEuNTQtMS43OC41NS00LjMtMS4xMS01LjYtLjgyLS42NC0xLjYyLTEuMTYtMi41MS0xLjcxQzMzMC43MSwxMy44OSwyODkuMzEuOTUsMjQ0Ljk0LjA1LDEwNy43LTIuNzItNC41MywxMTEuMTQuMTQsMjQ4LjMyYzQuMzksMTI4LjY5LDExMC4xLDIzMS42OCwyMzkuODYsMjMxLjY4LDQzLjkxLDAsODUuMDctMTEuOCwxMjAuNDgtMzIuMzksMi42OC0xLjU2LDUuMzctMy4xOCw3Ljg3LTUuMDEsMS43OS0xLjMxLDEuOTItMy44NS42Ni01LjUxLTEuMTMtMS40OC0yLjEzLTIuOS0zLjMyLTQuMzMtMTkuNzctMjMuNzktMzUuOTUtNTAuNjctNDcuNy03OS44MS0xLjE0LTIuODMtMi40MS01LjgxLTMuNy04LjU4WiIvPjxwYXRoIGZpbGw9IiMzNjI0NGUiIGQ9Ik01OTcuNi4yNGMtNzEuMDQsMC0xMzQuODYsMzAuODctMTc4LjgsNzkuOTIsMzguMDUsNDIuNDcsNjEuMiw5OC41Nyw2MS4yLDE2MC4wOHMtMjMuMTUsMTE3LjYxLTYxLjIsMTYwLjA4YzQzLjk0LDQ5LjA1LDEwNy43Niw3OS45MiwxNzguOCw3OS45MiwxMzIuNTUsMCwyNDAtMTA3LjQ1LDI0MC0yNDBTNzMwLjE1LjI0LDU5Ny42LjI0Wk03MTUuMiwyNDAuNzRjLS4zNCwzNi4yNS05LjI2LDY3LjI5LTI5LjMyLDg3LjM1LS4xNS4xNi0uMzEuMzEtLjQ3LjQ2LS4xNS4xNi0uMzEuMzEtLjQ2LjQ3LTIwLjA2LDIwLjA1LTUxLjEsMjguOTgtODcuMzUsMjkuMzJoMHMtLjAxLDAtLjAxLDBjLTM2LjI2LS4zNC02Ny4yOS05LjI2LTg3LjM1LTI5LjMyLS4xNS0uMTYtLjMxLS4zMS0uNDYtLjQ3LS4xNi0uMTUtLjMxLS4zMS0uNDctLjQ2LTIwLjA1LTIwLjA2LTI4Ljk4LTUxLjA5LTI5LjMyLTg3LjM0di0uMDJjLjM0LTM2LjI1LDkuMjctNjcuMjksMjkuMzItODcuMzUuMTUtLjE1LjMxLS4zMS40Ni0uNDYuMTUtLjE2LjMxLS4zMS40Ny0uNDcsMjAuMDYtMjAuMDUsNTEuMS0yOC45OCw4Ny4zNS0yOS4zMmgwcy4wMSwwLC4wMSwwYzM2LjI1LjM0LDY3LjI5LDkuMjYsODcuMzUsMjkuMzEuMTUuMTUuMzEuMzEuNDYuNDcuMTYuMTYuMzIuMzEuNDcuNDcsMjAuMDUsMjAuMDYsMjguOTcsNTEuMDksMjkuMzEsODcuMzR2LjAyWiIvPjxwYXRoIGZpbGw9IiM5NDc0YmUiIGQ9Ik00MTguOCw4MC4xN2MtMzguMDUsNDIuNDctNjEuMiw5OC41Ny02MS4yLDE2MC4wOHMyMy4xNSwxMTcuNjEsNjEuMiwxNjAuMDhjMzguMDUtNDIuNDcsNjEuMi05OC41Nyw2MS4yLTE2MC4wOHMtMjMuMTUtMTE3LjYxLTYxLjItMTYwLjA4WiIvPjwvc3ZnPg=="
+}

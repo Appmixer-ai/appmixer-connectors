@@ -1,0 +1,521 @@
+{
+    "name": "E2E CatalystOne - projects",
+    "description": "End-to-end test of the Project Bank components: create a project, read it, update its description, find it by name, and archive it at the end.",
+    "notes": {
+        "91420426-3dea-4c14-9c85-f86709f8eec6": {
+            "x": 64,
+            "y": 560,
+            "width": 640,
+            "height": 256,
+            "content": "## Test data and assumptions\n\nThe flow creates its own project `E2E-Project-<start time>` and archives it at the end (the Project Bank API cannot delete projects). Archived projects pile up in the Project Bank over many runs; delete them in the CatalystOne UI now and then.\n\n- The API client needs the Project Bank scopes (read and write).\n- Find Projects filters with `projectName eq <name>`. The name has no spaces, because the quoting rules of the filter are not documented.\n- If the tenant requires a project category, set **Project Category** on Create Project."
+        }
+    },
+    "flow": {
+        "150c0a91-ad57-41bd-811b-7fa5834e0df1": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ccf5fb13-9de0-4de2-9df6-cf3b95f961f2": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "150c0a91-ad57-41bd-811b-7fa5834e0df1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "150c0a91-ad57-41bd-811b-7fa5834e0df1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - projects"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6fd603f-e2e0-4002-b9cf-c4a89028a007": {
+            "type": "appmixer.catalystone.core.CreateProject",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ccf5fb13-9de0-4de2-9df6-cf3b95f961f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ccf5fb13-9de0-4de2-9df6-cf3b95f961f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "projectName": {
+                                        "b4c2d105-9a93-4ae5-8e51-12222868913b": {
+                                            "variable": "$.150c0a91-ad57-41bd-811b-7fa5834e0df1.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "from": {
+                                        "2b73ff05-bd15-4957-aaa7-06c5c6ca5d6e": {
+                                            "variable": "$.150c0a91-ad57-41bd-811b-7fa5834e0df1.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "customerName": {},
+                                    "description": {}
+                                },
+                                "lambda": {
+                                    "projectName": "E2E-Project-{{{b4c2d105-9a93-4ae5-8e51-12222868913b}}}",
+                                    "from": "{{{2b73ff05-bd15-4957-aaa7-06c5c6ca5d6e}}}",
+                                    "customerName": "Appmixer E2E",
+                                    "description": "Created by the CatalystOne E2E flow"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1a59c0f9-fad1-401c-b442-4517e93cbf12": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6fd603f-e2e0-4002-b9cf-c4a89028a007": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6fd603f-e2e0-4002-b9cf-c4a89028a007": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3159104e-db69-4933-94f4-9b1e932771b1": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.id",
+                                            "functions": []
+                                        },
+                                        "8344afe4-eeac-4318-9a1f-1a5736cdf62b": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.projectName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3159104e-db69-4933-94f4-9b1e932771b1}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{8344afe4-eeac-4318-9a1f-1a5736cdf62b}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-Project-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2a3b3675-617f-4078-9020-10c5a0adf313": {
+            "type": "appmixer.catalystone.core.GetProject",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6fd603f-e2e0-4002-b9cf-c4a89028a007": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6fd603f-e2e0-4002-b9cf-c4a89028a007": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "projectId": {
+                                        "bf41af2e-54c9-450d-8db1-429ee878b776": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "projectId": "{{{bf41af2e-54c9-450d-8db1-429ee878b776}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "56dbb6b8-e8b7-4ea0-8c55-82a54121d779": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a3b3675-617f-4078-9020-10c5a0adf313": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2a3b3675-617f-4078-9020-10c5a0adf313": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8520c035-2bc7-4dfc-9f72-f7dbe038bebf": {
+                                            "variable": "$.2a3b3675-617f-4078-9020-10c5a0adf313.out.id",
+                                            "functions": []
+                                        },
+                                        "ce5050d1-f8e1-4844-ac20-a3ef398581af": {
+                                            "variable": "$.2a3b3675-617f-4078-9020-10c5a0adf313.out.projectName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8520c035-2bc7-4dfc-9f72-f7dbe038bebf}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{ce5050d1-f8e1-4844-ac20-a3ef398581af}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-Project-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "88051dd2-c523-40a7-89f8-5121fb2dc3e6": {
+            "type": "appmixer.catalystone.core.UpdateProject",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a3b3675-617f-4078-9020-10c5a0adf313": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2a3b3675-617f-4078-9020-10c5a0adf313": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "projectId": {
+                                        "ac333df7-9e23-41c5-b849-8d9731b0a98c": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "description": {}
+                                },
+                                "lambda": {
+                                    "projectId": "{{{ac333df7-9e23-41c5-b849-8d9731b0a98c}}}",
+                                    "description": "Updated by the CatalystOne E2E flow"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1e1bedc8-e5b7-4980-a33a-890ae8628303": {
+            "type": "appmixer.catalystone.core.FindProjects",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "88051dd2-c523-40a7-89f8-5121fb2dc3e6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "88051dd2-c523-40a7-89f8-5121fb2dc3e6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filter": {
+                                        "e2504e3d-1ef9-4759-a217-d5fcd5c46223": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.projectName",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "filter": "projectName eq {{{e2504e3d-1ef9-4759-a217-d5fcd5c46223}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "53e47651-a612-4ac3-b05d-5b97f3745354": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1e1bedc8-e5b7-4980-a33a-890ae8628303": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1e1bedc8-e5b7-4980-a33a-890ae8628303": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a4841bd4-ed5d-4701-ab51-01670d9bf8c7": {
+                                            "variable": "$.1e1bedc8-e5b7-4980-a33a-890ae8628303.out.id",
+                                            "functions": []
+                                        },
+                                        "b2eeba0d-9f45-4e39-bfb1-d239a47cf167": {
+                                            "variable": "$.1e1bedc8-e5b7-4980-a33a-890ae8628303.out.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a4841bd4-ed5d-4701-ab51-01670d9bf8c7}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{b2eeba0d-9f45-4e39-bfb1-d239a47cf167}}}",
+                                                "assertion": "equal",
+                                                "expected": "Updated by the CatalystOne E2E flow"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03ecc1e6-5fdf-4404-9196-2139a1b1c475": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1a59c0f9-fad1-401c-b442-4517e93cbf12": [
+                        "out"
+                    ],
+                    "56dbb6b8-e8b7-4ea0-8c55-82a54121d779": [
+                        "out"
+                    ],
+                    "53e47651-a612-4ac3-b05d-5b97f3745354": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3534b2f8-a07e-4c97-923e-87db03539f9c": {
+            "type": "appmixer.catalystone.core.UpdateProject",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "03ecc1e6-5fdf-4404-9196-2139a1b1c475": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "03ecc1e6-5fdf-4404-9196-2139a1b1c475": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "projectId": {
+                                        "699f3c4c-1eee-4373-8709-d2ac5e51b26f": {
+                                            "variable": "$.e6fd603f-e2e0-4002-b9cf-c4a89028a007.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "archived": {}
+                                },
+                                "lambda": {
+                                    "projectId": "{{{699f3c4c-1eee-4373-8709-d2ac5e51b26f}}}",
+                                    "archived": "ARCHIVED"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "790a9eea-c065-44fb-afb1-41bc4514e2f5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3534b2f8-a07e-4c97-923e-87db03539f9c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "3534b2f8-a07e-4c97-923e-87db03539f9c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "8aa50329-b956-4c6a-8c72-0ba50c683dc2": {
+                                            "variable": "$.03ecc1e6-5fdf-4404-9196-2139a1b1c475.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - projects",
+                                    "result": "{{{8aa50329-b956-4c6a-8c72-0ba50c683dc2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
