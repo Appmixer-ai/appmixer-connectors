@@ -400,6 +400,8 @@ describe('Contentful', function() {
                 { equals: [{ doc: 'sys.contentType.sys.id' }, 'blogPost'] }
             ]);
             assert.strictEqual(post.data.url, context.getWebhookUrl());
+            // The Appmixer webhook endpoint answers 415 to Contentful's default vnd.contentful content type.
+            assert.deepStrictEqual(post.data.transformation, { contentType: 'application/json' });
             const header = post.data.headers[0];
             assert.strictEqual(header.key, lib.WEBHOOK_SECRET_HEADER);
             assert.strictEqual(header.secret, true);

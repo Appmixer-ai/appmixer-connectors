@@ -455,6 +455,12 @@ const deleteEntity = async (context, envId, kind, id) => {
 // calls without it.
 const WEBHOOK_SECRET_HEADER = 'x-appmixer-webhook-secret';
 
+// Contentful sends webhook calls as application/vnd.contentful.management.v1+json by default, which
+// the Appmixer webhook endpoint answers with 415 Unsupported Media Type, so the trigger never runs.
+// The definition's transformation sends the same JSON payload as application/json instead.
+// https://www.contentful.com/developers/docs/webhooks/transformations/
+const WEBHOOK_CONTENT_TYPE = 'application/json';
+
 /**
  * Register a webhook definition that calls the trigger's webhook URL.
  * @param {object} context
@@ -477,6 +483,7 @@ const registerWebhook = async (context, { topics, envId, contentTypeId }) => {
             topics,
             filters,
             headers: [{ key: WEBHOOK_SECRET_HEADER, value: secret, secret: true }],
+            transformation: { contentType: WEBHOOK_CONTENT_TYPE },
             active: true
         }
     });
