@@ -1,0 +1,200 @@
+{
+    "name": "appmixer.quickbooks.accounting.FindInvoices",
+    "label": "Find Invoices",
+    "description": "Find invoices by customer, document number, transaction date, due date or status (open, overdue, closed). Returns at most 1000 invoices (one page), newest first; narrow the filters if the invoice you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:quickbooks",
+        "scope": [
+            "com.intuit.quickbooks.accounting",
+            "openid",
+            "profile",
+            "email",
+            "phone",
+            "address"
+        ]
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "customerId": {
+                        "type": "string"
+                    },
+                    "docNumber": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "",
+                            "open",
+                            "overdue",
+                            "closed"
+                        ]
+                    },
+                    "txnDateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "txnDateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dueDateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dueDateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": []
+            },
+            "inspector": {
+                "inputs": {
+                    "customerId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Customer ID",
+                        "tooltip": "Only invoices of this customer (CustomerRef)."
+                    },
+                    "docNumber": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Doc Number",
+                        "tooltip": "Only the invoice with this invoice number (exact match)."
+                    },
+                    "status": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Status",
+                        "defaultValue": "",
+                        "tooltip": "<b>Open</b>: balance above zero. <b>Overdue</b>: open and the due date is before today (UTC). <b>Closed</b>: balance zero, which covers paid and voided invoices.",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Open",
+                                "value": "open"
+                            },
+                            {
+                                "label": "Overdue",
+                                "value": "overdue"
+                            },
+                            {
+                                "label": "Closed (paid or voided)",
+                                "value": "closed"
+                            }
+                        ]
+                    },
+                    "txnDateFrom": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Invoice Date From",
+                        "config": {
+                            "format": "YYYY-MM-DD",
+                            "enableTime": false
+                        },
+                        "tooltip": "Only invoices dated on or after this day."
+                    },
+                    "txnDateTo": {
+                        "type": "date-time",
+                        "index": 5,
+                        "label": "Invoice Date To",
+                        "config": {
+                            "format": "YYYY-MM-DD",
+                            "enableTime": false
+                        },
+                        "tooltip": "Only invoices dated on or before this day."
+                    },
+                    "dueDateFrom": {
+                        "type": "date-time",
+                        "index": 6,
+                        "label": "Due Date From",
+                        "config": {
+                            "format": "YYYY-MM-DD",
+                            "enableTime": false
+                        },
+                        "tooltip": "Only invoices due on or after this day."
+                    },
+                    "dueDateTo": {
+                        "type": "date-time",
+                        "index": 7,
+                        "label": "Due Date To",
+                        "config": {
+                            "format": "YYYY-MM-DD",
+                            "enableTime": false
+                        },
+                        "tooltip": "Only invoices due on or before this day."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 8,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/quickbooks/accounting/FindInvoices?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "title": "Query",
+                        "example": "SELECT * FROM Invoice WHERE Balance > '0' ORDER BY TxnDate DESC MAXRESULTS 1000"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTAwIDI1MDAiPjxjaXJjbGUgY3g9IjEyNTAiIGN5PSIxMjUwIiByPSIxMjUwIiBmaWxsPSIjMmNhMDFjIi8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTMwMS4zIDEyNDkuNmMuMSAyODIuNiAyMjggNTEyLjQgNTEwLjYgNTE0LjloNzIuM3YtMTg4LjloLTcyLjNjLTE3NS4yIDQ3LjgtMzU1LjktNTUuNS00MDMuNi0yMzAuNy0uNC0xLjQtLjctMi44LTEuMS00LjItNDkuMS0xNzcuNSA1My43LTM2MS40IDIzMC42LTQxMi41aDM2LjFhMzIyIDMyMiAwIDAgMSAxMzcuNSAwSDk4N3YxMDAyLjljLS45IDEwNi4xIDg0LjQgMTkyLjkgMTkwLjUgMTkzLjlWNzI5LjZIODEzYy0yODQuNiAxLjUtNTE0IDIzMy40LTUxMi41IDUxOHYuMXptMTM4Ny41LTUxOS44aC03Mi4zdjE5OC45aDcyLjNjMTc0LjgtNDcuNyAzNTUuMSA1NS4zIDQwMi44IDIzMCAuNCAxLjMuNyAyLjcgMS4xIDQgNDguOCAxNzYuOS01My43IDM2MC4xLTIyOS45IDQxMS4xaC0zNi4xYTMyMiAzMjIgMCAwIDEtMTM3LjUgMGgtMTc1LjZWNTcxYy45LTEwNi4xLTg0LjQtMTkyLjktMTkwLjUtMTkzLjl2MTM5Ny40aDM2NC41YzI4Ny4xLTQuNSA1MTYuMi0yNDAuOCA1MTEuOC01MjcuOS00LjQtMjgwLjgtMjMwLjktNTA3LjQtNTExLjgtNTExLjh6Ii8+PC9zdmc+"
+}
