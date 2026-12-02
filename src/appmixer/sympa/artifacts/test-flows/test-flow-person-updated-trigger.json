@@ -1,0 +1,179 @@
+{
+    "name": "E2E Sympa - Person Updated trigger",
+    "customFields": {
+        "manual": "Needs a person: edit an employee in Sympa after the flow starts. The Sympa API cannot update existing employees."
+    },
+    "flow": {
+        "2ce991c9-7613-496e-aff9-d50dc20fe1bb": {
+            "type": "appmixer.sympa.core.PersonUpdated",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "interfaceName": "GenericPerson",
+                    "pollInterval": "15"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "31233450-9bc9-4c49-8320-01a98dd3c627": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2ce991c9-7613-496e-aff9-d50dc20fe1bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2ce991c9-7613-496e-aff9-d50dc20fe1bb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ea38c442-80af-4bed-a8fe-faa3c36ab797": {
+                                            "variable": "$.2ce991c9-7613-496e-aff9-d50dc20fe1bb.out.Employee_number",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ea38c442-80af-4bed-a8fe-faa3c36ab797}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4dd96dae-0171-4ea1-95a5-fcc5661fd887": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "31233450-9bc9-4c49-8320-01a98dd3c627": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 2700
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4f64ac96-665d-482f-b9a3-8d81208414c6": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4dd96dae-0171-4ea1-95a5-fcc5661fd887": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "4dd96dae-0171-4ea1-95a5-fcc5661fd887": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "d6a01ca6-6f78-4947-bb04-c50196c7f104": {
+                                            "variable": "$.4dd96dae-0171-4ea1-95a5-fcc5661fd887.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Sympa - Person Updated trigger",
+                                    "result": "{{{d6a01ca6-6f78-4947-bb04-c50196c7f104}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "38353818-7fe5-4c92-aafe-c40a519d65b7": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0a0292bf-cbfa-47ba-9994-793591788b12": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "38353818-7fe5-4c92-aafe-c40a519d65b7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "b69f1634-fb7d-43f3-ab5a-41c0562e71d8": {
+            "x": 64,
+            "y": 0,
+            "width": 624,
+            "height": 288,
+            "content": "## Manual flow: edit a person during the run\n\nThe Sympa API cannot change an existing employee, so this flow cannot provoke its own event.\n\n1. Start the flow.\n2. Edit any field of an employee in Sympa (a test user is best).\n3. Sympa serves reads from a reporting database that lags by up to 30 minutes, and the trigger polls every 15 minutes: expect Person Updated within about 45 minutes.\n\n`customFields.manual` marks the flow as manual: the Testing stage skips it (AfterAll waits 2700 s)."
+        }
+    }
+}
