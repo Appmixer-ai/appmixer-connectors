@@ -1,6 +1,6 @@
 {
     "name": "E2E Worldline - payment operations",
-    "description": "Get Payment, Capture Payment, Find Captures, Cancel Payment, Refund Payment, Find Refunds on a pre-authorization paid through Hosted Checkout.",
+    "description": "Get Payment, Capture Payment, Find Captures, Cancel Payment, Refund Payment, Find Refunds on a pre-authorization created server-to-server with a test card.",
     "flow": {
         "9497d4dc-fca0-4ff8-ad59-1b137ffbe634": {
             "type": "appmixer.utils.controls.OnStart",
@@ -14,48 +14,6 @@
                 "onError": "stopFlow"
             }
         },
-        "a28089d9-9f7c-452d-be1b-536de76987b1": {
-            "type": "appmixer.worldline.core.CreateHostedCheckout",
-            "x": 272,
-            "y": 384,
-            "version": "1.0.0",
-            "source": {
-                "in": {
-                    "9497d4dc-fca0-4ff8-ad59-1b137ffbe634": [
-                        "out"
-                    ]
-                }
-            },
-            "config": {
-                "transform": {
-                    "in": {
-                        "9497d4dc-fca0-4ff8-ad59-1b137ffbe634": {
-                            "out": {
-                                "type": "json2new",
-                                "modifiers": {
-                                    "amount": {},
-                                    "currencyCode": {},
-                                    "merchantReference": {},
-                                    "returnUrl": {},
-                                    "authorizationMode": {}
-                                },
-                                "lambda": {
-                                    "amount": 1000,
-                                    "currencyCode": "EUR",
-                                    "merchantReference": "E2E-OPS",
-                                    "returnUrl": "https://example.com/worldline/return",
-                                    "authorizationMode": "PRE_AUTHORIZATION"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            }
-        },
         "a4926187-6581-4b16-8ed3-07fd5336b56c": {
             "type": "appmixer.utils.test.Assert",
             "x": 480,
@@ -63,7 +21,7 @@
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "a28089d9-9f7c-452d-be1b-536de76987b1": [
+                    "8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85": [
                         "out"
                     ]
                 }
@@ -71,14 +29,36 @@
             "config": {
                 "transform": {
                     "in": {
-                        "a28089d9-9f7c-452d-be1b-536de76987b1": {
+                        "8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
                                         "46b5f9ea-6794-41a4-bfac-781556d11f63": {
-                                            "variable": "$.a28089d9-9f7c-452d-be1b-536de76987b1.out.redirectUrl",
-                                            "functions": []
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "b7d2e4f1-5c3a-4e8b-9f0d-1a6c8e2b4d97": {
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.status"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     }
                                 },
@@ -88,6 +68,11 @@
                                             {
                                                 "field": "{{{46b5f9ea-6794-41a4-bfac-781556d11f63}}}",
                                                 "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{b7d2e4f1-5c3a-4e8b-9f0d-1a6c8e2b4d97}}}",
+                                                "assertion": "equal",
+                                                "expected": "PENDING_CAPTURE"
                                             }
                                         ]
                                     }
@@ -102,24 +87,6 @@
                 "onError": "stopFlow"
             }
         },
-        "143a7479-14ac-454a-9f87-31cdb04ac174": {
-            "type": "appmixer.worldline.core.PaymentEvent",
-            "x": 64,
-            "y": 512,
-            "version": "1.0.0",
-            "source": {},
-            "config": {
-                "properties": {
-                    "eventTypes": [
-                        "payment.pending_capture"
-                    ]
-                }
-            },
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            }
-        },
         "92bf7af1-038b-4603-9236-5e355bfb8c30": {
             "type": "appmixer.worldline.core.GetPayment",
             "x": 272,
@@ -127,7 +94,7 @@
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "143a7479-14ac-454a-9f87-31cdb04ac174": [
+                    "a4926187-6581-4b16-8ed3-07fd5336b56c": [
                         "out"
                     ]
                 }
@@ -135,14 +102,23 @@
             "config": {
                 "transform": {
                     "in": {
-                        "143a7479-14ac-454a-9f87-31cdb04ac174": {
+                        "a4926187-6581-4b16-8ed3-07fd5336b56c": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "paymentId": {
                                         "0829f06b-d91d-4a89-909c-60db502a0bb5": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     }
                                 },
@@ -236,8 +212,17 @@
                                 "modifiers": {
                                     "paymentId": {
                                         "d0f3e2cc-e8c2-4b89-9112-cd40d5043a8b": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     },
                                     "amount": {},
@@ -335,8 +320,17 @@
                                 "modifiers": {
                                     "paymentId": {
                                         "583893e5-304e-4f78-9da8-92656e60be49": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     },
                                     "outputType": {}
@@ -431,8 +425,17 @@
                                 "modifiers": {
                                     "paymentId": {
                                         "42f55ef6-9ed7-4b21-964a-a08b5b387d60": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     },
                                     "isFinal": {}
@@ -552,8 +555,17 @@
                                 "modifiers": {
                                     "paymentId": {
                                         "6c2b15a7-4322-4bf2-898c-00b03092c92e": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     },
                                     "amount": {},
@@ -647,8 +659,17 @@
                                 "modifiers": {
                                     "paymentId": {
                                         "b3a3bc16-f77b-4ea1-8bae-93cc6135421d": {
-                                            "functions": [],
-                                            "variable": "$.143a7479-14ac-454a-9f87-31cdb04ac174.out.paymentId"
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.payment.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85.out.body"
                                         }
                                     },
                                     "outputType": {}
@@ -808,6 +829,44 @@
                 "autoRetry": false,
                 "onError": "stopFlow"
             }
+        },
+        "8c3e5b17-2d4a-4f69-b0e1-7a9c6d2f4e85": {
+            "type": "appmixer.worldline.core.MakeApiCall",
+            "x": 272,
+            "y": 384,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9497d4dc-fca0-4ff8-ad59-1b137ffbe634": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9497d4dc-fca0-4ff8-ad59-1b137ffbe634": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/v2/{merchantId}/payments",
+                                    "method": "POST",
+                                    "body": "{\n  \"order\": {\n    \"amountOfMoney\": {\n      \"amount\": 1000,\n      \"currencyCode\": \"EUR\"\n    },\n    \"references\": {\n      \"merchantReference\": \"E2E-OPS\"\n    }\n  },\n  \"cardPaymentMethodSpecificInput\": {\n    \"paymentProductId\": 1,\n    \"authorizationMode\": \"PRE_AUTHORIZATION\",\n    \"card\": {\n      \"cardNumber\": \"4330264936344675\",\n      \"cvv\": \"123\",\n      \"expiryDate\": \"1230\",\n      \"cardholderName\": \"E2E Test\"\n    },\n    \"threeDSecure\": {\n      \"skipAuthentication\": true\n    }\n  }\n}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         }
     },
     "notes": {
@@ -816,7 +875,7 @@
             "y": 16,
             "width": 720,
             "height": 300,
-            "content": "## ⚠️ Manual step — pay the hosted checkout\n\nCapture, refund, cancel and increment need an authorized payment, which only a customer can create. During the run (AfterAll waits 15 minutes):\n\n1. Open the **Redirect URL** that Create Hosted Checkout returns (merchant reference `E2E-OPS`; see the component log of the run).\n2. Pay with the test card `4330264936344675`, any future expiry date, any 3-digit CVC.\n3. Payment Event (`payment.pending_capture`) then drives the rest of the flow.\n\nNeeds the webhook endpoint `<API URL>/plugins/appmixer/worldline/webhooks/<PSPID>` in Merchant Portal > Developer > Webhooks and the account connected with the webhook keys. Run one payment flow at a time: every pending-capture payment of the PSPID fires the trigger."
+            "content": "## Unattended — no manual payment\n\nMake API Call creates a pre-authorization (`POST /v2/{merchantId}/payments`, `authorizationMode: PRE_AUTHORIZATION`, 3-D Secure skipped) with the Worldline test card `4330264936344675`, so the payment is PENDING_CAPTURE without a customer. Get Payment, Capture Payment, Find Captures, Cancel Payment, Refund Payment and Find Refunds then run on it."
         }
     }
 }
