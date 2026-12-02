@@ -1,0 +1,161 @@
+{
+    "name": "appmixer.bamboohr.core.GetEmployee",
+    "label": "Get Employee",
+    "description": "Get one employee by ID. Without Fields it returns the main fields of the employee record; fields the API key's user cannot read are left out.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:bamboohr"
+    },
+    "quota": {
+        "manager": "appmixer:bamboohr",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "fields": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "employeeId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "The internal BambooHR employee ID (Employee ID of Find Employees), not the editable Employee #. <code>0</code> is the employee of the API key's user.",
+                        "index": 1
+                    },
+                    "fields": {
+                        "type": "multiselect",
+                        "label": "Fields",
+                        "tooltip": "Optional. The fields to read; pick from the list or map names from a variable (an array or a comma-separated list). Standard field names, numeric field IDs and custom field aliases are accepted. Empty: Employee #, names, work email and phones, job title, department, division, location, supervisor, status and hire date.",
+                        "source": {
+                            "url": "/component/appmixer/bamboohr/core/ListFields?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListFields#toSelectArray"
+                            }
+                        },
+                        "index": 2
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "123"
+                    },
+                    "employeeNumber": {
+                        "type": "string",
+                        "title": "Employee #",
+                        "example": "1042"
+                    },
+                    "firstName": {
+                        "type": "string",
+                        "title": "First Name",
+                        "example": "Ava"
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "title": "Last Name",
+                        "example": "Nguyen"
+                    },
+                    "preferredName": {
+                        "type": "string",
+                        "title": "Preferred Name",
+                        "example": "Avi"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "title": "Display Name",
+                        "example": "Ava Nguyen"
+                    },
+                    "workEmail": {
+                        "type": "string",
+                        "title": "Work Email",
+                        "example": "ava.nguyen@example.com"
+                    },
+                    "mobilePhone": {
+                        "type": "string",
+                        "title": "Mobile Phone",
+                        "example": "+1 801 555 0101"
+                    },
+                    "workPhone": {
+                        "type": "string",
+                        "title": "Work Phone",
+                        "example": "+1 801 555 0199"
+                    },
+                    "jobTitle": {
+                        "type": "string",
+                        "title": "Job Title",
+                        "example": "Software Engineer"
+                    },
+                    "department": {
+                        "type": "string",
+                        "title": "Department",
+                        "example": "Engineering"
+                    },
+                    "division": {
+                        "type": "string",
+                        "title": "Division",
+                        "example": "North America"
+                    },
+                    "location": {
+                        "type": "string",
+                        "title": "Location",
+                        "example": "Salt Lake City"
+                    },
+                    "supervisor": {
+                        "type": "string",
+                        "title": "Supervisor",
+                        "example": "Nguyen, Daniel"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "Active"
+                    },
+                    "hireDate": {
+                        "type": "string",
+                        "title": "Hire Date",
+                        "example": "2024-03-18"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzczQzQxRCIgZD0iTTAgMTJDMCA1LjM3MyA1LjM3MyAwIDEyIDBoNDBjNi42MjcgMCAxMiA1LjM3MyAxMiAxMnY0MGMwIDYuNjI3LTUuMzczIDEyLTEyIDEySDEyQzUuMzczIDY0IDAgNTguNjI3IDAgNTJ6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKDEuNikgdHJhbnNsYXRlKDE5NC4xIC0zOTcuMSkiIGQ9Ik0tMTk0LjMsNDA3LjVjLTMuNCwwLTYuMy0yLjctNi4zLTYuM2MwLTMuNiwyLjUtNi42LDYuNC02LjZjNCwwLDYuMywzLjIsNi4zLDYuNUMtMTg3LjksNDA0LjctMTkwLjQsNDA3LjUtMTk0LjMsNDA3LjUgTS0xOTQsMzkyYy0zLjIsMC00LjksMS4xLTYuMSwyLjNsLTAuMywwLjNsMC0xMC42aC0yLjd2MTcuM2MwLDUuMyw0LjEsOC43LDguOCw4LjdjNS4yLDAsOS4xLTQsOS4xLTkuMUMtMTg1LjEsMzk2LjEtMTg5LjMsMzkyLTE5NCwzOTIiLz48L3N2Zz4="
+}

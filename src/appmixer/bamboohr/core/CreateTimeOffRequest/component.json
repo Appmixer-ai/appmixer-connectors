@@ -1,0 +1,326 @@
+{
+    "name": "appmixer.bamboohr.core.CreateTimeOffRequest",
+    "label": "Create Time Off Request",
+    "description": "Create a time off request for an employee. Approved or Denied is honoured only for owners/admins or users with edit access to the employee's time off; others get an error.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:bamboohr"
+    },
+    "quota": {
+        "manager": "appmixer:bamboohr",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "timeOffTypeId": {
+                        "type": "string"
+                    },
+                    "start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "requested",
+                            "approved",
+                            "denied"
+                        ]
+                    },
+                    "employeeNote": {
+                        "type": "string"
+                    },
+                    "managerNote": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "employeeId",
+                    "timeOffTypeId",
+                    "start",
+                    "end"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "The internal BambooHR employee ID (Employee ID of Find Employees), not the editable Employee #.",
+                        "index": 1
+                    },
+                    "timeOffTypeId": {
+                        "type": "text",
+                        "label": "Time Off Type",
+                        "tooltip": "The time off type. Pick from the list or type its ID.",
+                        "source": {
+                            "url": "/component/appmixer/bamboohr/core/ListTimeOffTypes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTimeOffTypes#toSelectArray"
+                            }
+                        },
+                        "index": 2
+                    },
+                    "start": {
+                        "type": "date-time",
+                        "label": "Start Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "The first day off.",
+                        "index": 3
+                    },
+                    "end": {
+                        "type": "date-time",
+                        "label": "End Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "The last day off, on or after the start date.",
+                        "index": 4
+                    },
+                    "amount": {
+                        "type": "number",
+                        "label": "Amount",
+                        "tooltip": "Optional. The total hours or days requested, in the units of the time off type.",
+                        "index": 5
+                    },
+                    "status": {
+                        "type": "select",
+                        "label": "Status",
+                        "options": [
+                            {
+                                "label": "Requested",
+                                "value": "requested"
+                            },
+                            {
+                                "label": "Approved",
+                                "value": "approved"
+                            },
+                            {
+                                "label": "Denied",
+                                "value": "denied"
+                            }
+                        ],
+                        "defaultValue": "requested",
+                        "tooltip": "The status of the new request.",
+                        "index": 6
+                    },
+                    "employeeNote": {
+                        "type": "textarea",
+                        "label": "Employee Note",
+                        "tooltip": "Optional. A note from the employee.",
+                        "index": 7
+                    },
+                    "managerNote": {
+                        "type": "textarea",
+                        "label": "Manager Note",
+                        "tooltip": "Optional. A note from the manager.",
+                        "index": 8
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "employeeId",
+                    "start",
+                    "end",
+                    "status",
+                    "type"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Request ID",
+                        "example": "1348"
+                    },
+                    "employeeId": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "123"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Employee Name",
+                        "example": "Ava Nguyen"
+                    },
+                    "start": {
+                        "type": "string",
+                        "title": "Start Date",
+                        "example": "2026-12-21"
+                    },
+                    "end": {
+                        "type": "string",
+                        "title": "End Date",
+                        "example": "2026-12-23"
+                    },
+                    "created": {
+                        "type": "string",
+                        "title": "Created Date",
+                        "example": "2026-12-02"
+                    },
+                    "updated": {
+                        "type": "string",
+                        "title": "Updated",
+                        "example": "2026-12-02T09:15:00Z"
+                    },
+                    "status": {
+                        "type": "object",
+                        "title": "Status",
+                        "required": [
+                            "status"
+                        ],
+                        "properties": {
+                            "status": {
+                                "type": "string",
+                                "title": "Status.Status",
+                                "example": "requested"
+                            },
+                            "lastChanged": {
+                                "type": "string",
+                                "title": "Status.Last Changed",
+                                "example": "2026-12-02"
+                            },
+                            "lastChangedByUserId": {
+                                "type": "string",
+                                "title": "Status.Last Changed By User ID",
+                                "example": "2369"
+                            }
+                        }
+                    },
+                    "type": {
+                        "type": "object",
+                        "title": "Type",
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Type.ID",
+                                "example": "78"
+                            },
+                            "name": {
+                                "type": "string",
+                                "title": "Type.Name",
+                                "example": "Vacation"
+                            },
+                            "icon": {
+                                "type": "string",
+                                "title": "Type.Icon",
+                                "example": "palm-trees"
+                            }
+                        }
+                    },
+                    "amount": {
+                        "type": "object",
+                        "title": "Amount",
+                        "properties": {
+                            "unit": {
+                                "type": "string",
+                                "title": "Amount.Unit",
+                                "example": "days"
+                            },
+                            "amount": {
+                                "type": "number",
+                                "title": "Amount.Amount",
+                                "example": 3
+                            }
+                        }
+                    },
+                    "actions": {
+                        "type": "object",
+                        "title": "Actions",
+                        "properties": {
+                            "view": {
+                                "type": "boolean",
+                                "title": "Actions.View",
+                                "example": true
+                            },
+                            "edit": {
+                                "type": "boolean",
+                                "title": "Actions.Edit",
+                                "example": true
+                            },
+                            "cancel": {
+                                "type": "boolean",
+                                "title": "Actions.Cancel",
+                                "example": true
+                            },
+                            "approve": {
+                                "type": "boolean",
+                                "title": "Actions.Approve",
+                                "example": true
+                            },
+                            "deny": {
+                                "type": "boolean",
+                                "title": "Actions.Deny",
+                                "example": true
+                            },
+                            "bypass": {
+                                "type": "boolean",
+                                "title": "Actions.Bypass",
+                                "example": true
+                            }
+                        }
+                    },
+                    "notes": {
+                        "type": "object",
+                        "title": "Notes",
+                        "properties": {
+                            "employee": {
+                                "type": "string",
+                                "title": "Notes.Employee",
+                                "example": "Family trip."
+                            },
+                            "manager": {
+                                "type": "string",
+                                "title": "Notes.Manager",
+                                "example": "Enjoy!"
+                            }
+                        }
+                    },
+                    "dates": {
+                        "type": "object",
+                        "title": "Dates",
+                        "example": {
+                            "2026-12-21": "1",
+                            "2026-12-22": "1",
+                            "2026-12-23": "1"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzczQzQxRCIgZD0iTTAgMTJDMCA1LjM3MyA1LjM3MyAwIDEyIDBoNDBjNi42MjcgMCAxMiA1LjM3MyAxMiAxMnY0MGMwIDYuNjI3LTUuMzczIDEyLTEyIDEySDEyQzUuMzczIDY0IDAgNTguNjI3IDAgNTJ6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKDEuNikgdHJhbnNsYXRlKDE5NC4xIC0zOTcuMSkiIGQ9Ik0tMTk0LjMsNDA3LjVjLTMuNCwwLTYuMy0yLjctNi4zLTYuM2MwLTMuNiwyLjUtNi42LDYuNC02LjZjNCwwLDYuMywzLjIsNi4zLDYuNUMtMTg3LjksNDA0LjctMTkwLjQsNDA3LjUtMTk0LjMsNDA3LjUgTS0xOTQsMzkyYy0zLjIsMC00LjksMS4xLTYuMSwyLjNsLTAuMywwLjNsMC0xMC42aC0yLjd2MTcuM2MwLDUuMyw0LjEsOC43LDguOCw4LjdjNS4yLDAsOS4xLTQsOS4xLTkuMUMtMTg1LjEsMzk2LjEtMTg5LjMsMzkyLTE5NCwzOTIiLz48L3N2Zz4="
+}

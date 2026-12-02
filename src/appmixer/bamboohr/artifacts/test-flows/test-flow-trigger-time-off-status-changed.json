@@ -1,0 +1,772 @@
+{
+    "name": "E2E BambooHR - Time Off Request Status Changed trigger",
+    "description": "Approving a time off request fires Time Off Request Status Changed (Approved).",
+    "flow": {
+        "9ac22851-d9b0-4706-b544-3081ee8822b0": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b03318c7-bc75-4e8b-99e3-d71156954cec": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9ac22851-d9b0-4706-b544-3081ee8822b0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9ac22851-d9b0-4706-b544-3081ee8822b0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6f089cbd-793f-4eb3-b3bb-8e8103a71c86": {
+            "type": "appmixer.bamboohr.core.CreateEmployee",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b03318c7-bc75-4e8b-99e3-d71156954cec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b03318c7-bc75-4e8b-99e3-d71156954cec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {
+                                        "875b84ea-0078-4ada-8c31-2ba48e88f643": {
+                                            "variable": "$.9ac22851-d9b0-4706-b544-3081ee8822b0.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "workEmail": {
+                                        "fadf5ffc-3eca-41fe-ab4f-bd041d7a12d6": {
+                                            "variable": "$.9ac22851-d9b0-4706-b544-3081ee8822b0.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "TimeOff Trigger {{{875b84ea-0078-4ada-8c31-2ba48e88f643}}}",
+                                    "workEmail": "e2e.bamboohr.{{{fadf5ffc-3eca-41fe-ab4f-bd041d7a12d6}}}@example.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a71519d2-d2db-4554-ad53-2162a8effadf": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6f089cbd-793f-4eb3-b3bb-8e8103a71c86": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6f089cbd-793f-4eb3-b3bb-8e8103a71c86": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5e31ce42-be56-4eef-bdff-5051b924c71c": {
+                                            "variable": "$.6f089cbd-793f-4eb3-b3bb-8e8103a71c86.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5e31ce42-be56-4eef-bdff-5051b924c71c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a9b316ff-7129-4411-87cc-4e82eeff9237": {
+            "type": "appmixer.bamboohr.core.MakeApiCall",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a71519d2-d2db-4554-ad53-2162a8effadf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a71519d2-d2db-4554-ad53-2162a8effadf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/meta/time_off/types",
+                                    "method": "GET",
+                                    "parameters": "{\"mode\":\"request\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1f34cc30-c0fa-426d-bb00-72dd4fbf76de": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a9b316ff-7129-4411-87cc-4e82eeff9237": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a9b316ff-7129-4411-87cc-4e82eeff9237": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3435de12-ffc1-4b9b-9fbe-9e2a1fc374fa": {
+                                            "variable": "$.a9b316ff-7129-4411-87cc-4e82eeff9237.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3435de12-ffc1-4b9b-9fbe-9e2a1fc374fa}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9ae69e10-0176-4b2e-b239-4c4bce3c6070": {
+            "type": "appmixer.bamboohr.core.CreateTimeOffRequest",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1f34cc30-c0fa-426d-bb00-72dd4fbf76de": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1f34cc30-c0fa-426d-bb00-72dd4fbf76de": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "fd2e1a2b-2390-400f-863c-a8c0360d4fda": {
+                                            "variable": "$.6f089cbd-793f-4eb3-b3bb-8e8103a71c86.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "timeOffTypeId": {
+                                        "e33684a4-db1c-4d0f-9d8c-4f56589ada9d": {
+                                            "variable": "$.a9b316ff-7129-4411-87cc-4e82eeff9237.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.timeOffTypes[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "start": {
+                                        "882a7b42-a70e-450f-bd3d-1b89b7f349c6": {
+                                            "variable": "$.9ac22851-d9b0-4706-b544-3081ee8822b0.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "end": {
+                                        "6089b3e5-e470-4e68-987f-66b72294b014": {
+                                            "variable": "$.9ac22851-d9b0-4706-b544-3081ee8822b0.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "status": {},
+                                    "employeeNote": {
+                                        "21ae53aa-b91a-45bc-ab4c-8d0ab446b7d3": {
+                                            "variable": "$.9ac22851-d9b0-4706-b544-3081ee8822b0.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{fd2e1a2b-2390-400f-863c-a8c0360d4fda}}}",
+                                    "timeOffTypeId": "{{{e33684a4-db1c-4d0f-9d8c-4f56589ada9d}}}",
+                                    "start": "{{{882a7b42-a70e-450f-bd3d-1b89b7f349c6}}}",
+                                    "end": "{{{6089b3e5-e470-4e68-987f-66b72294b014}}}",
+                                    "status": "requested",
+                                    "employeeNote": "E2E trigger {{{21ae53aa-b91a-45bc-ab4c-8d0ab446b7d3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2b4d92e7-1e13-4ac3-80c5-5310604cb83e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9ae69e10-0176-4b2e-b239-4c4bce3c6070": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9ae69e10-0176-4b2e-b239-4c4bce3c6070": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4c9c44c6-1917-4f22-b0c3-24c2c972b156": {
+                                            "variable": "$.9ae69e10-0176-4b2e-b239-4c4bce3c6070.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4c9c44c6-1917-4f22-b0c3-24c2c972b156}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c1b77b78-31be-4ec9-b49d-00a4df21641f": {
+            "type": "appmixer.bamboohr.core.ApproveTimeOffRequest",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2b4d92e7-1e13-4ac3-80c5-5310604cb83e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2b4d92e7-1e13-4ac3-80c5-5310604cb83e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "requestId": {
+                                        "34f3057d-d9b4-4079-a1e4-ecded614315d": {
+                                            "variable": "$.9ae69e10-0176-4b2e-b239-4c4bce3c6070.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "bypass": {}
+                                },
+                                "lambda": {
+                                    "requestId": "{{{34f3057d-d9b4-4079-a1e4-ecded614315d}}}",
+                                    "bypass": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0c0ef0f1-e77a-4f6d-b7f2-bc62e6eeaf51": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c1b77b78-31be-4ec9-b49d-00a4df21641f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c1b77b78-31be-4ec9-b49d-00a4df21641f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "995c8016-ca47-417d-a816-1244b888611e": {
+                                            "variable": "$.c1b77b78-31be-4ec9-b49d-00a4df21641f.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{995c8016-ca47-417d-a816-1244b888611e}}}",
+                                                "assertion": "equal",
+                                                "expected": "APPROVED"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d16a7b37-ba6e-4617-a59a-9900eeb65e73": {
+            "type": "appmixer.bamboohr.core.TimeOffRequestStatusChanged",
+            "x": 64,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "statuses": [
+                        "approved"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9c0873ad-a848-4338-ab0d-ea80177d27dd": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d16a7b37-ba6e-4617-a59a-9900eeb65e73": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d16a7b37-ba6e-4617-a59a-9900eeb65e73": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3c3a625e-38fb-44f8-940a-9a0ba937e5cd": {
+                                            "variable": "$.d16a7b37-ba6e-4617-a59a-9900eeb65e73.out.employeeId",
+                                            "functions": []
+                                        },
+                                        "5deb3ac5-b363-4cc2-a78f-d81a8e4c91d3": {
+                                            "variable": "$.6f089cbd-793f-4eb3-b3bb-8e8103a71c86.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{3c3a625e-38fb-44f8-940a-9a0ba937e5cd}}}",
+                                                        "operator": "=",
+                                                        "value": "{{{5deb3ac5-b363-4cc2-a78f-d81a8e4c91d3}}}"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b647e49b-3583-4422-b54e-82f28039b8fa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9c0873ad-a848-4338-ab0d-ea80177d27dd": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9c0873ad-a848-4338-ab0d-ea80177d27dd": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ba25c7d2-bc4d-40d9-8d5f-ee0df577636c": {
+                                            "variable": "$.d16a7b37-ba6e-4617-a59a-9900eeb65e73.out.id",
+                                            "functions": []
+                                        },
+                                        "e4113c99-5177-43dd-8b7d-9002a41bab12": {
+                                            "variable": "$.9ae69e10-0176-4b2e-b239-4c4bce3c6070.out.id",
+                                            "functions": []
+                                        },
+                                        "1b821316-eeb6-4ea2-bc38-777b0f9ef795": {
+                                            "variable": "$.d16a7b37-ba6e-4617-a59a-9900eeb65e73.out.status.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ba25c7d2-bc4d-40d9-8d5f-ee0df577636c}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{e4113c99-5177-43dd-8b7d-9002a41bab12}}}"
+                                            },
+                                            {
+                                                "field": "{{{1b821316-eeb6-4ea2-bc38-777b0f9ef795}}}",
+                                                "assertion": "equal",
+                                                "expected": "approved"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a2010ed7-84aa-4580-a157-8e0b56f6fd9c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a71519d2-d2db-4554-ad53-2162a8effadf": [
+                        "out"
+                    ],
+                    "1f34cc30-c0fa-426d-bb00-72dd4fbf76de": [
+                        "out"
+                    ],
+                    "2b4d92e7-1e13-4ac3-80c5-5310604cb83e": [
+                        "out"
+                    ],
+                    "0c0ef0f1-e77a-4f6d-b7f2-bc62e6eeaf51": [
+                        "out"
+                    ],
+                    "b647e49b-3583-4422-b54e-82f28039b8fa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b60419ed-0f0e-4e43-ab8e-8f1d3cc59be8": {
+            "type": "appmixer.bamboohr.core.DeleteEmployee",
+            "x": 2352,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a2010ed7-84aa-4580-a157-8e0b56f6fd9c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a2010ed7-84aa-4580-a157-8e0b56f6fd9c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "50425d06-02cb-463d-979d-f20b83fe3394": {
+                                            "variable": "$.6f089cbd-793f-4eb3-b3bb-8e8103a71c86.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{50425d06-02cb-463d-979d-f20b83fe3394}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "75646812-aac6-4d08-93eb-9b2875136395": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b60419ed-0f0e-4e43-ab8e-8f1d3cc59be8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b60419ed-0f0e-4e43-ab8e-8f1d3cc59be8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6c8f58e2-c5e4-4958-b20e-60f68e0db55d": {
+                                            "variable": "$.a2010ed7-84aa-4580-a157-8e0b56f6fd9c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E BambooHR - Time Off Request Status Changed trigger",
+                                    "result": "{{{6c8f58e2-c5e4-4958-b20e-60f68e0db55d}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "6b18fb5f-d08d-41bf-9dfa-8661d60d4dca": {
+            "x": 64,
+            "y": 560,
+            "width": 672,
+            "height": 224,
+            "content": "## Test data assumption\n\nThe company needs at least one active time off type; the flow requests the first one for a throwaway employee 30 days ahead and deletes the employee at the end. The Wait lets the trigger record its baseline first."
+        }
+    }
+}

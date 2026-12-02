@@ -1,0 +1,393 @@
+{
+    "name": "E2E BambooHR - Employee Changed trigger",
+    "description": "An employee added after the first poll fires Employee Changed (Added).",
+    "flow": {
+        "4a62d32d-8b41-4c72-baea-2930817eb2dc": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d2bc5d2b-330e-45f1-af6f-641262a29179": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4a62d32d-8b41-4c72-baea-2930817eb2dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a62d32d-8b41-4c72-baea-2930817eb2dc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "55851e60-8f3b-4e0c-97cc-7f74f4045646": {
+            "type": "appmixer.bamboohr.core.CreateEmployee",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d2bc5d2b-330e-45f1-af6f-641262a29179": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d2bc5d2b-330e-45f1-af6f-641262a29179": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {
+                                        "500dfc82-269c-446a-a3a0-d5f5897758ce": {
+                                            "variable": "$.4a62d32d-8b41-4c72-baea-2930817eb2dc.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "workEmail": {
+                                        "a6997368-7f61-4e25-bcc9-adb7ccb9e66e": {
+                                            "variable": "$.4a62d32d-8b41-4c72-baea-2930817eb2dc.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "Changed Trigger {{{500dfc82-269c-446a-a3a0-d5f5897758ce}}}",
+                                    "workEmail": "e2e.bamboohr.{{{a6997368-7f61-4e25-bcc9-adb7ccb9e66e}}}@example.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "accc31ba-b460-4942-9ffa-4e341c1b12d0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "55851e60-8f3b-4e0c-97cc-7f74f4045646": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "55851e60-8f3b-4e0c-97cc-7f74f4045646": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b639152d-ba90-44cb-a719-16448f749eb9": {
+                                            "variable": "$.55851e60-8f3b-4e0c-97cc-7f74f4045646.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b639152d-ba90-44cb-a719-16448f749eb9}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21f413e8-51ca-48a0-ba23-946aac6b916f": {
+            "type": "appmixer.bamboohr.core.EmployeeChanged",
+            "x": 64,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "changeType": "inserted"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bdaad316-39d8-4ff3-87a3-b95ed14a54a1": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "21f413e8-51ca-48a0-ba23-946aac6b916f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "21f413e8-51ca-48a0-ba23-946aac6b916f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "279bf7f9-7f52-4af4-a704-0f0bfc7ddaeb": {
+                                            "variable": "$.21f413e8-51ca-48a0-ba23-946aac6b916f.out.employeeId",
+                                            "functions": []
+                                        },
+                                        "6abaaaa7-076e-49e4-b7d4-d83dc6403565": {
+                                            "variable": "$.55851e60-8f3b-4e0c-97cc-7f74f4045646.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{279bf7f9-7f52-4af4-a704-0f0bfc7ddaeb}}}",
+                                                        "operator": "=",
+                                                        "value": "{{{6abaaaa7-076e-49e4-b7d4-d83dc6403565}}}"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ba1c9311-d46d-4872-a1a8-9c048733cfbf": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 688,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bdaad316-39d8-4ff3-87a3-b95ed14a54a1": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bdaad316-39d8-4ff3-87a3-b95ed14a54a1": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "43f40fe9-203b-495d-ad77-e6543bd355fa": {
+                                            "variable": "$.21f413e8-51ca-48a0-ba23-946aac6b916f.out.action",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{43f40fe9-203b-495d-ad77-e6543bd355fa}}}",
+                                                "assertion": "equal",
+                                                "expected": "Inserted"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "58c82e32-471f-46ac-842e-69ad0d47de59": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "accc31ba-b460-4942-9ffa-4e341c1b12d0": [
+                        "out"
+                    ],
+                    "ba1c9311-d46d-4872-a1a8-9c048733cfbf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f8449a24-fea2-4b18-9350-b6b759ff1102": {
+            "type": "appmixer.bamboohr.core.DeleteEmployee",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "58c82e32-471f-46ac-842e-69ad0d47de59": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "58c82e32-471f-46ac-842e-69ad0d47de59": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "ebd15f70-dca3-45eb-a22b-8207b4fd49cf": {
+                                            "variable": "$.55851e60-8f3b-4e0c-97cc-7f74f4045646.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{ebd15f70-dca3-45eb-a22b-8207b4fd49cf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6ce31b8b-d1d5-4069-8aa7-bcedbe23febb": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f8449a24-fea2-4b18-9350-b6b759ff1102": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8449a24-fea2-4b18-9350-b6b759ff1102": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "cd07fd4c-42fd-4ced-8136-9168bf7200ab": {
+                                            "variable": "$.58c82e32-471f-46ac-842e-69ad0d47de59.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E BambooHR - Employee Changed trigger",
+                                    "result": "{{{cd07fd4c-42fd-4ced-8136-9168bf7200ab}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

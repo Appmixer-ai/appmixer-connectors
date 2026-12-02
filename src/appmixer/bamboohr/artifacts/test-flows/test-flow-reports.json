@@ -1,0 +1,416 @@
+{
+    "name": "E2E BambooHR - reports and dataset",
+    "description": "Run the first saved custom report, query the employee dataset and call the API directly.",
+    "flow": {
+        "e24a2145-4e7f-4758-b8aa-d6e12ec34f1d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3d640002-5353-4192-94c8-6d1e42489d31": {
+            "type": "appmixer.bamboohr.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e24a2145-4e7f-4758-b8aa-d6e12ec34f1d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e24a2145-4e7f-4758-b8aa-d6e12ec34f1d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/v1/custom-reports",
+                                    "method": "GET",
+                                    "parameters": "{\"page_size\":\"10\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02d3578b-7b89-46d8-8a18-d006260579ec": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3d640002-5353-4192-94c8-6d1e42489d31": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d640002-5353-4192-94c8-6d1e42489d31": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b2c2f11a-0a97-4ce6-b463-67705319f41a": {
+                                            "variable": "$.3d640002-5353-4192-94c8-6d1e42489d31.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "bfc792a8-5633-4a7e-a22c-7c19b411314f": {
+                                            "variable": "$.3d640002-5353-4192-94c8-6d1e42489d31.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.reports[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b2c2f11a-0a97-4ce6-b463-67705319f41a}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{bfc792a8-5633-4a7e-a22c-7c19b411314f}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "789c948a-19c8-49e9-a194-058f81c8ec2a": {
+            "type": "appmixer.bamboohr.core.RunCustomReport",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02d3578b-7b89-46d8-8a18-d006260579ec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "02d3578b-7b89-46d8-8a18-d006260579ec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "reportId": {
+                                        "1cb33c5e-a5f3-4030-b05b-a9f04f6f682a": {
+                                            "variable": "$.3d640002-5353-4192-94c8-6d1e42489d31.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.reports[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "reportId": "{{{1cb33c5e-a5f3-4030-b05b-a9f04f6f682a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5b5db330-a8f7-4e0f-bd65-6352e6406518": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "789c948a-19c8-49e9-a194-058f81c8ec2a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "789c948a-19c8-49e9-a194-058f81c8ec2a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f29e5b79-ce0d-46ba-bf82-6c9ab18102cb": {
+                                            "variable": "$.789c948a-19c8-49e9-a194-058f81c8ec2a.out.totalRecords",
+                                            "functions": []
+                                        },
+                                        "b58cd681-76c0-44d8-89c6-776e3771041b": {
+                                            "variable": "$.789c948a-19c8-49e9-a194-058f81c8ec2a.out.fields",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f29e5b79-ce0d-46ba-bf82-6c9ab18102cb}}}",
+                                                "assertion": "regex",
+                                                "regex": "^\\d+$"
+                                            },
+                                            {
+                                                "field": "{{{b58cd681-76c0-44d8-89c6-776e3771041b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02f3479a-cfc1-4cb1-a3f5-057b50678115": {
+            "type": "appmixer.bamboohr.core.QueryEmployeeDataset",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5b5db330-a8f7-4e0f-bd65-6352e6406518": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5b5db330-a8f7-4e0f-bd65-6352e6406518": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fields": {},
+                                    "orderBy": {}
+                                },
+                                "lambda": {
+                                    "fields": "firstName,lastName",
+                                    "orderBy": "lastName asc"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4756f946-b97b-4cc6-8279-42e6c1c7fbaa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02f3479a-cfc1-4cb1-a3f5-057b50678115": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "02f3479a-cfc1-4cb1-a3f5-057b50678115": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6e2baf7c-cab2-4cc6-aeaa-b700852b4de2": {
+                                            "variable": "$.02f3479a-cfc1-4cb1-a3f5-057b50678115.out.count",
+                                            "functions": []
+                                        },
+                                        "ebeb5aee-d3d3-45a2-8ced-f9cea07e8f9e": {
+                                            "variable": "$.02f3479a-cfc1-4cb1-a3f5-057b50678115.out.rows",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].lastName"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6e2baf7c-cab2-4cc6-aeaa-b700852b4de2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[1-9]\\d*$"
+                                            },
+                                            {
+                                                "field": "{{{ebeb5aee-d3d3-45a2-8ced-f9cea07e8f9e}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8248d1ba-2481-40d6-9d6a-6684b2359f19": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02d3578b-7b89-46d8-8a18-d006260579ec": [
+                        "out"
+                    ],
+                    "5b5db330-a8f7-4e0f-bd65-6352e6406518": [
+                        "out"
+                    ],
+                    "4756f946-b97b-4cc6-8279-42e6c1c7fbaa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "98d75258-99a5-4ce5-86db-8c656559a95f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8248d1ba-2481-40d6-9d6a-6684b2359f19": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8248d1ba-2481-40d6-9d6a-6684b2359f19": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f22ff0f0-3d56-4f11-83ca-a9b3dab7fceb": {
+                                            "variable": "$.8248d1ba-2481-40d6-9d6a-6684b2359f19.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E BambooHR - reports and dataset",
+                                    "result": "{{{f22ff0f0-3d56-4f11-83ca-a9b3dab7fceb}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "3e0c9882-58b8-430b-b04e-1b577919693d": {
+            "x": 64,
+            "y": 560,
+            "width": 672,
+            "height": 224,
+            "content": "## Test data assumption\n\nThe company has at least one saved custom report (BambooHR > Reports > Custom > New report, save it) and the API key's user may access datasets. The flow only reads."
+        }
+    }
+}
