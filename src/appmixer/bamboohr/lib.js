@@ -9,9 +9,9 @@ const pathModule = require('path');
 
 const DEFAULT_PREFIX = 'bamboohr-objects-export';
 
-// The company domain is typed by the user and becomes the request host, and the API key is sent
-// to that host. Accept the subdomain only ("acme"), or the full BambooHR host
-// ("acme.bamboohr.com"): "evil.example/x?" would otherwise send the key to evil.example.
+// The company domain is typed by the user and becomes the request host, and the access token and
+// the client secret are sent to that host. Accept the subdomain only ("acme"), or the full BambooHR host
+// ("acme.bamboohr.com"): "evil.example/x?" would otherwise send them to evil.example.
 const COMPANY_DOMAIN_PATTERN = /^([a-z0-9][a-z0-9-]*)(\.bamboohr\.com)?$/i;
 
 /**
@@ -32,16 +32,11 @@ const serviceOrigin = (companyDomain) => {
 };
 
 /**
- * HTTP Basic with the API key as the user name and any string as the password, as BambooHR
- * documents it. A pasted key often carries a trailing space or newline.
- * @param {string} apiKey
+ * The OAuth access token of the connected account as a Bearer header.
+ * @param {string} accessToken
  * @returns {object}
  */
-const authHeaders = (apiKey) => {
-
-    const credentials = Buffer.from(`${String(apiKey || '').trim()}:x`).toString('base64');
-    return { 'Authorization': `Basic ${credentials}` };
-};
+const authHeaders = (accessToken) => ({ 'Authorization': `Bearer ${accessToken}` });
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -89,7 +84,7 @@ const errorDetail = (response) => {
 const CANCEL_STATUSES = [400, 401, 403, 404, 406, 409, 412, 413, 415, 422];
 
 /**
- * context.httpRequest on the company's API with the API key, Accept: application/json (many
+ * context.httpRequest on the company's API with the OAuth access token, Accept: application/json (many
  * BambooHR endpoints answer in XML without it), a retry on 429/503 that honours Retry-After, and
  * a CancelError with the BambooHR message for errors a retry cannot fix.
  * @param {object} context
@@ -107,7 +102,7 @@ const request = async (context, options, { maxRetries = 2 } = {}) => {
             const requestOptions = {
                 method,
                 url: target,
-                headers: { 'Accept': 'application/json', ...headers, ...authHeaders(context.auth.apiKey) }
+                headers: { 'Accept': 'application/json', ...headers, ...authHeaders(context.auth.accessToken) }
             };
             if (params && Object.keys(params).length) {
                 requestOptions.params = params;
@@ -376,7 +371,7 @@ const TIMESTAMP_HEADER = 'x-bamboohr-timestamp';
 
 /**
  * Register the trigger's webhook URL for one event (POST /api/v1/webhooks, a permissioned
- * webhook of the API key's user). BambooHR returns a privateKey once, at creation: receive()
+ * webhook of the connected user). BambooHR returns a privateKey once, at creation: receive()
  * needs it to check the signature, so it goes into the state.
  * @returns {Promise<{webhookId: string, privateKey: string}>}
  */
@@ -557,7 +552,7 @@ const getCacheKey = (parts) => crypto.createHash('sha256').update(JSON.stringify
 const getCached = async (context, path, params) => {
 
     const origin = serviceOrigin(context.auth.companyDomain);
-    const key = getCacheKey(['bamboohr', origin, context.auth.apiKey, path, params || {}]);
+    const key = getCacheKey(['bamboohr', origin, context.auth.refreshToken || context.auth.accessToken, path, params || {}]);
     let lock;
     try {
         lock = await context.lock(key);
@@ -625,7 +620,7 @@ const fileNameFromDisposition = (disposition) => {
 
 /**
  * Resolve a user supplied endpoint (relative path or absolute URL) against the company's API
- * origin and refuse anything that would send the API key somewhere else. Resolving through the
+ * origin and refuse anything that would send the access token somewhere else. Resolving through the
  * WHATWG URL parser and comparing the origin also rejects protocol-relative input (//evil.com/x).
  * @param {object} context
  * @param {string} url relative path (e.g. /api/v1/meta/fields) or absolute URL on the company host

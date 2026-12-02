@@ -15,7 +15,7 @@ module.exports = {
         // Only the company's own BambooHR host, before any request leaves.
         const targetUrl = lib.resolveApiUrl(context, url);
         const userHeaders = lib.kvToObject(headers);
-        // The API key is set by lib.request; a mapped Authorization header must not replace it.
+        // The access token is set by lib.request; a mapped Authorization header must not replace it.
         for (const key of Object.keys(userHeaders)) {
             if (key.toLowerCase() === 'authorization') {
                 delete userHeaders[key];

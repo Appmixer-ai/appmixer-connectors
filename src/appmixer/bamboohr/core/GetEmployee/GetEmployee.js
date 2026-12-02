@@ -11,7 +11,7 @@ module.exports = {
             throw new context.CancelError('Employee ID is required!');
         }
 
-        // 0 is the employee of the API key's user.
+        // 0 is the employee of the connected user.
         const id = lib.requireId(context, employeeId, 'Employee ID');
         const fieldList = fields ? lib.normalizeMultiselectInput(fields, context, 'Fields') : [];
 

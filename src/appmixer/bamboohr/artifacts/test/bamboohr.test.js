@@ -44,7 +44,7 @@ const httpError = (status, headers = {}, data) => {
 const createContext = ({ content = {}, properties = {}, state, responses = [], webhook } = {}) => {
 
     const context = {
-        auth: { companyDomain: 'acme', apiKey: 'key-1234567890' },
+        auth: { companyDomain: 'acme', accessToken: 'token-1234567890', refreshToken: 'refresh-1' },
         config: {},
         properties,
         componentId: 'component-1',
@@ -113,12 +113,12 @@ describe('bamboohr', function() {
 
     describe('lib.request', function() {
 
-        it('sends Basic auth with the key and Accept: application/json', async function() {
+        it('sends the Bearer access token and Accept: application/json', async function() {
             const context = createContext({ responses: [{ data: { ok: true } }] });
             await lib.request(context, { path: '/api/v1/meta/fields' });
             const [req] = context.requests;
             assert.strictEqual(req.url, ORIGIN + '/api/v1/meta/fields');
-            assert.strictEqual(req.headers.Authorization, 'Basic ' + Buffer.from('key-1234567890:x').toString('base64'));
+            assert.strictEqual(req.headers.Authorization, 'Bearer token-1234567890');
             assert.strictEqual(req.headers.Accept, 'application/json');
         });
 
@@ -142,18 +142,83 @@ describe('bamboohr', function() {
 
     describe('auth', function() {
 
-        it('explains a rejected key', async function() {
-            const context = { companyDomain: 'acme', apiKey: 'bad', httpRequest: async () => {
-                throw httpError(401);
-            } };
-            await assert.rejects(auth.definition.validate(context), /rejected the API key/);
+        const oauthContext = (responses, extra = {}) => ({
+            companyDomain: 'acme',
+            clientId: 'client-1',
+            clientSecret: 'secret-1',
+            callbackUrl: 'https://api.example.com/auth/bamboohr/callback',
+            ticket: 'ticket-1',
+            scope: auth.definition.scope,
+            accessToken: 'token-1',
+            requests: [],
+            CancelError,
+            InvalidTokenError: class InvalidTokenError extends Error {},
+            async httpRequest(options) {
+                this.requests.push(options);
+                const next = responses.shift();
+                if (next instanceof Error) {
+                    throw next;
+                }
+                return next;
+            },
+            ...extra
         });
 
-        it('names the account by the key owner', async function() {
-            const context = { companyDomain: 'acme', apiKey: 'abcd1234wxyz', httpRequest: async () => ({ data: { firstName: 'Ava', lastName: 'Nguyen' } }) };
+        it('builds the per-company authorize URL with "+" separated scopes', function() {
+            const url = auth.definition.authUrl(oauthContext([]));
+            assert.ok(url.startsWith('https://{{companyDomain}}.bamboohr.com/authorize.php?request=authorize&response_type=code'));
+            assert.ok(url.includes('&client_id=client-1'));
+            assert.ok(url.includes('&state=ticket-1'));
+            assert.ok(url.includes('&redirect_uri=' + encodeURIComponent('https://api.example.com/auth/bamboohr/callback')));
+            assert.ok(url.includes('&scope=openid+offline_access+public.user+company%3Ainfo+employee+'));
+        });
+
+        it('exchanges the code at the company token endpoint', async function() {
+            const context = oauthContext([{ data: { access_token: 'a', refresh_token: 'r', expires_in: 3600 } }], { authorizationCode: 'code-1' });
+            const tokens = await auth.definition.requestAccessToken(context);
+            const [req] = context.requests;
+            assert.strictEqual(req.url, ORIGIN + '/token.php?request=token');
+            assert.strictEqual(req.data.grant_type, 'authorization_code');
+            assert.strictEqual(req.data.code, 'code-1');
+            assert.strictEqual(req.data.client_secret, 'secret-1');
+            assert.strictEqual(tokens.accessToken, 'a');
+            assert.strictEqual(tokens.refreshToken, 'r');
+            assert.ok(tokens.accessTokenExpDate > new Date(Date.now() + 50 * 60 * 1000));
+        });
+
+        it('refuses a company domain that is not a BambooHR host before the secret leaves', async function() {
+            const context = oauthContext([], { companyDomain: 'evil.example/x?', authorizationCode: 'c' });
+            await assert.rejects(auth.definition.requestAccessToken(context), /Invalid BambooHR company domain/);
+            assert.strictEqual(context.requests.length, 0);
+        });
+
+        it('refreshes and keeps the refresh token when none comes back', async function() {
+            const context = oauthContext([{ data: { access_token: 'b', expires_in: 3600 } }], { refreshToken: 'r-1' });
+            const tokens = await auth.definition.refreshAccessToken(context);
+            assert.strictEqual(context.requests[0].data.grant_type, 'refresh_token');
+            assert.strictEqual(context.requests[0].data.refresh_token, 'r-1');
+            assert.strictEqual(tokens.refreshToken, 'r-1');
+        });
+
+        it('asks to reconnect when the refresh token is rejected', async function() {
+            const context = oauthContext([httpError(400)], { refreshToken: 'r-1' });
+            await assert.rejects(
+                auth.definition.refreshAccessToken(context),
+                err => err instanceof context.InvalidTokenError
+            );
+        });
+
+        it('names the account by the connected user and company', async function() {
+            const context = oauthContext([{ data: { name: 'Acme Inc.' } }, { data: { firstName: 'Ava', lastName: 'Nguyen' } }]);
             const profile = await auth.definition.requestProfileInfo(context);
-            assert.strictEqual(profile.name, 'Ava Nguyen (acme.bamboohr.com)');
-            assert.ok(!JSON.stringify(profile).includes('abcd1234wxyz'));
+            assert.strictEqual(profile.name, 'Ava Nguyen (Acme Inc.)');
+            assert.strictEqual(context.requests[1].headers.Authorization, 'Bearer token-1');
+        });
+
+        it('falls back to the host for a user without an employee record', async function() {
+            const context = oauthContext([httpError(403), { data: { id: '0' } }]);
+            const profile = await auth.definition.requestProfileInfo(context);
+            assert.strictEqual(profile.name, 'acme.bamboohr.com');
         });
     });
 
@@ -324,10 +389,10 @@ describe('bamboohr', function() {
             }
         });
 
-        it('keeps the API key over a mapped Authorization header', async function() {
+        it('keeps the access token over a mapped Authorization header', async function() {
             const context = createContext({ content: { url: '/api/v1/meta/fields', method: 'GET', headers: '{"Authorization":"Bearer x","X-Test":"1"}' }, responses: [{ data: [] }] });
             await MakeApiCall.receive(context);
-            assert.ok(context.requests[0].headers.Authorization.startsWith('Basic '));
+            assert.strictEqual(context.requests[0].headers.Authorization, 'Bearer token-1234567890');
             assert.strictEqual(context.requests[0].headers['X-Test'], '1');
             assert.strictEqual(context.sent[0].data.statusCode, 200);
         });
