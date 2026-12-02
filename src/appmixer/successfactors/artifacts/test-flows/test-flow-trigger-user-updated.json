@@ -1,0 +1,306 @@
+{
+    "name": "E2E SAP SuccessFactors - User Updated trigger",
+    "description": "Changing the title of the test user appmixer_e2e after the first poll fires User Updated.",
+    "notes": {
+        "ca4f4079-4912-4905-9c86-598857dd9f16": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 224,
+            "content": "## Test data assumption\n\nNeeds an active test user with user ID **appmixer_e2e** (Admin Center > Manage Employees or Add New User), not a real employee: the flow overwrites its job title. The API user needs edit permission on User (Employee Data > User Information).\n\n**Timing:** keep the 2-minute Wait; the first poll only records a baseline."
+        }
+    },
+    "flow": {
+        "e7d2d4db-5f40-4547-b39f-71a66eef548b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b9413156-75ac-4a5c-9e64-9e2f20d34761": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e7d2d4db-5f40-4547-b39f-71a66eef548b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e7d2d4db-5f40-4547-b39f-71a66eef548b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "698b7b4f-d8bf-4a91-8182-60c3b062521b": {
+            "type": "appmixer.successfactors.core.UpsertRecord",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b9413156-75ac-4a5c-9e64-9e2f20d34761": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b9413156-75ac-4a5c-9e64-9e2f20d34761": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "entity": {},
+                                    "key": {},
+                                    "record": {
+                                        "826ba9a8-16df-47d7-bb02-300d84fa96fe": {
+                                            "variable": "$.e7d2d4db-5f40-4547-b39f-71a66eef548b.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "entity": "User",
+                                    "key": "appmixer_e2e",
+                                    "record": "{\"title\": \"Appmixer E2E {{{826ba9a8-16df-47d7-bb02-300d84fa96fe}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f47f1ab6-56b4-4a2b-bb98-a5d0b9d72199": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "698b7b4f-d8bf-4a91-8182-60c3b062521b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "698b7b4f-d8bf-4a91-8182-60c3b062521b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bc6cba43-67e1-4be9-8671-81647c87ada2": {
+                                            "variable": "$.698b7b4f-d8bf-4a91-8182-60c3b062521b.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bc6cba43-67e1-4be9-8671-81647c87ada2}}}",
+                                                "assertion": "equal",
+                                                "expected": "OK"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "edd5e79f-c4ae-4218-b4b2-744d1dc56b71": {
+            "type": "appmixer.successfactors.core.UserUpdated",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "includeInactive": false,
+                    "filter": "userId eq 'appmixer_e2e'",
+                    "pollingInterval": 1
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8a9ef885-09a8-4cb2-aaf0-997bea1a96d7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "edd5e79f-c4ae-4218-b4b2-744d1dc56b71": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "edd5e79f-c4ae-4218-b4b2-744d1dc56b71": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b73a53f3-9325-425c-82fa-19d39ca622b7": {
+                                            "variable": "$.edd5e79f-c4ae-4218-b4b2-744d1dc56b71.out.userId",
+                                            "functions": []
+                                        },
+                                        "e5d25d4f-dd75-43f1-9ace-2ee4fa23da31": {
+                                            "variable": "$.edd5e79f-c4ae-4218-b4b2-744d1dc56b71.out.title",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b73a53f3-9325-425c-82fa-19d39ca622b7}}}",
+                                                "assertion": "equal",
+                                                "expected": "appmixer_e2e"
+                                            },
+                                            {
+                                                "field": "{{{e5d25d4f-dd75-43f1-9ace-2ee4fa23da31}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Appmixer E2E [0-9]{14}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2186a901-3f70-494e-91cc-acfb9930d9ea": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f47f1ab6-56b4-4a2b-bb98-a5d0b9d72199": [
+                        "out"
+                    ],
+                    "8a9ef885-09a8-4cb2-aaf0-997bea1a96d7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bc2a5643-0c69-457e-b1a6-94e706cf9f7e": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2186a901-3f70-494e-91cc-acfb9930d9ea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "2186a901-3f70-494e-91cc-acfb9930d9ea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "06ba959f-2cf8-4047-91a3-7bac73a9c509": {
+                                            "variable": "$.2186a901-3f70-494e-91cc-acfb9930d9ea.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - User Updated trigger",
+                                    "result": "{{{06ba959f-2cf8-4047-91a3-7bac73a9c509}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

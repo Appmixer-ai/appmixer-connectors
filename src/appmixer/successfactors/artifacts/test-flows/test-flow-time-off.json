@@ -1,0 +1,200 @@
+{
+    "name": "E2E SAP SuccessFactors - time off requests",
+    "description": "Find Time Off Requests returns an absence (EmployeeTime) that started within the last year.",
+    "notes": {
+        "15e0e681-d480-4208-b743-77af5b52c65d": {
+            "x": 64,
+            "y": 160,
+            "width": 560,
+            "height": 160,
+            "content": "## Test data assumption\n\nNeeds Time Off (Employee Central Time Management) and at least one absence that started within the last year, visible to the API user. Book one in the UI (Time Off > Request) on a fresh tenant."
+        }
+    },
+    "flow": {
+        "534970a2-4380-42c2-9435-061236ef4c74": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b4ee1901-3e2f-43ab-b5e3-dde2cc34b1f7": {
+            "type": "appmixer.successfactors.core.FindTimeOffRequests",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "534970a2-4380-42c2-9435-061236ef4c74": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "534970a2-4380-42c2-9435-061236ef4c74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "startsFrom": {
+                                        "fd27ee01-d2d6-4d1a-b405-7b5a03be9df7": {
+                                            "variable": "$.534970a2-4380-42c2-9435-061236ef4c74.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": -365
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "startsFrom": "{{{fd27ee01-d2d6-4d1a-b405-7b5a03be9df7}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9dd3e833-152f-4380-8e39-efd3046f3d01": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b4ee1901-3e2f-43ab-b5e3-dde2cc34b1f7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4ee1901-3e2f-43ab-b5e3-dde2cc34b1f7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "065a3769-92fb-41ad-b3a9-2faa78fc2e87": {
+                                            "variable": "$.b4ee1901-3e2f-43ab-b5e3-dde2cc34b1f7.out.externalCode",
+                                            "functions": []
+                                        },
+                                        "7bd0c724-0730-4279-8f25-925e0f1ae431": {
+                                            "variable": "$.b4ee1901-3e2f-43ab-b5e3-dde2cc34b1f7.out.userId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{065a3769-92fb-41ad-b3a9-2faa78fc2e87}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{7bd0c724-0730-4279-8f25-925e0f1ae431}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b3874a0e-220b-468c-93f4-8661105d9d0e": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9dd3e833-152f-4380-8e39-efd3046f3d01": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "581cda33-a341-495f-98fb-813471eb2677": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b3874a0e-220b-468c-93f4-8661105d9d0e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "b3874a0e-220b-468c-93f4-8661105d9d0e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "8bc46781-d8f5-4b83-8957-93aacb30bb81": {
+                                            "variable": "$.b3874a0e-220b-468c-93f4-8661105d9d0e.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - time off requests",
+                                    "result": "{{{8bc46781-d8f5-4b83-8957-93aacb30bb81}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

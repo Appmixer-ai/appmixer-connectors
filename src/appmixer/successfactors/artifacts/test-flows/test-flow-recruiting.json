@@ -1,0 +1,274 @@
+{
+    "name": "E2E SAP SuccessFactors - recruiting",
+    "description": "Find Job Applications returns an application; Find Candidates finds its candidate.",
+    "notes": {
+        "a1bad18f-d2bf-4a4f-bbd8-531e9c02dc30": {
+            "x": 64,
+            "y": 208,
+            "width": 560,
+            "height": 160,
+            "content": "## Test data assumption\n\nNeeds Recruiting Management with at least one job application, and an API user whose role may read applications and candidates (Recruiting permissions are separate from the Employee Central ones)."
+        }
+    },
+    "flow": {
+        "9c53e92e-9f34-4f74-963e-3e7545138325": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8": {
+            "type": "appmixer.successfactors.core.FindJobApplications",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9c53e92e-9f34-4f74-963e-3e7545138325": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9c53e92e-9f34-4f74-963e-3e7545138325": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f4552abc-70f9-4a3a-8b12-4c92ae477884": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8eb068a0-7870-471c-9284-622b856373da": {
+                                            "variable": "$.c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8.out.applicationId",
+                                            "functions": []
+                                        },
+                                        "52bb7f71-ca56-47ea-a64f-5a5ccd6d22e6": {
+                                            "variable": "$.c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8.out.candidateId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8eb068a0-7870-471c-9284-622b856373da}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{52bb7f71-ca56-47ea-a64f-5a5ccd6d22e6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c9541c77-f53e-4e45-807e-51e267e925cc": {
+            "type": "appmixer.successfactors.core.FindCandidates",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f4552abc-70f9-4a3a-8b12-4c92ae477884": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f4552abc-70f9-4a3a-8b12-4c92ae477884": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filter": {
+                                        "b4940b90-bcd1-4794-81ea-6b1573b88a31": {
+                                            "variable": "$.c3de8c36-e3fe-428a-a9e6-e33f3e9c5df8.out.candidateId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "filter": "candidateId eq {{{b4940b90-bcd1-4794-81ea-6b1573b88a31}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d0af02fb-0679-440d-85ac-f6e32c866ad4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c9541c77-f53e-4e45-807e-51e267e925cc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c9541c77-f53e-4e45-807e-51e267e925cc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0335dd20-006a-4b68-9485-6b9c5be1d300": {
+                                            "variable": "$.c9541c77-f53e-4e45-807e-51e267e925cc.out.candidateId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0335dd20-006a-4b68-9485-6b9c5be1d300}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8c3608e3-ed19-4992-9224-a1cf87559dc8": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f4552abc-70f9-4a3a-8b12-4c92ae477884": [
+                        "out"
+                    ],
+                    "d0af02fb-0679-440d-85ac-f6e32c866ad4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "795ccf66-4808-4e62-85dd-e6c17e675020": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8c3608e3-ed19-4992-9224-a1cf87559dc8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "8c3608e3-ed19-4992-9224-a1cf87559dc8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0eea4823-beb1-4b2d-a0af-6b678343706c": {
+                                            "variable": "$.8c3608e3-ed19-4992-9224-a1cf87559dc8.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - recruiting",
+                                    "result": "{{{0eea4823-beb1-4b2d-a0af-6b678343706c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
