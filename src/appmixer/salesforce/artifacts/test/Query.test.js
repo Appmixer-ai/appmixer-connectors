@@ -70,6 +70,12 @@ describe('salesforce Query', () => {
         });
     });
 
+    it('is an action: not flagged as a trigger or webhook, so the designer draws its in port', () => {
+        assert.strictEqual(componentJson.trigger, undefined);
+        assert.strictEqual(componentJson.webhook, undefined);
+        assert.deepStrictEqual(componentJson.inPorts.map(port => port.name), ['in']);
+    });
+
     it('runs the query when no output port options are requested', async () => {
         const context = createContext({ query: 'SELECT Id, Name FROM Account', outputType: 'array' });
         await Query.receive(context);
