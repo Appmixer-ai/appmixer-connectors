@@ -1,0 +1,325 @@
+{
+    "name": "E2E Confluence - New Page trigger",
+    "description": "End-to-end test for Confluence - New Page polling trigger",
+    "flow": {
+        "f6340158-8e1e-413a-916c-144ef236a845": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cec745f4-dba4-497a-8949-2bf5dd3e2470": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f6340158-8e1e-413a-916c-144ef236a845": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f6340158-8e1e-413a-916c-144ef236a845": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2bd2a722-bca8-40e1-9ce5-b8453f17bb31": {
+            "type": "appmixer.confluence.core.FindSpaces",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cec745f4-dba4-497a-8949-2bf5dd3e2470": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cec745f4-dba4-497a-8949-2bf5dd3e2470": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "status": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "status": "current",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a11ec31e-f478-416f-b573-f392524e11fc": {
+            "type": "appmixer.confluence.core.CreatePage",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2bd2a722-bca8-40e1-9ce5-b8453f17bb31": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2bd2a722-bca8-40e1-9ce5-b8453f17bb31": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "spaceId": {
+                                        "2b2c1905-2442-4a80-a11d-ccc99a2968fd": {
+                                            "variable": "$.2bd2a722-bca8-40e1-9ce5-b8453f17bb31.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {
+                                        "9b9e1a40-16de-42cf-8629-3f18bafc019d": {
+                                            "variable": "$.f6340158-8e1e-413a-916c-144ef236a845.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "body": {},
+                                    "bodyFormat": {},
+                                    "status": {}
+                                },
+                                "lambda": {
+                                    "spaceId": "{{{2b2c1905-2442-4a80-a11d-ccc99a2968fd}}}",
+                                    "title": "E2E Confluence NewPage {{{9b9e1a40-16de-42cf-8629-3f18bafc019d}}}",
+                                    "body": "Created to provoke the New Page trigger.",
+                                    "bodyFormat": "plain",
+                                    "status": "current"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6f269d21-e3ae-4f64-ae10-a34d986bf4aa": {
+            "type": "appmixer.confluence.core.NewPage",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18ea77fc-c147-43d3-870e-a6ea1b2d08cc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6f269d21-e3ae-4f64-ae10-a34d986bf4aa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6f269d21-e3ae-4f64-ae10-a34d986bf4aa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "84d33eaa-3f55-4baa-92fb-2f6e9e907ce0": {
+                                            "variable": "$.6f269d21-e3ae-4f64-ae10-a34d986bf4aa.out.title",
+                                            "functions": []
+                                        },
+                                        "7b081c9b-0348-417f-98a1-275cb0d3f7a6": {
+                                            "variable": "$.6f269d21-e3ae-4f64-ae10-a34d986bf4aa.out.version.number",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{84d33eaa-3f55-4baa-92fb-2f6e9e907ce0}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Confluence NewPage "
+                                            },
+                                            {
+                                                "field": "{{{7b081c9b-0348-417f-98a1-275cb0d3f7a6}}}",
+                                                "assertion": "equal",
+                                                "expected": 1
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7be9a308-b5d8-4c25-be86-85273b2692bf": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18ea77fc-c147-43d3-870e-a6ea1b2d08cc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "43583cbd-bbbc-4bbd-9f9f-cd053e3f8128": {
+            "type": "appmixer.confluence.core.DeletePage",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7be9a308-b5d8-4c25-be86-85273b2692bf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7be9a308-b5d8-4c25-be86-85273b2692bf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "pageId": {
+                                        "2797856e-7ccc-455a-9a06-88c15a7b852a": {
+                                            "variable": "$.6f269d21-e3ae-4f64-ae10-a34d986bf4aa.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "pageId": "{{{2797856e-7ccc-455a-9a06-88c15a7b852a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1369daa2-804f-4271-89cd-6e4790ccd014": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "43583cbd-bbbc-4bbd-9f9f-cd053e3f8128": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "43583cbd-bbbc-4bbd-9f9f-cd053e3f8128": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5fc75cb6-d19c-430c-a888-3592140b060c": {
+                                            "variable": "$.7be9a308-b5d8-4c25-be86-85273b2692bf.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Confluence - New Page trigger",
+                                    "result": "{{{5fc75cb6-d19c-430c-a888-3592140b060c}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "94ad618b-c332-4f30-91fa-72a2fdf5b2b6": {
+            "x": 64,
+            "y": 304,
+            "width": 672,
+            "height": 224,
+            "content": "## Trigger test\n\nNew Page polls once a minute and records the existing pages on its first poll. The provoke lane waits 1 minute (do not remove the Wait) and then creates a page in the first current space. The trigger lane asserts the event and deletes the page. Run this flow alone: a page created by another flow at the same time would also fire the trigger."
+        }
+    }
+}
