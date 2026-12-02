@@ -18,6 +18,8 @@ const Query = require(path.join(__dirname, '../../crm/Query/Query.js'));
 Module._load = originalLoad;
 /* eslint-enable no-underscore-dangle */
 
+const componentJson = require(path.join(__dirname, '../../crm/Query/component.json'));
+
 const createContext = ({ query, outputType, properties = {} }) => ({
     messages: { in: { content: { query, outputType } } },
     properties,
@@ -34,76 +36,37 @@ describe('salesforce Query', () => {
 
     describe('output port options (generateOutputPortOptions)', () => {
 
-        const query = 'SELECT Id, Name, Account.Name, Account.Owner.Email FROM Contact WHERE Name = \'A, B\'';
-
-        it('object: offers the selected fields without calling Salesforce', async () => {
-            const context = createContext({ query, outputType: 'object', properties: { generateOutputPortOptions: true } });
+        const optionsFor = async (outputType) => {
+            const context = createContext({ outputType, properties: { generateOutputPortOptions: true } });
             await Query.receive(context);
-
-            assert.strictEqual(context.httpRequest.callCount, 0);
+            assert.strictEqual(context.httpRequest.callCount, 0, 'no Salesforce call');
             assert.strictEqual(context.sendJson.callCount, 1);
             const [options, port] = context.sendJson.firstCall.args;
             assert.strictEqual(port, 'out');
-            assert.deepStrictEqual(options.map(option => option.value), ['Id', 'Name', 'Account']);
-            assert.deepStrictEqual(options[2].schema, {
-                type: 'object',
-                title: 'Account',
-                properties: {
-                    Name: { title: 'Account.Name' },
-                    Owner: {
-                        type: 'object',
-                        title: 'Account.Owner',
-                        properties: { Email: { title: 'Account.Owner.Email' } }
-                    }
-                }
-            });
-        });
+            return options;
+        };
 
-        it('array: offers result with the selected fields as items', async () => {
-            const context = createContext({ query, outputType: 'array', properties: { generateOutputPortOptions: true } });
-            await Query.receive(context);
-
-            assert.strictEqual(context.httpRequest.callCount, 0);
-            const [[option]] = context.sendJson.firstCall.args;
-            assert.strictEqual(option.value, 'result');
-            assert.strictEqual(option.schema.type, 'array');
-            assert.deepStrictEqual(Object.keys(option.schema.items.properties), ['Id', 'Name', 'Account']);
+        it('array: offers result as an array of records', async () => {
+            assert.deepStrictEqual(await optionsFor('array'), [{
+                label: 'Result',
+                value: 'result',
+                schema: { type: 'array', items: { type: 'object' } }
+            }]);
         });
 
         it('file: offers fileId', async () => {
-            const context = createContext({ query, outputType: 'file', properties: { generateOutputPortOptions: true } });
-            await Query.receive(context);
-
-            assert.deepStrictEqual(context.sendJson.firstCall.args, [[{ label: 'File ID', value: 'fileId' }], 'out']);
+            assert.deepStrictEqual(await optionsFor('file'), [{ label: 'File ID', value: 'fileId' }]);
         });
 
-        it('object without a query: offers no fields', async () => {
-            const context = createContext({ outputType: 'object', properties: { generateOutputPortOptions: true } });
-            await Query.receive(context);
-
-            assert.strictEqual(context.httpRequest.callCount, 0);
-            assert.deepStrictEqual(context.sendJson.firstCall.args, [[], 'out']);
-        });
-    });
-
-    describe('parseSelectFields', () => {
-
-        it('reads aliases, unaliased aggregates, field-named functions and subqueries', () => {
-            assert.deepStrictEqual(
-                Query.parseSelectFields('select LeadSource, COUNT(Name) cnt, MAX(Amount), toLabel(StageName) '
-                    + 'from Opportunity group by LeadSource, StageName'),
-                ['LeadSource', 'cnt', 'expr0', 'StageName']
-            );
-            assert.deepStrictEqual(
-                Query.parseSelectFields('SELECT Id, (SELECT LastName FROM Contacts) FROM Account'),
-                ['Id', 'Contacts']
-            );
+        it('object: offers no fields (the record is Raw Output)', async () => {
+            assert.deepStrictEqual(await optionsFor('object'), []);
         });
 
-        it('skips FIELDS() and what is not a field path', () => {
-            assert.deepStrictEqual(Query.parseSelectFields('SELECT FIELDS(STANDARD) FROM Account LIMIT 1'), []);
-            assert.deepStrictEqual(Query.parseSelectFields('SELECT Id, {{{abc}}} FROM Account'), ['Id']);
-            assert.deepStrictEqual(Query.parseSelectFields('{{{abc}}}'), []);
+        it('the port source maps only the Output Type, so a query with a variable does not skip it', () => {
+            const out = componentJson.outPorts.find(port => port.name === 'out');
+            assert.match(out.source.url, /[?&]ignoreAuth=true(&|$)/);
+            assert.deepStrictEqual(out.source.data.properties, { generateOutputPortOptions: true });
+            assert.deepStrictEqual(out.source.data.messages, { 'in/outputType': 'inputs/in/outputType' });
         });
     });
 
