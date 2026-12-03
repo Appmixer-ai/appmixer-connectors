@@ -1,0 +1,311 @@
+{
+    "name": "E2E DATEV - ledger data",
+    "description": "Reads the general ledger accounts and the sums and balances of the newest fiscal year (Datenservice Export Rechnungswesen).",
+    "flow": {
+        "359b3fd3-a066-418f-b59a-d8b407f6d1e3": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cd9e5ba8-2a15-46b5-9c04-86d35e9e567a": {
+            "type": "appmixer.datev.core.FindFiscalYears",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "359b3fd3-a066-418f-b59a-d8b407f6d1e3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "359b3fd3-a066-418f-b59a-d8b407f6d1e3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bea81c5b-0d2e-491b-84ef-649eddde23b3": {
+            "type": "appmixer.datev.core.FindGeneralLedgerAccounts",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cd9e5ba8-2a15-46b5-9c04-86d35e9e567a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cd9e5ba8-2a15-46b5-9c04-86d35e9e567a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fiscalYearId": {
+                                        "e59110aa-c970-4857-9e84-d6b7b62ea8b9": {
+                                            "variable": "$.cd9e5ba8-2a15-46b5-9c04-86d35e9e567a.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "onlyBooked": {},
+                                    "includesPersonalAccounts": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "fiscalYearId": "{{{e59110aa-c970-4857-9e84-d6b7b62ea8b9}}}",
+                                    "onlyBooked": false,
+                                    "includesPersonalAccounts": false,
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "09517dec-d7c9-407a-b284-14b8367a1dec": {
+            "type": "appmixer.datev.core.FindSumsAndBalances",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cd9e5ba8-2a15-46b5-9c04-86d35e9e567a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cd9e5ba8-2a15-46b5-9c04-86d35e9e567a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fiscalYearId": {
+                                        "871ca000-8340-4d2c-b8e6-9d39b44be5d0": {
+                                            "variable": "$.cd9e5ba8-2a15-46b5-9c04-86d35e9e567a.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "fiscalYearId": "{{{871ca000-8340-4d2c-b8e6-9d39b44be5d0}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4404ced9-14af-4d24-877b-712268bb1fd8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bea81c5b-0d2e-491b-84ef-649eddde23b3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bea81c5b-0d2e-491b-84ef-649eddde23b3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e7611a3f-d55a-4eed-aa50-fa33ae7f8285": {
+                                            "variable": "$.bea81c5b-0d2e-491b-84ef-649eddde23b3.out.accountNumber",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e7611a3f-d55a-4eed-aa50-fa33ae7f8285}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b40fc41d-07e3-48ef-9504-9b7a844c63b3": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "09517dec-d7c9-407a-b284-14b8367a1dec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "09517dec-d7c9-407a-b284-14b8367a1dec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ce185f98-4d02-4973-9975-1a63f46dccde": {
+                                            "variable": "$.09517dec-d7c9-407a-b284-14b8367a1dec.out.accountNumber",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ce185f98-4d02-4973-9975-1a63f46dccde}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f9198241-ca2f-40fc-bc27-ee2ae3c3e480": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4404ced9-14af-4d24-877b-712268bb1fd8": [
+                        "out"
+                    ],
+                    "b40fc41d-07e3-48ef-9504-9b7a844c63b3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f6b6e40a-e684-40d0-94d4-7eb2a85b6fb4": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f9198241-ca2f-40fc-bc27-ee2ae3c3e480": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "f9198241-ca2f-40fc-bc27-ee2ae3c3e480": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "16a2dc78-b592-4281-8bca-7ec7b395b607": {
+                                            "variable": "$.f9198241-ca2f-40fc-bc27-ee2ae3c3e480.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E DATEV - ledger data",
+                                    "result": "{{{16a2dc78-b592-4281-8bca-7ec7b395b607}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "12b60a1e-db34-4f62-82a9-6005542814d6": {
+            "x": 64,
+            "y": 304,
+            "width": 736,
+            "height": 128,
+            "content": "## Sandbox assumption\n\nThe newest fiscal year of sandbox client 455148-1 holds accounts and sums and balances. If it is empty, the First Item Only outputs fail with \"No records available\"."
+        }
+    }
+}
