@@ -1,0 +1,514 @@
+{
+    "name": "E2E Coda - row triggers",
+    "description": "New Row and Updated Row: the provoke lane adds a row after the triggers recorded the table, then edits it.",
+    "flow": {
+        "a913304c-6742-4fac-a3ef-0e7055b397a7": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3d23f4cb-cfb4-4a8d-a66c-8212ec4f09fa": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a913304c-6742-4fac-a3ef-0e7055b397a7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a913304c-6742-4fac-a3ef-0e7055b397a7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "320935ad-2596-490a-ba56-c2f951722259": {
+            "type": "appmixer.coda.core.FindDocs",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3d23f4cb-cfb4-4a8d-a66c-8212ec4f09fa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d23f4cb-cfb4-4a8d-a66c-8212ec4f09fa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "query": "Appmixer E2E",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b935dbb7-313d-4f93-9865-3e68171f64f2": {
+            "type": "appmixer.coda.core.CreateRow",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "320935ad-2596-490a-ba56-c2f951722259": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "320935ad-2596-490a-ba56-c2f951722259": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "e4f66007-04ea-46d6-8dfb-0a08637dae2b": {
+                                            "variable": "$.320935ad-2596-490a-ba56-c2f951722259.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "tableId": {},
+                                    "cells": {
+                                        "5fd82dca-338b-476c-8114-8d5ce242fe29": {
+                                            "variable": "$.a913304c-6742-4fac-a3ef-0e7055b397a7.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "waitForCompletion": {}
+                                },
+                                "lambda": {
+                                    "docId": "{{{e4f66007-04ea-46d6-8dfb-0a08637dae2b}}}",
+                                    "tableId": "E2E Tasks",
+                                    "cells": "{\"Name\": \"E2E Trigger Row {{{5fd82dca-338b-476c-8114-8d5ce242fe29}}}\", \"Status\": \"Open\"}",
+                                    "waitForCompletion": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "390969d8-de05-4545-aaaf-9623c1323025": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b935dbb7-313d-4f93-9865-3e68171f64f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b935dbb7-313d-4f93-9865-3e68171f64f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "20e8b54c-7b4b-4785-9908-2be66d4b8028": {
+            "type": "appmixer.coda.core.UpdateRow",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "390969d8-de05-4545-aaaf-9623c1323025": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "390969d8-de05-4545-aaaf-9623c1323025": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "33010a4f-4266-4b88-b08b-8ee1169cd9fa": {
+                                            "variable": "$.320935ad-2596-490a-ba56-c2f951722259.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "tableId": {},
+                                    "rowId": {
+                                        "8cfec12a-401e-48af-9e59-07657efb2bd5": {
+                                            "variable": "$.b935dbb7-313d-4f93-9865-3e68171f64f2.out.rowId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "cells": {},
+                                    "waitForCompletion": {}
+                                },
+                                "lambda": {
+                                    "docId": "{{{33010a4f-4266-4b88-b08b-8ee1169cd9fa}}}",
+                                    "tableId": "E2E Tasks",
+                                    "rowId": "{{{8cfec12a-401e-48af-9e59-07657efb2bd5}}}",
+                                    "cells": "{\"Status\": \"Changed\"}",
+                                    "waitForCompletion": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f594dcaa-1fbf-4319-8886-316465651da0": {
+            "type": "appmixer.coda.core.NewRow",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "docId": "Appmixer E2E",
+                    "tableId": "E2E Tasks",
+                    "valueFormat": "simple",
+                    "useColumnNames": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fb932dc1-210d-4784-bace-e4811c887b63": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f594dcaa-1fbf-4319-8886-316465651da0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f594dcaa-1fbf-4319-8886-316465651da0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f6233c8b-c1b4-43d7-89b1-71d59cd3b1d9": {
+                                            "variable": "$.f594dcaa-1fbf-4319-8886-316465651da0.out.id",
+                                            "functions": []
+                                        },
+                                        "dd8dabd6-adfa-42ac-b4fe-446b2d2da382": {
+                                            "variable": "$.f594dcaa-1fbf-4319-8886-316465651da0.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f6233c8b-c1b4-43d7-89b1-71d59cd3b1d9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^i-"
+                                            },
+                                            {
+                                                "field": "{{{dd8dabd6-adfa-42ac-b4fe-446b2d2da382}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Trigger Row "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48587e0c-154b-44b5-988a-e25518569bd5": {
+            "type": "appmixer.coda.core.UpdatedRow",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "docId": "Appmixer E2E",
+                    "tableId": "E2E Tasks",
+                    "valueFormat": "simple",
+                    "useColumnNames": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "337af3c2-b658-4d11-a648-e4e8eb573bf1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "48587e0c-154b-44b5-988a-e25518569bd5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "48587e0c-154b-44b5-988a-e25518569bd5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "76504838-39aa-4b4d-98f5-1c9ad2dec2d7": {
+                                            "variable": "$.48587e0c-154b-44b5-988a-e25518569bd5.out.id",
+                                            "functions": []
+                                        },
+                                        "bb9e36f1-50da-4a2a-9daf-1043c5ce5b9e": {
+                                            "variable": "$.48587e0c-154b-44b5-988a-e25518569bd5.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{76504838-39aa-4b4d-98f5-1c9ad2dec2d7}}}",
+                                                "assertion": "regex",
+                                                "regex": "^i-"
+                                            },
+                                            {
+                                                "field": "{{{bb9e36f1-50da-4a2a-9daf-1043c5ce5b9e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Trigger Row "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "20170c5c-fffa-4b0d-b5e9-72f6032b9578": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fb932dc1-210d-4784-bace-e4811c887b63": [
+                        "out"
+                    ],
+                    "337af3c2-b658-4d11-a648-e4e8eb573bf1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f7a6337a-6117-4aae-a4fe-fca62ba26e59": {
+            "type": "appmixer.coda.core.DeleteRow",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "20170c5c-fffa-4b0d-b5e9-72f6032b9578": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "20170c5c-fffa-4b0d-b5e9-72f6032b9578": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "8cf54997-a4a5-4efe-b454-20dada5d5d25": {
+                                            "variable": "$.320935ad-2596-490a-ba56-c2f951722259.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "tableId": {},
+                                    "rowId": {
+                                        "878ade8f-f875-4f2d-a5b6-02e9f2ab306a": {
+                                            "variable": "$.f594dcaa-1fbf-4319-8886-316465651da0.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "docId": "{{{8cf54997-a4a5-4efe-b454-20dada5d5d25}}}",
+                                    "tableId": "E2E Tasks",
+                                    "rowId": "{{{878ade8f-f875-4f2d-a5b6-02e9f2ab306a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a1e7d1d2-d680-4367-a470-f100b58325fc": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f7a6337a-6117-4aae-a4fe-fca62ba26e59": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "f7a6337a-6117-4aae-a4fe-fca62ba26e59": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f99db246-b0c9-4b92-bcce-f786ade9447e": {
+                                            "variable": "$.20170c5c-fffa-4b0d-b5e9-72f6032b9578.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Coda - row triggers",
+                                    "result": "{{{f99db246-b0c9-4b92-bcce-f786ade9447e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "8c05f3fc-bb52-4c9e-8680-f86c4e5978ea": {
+            "x": 64,
+            "y": 700,
+            "width": 720,
+            "height": 300,
+            "content": "## ⚠️ Test data assumption\n\nThis flow works on a doc the test account prepares once:\n\n1. Create a doc named exactly **Appmixer E2E**.\n2. Add a table named **E2E Tasks** with the text column **Name** as its display column and a text column **Status**.\n3. Add a button column **Mark Done** whose action sets Status to \"Done\" for the row (Modify rows: thisRow, Status = \"Done\").\n\nCoda applies writes a few seconds later and reads from a snapshot, so the Wait components must stay."
+        },
+        "7134adab-a9d0-41bd-9a47-f95d5b27fdf6": {
+            "x": 64,
+            "y": 1040,
+            "width": 720,
+            "height": 220,
+            "content": "## ⏱ Trigger test\n\nThe triggers check the table every minute and record the existing rows on their first check. The provoke lane waits 2 minutes, adds a row, waits 2 more minutes and edits it. Do not remove the Waits. Run this flow alone: rows added or edited in E2E Tasks by another flow at the same time would also fire the triggers."
+        }
+    }
+}

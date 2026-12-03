@@ -1,0 +1,221 @@
+{
+    "name": "E2E Coda - trigger automation",
+    "description": "Runs a webhook-invoked automation rule of the fixture doc.",
+    "flow": {
+        "d7273482-996a-4aef-8091-21dfd3c7710f": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "11ec2cdd-2a3c-4329-aed3-9df94d3d1015": {
+            "type": "appmixer.coda.core.FindDocs",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d7273482-996a-4aef-8091-21dfd3c7710f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d7273482-996a-4aef-8091-21dfd3c7710f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "query": "Appmixer E2E",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "670122b3-9444-4d8b-942c-87f553f307b4": {
+            "type": "appmixer.coda.core.TriggerAutomation",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "11ec2cdd-2a3c-4329-aed3-9df94d3d1015": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "11ec2cdd-2a3c-4329-aed3-9df94d3d1015": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "15feb3c0-f90f-46ad-8d6b-fb4c867e5955": {
+                                            "variable": "$.11ec2cdd-2a3c-4329-aed3-9df94d3d1015.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "ruleId": {},
+                                    "payload": {}
+                                },
+                                "lambda": {
+                                    "docId": "{{{15feb3c0-f90f-46ad-8d6b-fb4c867e5955}}}",
+                                    "ruleId": "REPLACE_WITH_RULE_ID",
+                                    "payload": "{\"message\": \"Hello from an Appmixer E2E flow\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bd599e65-d3df-4f6a-bf20-b00517880425": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "670122b3-9444-4d8b-942c-87f553f307b4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "670122b3-9444-4d8b-942c-87f553f307b4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9fefb050-6020-4c76-b314-e2222c19ad8e": {
+                                            "variable": "$.670122b3-9444-4d8b-942c-87f553f307b4.out.requestId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9fefb050-6020-4c76-b314-e2222c19ad8e}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c82c1189-fc6e-4907-ab6c-8f654961f450": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bd599e65-d3df-4f6a-bf20-b00517880425": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fb7fb04e-c22a-477b-9b69-aa0ad658d83d": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c82c1189-fc6e-4907-ab6c-8f654961f450": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "c82c1189-fc6e-4907-ab6c-8f654961f450": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "303f7276-3c55-4af4-b7da-fdaf577465a3": {
+                                            "variable": "$.c82c1189-fc6e-4907-ab6c-8f654961f450.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Coda - trigger automation",
+                                    "result": "{{{303f7276-3c55-4af4-b7da-fdaf577465a3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "45f9e0ff-e1da-4e68-8d78-999e4a359dda": {
+            "x": 64,
+            "y": 200,
+            "width": 720,
+            "height": 260,
+            "content": "## ⚠️ Test data assumption: automation rule ID\n\nThe API cannot list automation rules, so the rule ID is set by hand:\n\n1. In the **Appmixer E2E** doc, open Automations and add a rule with the trigger **Webhook invoked** (any action, e.g. add a row to a scratch table).\n2. Copy the rule ID shown in the rule settings (e.g. suite-AbCDeFGH).\n3. Replace REPLACE_WITH_RULE_ID in the Trigger Automation component with it."
+        }
+    }
+}
