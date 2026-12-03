@@ -1,6 +1,6 @@
 {
     "name": "E2E Perplexity MCP - Search",
-    "description": "Perplexity remote MCP server (https://api.perplexity.ai/mcp, API key as Bearer): ListTools offers perplexity_search; CallTool perplexity_search returns web results for \"capital of France\". Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up; every run is billed at the Perplexity API rates.",
+    "description": "Perplexity remote MCP server (https://api.perplexity.ai/mcp, API key as Bearer): ListTools offers perplexity_search; CallTool perplexity_search returns web results for \"capital of France\"; CallTool perplexity_ask gets messages, search_domain_filter and max_tokens as text, the way the inspector text fields send them, and answers \"Lima\". Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up; every run is billed at the Perplexity API rates.",
     "flow": {
         "d083e0a8-40d4-57d0-ba63-8b7fe296a726": {
             "type": "appmixer.utils.controls.OnStart",
@@ -510,6 +510,9 @@
                     ],
                     "9a50d7f4-daa4-5959-ac1e-2c86b0562eca": [
                         "out"
+                    ],
+                    "1a7908af-1462-4686-98f3-a3fcbc80dd58": [
+                        "out"
                     ]
                 }
             },
@@ -569,6 +572,96 @@
                 "autoRetry": false,
                 "onError": "stopFlow"
             }
+        },
+        "bf7923e3-451b-4a7b-a687-a8cc89011bd0": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.CallTool",
+            "label": "CallTool ask (text inputs)",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ]
+                }
+            },
+            "x": 688,
+            "y": -112,
+            "config": {
+                "transform": {
+                    "in": {
+                        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messages": {},
+                                    "search_domain_filter": {},
+                                    "max_tokens": {}
+                                },
+                                "lambda": {
+                                    "messages": "[{\"role\": \"user\", \"content\": \"What is the capital of Peru? Answer with the city name only.\"}]",
+                                    "search_domain_filter": "wikipedia.org, britannica.com",
+                                    "max_tokens": "100"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "perplexity_ask"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "version": "1.0.0"
+        },
+        "1a7908af-1462-4686-98f3-a3fcbc80dd58": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert ask",
+            "source": {
+                "in": {
+                    "bf7923e3-451b-4a7b-a687-a8cc89011bd0": [
+                        "out"
+                    ]
+                }
+            },
+            "x": 896,
+            "y": -112,
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf7923e3-451b-4a7b-a687-a8cc89011bd0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dc00cdd8-eb3f-4581-86e2-29324d0d52f3": {
+                                            "variable": "$.bf7923e3-451b-4a7b-a687-a8cc89011bd0.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{dc00cdd8-eb3f-4581-86e2-29324d0d52f3}}}",
+                                                "assertion": "regex",
+                                                "regex": "Lima"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "version": "1.0.0"
         }
     }
 }

@@ -46,7 +46,12 @@ module.exports = {
                     });
                 } catch (err) {
                     if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('Perplexity rejected the credentials.');
+                        // Perplexity's own reason, e.g. "Invalid API key provided. Ensure your
+                        // API key is correct and active."
+                        const reason = err.response.data?.error?.message;
+                        throw new Error(reason
+                            ? `Perplexity rejected the API key: ${reason}`
+                            : 'Perplexity rejected the API key.');
                     }
                     throw err;
                 }

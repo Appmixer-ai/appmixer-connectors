@@ -11,22 +11,30 @@ module.exports = {
             const inspector = await this.generateInspectorForToolInputSchema(context);
             return context.sendJson(inspector, 'out');
         }
+        const toolName = context.properties.tool;
+        // The inspector gives array, object and number parameters a text field; convert their
+        // values to the types the tool's input schema asks for.
+        const { tools = [] } = await lib.mcpCall(context, context.auth, 'listTools', []);
+        const tool = tools.find(item => item.name === toolName);
+        const args = lib.coerceArguments(context.messages.in.content, tool?.inputSchema, context);
+
         const result = await lib.mcpCall(
             context,
             context.auth,
             'callTool',
-            [{
-                name: context.properties.tool,
-                arguments: context.messages.in.content
-            }]
+            [{ name: toolName, arguments: args }]
         );
-        const output = typeof result?.content[0].text === 'string'
-            ? result?.content[0].text
-            : JSON.stringify(result?.content[0].text, null, 2);
-        // A tool that failed answers isError with the reason as its text; sending it on `out`
-        // would pass it off as a result.
+        const text = result?.content?.[0]?.text;
+        const output = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
         if (result?.isError) {
-            throw new context.CancelError(`Tool ${context.properties.tool} failed: ${output}`);
+            // Perplexity's rate limit comes back as a tool error too. It passes, so let the
+            // engine retry the message instead of dropping it.
+            if (lib.isRateLimited(output)) {
+                throw new Error(`Tool ${toolName} hit the Perplexity rate limit: ${output}`);
+            }
+            // Any other failed tool answers isError with the reason as its text; sending it on
+            // `out` would pass it off as a result.
+            throw new context.CancelError(`Tool ${toolName} failed: ${output}`);
         }
         return context.sendJson({ output }, 'out');
     },
@@ -45,6 +53,7 @@ module.exports = {
                     const inspectorType = ({
                         'string': 'text',
                         'number': 'number',
+                        'integer': 'number',
                         'boolean': 'toggle',
                         'array': 'text',
                         'object': 'text'
@@ -53,7 +62,8 @@ module.exports = {
                     inputs[property] = {
                         type: inspectorType,
                         label: property,
-                        tooltip: propertySchema.description,
+                        tooltip: [propertySchema.description, this.formatHint(property, propertySchema)]
+                            .filter(Boolean).join(' '),
                         defaultValue: propertySchema.default,
                         index: index++
                     };
@@ -61,5 +71,26 @@ module.exports = {
             }
         });
         return { inputs };
+    },
+
+    /**
+     * How to type an array or object parameter into its text field.
+     * @param {string} property
+     * @param {object} propertySchema
+     * @returns {string|undefined}
+     */
+    formatHint: function(property, propertySchema) {
+
+        if (propertySchema.type === 'array') {
+            if ((propertySchema.items?.type || 'string') === 'string') {
+                return 'Enter a comma-separated list or a JSON array.';
+            }
+            return property === 'messages'
+                ? 'Enter a JSON array, for example [{"role": "user", "content": "What is MCP?"}].'
+                : 'Enter a JSON array.';
+        }
+        if (propertySchema.type === 'object') {
+            return 'Enter a JSON object.';
+        }
     }
 };

@@ -8,6 +8,10 @@ const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/cli
 // only ever go to this origin.
 const MCP_URL = 'https://api.perplexity.ai/mcp';
 
+// How long one MCP request may take. The SDK default is 60 s, but perplexity_research
+// (deep research) takes about 100 s, so with the default it always timed out.
+const REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
+
 /**
  * HTTP headers sent with every request to the MCP server: the account's
  * Perplexity API key as a Bearer token.
@@ -20,7 +24,87 @@ module.exports = {
 
     MCP_URL,
 
+    REQUEST_TIMEOUT_MS,
+
     getHeaders,
+
+    /**
+     * Convert Call Tool inputs to the types of the tool's input schema. The inspector
+     * offers a text field for array, object and number parameters, so their values
+     * arrive as strings, which the server rejects ("Expected array, received string").
+     * - array: a JSON array; for an array of strings also a comma- or newline-separated list
+     * - object: a JSON object
+     * - number, integer: a number; boolean: "true" or "false"
+     * An empty string for such a parameter means the field was left empty and is dropped.
+     * @param {object} args Call Tool inputs.
+     * @param {object} inputSchema The tool's input schema (from listTools).
+     * @param {object} context
+     * @returns {object}
+     */
+    coerceArguments(args, inputSchema, context) {
+
+        const properties = inputSchema?.properties || {};
+        const coerced = {};
+        Object.entries(args || {}).forEach(([name, value]) => {
+            const schema = properties[name] || {};
+            if (typeof value !== 'string' || !['array', 'object', 'number', 'integer', 'boolean'].includes(schema.type)) {
+                coerced[name] = value;
+                return;
+            }
+            const text = value.trim();
+            if (text === '') {
+                return;
+            }
+            if (schema.type === 'number' || schema.type === 'integer') {
+                const number = Number(text);
+                if (Number.isNaN(number)) {
+                    throw new context.CancelError(`${name} must be a number, got "${text}".`);
+                }
+                coerced[name] = number;
+                return;
+            }
+            if (schema.type === 'boolean') {
+                if (text !== 'true' && text !== 'false') {
+                    throw new context.CancelError(`${name} must be true or false, got "${text}".`);
+                }
+                coerced[name] = text === 'true';
+                return;
+            }
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (err) {
+                parsed = undefined;
+            }
+            if (schema.type === 'array') {
+                if (Array.isArray(parsed)) {
+                    coerced[name] = parsed;
+                } else if ((schema.items?.type || 'string') === 'string') {
+                    coerced[name] = text.split(/[\n,]/).map(item => item.trim()).filter(item => item.length > 0);
+                } else {
+                    throw new context.CancelError(`${name} must be a JSON array, for example ${name === 'messages'
+                        ? '[{"role": "user", "content": "..."}]' : '[...]'}.`);
+                }
+                return;
+            }
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new context.CancelError(`${name} must be a JSON object.`);
+            }
+            coerced[name] = parsed;
+        });
+        return coerced;
+    },
+
+    /**
+     * Whether a tool error is Perplexity's rate limit (HTTP 429), which is worth retrying.
+     * The server reports it as a tool result with isError, not as an HTTP error.
+     * @param {string} text The tool result text.
+     * @returns {boolean}
+     */
+    isRateLimited(text) {
+
+        return /\b429\b|rate limit/i.test(text || '');
+    },
 
     /**
      * Normalize multiselect input (array or string) to array format.
@@ -66,7 +150,11 @@ module.exports = {
                 // The headers hold the credentials, so they are never logged.
                 await context.log({ step: 'calling-mcp-client', url: MCP_URL, method, args, clientName });
             }
-            result = await client[method].apply(client, args);
+            // Request options are the last parameter: callTool(params, resultSchema, options),
+            // listTools(params, options).
+            const options = { timeout: REQUEST_TIMEOUT_MS };
+            const callArgs = method === 'callTool' ? [args[0], undefined, options] : [args[0], options];
+            result = await client[method].apply(client, callArgs);
             if (debug) {
                 await context.log({ step: 'called-mcp-client', result, clientName });
             }
