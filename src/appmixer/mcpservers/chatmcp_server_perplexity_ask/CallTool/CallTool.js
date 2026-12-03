@@ -12,18 +12,15 @@ module.exports = {
             return context.sendJson(inspector, 'out');
         }
         const toolName = context.properties.tool;
-        // The inspector gives array, object and number parameters a text field; convert their
-        // values to the types the tool's input schema asks for.
-        const { tools = [] } = await lib.mcpCall(context, context.auth, 'listTools', []);
-        const tool = tools.find(item => item.name === toolName);
-        const args = lib.coerceArguments(context.messages.in.content, tool?.inputSchema, context);
-
-        const result = await lib.mcpCall(
-            context,
-            context.auth,
-            'callTool',
-            [{ name: toolName, arguments: args }]
-        );
+        // One connection for both requests.
+        const result = await lib.withClient(context, context.auth, async call => {
+            // The inspector gives array, object and number parameters a text field; convert their
+            // values to the types the tool's input schema asks for.
+            const { tools = [] } = await call('listTools', []);
+            const tool = tools.find(item => item.name === toolName);
+            const args = lib.coerceArguments(context.messages.in.content, tool?.inputSchema, context);
+            return call('callTool', [{ name: toolName, arguments: args }]);
+        });
         const text = result?.content?.[0]?.text;
         const output = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
         if (result?.isError) {

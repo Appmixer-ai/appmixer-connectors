@@ -45,15 +45,21 @@ module.exports = {
                         timeout: 20000
                     });
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        // Perplexity's own reason, e.g. "Invalid API key provided. Ensure your
-                        // API key is correct and active."
-                        const reason = err.response.data?.error?.message;
+                    // Never rethrow the HTTP client's error itself: its config holds the request
+                    // headers, the Authorization header with the API key among them.
+                    const status = err.response?.status;
+                    // Perplexity's own reason, e.g. "Invalid API key provided. Ensure your API key
+                    // is correct and active."
+                    const reason = err.response?.data?.error?.message;
+                    if ([401, 403].includes(status)) {
                         throw new Error(reason
                             ? `Perplexity rejected the API key: ${reason}`
                             : 'Perplexity rejected the API key.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The Perplexity MCP server answered HTTP ${status}${reason ? `: ${reason}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the Perplexity MCP server: ${err.code || err.message}`);
                 }
             },
 

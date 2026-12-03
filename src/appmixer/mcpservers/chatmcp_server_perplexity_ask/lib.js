@@ -20,6 +20,75 @@ const REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
  */
 const getHeaders = auth => ({ Authorization: `Bearer ${auth.PERPLEXITY_API_KEY}` });
 
+/**
+ * Turn an error of the MCP client into one a user can act on.
+ * - The server refused the key (HTTP 401/403): CancelError, retrying cannot help.
+ * - Node's fetch could not connect ("fetch failed"): name the network cause, which fetch hides
+ *   in err.cause.
+ * Other errors (timeouts, HTTP 5xx, broken responses) pass unchanged and the engine retries them.
+ * @param {object} context
+ * @param {Error} err
+ * @returns {Error}
+ */
+const describeError = (context, err) => {
+
+    // StreamableHTTPError carries the HTTP status as `code` and says so in its message.
+    if ([401, 403].includes(err?.code) && /Streamable HTTP error/.test(err.message)) {
+        const CancelError = context.CancelError || Error;
+        return new CancelError(`Perplexity rejected the API key (HTTP ${err.code}). Reconnect the account with a valid key. ${err.message}`);
+    }
+    if (err?.message === 'fetch failed' && err.cause) {
+        return new Error(`Cannot reach the Perplexity MCP server: ${err.cause.code || err.cause.message}`);
+    }
+    return err;
+};
+
+/**
+ * Connect to the remote MCP server, run `fn` and close the connection, also when connect() or
+ * `fn` fails. `fn` gets `call(method, args)`, so several requests (listTools, then callTool) share
+ * one connection.
+ * @param {object} context
+ * @param {object} auth The account's fields (context.auth).
+ * @param {function(function(string, Array): Promise<object>): Promise<*>} fn
+ * @returns {Promise<*>}
+ */
+const withClient = async (context, auth, fn) => {
+
+    const clientName = `mcp-client:${context.flowId}:${context.componentId}:${Math.random().toString(36).substring(7)}`;
+    const client = new Client({ name: clientName, version: '1.0.0' });
+    const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+        requestInit: { headers: getHeaders(auth) }
+    });
+    const debug = context.config?.DEBUG === 'true';
+
+    const call = async (method, args = []) => {
+        if (debug) {
+            // The headers hold the credentials, so they are never logged.
+            await context.log({ step: 'calling-mcp-client', url: MCP_URL, method, args, clientName });
+        }
+        // Request options are the last parameter: callTool(params, resultSchema, options),
+        // listTools(params, options).
+        const options = { timeout: REQUEST_TIMEOUT_MS };
+        const callArgs = method === 'callTool' ? [args[0], undefined, options] : [args[0], options];
+        const result = await client[method].apply(client, callArgs);
+        if (debug) {
+            await context.log({ step: 'called-mcp-client', result, clientName });
+        }
+        return result;
+    };
+
+    try {
+        await client.connect(transport);
+        return await fn(call);
+    } catch (err) {
+        throw describeError(context, err);
+    } finally {
+        // Also closes the transport when connect() itself failed. Closing aborts every request
+        // and stream still open, e.g. a call that timed out.
+        await client.close();
+    }
+};
+
 module.exports = {
 
     MCP_URL,
@@ -126,6 +195,10 @@ module.exports = {
         }
     },
 
+    describeError,
+
+    withClient,
+
     /**
      * Call a method of the remote MCP server (listTools, callTool).
      * @param {object} context
@@ -134,35 +207,5 @@ module.exports = {
      * @param {Array} args Arguments of the method.
      * @returns {Promise<object>}
      */
-    mcpCall: async (context, auth, method, args) => {
-
-        const clientName = `mcp-client:${context.flowId}:${context.componentId}:${Math.random().toString(36).substring(7)}`;
-        const client = new Client({ name: clientName, version: '1.0.0' });
-        const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
-            requestInit: { headers: getHeaders(auth) }
-        });
-        const debug = context.config?.DEBUG === 'true';
-
-        let result;
-        try {
-            await client.connect(transport);
-            if (debug) {
-                // The headers hold the credentials, so they are never logged.
-                await context.log({ step: 'calling-mcp-client', url: MCP_URL, method, args, clientName });
-            }
-            // Request options are the last parameter: callTool(params, resultSchema, options),
-            // listTools(params, options).
-            const options = { timeout: REQUEST_TIMEOUT_MS };
-            const callArgs = method === 'callTool' ? [args[0], undefined, options] : [args[0], options];
-            result = await client[method].apply(client, callArgs);
-            if (debug) {
-                await context.log({ step: 'called-mcp-client', result, clientName });
-            }
-        } finally {
-            // Also closes the transport when connect() itself failed.
-            await client.close();
-        }
-
-        return result;
-    }
+    mcpCall: (context, auth, method, args) => withClient(context, auth, call => call(method, args))
 };
