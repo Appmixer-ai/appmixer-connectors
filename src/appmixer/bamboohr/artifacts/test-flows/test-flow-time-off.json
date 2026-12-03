@@ -1323,7 +1323,7 @@
             }
         },
         "72d7f7cf-6d74-43c2-bcc8-696c317f9b94": {
-            "type": "appmixer.bamboohr.core.DeleteEmployee",
+            "type": "appmixer.bamboohr.core.AddEmployeeTableRow",
             "x": 4640,
             "y": 1296,
             "version": "1.0.0",
@@ -1346,10 +1346,30 @@
                                             "variable": "$.298b95c4-62c9-4ca0-93ef-c52b301b4fbf.out.id",
                                             "functions": []
                                         }
+                                    },
+                                    "rowFields": {
+                                        "542abfdb-9d53-4a1c-ab74-51be4a515619": {
+                                            "variable": "$.298b95c4-62c9-4ca0-93ef-c52b301b4fbf.out.id",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
                                     }
                                 },
                                 "lambda": {
-                                    "employeeId": "{{{7fb323bd-0956-4f5b-b557-c636959deb38}}}"
+                                    "employeeId": "{{{7fb323bd-0956-4f5b-b557-c636959deb38}}}",
+                                    "table": "employmentStatus",
+                                    "rowFields": "{\"date\":\"{{{542abfdb-9d53-4a1c-ab74-51be4a515619}}}\",\"employmentStatus\":\"Terminated\"}"
                                 }
                             }
                         }
@@ -1359,7 +1379,8 @@
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
-            }
+            },
+            "label": "Terminate (cleanup)"
         },
         "c92dc8c5-165e-4fe4-afdd-5a8d95a585e4": {
             "type": "appmixer.utils.test.ProcessE2EResults",
@@ -1415,7 +1436,7 @@
             "y": 560,
             "width": 672,
             "height": 224,
-            "content": "## Test data assumption\n\nThe company needs at least one active time off type (BambooHR > Settings > Time Off). The flow takes the first type of GET /api/v1/meta/time_off/types and creates requests 30 and 40 days ahead for a throwaway employee for a throwaway employee, which it deletes at the end. The employee has no work schedule, so the request counts 0 days and Find Who's Out (which lists only days off) does not show it: Find Who's Out reads the company's time off and holidays of the next year instead, so the company needs at least one. The connected user must be able to approve time off (an admin)."
+            "content": "## Test data assumption\n\nThe company needs at least one active time off type (BambooHR > Settings > Time Off). The flow takes the first type of GET /api/v1/meta/time_off/types and creates requests 30 and 40 days ahead for a throwaway employee. Terminates the throwaway employee at the end (employment status Terminated, so it turns Inactive): BambooHR refuses Delete Employee (403) unless the connected user may delete employees. The employee has no work schedule, so the request counts 0 days and Find Who's Out (which lists only days off) does not show it: Find Who's Out reads the company's time off and holidays of the next year instead, so the company needs at least one. The connected user must be able to approve time off (an admin)."
         }
     }
 }
