@@ -1,0 +1,348 @@
+{
+    "name": "E2E Worldline - payment link events",
+    "description": "Create Payment Link provokes paymentlink.created on the Payment Link Event trigger.",
+    "flow": {
+        "c76ca5d2-eede-4113-ae35-f1b51348a383": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "95294745-feb4-47c3-ae94-6c63861cda69": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c76ca5d2-eede-4113-ae35-f1b51348a383": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c76ca5d2-eede-4113-ae35-f1b51348a383": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e9b3dd9f-0c9f-42ed-9ca0-53eb5759177f": {
+            "type": "appmixer.worldline.core.CreatePaymentLink",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "95294745-feb4-47c3-ae94-6c63861cda69": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "95294745-feb4-47c3-ae94-6c63861cda69": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "amount": {},
+                                    "currencyCode": {},
+                                    "merchantReference": {},
+                                    "expirationDate": {
+                                        "f36cc805-2e99-43e2-afd2-5402a2d2ec71": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 10080
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "amount": 1200,
+                                    "currencyCode": "EUR",
+                                    "merchantReference": "E2E-PLEVENT",
+                                    "expirationDate": "{{{f36cc805-2e99-43e2-afd2-5402a2d2ec71}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8cee8674-81a5-4418-8d38-5e92f7772b6a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e9b3dd9f-0c9f-42ed-9ca0-53eb5759177f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e9b3dd9f-0c9f-42ed-9ca0-53eb5759177f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "34468d05-afe0-4749-a27a-b2494168f020": {
+                                            "variable": "$.e9b3dd9f-0c9f-42ed-9ca0-53eb5759177f.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{34468d05-afe0-4749-a27a-b2494168f020}}}",
+                                                "assertion": "equal",
+                                                "expected": "ACTIVE"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a790aae7-ed4d-4d1e-b2d2-0cc36a9a9b22": {
+            "type": "appmixer.worldline.core.PaymentLinkEvent",
+            "x": 480,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "eventTypes": [
+                        "paymentlink.created"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1505dbba-09ad-4747-bc68-a880a845e1b0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a790aae7-ed4d-4d1e-b2d2-0cc36a9a9b22": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a790aae7-ed4d-4d1e-b2d2-0cc36a9a9b22": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "907a9d42-d2e4-4c90-ab98-1f5c56f74e69": {
+                                            "variable": "$.a790aae7-ed4d-4d1e-b2d2-0cc36a9a9b22.out.type",
+                                            "functions": []
+                                        },
+                                        "d6f880ef-be42-4224-b38a-0fa30aca0884": {
+                                            "variable": "$.a790aae7-ed4d-4d1e-b2d2-0cc36a9a9b22.out.paymentLinkId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{907a9d42-d2e4-4c90-ab98-1f5c56f74e69}}}",
+                                                "assertion": "equal",
+                                                "expected": "paymentlink.created"
+                                            },
+                                            {
+                                                "field": "{{{d6f880ef-be42-4224-b38a-0fa30aca0884}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bc91fa2c-ff31-426c-b3cf-04be0d4311ab": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8cee8674-81a5-4418-8d38-5e92f7772b6a": [
+                        "out"
+                    ],
+                    "1505dbba-09ad-4747-bc68-a880a845e1b0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "963e19e4-f912-4d51-9125-e2737c428ecd": {
+            "type": "appmixer.worldline.core.CancelPaymentLink",
+            "x": 1104,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bc91fa2c-ff31-426c-b3cf-04be0d4311ab": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bc91fa2c-ff31-426c-b3cf-04be0d4311ab": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "6363e4a5-f271-4c30-be01-6f93107102af": {
+                                            "functions": [],
+                                            "variable": "$.e9b3dd9f-0c9f-42ed-9ca0-53eb5759177f.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{6363e4a5-f271-4c30-be01-6f93107102af}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "950ae323-da53-4f04-9149-6409549fd640": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "963e19e4-f912-4d51-9125-e2737c428ecd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "963e19e4-f912-4d51-9125-e2737c428ecd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a295fde4-6116-45e6-b208-d107735361a1": {
+                                            "functions": [],
+                                            "variable": "$.bc91fa2c-ff31-426c-b3cf-04be0d4311ab.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - payment link events",
+                                    "result": "{{{a295fde4-6116-45e6-b208-d107735361a1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "2dc5cddd-ac37-4b61-b661-8c0479abaf61": {
+            "x": 64,
+            "y": 16,
+            "width": 720,
+            "height": 260,
+            "content": "## ⚠️ Test data assumption — webhook endpoint in the Merchant Portal\n\nReal events go only to the endpoints configured in the Merchant Portal. Before the run:\n\n1. Connect the account **with the Webhook Key ID and Webhook Secret**.\n2. Merchant Portal > Developer > Webhooks > Add webhook endpoint: the URL that Send Test Webhook (Send to Built-in Endpoint on) returns, `<API URL>/plugins/appmixer/worldline/webhooks/<PSPID>`.\n3. Keep the 1 minute Wait: the trigger must listen before the link is created.\n\nWithout the endpoint the flow times out in AfterAll."
+        }
+    }
+}

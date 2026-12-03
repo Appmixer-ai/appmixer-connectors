@@ -51,6 +51,9 @@ const AUTH_OVERRIDES = {
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
     gorgias: { subdomain: 'kv-test' },
+    // The Environment select picks one of Worldline's hosts (lib.js refuses anything else), so the
+    // placeholder token is not a valid value.
+    worldline: { environment: 'test' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
     contentful: { region: 'us' }
 };
