@@ -381,7 +381,8 @@ const TIMESTAMP_HEADER = 'x-bamboohr-timestamp';
 const registerWebhook = async (context, event, monitorFields) => {
 
     const body = {
-        name: `Appmixer ${event} ${context.componentId}`.slice(0, 100),
+        // BambooHR answers 500 to a long name (62 characters failed, 45 passed): short component ID.
+        name: `Appmixer ${event} ${String(context.componentId).slice(0, 8)}`.slice(0, 50),
         url: context.getWebhookUrl(),
         format: 'json',
         events: [event]

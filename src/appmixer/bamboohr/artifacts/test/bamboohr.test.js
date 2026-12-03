@@ -417,6 +417,13 @@ describe('bamboohr', function() {
             assert.deepStrictEqual(context.savedState, { webhookId: '5', privateKey: KEY });
         });
 
+        it('start keeps the webhook name short (BambooHR answers 500 to a long one)', async function() {
+            const context = createContext({ responses: [{ status: 201, data: { id: 5, privateKey: KEY } }] });
+            context.componentId = '17cf24b3-0b2a-4688-bddd-bc51fb52d767';
+            await EmployeeCreated.start(context);
+            assert.strictEqual(context.requests[0].data.name, 'Appmixer employee.created 17cf24b3');
+        });
+
         it('EmployeeUpdated needs monitored fields', async function() {
             const context = createContext({ properties: { monitorFields: [] } });
             await assert.rejects(EmployeeUpdated.start(context), CancelError);
