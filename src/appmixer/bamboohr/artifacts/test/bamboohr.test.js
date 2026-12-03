@@ -396,6 +396,13 @@ describe('bamboohr', function() {
             assert.strictEqual(context.requests[0].headers['X-Test'], '1');
             assert.strictEqual(context.sent[0].data.statusCode, 200);
         });
+
+        it('passes an error answer of the API through', async function() {
+            const context = createContext({ content: { url: '/api/v1/employees/7', method: 'DELETE' }, responses: [httpError(403, {}, { message: 'Forbidden' })] });
+            await MakeApiCall.receive(context);
+            assert.strictEqual(context.sent[0].data.statusCode, 403);
+            assert.deepStrictEqual(context.sent[0].data.body, { message: 'Forbidden' });
+        });
     });
 
     describe('webhook triggers', function() {

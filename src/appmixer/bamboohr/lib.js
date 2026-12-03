@@ -130,7 +130,10 @@ const request = async (context, options, { maxRetries = 2 } = {}) => {
             }
             if (CANCEL_STATUSES.includes(status)) {
                 const detail = errorDetail(err.response);
-                throw new context.CancelError(`BambooHR returned ${status}${detail ? ': ' + detail : ''}`);
+                const cancel = new context.CancelError(`BambooHR returned ${status}${detail ? ': ' + detail : ''}`);
+                // Make API Call passes the API's error answer through.
+                cancel.response = err.response;
+                throw cancel;
             }
             throw err;
         }
