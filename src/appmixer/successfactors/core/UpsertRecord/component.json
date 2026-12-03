@@ -1,0 +1,135 @@
+{
+    "name": "appmixer.successfactors.core.UpsertRecord",
+    "label": "Upsert Record",
+    "description": "Create or update a record of any entity with the OData upsert operation: SuccessFactors inserts the record if its key does not exist and updates it otherwise. Fails when SuccessFactors rejects the record.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:successfactors"
+    },
+    "quota": {
+        "manager": "appmixer:successfactors",
+        "resources": [
+            "requests",
+            "upsert"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "entity": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "record": {
+                        "type": "string"
+                    },
+                    "purgeType": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "entity",
+                    "record"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "entity": {
+                        "type": "text",
+                        "label": "Entity",
+                        "index": 1,
+                        "tooltip": "The entity set, e.g. <code>User</code>, <code>EmpJob</code> or <code>EmployeeTime</code>.",
+                        "source": {
+                            "url": "/component/appmixer/successfactors/core/ListEntities?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEntities#toSelectArray"
+                            }
+                        }
+                    },
+                    "key": {
+                        "type": "text",
+                        "label": "Key",
+                        "index": 2,
+                        "tooltip": "Optional key predicate of the record, e.g. <code>'jdoe'</code> or <code>seqNumber=1L,startDate=datetime'2026-01-01T00:00:00',userId='jdoe'</code>. It becomes <code>__metadata.uri</code> = <code>Entity(key)</code>. Leave empty when the key properties are in Record."
+                    },
+                    "record": {
+                        "type": "textarea",
+                        "label": "Record",
+                        "tooltip": "The record as JSON, e.g. <code>{\"userId\": \"jdoe\", \"email\": \"jane.doe@acme.com\"}</code>. Only the properties given are changed (incremental purge).",
+                        "index": 3
+                    },
+                    "purgeType": {
+                        "type": "select",
+                        "label": "Purge Type",
+                        "defaultValue": "incremental",
+                        "tooltip": "<b>Incremental</b> changes only the given properties. <b>Full</b> replaces the record's existing data (for effective-dated entities, all time slices), which deletes what is not in the request. Not every entity supports Full.",
+                        "options": [
+                            {
+                                "label": "Incremental",
+                                "value": "incremental"
+                            },
+                            {
+                                "label": "Full",
+                                "value": "full"
+                            }
+                        ],
+                        "index": 4
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "title": "Key",
+                        "example": "User/userId=jdoe"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "OK"
+                    },
+                    "editStatus": {
+                        "type": "string",
+                        "title": "Edit Status",
+                        "example": "UPDATED"
+                    },
+                    "httpCode": {
+                        "type": "integer",
+                        "title": "HTTP Code",
+                        "example": 204
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "example": ""
+                    },
+                    "index": {
+                        "type": "integer",
+                        "title": "Index",
+                        "example": 0
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMEZBQUZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMCA2LjA2NHYxMS44NzJoMTIuMTNMMjQgNi4wNjR6bTMuMjY0IDIuMjA4aC4wMDVjLjg2My4wMDEgMS45MTUuMjQ1IDIuNjc2LjYzM2wtLjgyIDEuNDNjLS44MzUtLjQwNC0xLjI1NS0uNDQyLTEuNzMtLjQ2Ny0uNzA4LS4wMzgtMS4wNjQuMjE1LTEuMDY5LjQ4OC0uMDA3LjMzMi42NjkuNjMzIDEuMzA1LjgzOC45NjQuMzA2IDIuMTkuNzE1IDIuMzc3IDEuOUw3Ljc3IDguNDM3aDIuMDQ2bDIuMDY0IDUuNTc2LS4wMDctNS41NzVoMi4zN2MyLjI1NyAwIDMuMzE4Ljc2NCAzLjMxOCAyLjUxOSAwIDEuNTc1LTEuMDkgMi41MTQtMi45MzYgMi41MTRoLS43NjNsLS4wMSAyLjA5NC0zLjU4OC0uMDAzLS4yNS0uOTA4Yy0uMzcuMTIyLS43ODcuMTg5LTEuMjMuMTg5LS40NTYgMC0uODg1LS4wNzEtMS4yNjMtLjJsLS4zNTguOTE5LTIgLjAwNi4wOS0uNDYyYy0uMDI5LjAyNS0uMDU3LjA1LS4wODcuMDc0LS41MzUuNDMtMS4yMDguNjI5LTIuMDM3LjY0NGwtLjIxMy4wMDJhNS4wNzUgNS4wNzUgMCAwIDEtMi41ODEtLjY3NWwuNzMtMS40NDhjLjc5LjQ2NyAxLjI4Ni41NzIgMS45NTYuNTU4LjM0Ny0uMDA3LjU5OC0uMDcuNzYxLS4yMzlhLjU1Ny41NTcgMCAwIDAgLjE1Ni0uMzY5Yy4wMDctLjM3Ni0uNTMtLjU1My0xLjE4NS0uNzU2LS41MzEtLjE2NC0xLjEzNS0uMzg5LTEuNjA2LS43MzUtLjU1OS0uNDEtLjgyNS0uOTI0LS44MTItMS42NWExLjk5IDEuOTkgMCAwIDEgLjU2Ni0xLjM3N2MuNTE5LS41MzcgMS4zNTctLjg2MyAyLjM2My0uODYzem0xMC41OTcgMS42N3YxLjkwNGguNTIxYy42OTQgMCAxLjI0Ny0uMjMgMS4yNDgtLjk2NCAwLS43MDktLjU1NC0uOTQtMS4yNDgtLjk0em0tNS4wODcuNzY3bC0uNzQ4IDIuMzYyYy4yMjMuMDg1LjQ4MS4xMzMuNzU3LjEzMy4yNjggMCAuNTItLjA0Ny43NDItLjEyNmwtLjczNi0yLjM3eiIvPjwvc3ZnPg=="
+}

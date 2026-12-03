@@ -1,0 +1,478 @@
+{
+    "name": "E2E SAP SuccessFactors - generic records",
+    "description": "Upsert Record creates a cust_AppmixerE2E record, Get Record and Find Records read it, Delete Record removes it.",
+    "notes": {
+        "89c32490-5156-43bd-877e-7225a84ddd97": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 256,
+            "content": "## Test data assumption\n\nThis flow writes to the MDF custom object **cust_AppmixerE2E**, so it never touches HR data. Create it once per tenant (Admin Center > Configure Object Definitions > Create New: Object Definition):\n\n1. Code `cust_AppmixerE2E`, Effective Dating **None**, API Visibility **Editable**, Status Active.\n2. Keep the default fields externalCode (string) and externalName.\n3. Give the API user's role permission to create, edit and delete it (Manage Permission Roles > Miscellaneous Permissions).\n\nRecords are keyed `E2E-<flow start time>` and deleted at the end of the run."
+        }
+    },
+    "flow": {
+        "e7f027e1-0143-4d33-8400-7f3111b596c8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e46e816f-e065-406a-8733-52f818049171": {
+            "type": "appmixer.successfactors.core.UpsertRecord",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e7f027e1-0143-4d33-8400-7f3111b596c8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e7f027e1-0143-4d33-8400-7f3111b596c8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "entity": {},
+                                    "record": {
+                                        "1ec356e4-bbe5-4f6f-96aa-bd8b3dfb4e75": {
+                                            "variable": "$.e7f027e1-0143-4d33-8400-7f3111b596c8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "c12338e2-4de0-4aed-94a6-cae8ebac872d": {
+                                            "variable": "$.e7f027e1-0143-4d33-8400-7f3111b596c8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "entity": "cust_AppmixerE2E",
+                                    "record": "{\"externalCode\": \"E2E-{{{1ec356e4-bbe5-4f6f-96aa-bd8b3dfb4e75}}}\", \"externalName\": \"Appmixer E2E {{{c12338e2-4de0-4aed-94a6-cae8ebac872d}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c66c02fb-10a3-4f6d-b5c5-6fcfe034b843": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e46e816f-e065-406a-8733-52f818049171": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e46e816f-e065-406a-8733-52f818049171": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8d7013e6-e26d-4f34-8630-420ca3579cd6": {
+                                            "variable": "$.e46e816f-e065-406a-8733-52f818049171.out.status",
+                                            "functions": []
+                                        },
+                                        "378d7995-a1f9-4c22-8365-a3bcbc8a8bcf": {
+                                            "variable": "$.e46e816f-e065-406a-8733-52f818049171.out.editStatus",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8d7013e6-e26d-4f34-8630-420ca3579cd6}}}",
+                                                "assertion": "equal",
+                                                "expected": "OK"
+                                            },
+                                            {
+                                                "field": "{{{378d7995-a1f9-4c22-8365-a3bcbc8a8bcf}}}",
+                                                "assertion": "regex",
+                                                "regex": "^(INSERTED|UPSERTED|UPDATED)$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2cf71425-89fc-4d6b-9895-f918bc3bfae8": {
+            "type": "appmixer.successfactors.core.GetRecord",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c66c02fb-10a3-4f6d-b5c5-6fcfe034b843": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c66c02fb-10a3-4f6d-b5c5-6fcfe034b843": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "entity": {},
+                                    "key": {
+                                        "4dfd0d6f-333a-44fe-8fd1-148a9708d4c9": {
+                                            "variable": "$.e7f027e1-0143-4d33-8400-7f3111b596c8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "entity": "cust_AppmixerE2E",
+                                    "key": "E2E-{{{4dfd0d6f-333a-44fe-8fd1-148a9708d4c9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1714623f-a996-4d3d-9580-7c1478d86103": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2cf71425-89fc-4d6b-9895-f918bc3bfae8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2cf71425-89fc-4d6b-9895-f918bc3bfae8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f5a7a928-8427-4937-9871-46142abe3c25": {
+                                            "variable": "$.2cf71425-89fc-4d6b-9895-f918bc3bfae8.out.externalCode",
+                                            "functions": []
+                                        },
+                                        "ab0e6059-018e-47e6-91a7-5acefbf32655": {
+                                            "variable": "$.2cf71425-89fc-4d6b-9895-f918bc3bfae8.out.externalName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f5a7a928-8427-4937-9871-46142abe3c25}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-[0-9]{14}$"
+                                            },
+                                            {
+                                                "field": "{{{ab0e6059-018e-47e6-91a7-5acefbf32655}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Appmixer E2E "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cfb46cb5-dec0-4d9a-b80a-de21bc6f358b": {
+            "type": "appmixer.successfactors.core.FindRecords",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1714623f-a996-4d3d-9580-7c1478d86103": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1714623f-a996-4d3d-9580-7c1478d86103": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "entity": {},
+                                    "filter": {
+                                        "73368b3e-4a2f-4657-99ba-a64b3462ddbb": {
+                                            "variable": "$.e7f027e1-0143-4d33-8400-7f3111b596c8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "select": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "entity": "cust_AppmixerE2E",
+                                    "filter": "externalCode eq 'E2E-{{{73368b3e-4a2f-4657-99ba-a64b3462ddbb}}}'",
+                                    "select": "externalCode,externalName",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "835ebfcc-16d1-463a-a0db-848da6304cae": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cfb46cb5-dec0-4d9a-b80a-de21bc6f358b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cfb46cb5-dec0-4d9a-b80a-de21bc6f358b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4fbb8296-e952-4e9f-9a31-3137ffdc908d": {
+                                            "variable": "$.cfb46cb5-dec0-4d9a-b80a-de21bc6f358b.out.externalCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4fbb8296-e952-4e9f-9a31-3137ffdc908d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E-[0-9]{14}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0574f553-7f0c-4d7f-85c5-8706fa0754a9": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c66c02fb-10a3-4f6d-b5c5-6fcfe034b843": [
+                        "out"
+                    ],
+                    "1714623f-a996-4d3d-9580-7c1478d86103": [
+                        "out"
+                    ],
+                    "835ebfcc-16d1-463a-a0db-848da6304cae": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c107b7c4-4272-4f5e-9493-f085777135b9": {
+            "type": "appmixer.successfactors.core.DeleteRecord",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0574f553-7f0c-4d7f-85c5-8706fa0754a9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0574f553-7f0c-4d7f-85c5-8706fa0754a9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "entity": {},
+                                    "key": {
+                                        "e8065b6f-6dfc-40d0-a8cd-d16267d623e9": {
+                                            "variable": "$.e7f027e1-0143-4d33-8400-7f3111b596c8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "entity": "cust_AppmixerE2E",
+                                    "key": "E2E-{{{e8065b6f-6dfc-40d0-a8cd-d16267d623e9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9189bdf9-bf97-4d79-9f4a-e0d2a7ec8d88": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c107b7c4-4272-4f5e-9493-f085777135b9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "c107b7c4-4272-4f5e-9493-f085777135b9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5c7c0ff3-b10b-46ef-a981-e2ff05236277": {
+                                            "variable": "$.0574f553-7f0c-4d7f-85c5-8706fa0754a9.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - generic records",
+                                    "result": "{{{5c7c0ff3-b10b-46ef-a981-e2ff05236277}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

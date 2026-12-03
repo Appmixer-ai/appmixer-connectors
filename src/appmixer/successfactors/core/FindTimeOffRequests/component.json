@@ -1,0 +1,179 @@
+{
+    "name": "appmixer.successfactors.core.FindTimeOffRequests",
+    "label": "Find Time Off Requests",
+    "description": "Find time off requests (EmployeeTime) by employee, time type, approval status or dates. Needs Time Off. Returns at most 1000 requests (one page), latest start date first; narrow the filters if the request you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:successfactors"
+    },
+    "quota": {
+        "manager": "appmixer:successfactors",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "string"
+                    },
+                    "timeType": {
+                        "type": "string"
+                    },
+                    "approvalStatus": {
+                        "type": "string"
+                    },
+                    "startsFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "startsTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "modifiedSince": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "filter": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "userId": {
+                        "type": "text",
+                        "label": "User ID",
+                        "index": 1,
+                        "tooltip": "Requests of one employee."
+                    },
+                    "timeType": {
+                        "type": "text",
+                        "label": "Time Type",
+                        "index": 2,
+                        "tooltip": "External code of the time type, e.g. <code>VACATION</code>."
+                    },
+                    "approvalStatus": {
+                        "type": "select",
+                        "label": "Approval Status",
+                        "defaultValue": "",
+                        "tooltip": "Only requests in this approval status.",
+                        "options": [
+                            {
+                                "label": "All",
+                                "value": ""
+                            },
+                            {
+                                "label": "Pending",
+                                "value": "PENDING"
+                            },
+                            {
+                                "label": "Approved",
+                                "value": "APPROVED"
+                            },
+                            {
+                                "label": "Rejected",
+                                "value": "REJECTED"
+                            },
+                            {
+                                "label": "Cancelled",
+                                "value": "CANCELLED"
+                            },
+                            {
+                                "label": "Pending Cancellation",
+                                "value": "PENDING_CANCELLATION"
+                            }
+                        ],
+                        "index": 3
+                    },
+                    "startsFrom": {
+                        "type": "date-time",
+                        "label": "Starts On or After",
+                        "index": 4,
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Only requests starting on or after this date."
+                    },
+                    "startsTo": {
+                        "type": "date-time",
+                        "label": "Starts On or Before",
+                        "index": 5,
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Only requests starting on or before this date."
+                    },
+                    "modifiedSince": {
+                        "type": "date-time",
+                        "label": "Modified Since",
+                        "index": 6,
+                        "tooltip": "Only records modified at or after this time (<code>lastModifiedDateTime ge ...</code>)."
+                    },
+                    "filter": {
+                        "type": "text",
+                        "label": "Filter",
+                        "index": 7,
+                        "tooltip": "Optional OData <code>$filter</code> expression, combined with the other inputs by <code>and</code>, e.g. <code>status eq 'A'</code> or <code>lastModifiedDateTime ge datetimeoffset'2026-11-01T00:00:00Z'</code>."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 8,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/successfactors/core/FindTimeOffRequests?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMEZBQUZGIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMCA2LjA2NHYxMS44NzJoMTIuMTNMMjQgNi4wNjR6bTMuMjY0IDIuMjA4aC4wMDVjLjg2My4wMDEgMS45MTUuMjQ1IDIuNjc2LjYzM2wtLjgyIDEuNDNjLS44MzUtLjQwNC0xLjI1NS0uNDQyLTEuNzMtLjQ2Ny0uNzA4LS4wMzgtMS4wNjQuMjE1LTEuMDY5LjQ4OC0uMDA3LjMzMi42NjkuNjMzIDEuMzA1LjgzOC45NjQuMzA2IDIuMTkuNzE1IDIuMzc3IDEuOUw3Ljc3IDguNDM3aDIuMDQ2bDIuMDY0IDUuNTc2LS4wMDctNS41NzVoMi4zN2MyLjI1NyAwIDMuMzE4Ljc2NCAzLjMxOCAyLjUxOSAwIDEuNTc1LTEuMDkgMi41MTQtMi45MzYgMi41MTRoLS43NjNsLS4wMSAyLjA5NC0zLjU4OC0uMDAzLS4yNS0uOTA4Yy0uMzcuMTIyLS43ODcuMTg5LTEuMjMuMTg5LS40NTYgMC0uODg1LS4wNzEtMS4yNjMtLjJsLS4zNTguOTE5LTIgLjAwNi4wOS0uNDYyYy0uMDI5LjAyNS0uMDU3LjA1LS4wODcuMDc0LS41MzUuNDMtMS4yMDguNjI5LTIuMDM3LjY0NGwtLjIxMy4wMDJhNS4wNzUgNS4wNzUgMCAwIDEtMi41ODEtLjY3NWwuNzMtMS40NDhjLjc5LjQ2NyAxLjI4Ni41NzIgMS45NTYuNTU4LjM0Ny0uMDA3LjU5OC0uMDcuNzYxLS4yMzlhLjU1Ny41NTcgMCAwIDAgLjE1Ni0uMzY5Yy4wMDctLjM3Ni0uNTMtLjU1My0xLjE4NS0uNzU2LS41MzEtLjE2NC0xLjEzNS0uMzg5LTEuNjA2LS43MzUtLjU1OS0uNDEtLjgyNS0uOTI0LS44MTItMS42NWExLjk5IDEuOTkgMCAwIDEgLjU2Ni0xLjM3N2MuNTE5LS41MzcgMS4zNTctLjg2MyAyLjM2My0uODYzem0xMC41OTcgMS42N3YxLjkwNGguNTIxYy42OTQgMCAxLjI0Ny0uMjMgMS4yNDgtLjk2NCAwLS43MDktLjU1NC0uOTQtMS4yNDgtLjk0em0tNS4wODcuNzY3bC0uNzQ4IDIuMzYyYy4yMjMuMDg1LjQ4MS4xMzMuNzU3LjEzMy4yNjggMCAuNTItLjA0Ny43NDItLjEyNmwtLjczNi0yLjM3eiIvPjwvc3ZnPg=="
+}

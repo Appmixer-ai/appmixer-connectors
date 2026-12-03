@@ -1,0 +1,200 @@
+{
+    "name": "E2E SAP SuccessFactors - New Employee trigger",
+    "description": "Manual: an employee hired after the first poll fires New Employee.",
+    "notes": {
+        "c2a8e28d-d77f-48f6-b146-ae5f1f33418c": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 256,
+            "content": "## Manual step\n\nA hire needs person, employment, job and compensation records, so the flow does not provoke it. After starting the flow:\n\n1. Wait at least 2 minutes (the first poll only records a baseline).\n2. In SuccessFactors open Admin Center > Add New Employee and hire a test employee with a hire date of today.\n3. The trigger fires within a minute; AfterAll waits up to 15 minutes.\n\nTerminate the test employee afterwards. A hire dated in the future may not be visible until that date."
+        }
+    },
+    "flow": {
+        "0498e2b6-7608-433d-8950-d9c64daf92c1": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a83530f3-9811-443c-b66b-a01dbbe3b76f": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0498e2b6-7608-433d-8950-d9c64daf92c1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0498e2b6-7608-433d-8950-d9c64daf92c1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fcd2a8f5-c77e-473d-a9cb-e4f7238636d7": {
+            "type": "appmixer.successfactors.core.NewEmployee",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "pollingInterval": 1
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "23f4055f-3496-41a4-95a9-07d03a84d79e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fcd2a8f5-c77e-473d-a9cb-e4f7238636d7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fcd2a8f5-c77e-473d-a9cb-e4f7238636d7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "192db4f4-01aa-443b-b9b9-ef525af4dd28": {
+                                            "variable": "$.fcd2a8f5-c77e-473d-a9cb-e4f7238636d7.out.userId",
+                                            "functions": []
+                                        },
+                                        "7944e547-9201-41ee-813c-61eb9ab9b364": {
+                                            "variable": "$.fcd2a8f5-c77e-473d-a9cb-e4f7238636d7.out.personIdExternal",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{192db4f4-01aa-443b-b9b9-ef525af4dd28}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{7944e547-9201-41ee-813c-61eb9ab9b364}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85f63f3d-2f8e-48da-8480-d2ea7c67b1ce": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "23f4055f-3496-41a4-95a9-07d03a84d79e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 900
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "827005c8-6ce9-40bf-bf4b-0effaff5d3cf": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "85f63f3d-2f8e-48da-8480-d2ea7c67b1ce": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "85f63f3d-2f8e-48da-8480-d2ea7c67b1ce": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c4fc2ecd-e802-4f44-b297-10d72fa2bd4e": {
+                                            "variable": "$.85f63f3d-2f8e-48da-8480-d2ea7c67b1ce.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - New Employee trigger",
+                                    "result": "{{{c4fc2ecd-e802-4f44-b297-10d72fa2bd4e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

@@ -1,0 +1,362 @@
+{
+    "name": "E2E SAP SuccessFactors - employees",
+    "description": "Find Employees returns a person; Get Employee reads it; Find Job Information lists the job history of its user.",
+    "notes": {
+        "2d573e99-44f3-414c-9f70-ff005ce7604c": {
+            "x": 64,
+            "y": 208,
+            "width": 560,
+            "height": 160,
+            "content": "## Test data assumption\n\nThe API user must see at least one employee through role-based permissions (Employee Central). Without permissions SAP returns an empty result, Find Employees sends to *Not Found* and the flow waits until AfterAll times out."
+        }
+    },
+    "flow": {
+        "6f5d30bf-e1dc-49be-9b2b-97befd825a4c": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2bf897da-8a5b-48f3-90a3-718753263ba7": {
+            "type": "appmixer.successfactors.core.FindEmployees",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6f5d30bf-e1dc-49be-9b2b-97befd825a4c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6f5d30bf-e1dc-49be-9b2b-97befd825a4c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f489adf0-0a2b-4c2b-b748-42d647e04641": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2bf897da-8a5b-48f3-90a3-718753263ba7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2bf897da-8a5b-48f3-90a3-718753263ba7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6eabcc92-b599-4694-98a5-5d518130a2b3": {
+                                            "variable": "$.2bf897da-8a5b-48f3-90a3-718753263ba7.out.personIdExternal",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6eabcc92-b599-4694-98a5-5d518130a2b3}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0d84e80a-e46c-4643-a22d-691801599bf9": {
+            "type": "appmixer.successfactors.core.GetEmployee",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f489adf0-0a2b-4c2b-b748-42d647e04641": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f489adf0-0a2b-4c2b-b748-42d647e04641": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personIdExternal": {
+                                        "8736b068-1934-4400-a5cc-1310abafedc9": {
+                                            "variable": "$.2bf897da-8a5b-48f3-90a3-718753263ba7.out.personIdExternal",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personIdExternal": "{{{8736b068-1934-4400-a5cc-1310abafedc9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1a0a3548-7cc2-426f-a464-05b94dbe4c8b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0d84e80a-e46c-4643-a22d-691801599bf9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0d84e80a-e46c-4643-a22d-691801599bf9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a20285d6-0ead-4d77-b11e-a85c166004b3": {
+                                            "variable": "$.0d84e80a-e46c-4643-a22d-691801599bf9.out.personIdExternal",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a20285d6-0ead-4d77-b11e-a85c166004b3}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b4970012-29dc-4349-b98f-e808a2488f52": {
+            "type": "appmixer.successfactors.core.FindJobInformation",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1a0a3548-7cc2-426f-a464-05b94dbe4c8b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1a0a3548-7cc2-426f-a464-05b94dbe4c8b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "767f69ad-a9c6-4929-be9b-900472dfc757": {
+                                            "variable": "$.0d84e80a-e46c-4643-a22d-691801599bf9.out.userId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "userId": "{{{767f69ad-a9c6-4929-be9b-900472dfc757}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4b7347bc-f32a-4b26-8dde-2d781e36767c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b4970012-29dc-4349-b98f-e808a2488f52": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4970012-29dc-4349-b98f-e808a2488f52": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e37f7bd4-853a-4c38-905e-bcdcf0556fdd": {
+                                            "variable": "$.b4970012-29dc-4349-b98f-e808a2488f52.out.userId",
+                                            "functions": []
+                                        },
+                                        "4fecd06a-12bd-4211-934c-9641d9077fe3": {
+                                            "variable": "$.b4970012-29dc-4349-b98f-e808a2488f52.out.startDate",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e37f7bd4-853a-4c38-905e-bcdcf0556fdd}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{4fecd06a-12bd-4211-934c-9641d9077fe3}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "058162de-4298-474c-9e08-0f8cb86a38be": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f489adf0-0a2b-4c2b-b748-42d647e04641": [
+                        "out"
+                    ],
+                    "1a0a3548-7cc2-426f-a464-05b94dbe4c8b": [
+                        "out"
+                    ],
+                    "4b7347bc-f32a-4b26-8dde-2d781e36767c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a7b1a462-dcb6-4f63-9b67-a2ce03e0b247": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "058162de-4298-474c-9e08-0f8cb86a38be": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "058162de-4298-474c-9e08-0f8cb86a38be": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "3981c951-ae10-41ad-a20b-d754594644ff": {
+                                            "variable": "$.058162de-4298-474c-9e08-0f8cb86a38be.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - employees",
+                                    "result": "{{{3981c951-ae10-41ad-a20b-d754594644ff}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
