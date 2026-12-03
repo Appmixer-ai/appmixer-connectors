@@ -24,6 +24,9 @@ const EmployeeChanged = require('../../core/EmployeeChanged/EmployeeChanged');
 const NewTimeOffRequest = require('../../core/NewTimeOffRequest/NewTimeOffRequest');
 const TimeOffRequestStatusChanged = require('../../core/TimeOffRequestStatusChanged/TimeOffRequestStatusChanged');
 const ListTimeOffTypes = require('../../core/ListTimeOffTypes/ListTimeOffTypes');
+const ListEmployees = require('../../core/ListEmployees/ListEmployees');
+const fs = require('fs');
+const path = require('path');
 
 class CancelError extends Error {
     constructor(message) {
@@ -346,6 +349,38 @@ describe('bamboohr', function() {
         });
     });
 
+    describe('employee picker', function() {
+
+        it('ListEmployees reads one page and labels employees by name, job and ID', async function() {
+            const context = createContext({ responses: [{ data: { data: [
+                { employeeId: 4, firstName: 'Charlotte', lastName: 'Abbott', jobTitleName: 'HR Administrator', status: 'Active' },
+                { employeeId: 9, firstName: 'Ann', preferredName: 'Annie', lastName: 'Lee', status: 'Inactive' }] } }] });
+            await ListEmployees.receive(context);
+            assert.deepStrictEqual(context.requests[0].params, { 'page[limit]': 2500, sort: 'lastName' });
+            assert.deepStrictEqual(ListEmployees.toSelectArray(context.sent[0].data), [
+                { label: 'Charlotte Abbott · HR Administrator (ID 4)', value: '4' },
+                { label: 'Annie Lee · Inactive (ID 9)', value: '9' }
+            ]);
+        });
+
+        it('ListEmployees as a picker source answers an empty list on an error', async function() {
+            const context = createContext({ properties: { isSource: true }, responses: [httpError(403)] });
+            await ListEmployees.receive(context);
+            assert.deepStrictEqual(context.sent[0].data, { result: [], count: 0 });
+        });
+
+        it('every Employee ID input offers the picker', function() {
+            const core = path.join(__dirname, '../../core');
+            for (const name of fs.readdirSync(core)) {
+                const component = JSON.parse(fs.readFileSync(path.join(core, name, 'component.json'), 'utf8'));
+                const input = (((component.inPorts || [])[0] || {}).inspector || { inputs: {} }).inputs.employeeId;
+                if (input) {
+                    assert.strictEqual(input.source && input.source.url, '/component/appmixer/bamboohr/core/ListEmployees?outPort=out', name);
+                }
+            }
+        });
+    });
+
     describe('files and dataset', function() {
 
         it('FindEmployeeFiles flattens categories and filters by name', async function() {
@@ -450,6 +485,31 @@ describe('bamboohr', function() {
             await EmployeeCreated.receive(context);
             assert.strictEqual(context.sent.length, 1);
             assert.deepStrictEqual(context.sent[0].data, { id: '77', firstName: 'Ava', eventType: 'employee.created', eventTimestamp: payload.timestamp, companyId: '1', employeeId: '77' });
+            // Both deliveries are acknowledged, the repeat one too.
+            assert.deepStrictEqual(context.responded.map(r => r.status), [200, 200]);
+        });
+
+        it('emits the event without the record when the employee cannot be read', async function() {
+            const raw = JSON.stringify(payload);
+            const headers = { 'X-BambooHR-Signature': sign(KEY, raw, '1700000000'), 'X-BambooHR-Timestamp': '1700000000' };
+            for (const status of [403, 404]) {
+                const context = createContext({
+                    state: { privateKey: KEY }, webhook: { headers, data: payload }, responses: [httpError(status)]
+                });
+                await EmployeeCreated.receive(context);
+                assert.deepStrictEqual(context.sent[0].data, { id: '77', eventType: 'employee.created', eventTimestamp: payload.timestamp, companyId: '1', employeeId: '77' });
+                assert.deepStrictEqual(context.responded, [{ body: {}, status: 200 }]);
+            }
+        });
+
+        it('acknowledges a verified call even when emitting fails', async function() {
+            const raw = JSON.stringify(payload);
+            const headers = { 'X-BambooHR-Signature': sign(KEY, raw, '1700000000'), 'X-BambooHR-Timestamp': '1700000000' };
+            const context = createContext({
+                state: { privateKey: KEY }, webhook: { headers, data: payload }, responses: [httpError(500)]
+            });
+            await assert.rejects(EmployeeCreated.receive(context), /500/);
+            assert.deepStrictEqual(context.responded, [{ body: {}, status: 200 }]);
         });
 
         it('verifies against the raw body when the engine has it', function() {
