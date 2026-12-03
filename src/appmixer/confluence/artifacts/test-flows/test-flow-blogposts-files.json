@@ -1,0 +1,598 @@
+{
+    "name": "E2E Confluence - blog posts and files",
+    "description": "End-to-end test for Confluence - blog post, comment on a blog post, attachment upload, Make API Call and CQL search",
+    "flow": {
+        "2a8a3671-7d0b-44be-9c15-631a338bb104": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6b8ba97a-e4c0-4b4c-a351-03ca9dea5e5b": {
+            "type": "appmixer.confluence.core.FindSpaces",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a8a3671-7d0b-44be-9c15-631a338bb104": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2a8a3671-7d0b-44be-9c15-631a338bb104": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "status": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "status": "current",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "702e510d-8a59-40f6-9450-dea325fb1084": {
+            "type": "appmixer.confluence.core.CreateBlogPost",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6b8ba97a-e4c0-4b4c-a351-03ca9dea5e5b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6b8ba97a-e4c0-4b4c-a351-03ca9dea5e5b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "spaceId": {
+                                        "0224da63-ecfb-44d8-ac76-e35f3f5bbc62": {
+                                            "variable": "$.6b8ba97a-e4c0-4b4c-a351-03ca9dea5e5b.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {
+                                        "11c15917-aa45-43af-965c-3f3efa348e65": {
+                                            "variable": "$.2a8a3671-7d0b-44be-9c15-631a338bb104.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "body": {},
+                                    "bodyFormat": {},
+                                    "status": {}
+                                },
+                                "lambda": {
+                                    "spaceId": "{{{0224da63-ecfb-44d8-ac76-e35f3f5bbc62}}}",
+                                    "title": "E2E Confluence Blog {{{11c15917-aa45-43af-965c-3f3efa348e65}}}",
+                                    "body": "E2E blog post body",
+                                    "bodyFormat": "plain",
+                                    "status": "current"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "299be194-b832-4420-a559-88e7d07be65f": {
+            "type": "appmixer.confluence.core.CreateFooterComment",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "702e510d-8a59-40f6-9450-dea325fb1084": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "702e510d-8a59-40f6-9450-dea325fb1084": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "blogPostId": {
+                                        "9e0d87c0-5972-4bba-bc33-fd153a38b504": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "body": {},
+                                    "bodyFormat": {}
+                                },
+                                "lambda": {
+                                    "blogPostId": "{{{9e0d87c0-5972-4bba-bc33-fd153a38b504}}}",
+                                    "body": "<p>E2E blog comment</p>",
+                                    "bodyFormat": "storage"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "93174044-e580-4dd6-be4c-64ef7e9dd576": {
+            "type": "appmixer.utils.files.SaveFile",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "299be194-b832-4420-a559-88e7d07be65f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "299be194-b832-4420-a559-88e7d07be65f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {
+                                        "2f1163ef-a1b6-48ee-b3cb-ed7d1eccce64": {
+                                            "variable": "$.2a8a3671-7d0b-44be-9c15-631a338bb104.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-confluence-{{{2f1163ef-a1b6-48ee-b3cb-ed7d1eccce64}}}.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Hello from the Confluence E2E test.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "22219c08-52c9-4900-91e6-5cd5b9f87026": {
+            "type": "appmixer.confluence.core.UploadAttachment",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "93174044-e580-4dd6-be4c-64ef7e9dd576": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "93174044-e580-4dd6-be4c-64ef7e9dd576": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "pageId": {
+                                        "e3a3207b-a31d-43e9-b5be-50d6a8e9485b": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fileId": {
+                                        "8f2a0103-0299-4843-b60c-08e8fa9cf9fc": {
+                                            "variable": "$.93174044-e580-4dd6-be4c-64ef7e9dd576.file.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "comment": {},
+                                    "minorEdit": {}
+                                },
+                                "lambda": {
+                                    "pageId": "{{{e3a3207b-a31d-43e9-b5be-50d6a8e9485b}}}",
+                                    "fileId": "{{{8f2a0103-0299-4843-b60c-08e8fa9cf9fc}}}",
+                                    "comment": "E2E attachment",
+                                    "minorEdit": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21eb3671-a080-4880-95f4-db4ae04b42fb": {
+            "type": "appmixer.confluence.core.MakeApiCall",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "22219c08-52c9-4900-91e6-5cd5b9f87026": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "22219c08-52c9-4900-91e6-5cd5b9f87026": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "d740aa2a-fd0b-4201-9399-7e3a83ff9746": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {},
+                                    "parameters": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/wiki/api/v2/blogposts/{{{d740aa2a-fd0b-4201-9399-7e3a83ff9746}}}",
+                                    "method": "GET",
+                                    "parameters": "{\"body-format\": \"storage\"}",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c77cd5d9-217d-42b7-b15a-d91b44578a11": {
+            "type": "appmixer.confluence.core.FindContent",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "21eb3671-a080-4880-95f4-db4ae04b42fb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "21eb3671-a080-4880-95f4-db4ae04b42fb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "cql": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "cql": "type = space",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0199fbbe-27da-4f41-aa9f-7cfe6fe1b085": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c77cd5d9-217d-42b7-b15a-d91b44578a11": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c77cd5d9-217d-42b7-b15a-d91b44578a11": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5f317e6b-0adb-4c76-b13f-980bc0ce21a6": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.id",
+                                            "functions": []
+                                        },
+                                        "daecb6bc-3aaa-429a-a607-1a1ed9a1e6f7": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.title",
+                                            "functions": []
+                                        },
+                                        "3d99b3d6-f705-465f-85aa-fa5566332247": {
+                                            "variable": "$.299be194-b832-4420-a559-88e7d07be65f.out.blogPostId",
+                                            "functions": []
+                                        },
+                                        "63f9444a-94e7-4e7d-ac20-30bb53bc5a6e": {
+                                            "variable": "$.22219c08-52c9-4900-91e6-5cd5b9f87026.out.id",
+                                            "functions": []
+                                        },
+                                        "c76f4366-5c62-4f88-a1e8-e5494291cfdd": {
+                                            "variable": "$.22219c08-52c9-4900-91e6-5cd5b9f87026.out.mediaType",
+                                            "functions": []
+                                        },
+                                        "fc760f8c-a10f-467f-abe5-450ad7ddd3fe": {
+                                            "variable": "$.21eb3671-a080-4880-95f4-db4ae04b42fb.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "bce8ac39-b0bc-4bcc-8d4f-869497e29cc3": {
+                                            "variable": "$.21eb3671-a080-4880-95f4-db4ae04b42fb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.body.storage.representation"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "8ce7cf7e-726d-43f2-911b-da4ab5664dda": {
+                                            "variable": "$.c77cd5d9-217d-42b7-b15a-d91b44578a11.out.title",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5f317e6b-0adb-4c76-b13f-980bc0ce21a6}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{daecb6bc-3aaa-429a-a607-1a1ed9a1e6f7}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Confluence Blog "
+                                            },
+                                            {
+                                                "field": "{{{3d99b3d6-f705-465f-85aa-fa5566332247}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{63f9444a-94e7-4e7d-ac20-30bb53bc5a6e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c76f4366-5c62-4f88-a1e8-e5494291cfdd}}}",
+                                                "assertion": "regex",
+                                                "regex": "^text/plain"
+                                            },
+                                            {
+                                                "field": "{{{fc760f8c-a10f-467f-abe5-450ad7ddd3fe}}}",
+                                                "assertion": "equal",
+                                                "expected": 200
+                                            },
+                                            {
+                                                "field": "{{{bce8ac39-b0bc-4bcc-8d4f-869497e29cc3}}}",
+                                                "assertion": "equal",
+                                                "expected": "storage"
+                                            },
+                                            {
+                                                "field": "{{{8ce7cf7e-726d-43f2-911b-da4ab5664dda}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b00e8d39-b362-4906-9915-70966897e097": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1936,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0199fbbe-27da-4f41-aa9f-7cfe6fe1b085": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "37f7c030-8ae0-46a7-8b04-6b8a700a4d51": {
+            "type": "appmixer.confluence.core.MakeApiCall",
+            "x": 2144,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b00e8d39-b362-4906-9915-70966897e097": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b00e8d39-b362-4906-9915-70966897e097": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "ff9d8a75-3c2e-4062-aa3a-95259338c893": {
+                                            "variable": "$.702e510d-8a59-40f6-9450-dea325fb1084.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/wiki/api/v2/blogposts/{{{ff9d8a75-3c2e-4062-aa3a-95259338c893}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18cc3ec7-2427-499d-afab-3f9009b7786a": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "x": 2352,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "37f7c030-8ae0-46a7-8b04-6b8a700a4d51": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "37f7c030-8ae0-46a7-8b04-6b8a700a4d51": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "a34819d1-c0bd-463b-95ce-e77451fd863f": {
+                                            "variable": "$.93174044-e580-4dd6-be4c-64ef7e9dd576.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{a34819d1-c0bd-463b-95ce-e77451fd863f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9b0165b9-405b-4b71-b68b-e81a5f821bb6": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18cc3ec7-2427-499d-afab-3f9009b7786a": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18cc3ec7-2427-499d-afab-3f9009b7786a": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0b17d05a-0442-4585-acbf-8f1637be8fc2": {
+                                            "variable": "$.b00e8d39-b362-4906-9915-70966897e097.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Confluence - blog posts and files",
+                                    "result": "{{{0b17d05a-0442-4585-acbf-8f1637be8fc2}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "eea3e5f1-60e8-4340-afb5-71bd2554f2f5": {
+            "x": 64,
+            "y": 176,
+            "width": 672,
+            "height": 200,
+            "content": "## Test data assumption\n\nThe flow uses the first current space returned by Find Spaces; the user needs permission to post blogs, comment and attach files there. Find Content searches spaces (type = space), not the blog post just created: CQL search is eventually consistent."
+        }
+    }
+}

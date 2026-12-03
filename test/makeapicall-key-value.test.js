@@ -28,6 +28,13 @@ const PROFILE_INFO = {
     tenantId: 'Cust12345'
 };
 
+// Account profile fields a connector validates before any request, keyed by the connector directory.
+const PROFILE_OVERRIDES = {
+    // lib.js accepts only a UUID cloud id (auth.js requestProfileInfo) before it becomes part of the
+    // https://api.atlassian.com/ex/confluence/{cloudId} URL the token is sent to.
+    confluence: { cloudId: '00000000-0000-4000-8000-00000000c0de' }
+};
+
 // SuperOffice asks its state endpoint where the tenant's API lives and sends the token only there.
 const SUPEROFFICE_STATE = { IsRunning: true, Api: 'https://online.superoffice.com/Cust12345/api' };
 
@@ -98,7 +105,7 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
         const context = createMockContext();
         context.auth = auth;
         context.config = CONFIG[file] || auth;
-        context.profileInfo = { ...context.profileInfo, ...PROFILE_INFO };
+        context.profileInfo = { ...context.profileInfo, ...PROFILE_INFO, ...PROFILE_OVERRIDES[connector] };
         context.httpRequest.resolves({
             status: 200,
             statusCode: 200,
