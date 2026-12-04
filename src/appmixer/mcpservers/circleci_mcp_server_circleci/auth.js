@@ -25,6 +25,8 @@ module.exports = {
                 if (baseUrl && baseUrl !== 'https://circleci.com') {
                     throw new Error('The CircleCI MCP server supports CircleCI cloud only; this account is set to ' + baseUrl + '.');
                 }
+                // GET /me needs a valid personal token: a wrong one is answered 401 "Invalid token
+                // provided." (the MCP server answers it the same way).
                 let data;
                 try {
                     ({ data } = await context.httpRequest.get('https://circleci.com/api/v2/me', {
@@ -34,10 +36,24 @@ module.exports = {
                         timeout: 20000
                     }));
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('CircleCI rejected the token.');
+                    // Never rethrow the HTTP client's error itself: its config holds the request
+                    // headers, the Circle-Token header with the token among them.
+                    const status = err.response?.status;
+                    // CircleCI's own reason: plain text ("Invalid token provided.") or { message };
+                    // not an HTML error page.
+                    const body = err.response?.data;
+                    const reason = typeof body === 'string'
+                        ? (body.length <= 300 && !body.includes('<') ? body.trim() : undefined)
+                        : body?.message;
+                    if ([401, 403].includes(status)) {
+                        throw new Error(reason
+                            ? `CircleCI rejected the token: ${reason}`
+                            : 'CircleCI rejected the token.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The CircleCI API answered HTTP ${status}${reason ? `: ${reason}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the CircleCI API: ${err.code || err.message}`);
                 }
                 if (!data?.id) {
                     throw new Error('Invalid credentials.');

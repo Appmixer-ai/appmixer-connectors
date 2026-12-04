@@ -17,4 +17,4 @@ CircleCI cloud only: the remote server does not work with a self-hosted CircleCI
 Authentication
 --------------
 
-`CIRCLECI_TOKEN` - a CircleCI personal API token. It is sent as `Authorization: Bearer <token>` to the MCP server only.
+`CIRCLECI_TOKEN` - a CircleCI personal API token. It is sent as `Authorization: Bearer <token>` to the MCP server. Connecting an account checks it once against the CircleCI API (`GET https://circleci.com/api/v2/me`), which rejects a wrong token.
