@@ -1,0 +1,169 @@
+{
+    "name": "E2E Google Search Console - sitemap processed trigger",
+    "description": "Sitemap Processed (polling): fires when Google downloads a sitemap of the property again. Manual: Google decides when it reads a sitemap.",
+    "customFields": {
+        "manual": "Google downloads a submitted sitemap on its own schedule (hours to days); no API call makes it read a sitemap now, so the event cannot be provoked by the flow. Set the trigger Site URL to a verified property with a sitemap, start the flow and wait for the next download."
+    },
+    "notes": {
+        "b2497c6b-bc99-4fc6-9d1a-88f960e705e0": {
+            "x": 64,
+            "y": -272,
+            "width": 672,
+            "height": 192,
+            "content": "## ✋ Manual flow\n\nSet **Site URL** of the trigger to a verified property of the connected account that has a submitted sitemap (the value here is a placeholder). The trigger fires when Google downloads one of its sitemaps again or the number of errors or warnings grows. That happens on Google's schedule, so this flow is not part of the unattended run."
+        }
+    },
+    "flow": {
+        "b91d1e01-e5e0-4cd8-bc0b-e6d35c167cb5": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "202ef781-d766-464d-982b-3096d9bd07c5": {
+            "type": "appmixer.google.searchconsole.SitemapProcessed",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "siteUrl": "sc-domain:example.com"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0f4c61fb-a21d-437c-9cf3-a996b44872a8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "202ef781-d766-464d-982b-3096d9bd07c5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "202ef781-d766-464d-982b-3096d9bd07c5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "486af760-b64b-4409-b44a-d0744692b6bd": {
+                                            "variable": "$.202ef781-d766-464d-982b-3096d9bd07c5.out.path",
+                                            "functions": []
+                                        },
+                                        "8246b34c-6546-40b6-ac10-911ea487af81": {
+                                            "variable": "$.202ef781-d766-464d-982b-3096d9bd07c5.out.lastDownloaded",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{486af760-b64b-4409-b44a-d0744692b6bd}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{8246b34c-6546-40b6-ac10-911ea487af81}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3fdfb94f-bc48-4abc-b6a7-bfddba673c6f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0f4c61fb-a21d-437c-9cf3-a996b44872a8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 3600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b49f6425-fd89-45a6-8052-d6d5c3e65eb0": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3fdfb94f-bc48-4abc-b6a7-bfddba673c6f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "3fdfb94f-bc48-4abc-b6a7-bfddba673c6f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "15a5664b-3bd3-446b-921c-27187590e675": {
+                                            "variable": "$.3fdfb94f-bc48-4abc-b6a7-bfddba673c6f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google Search Console - sitemap processed trigger",
+                                    "result": "{{{15a5664b-3bd3-446b-921c-27187590e675}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

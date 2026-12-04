@@ -1,0 +1,400 @@
+{
+    "name": "appmixer.google.searchconsole.QuerySearchAnalytics",
+    "label": "Query Search Analytics",
+    "description": "Get search performance (clicks, impressions, CTR and average position) of a property for a date range, grouped by the dimensions you choose. Returns at most Row Limit rows (up to 25,000) starting at Start Row, sorted by clicks (by date when grouped by date); use Start Row to read the next rows. An empty result sends an empty list.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:google",
+        "scope": [
+            "https://www.googleapis.com/auth/webmasters"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:google:searchconsole",
+        "resources": [
+            "requests",
+            "searchAnalytics"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "siteUrl": {
+                        "type": "string"
+                    },
+                    "startDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "endDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dimensions": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "dataState": {
+                        "type": "string"
+                    },
+                    "aggregationType": {
+                        "type": "string"
+                    },
+                    "filterDimension": {
+                        "type": "string"
+                    },
+                    "filterOperator": {
+                        "type": "string"
+                    },
+                    "filterExpression": {
+                        "type": "string"
+                    },
+                    "dimensionFilterGroups": {
+                        "type": "string"
+                    },
+                    "rowLimit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 25000
+                    },
+                    "startRow": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "siteUrl",
+                    "startDate",
+                    "endDate"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "siteUrl": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Site URL",
+                        "source": {
+                            "url": "/component/appmixer/google/searchconsole/ListSites?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSites#toSelectArray"
+                            }
+                        },
+                        "tooltip": "Pick a property, or type its URL as Search Console shows it: <code>https://www.example.com/</code> for a URL-prefix property (with the trailing slash) or <code>sc-domain:example.com</code> for a Domain property."
+                    },
+                    "startDate": {
+                        "type": "date-time",
+                        "index": 2,
+                        "label": "Start Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "First day of the range (YYYY-MM-DD), in Pacific Time. Included in the range."
+                    },
+                    "endDate": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "End Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Last day of the range (YYYY-MM-DD), in Pacific Time. Included in the range. The most recent days are only in the results when Data State is All."
+                    },
+                    "dimensions": {
+                        "type": "multiselect",
+                        "index": 4,
+                        "label": "Dimensions",
+                        "options": [
+                            {
+                                "label": "Date",
+                                "value": "date"
+                            },
+                            {
+                                "label": "Hour",
+                                "value": "hour"
+                            },
+                            {
+                                "label": "Query",
+                                "value": "query"
+                            },
+                            {
+                                "label": "Page",
+                                "value": "page"
+                            },
+                            {
+                                "label": "Country",
+                                "value": "country"
+                            },
+                            {
+                                "label": "Device",
+                                "value": "device"
+                            },
+                            {
+                                "label": "Search Appearance",
+                                "value": "searchAppearance"
+                            },
+                            {
+                                "label": "Branded Classification",
+                                "value": "brandedClassification"
+                            }
+                        ],
+                        "tooltip": "Group the rows by these dimensions, in this order. Leave empty to get one row with the totals. Hour needs Data State Hourly. Branded Classification cannot be combined with a query filter and has data only for properties with enough traffic."
+                    },
+                    "type": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Search Type",
+                        "defaultValue": "web",
+                        "options": [
+                            {
+                                "label": "Web",
+                                "value": "web"
+                            },
+                            {
+                                "label": "Image",
+                                "value": "image"
+                            },
+                            {
+                                "label": "Video",
+                                "value": "video"
+                            },
+                            {
+                                "label": "News (News tab)",
+                                "value": "news"
+                            },
+                            {
+                                "label": "Discover",
+                                "value": "discover"
+                            },
+                            {
+                                "label": "Google News",
+                                "value": "googleNews"
+                            },
+                            {
+                                "label": "Web Multimodal (Lens, Circle to Search)",
+                                "value": "webMultimodal"
+                            }
+                        ],
+                        "tooltip": "Which results to report. Web is the combined (All) tab of Google Search."
+                    },
+                    "dataState": {
+                        "type": "select",
+                        "index": 6,
+                        "label": "Data State",
+                        "defaultValue": "final",
+                        "options": [
+                            {
+                                "label": "Final",
+                                "value": "final"
+                            },
+                            {
+                                "label": "All (include fresh data)",
+                                "value": "all"
+                            },
+                            {
+                                "label": "Hourly (include fresh data, by hour)",
+                                "value": "hourly_all"
+                            }
+                        ],
+                        "tooltip": "Final returns only finalized data. All also returns fresh, still changing data. Hourly is for grouping by Hour."
+                    },
+                    "aggregationType": {
+                        "type": "select",
+                        "index": 7,
+                        "label": "Aggregation Type",
+                        "defaultValue": "auto",
+                        "options": [
+                            {
+                                "label": "Auto",
+                                "value": "auto"
+                            },
+                            {
+                                "label": "By Property",
+                                "value": "byProperty"
+                            },
+                            {
+                                "label": "By Page",
+                                "value": "byPage"
+                            },
+                            {
+                                "label": "By News Showcase Panel",
+                                "value": "byNewsShowcasePanel"
+                            }
+                        ],
+                        "tooltip": "How the data is aggregated. Keep Auto when you group or filter by page; By Property is not supported for Discover and Google News."
+                    },
+                    "filterDimension": {
+                        "type": "select",
+                        "index": 8,
+                        "label": "Filter Dimension",
+                        "options": [
+                            {
+                                "label": "Query",
+                                "value": "query"
+                            },
+                            {
+                                "label": "Page",
+                                "value": "page"
+                            },
+                            {
+                                "label": "Country",
+                                "value": "country"
+                            },
+                            {
+                                "label": "Device",
+                                "value": "device"
+                            },
+                            {
+                                "label": "Search Appearance",
+                                "value": "searchAppearance"
+                            },
+                            {
+                                "label": "Branded Classification",
+                                "value": "brandedClassification"
+                            }
+                        ],
+                        "tooltip": "Only rows whose value of this dimension matches Filter Expression. You can filter by a dimension you do not group by."
+                    },
+                    "filterOperator": {
+                        "type": "select",
+                        "index": 9,
+                        "label": "Filter Operator",
+                        "defaultValue": "equals",
+                        "options": [
+                            {
+                                "label": "Equals",
+                                "value": "equals"
+                            },
+                            {
+                                "label": "Not Equals",
+                                "value": "notEquals"
+                            },
+                            {
+                                "label": "Contains",
+                                "value": "contains"
+                            },
+                            {
+                                "label": "Not Contains",
+                                "value": "notContains"
+                            },
+                            {
+                                "label": "Matches Regex",
+                                "value": "includingRegex"
+                            },
+                            {
+                                "label": "Does Not Match Regex",
+                                "value": "excludingRegex"
+                            }
+                        ],
+                        "tooltip": "How Filter Expression is matched. Equals is case-sensitive for page and query; Contains is not. Branded Classification supports Equals only."
+                    },
+                    "filterExpression": {
+                        "type": "text",
+                        "index": 10,
+                        "label": "Filter Expression",
+                        "tooltip": "The value to match, for example <code>pricing</code> for a query, <code>usa</code> (ISO 3166-1 alpha-3) for a country, <code>MOBILE</code> for a device or <code>BRANDED</code> for Branded Classification. Regex operators take an RE2 expression."
+                    },
+                    "dimensionFilterGroups": {
+                        "type": "textarea",
+                        "index": 11,
+                        "label": "Dimension Filter Groups (JSON)",
+                        "tooltip": "Optional advanced filters, as the API's <code>dimensionFilterGroups</code> array, for example <code>[{\"groupType\":\"and\",\"filters\":[{\"dimension\":\"query\",\"operator\":\"contains\",\"expression\":\"buy\"}],\"filterLists\":[{\"dimension\":\"country\",\"expressions\":[\"usa\",\"gbr\"]}]}]</code>. All groups must match; the filter above is added as one more group."
+                    },
+                    "rowLimit": {
+                        "type": "number",
+                        "index": 12,
+                        "label": "Row Limit",
+                        "defaultValue": 1000,
+                        "min": 1,
+                        "max": 25000,
+                        "tooltip": "Maximum number of rows, 1 to 25,000. Default 1,000. Grouping by page and query over long ranges is expensive; keep the range and the limit as small as you need."
+                    },
+                    "startRow": {
+                        "type": "number",
+                        "index": 13,
+                        "label": "Start Row",
+                        "defaultValue": 0,
+                        "min": 0,
+                        "tooltip": "Zero-based index of the first row. To read the next rows, set it to the previous Start Row plus Row Limit."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 14,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file."
+                    }
+                }
+            }
+        }
+    ],
+    "properties": {
+        "schema": {
+            "properties": {
+                "generateOutputPortOptions": {
+                    "type": "boolean"
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/google/searchconsole/QuerySearchAnalytics?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/siteUrl": "dummy",
+                        "in/startDate": "dummy",
+                        "in/endDate": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjQgMy43NSAzMiAzMiI+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0ibTExLjA4MSAzMC41MjctNC43MiA0LjcyMWEuOTMzLjkzMyAwIDAgMS0xLjMxNyAwbC0uMjkyLS4yOTJhLjkzMy45MzMgMCAwIDEgMC0xLjMxNmw0LjcyLTQuNzIxYS45MzMuOTMzIDAgMCAxIDEuMzE4IDBsLjI5MS4yOTFhLjkzLjkzIDAgMCAxIDAgMS4zMTciLz48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMjMuNzUgMzIuNWg2LjA0MmE2LjA0IDYuMDQgMCAwIDAgNi4wNDEtNi4wNDJ2LTE2LjI1YTYuMDQgNi4wNCAwIDAgMC02LjA0MS02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDF6Ii8+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0iTTEzLjc1IDMyLjVhNi4wNCA2LjA0IDAgMCAwIDYuMDQyLTYuMDQyIDYuMDQgNi4wNCAwIDAgMC02LjA0Mi02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDFBNi4wNCA2LjA0IDAgMCAwIDEzLjc1IDMyLjUiLz48cGF0aCBmaWxsPSIjMzRBODUzIiBkPSJNMjcuOTcgMzIuNWgtNS44ODdhNi4wNCA2LjA0IDAgMCAxLTYuMDQxLTYuMDQydi03LjkxNmE2LjA0IDYuMDQgMCAwIDEgNi4wNDEtNi4wNDIgNi4wNCA2LjA0IDAgMCAxIDYuMDQyIDYuMDQydjEzLjgwNGEuMTU0LjE1NCAwIDAgMS0uMTU0LjE1NHoiLz48cGF0aCBmaWxsPSIjMTk2N0QyIiBkPSJNMjguMTI1IDMyLjM0NlYxOC41NDJhNi4wNCA2LjA0IDAgMCAwLTQuMzc1LTUuODA3VjMyLjVoNC4yMmEuMTU0LjE1NCAwIDAgMCAuMTU1LS4xNTQiLz48cGF0aCBmaWxsPSIjRUE0MzM1IiBkPSJNMTkuNzkyIDI2LjU3NWE2LjA0IDYuMDQgMCAwIDAtMy43NS01LjU5djUuNTljMCAxLjcyLjcyIDMuMjczIDEuODc1IDQuMzczYTYuMDIgNi4wMiAwIDAgMCAxLjg3NS00LjM3MyIvPjwvc3ZnPg=="
+}
