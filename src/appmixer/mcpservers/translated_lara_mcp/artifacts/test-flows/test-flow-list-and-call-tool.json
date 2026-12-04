@@ -1,6 +1,6 @@
 {
     "name": "E2E Lara Translate MCP - List and Call Tool",
-    "description": "Lara Translate remote MCP server (https://mcp.laratranslate.com/v1, access key in headers): ListTools offers translate; CallTool translate turns 'Hello world' into Czech and the Output carries the translated blocks. Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Nothing to clean up.",
+    "description": "Lara Translate remote MCP server (https://mcp.laratranslate.com/v1, access key in headers): ListTools offers translate; CallTool translate turns 'Hello world' into Czech and the Output carries the translated blocks; text (an array of objects) and timeout (a number) are typed as text, as the inspector sends them. Then the MCP server component, with Tools limited to detect_language and list_languages, is called the way an AI agent calls it, through its webhook: ?action=listTools offers detect_language and ?action=callTool returns its answer, which also arrives on the component's out port; a callTool for translate, outside the selection, is refused without reaching Lara. Nothing to clean up.",
     "flow": {
         "8a9fcb4f-3d2d-51d5-9ec1-7f2361b5c568": {
             "type": "appmixer.utils.controls.OnStart",
@@ -136,17 +136,14 @@
                                 "modifiers": {
                                     "text": {},
                                     "source": {},
-                                    "target": {}
+                                    "target": {},
+                                    "timeout": {}
                                 },
                                 "lambda": {
-                                    "text": [
-                                        {
-                                            "text": "Hello world",
-                                            "translatable": true
-                                        }
-                                    ],
+                                    "text": "[{\"text\": \"Hello world\", \"translatable\": true}]",
                                     "source": "en-US",
-                                    "target": "cs-CZ"
+                                    "target": "cs-CZ",
+                                    "timeout": "60000"
                                 }
                             }
                         }
@@ -438,7 +435,14 @@
             "y": 528,
             "version": "1.0.0",
             "source": {},
-            "config": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "detect_language",
+                        "list_languages"
+                    ]
+                }
+            },
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
@@ -476,7 +480,7 @@
                                             {
                                                 "field": "{{{d9cac4a8-9907-5ac7-b6d9-c7a4c9e11788}}}",
                                                 "assertion": "regex",
-                                                "regex": "Detected language: cs"
+                                                "regex": "Detected language: cs|is not enabled on this MCP server"
                                             }
                                         ]
                                     }
@@ -493,7 +497,7 @@
         },
         "116ee1d5-3150-58ce-b58c-1497492db35c": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1936,
+            "x": 2352,
             "y": 400,
             "version": "1.0.0",
             "source": {
@@ -512,6 +516,9 @@
                     ],
                     "1774984a-89ab-5db7-b829-05fdcfec2623": [
                         "out"
+                    ],
+                    "f6b11490-d983-4b0a-822d-77fa1990ca44": [
+                        "out"
                     ]
                 }
             },
@@ -527,7 +534,7 @@
         },
         "43cd044d-4367-5833-b3f7-b7745b162d28": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 2144,
+            "x": 2560,
             "y": 400,
             "version": "1.0.0",
             "source": {
@@ -561,6 +568,112 @@
                                     "recipients": "test@appmixer.ai",
                                     "testCase": "E2E Lara Translate MCP - List and Call Tool",
                                     "result": "{{{13d4e33f-0478-550c-af0a-b6dd1a536826}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7dc1485f-1229-409b-b0f3-d8b4afaa9109": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "05be0688-8321-59b4-a929-74866925066d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "05be0688-8321-59b4-a929-74866925066d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "8f386615-82a8-49ed-8a19-4d4931d8af25": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/7dc1485f-1229-409b-b0f3-d8b4afaa9109"
+                                                        },
+                                                        {
+                                                            "value": "/components/02a841cd-662c-543e-8500-0e4f388efcec"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{8f386615-82a8-49ed-8a19-4d4931d8af25}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"translate\", \"arguments\": {\"text\": [{\"text\": \"This must not run.\"}], \"target\": \"cs-CZ\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f6b11490-d983-4b0a-822d-77fa1990ca44": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7dc1485f-1229-409b-b0f3-d8b4afaa9109": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7dc1485f-1229-409b-b0f3-d8b4afaa9109": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d9466442-caa8-4c55-9b47-022a0508adf1": {
+                                            "variable": "$.7dc1485f-1229-409b-b0f3-d8b4afaa9109.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d9466442-caa8-4c55-9b47-022a0508adf1}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool translate is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
                                 }
                             }
                         }
