@@ -1054,6 +1054,21 @@ async function readWebhook(context) {
     return { accepted: true, body: payload.body || {} };
 }
 
+/**
+ * The name Lime CRM sorts by. Objects carry their id as the system property _id (the
+ * components also emit it as id); _sort=id is refused with 400 "Property specified in
+ * _order_by parameter does not exist".
+ * @param {string} property a property name, optionally prefixed with "-"
+ * @returns {string}
+ */
+function sortName(property) {
+
+    const text = String(property).trim();
+    const descending = text.startsWith('-');
+    const name = descending ? text.slice(1) : text;
+    return (descending ? '-' : '') + (name === 'id' ? '_id' : name);
+}
+
 async function getObject(context, limetype, objectId) {
 
     const data = await apiCall(context, {
@@ -1069,7 +1084,7 @@ async function latestObjects(context, limetype, sortProperty, limit = 1) {
 
     const data = await apiCall(context, {
         path: '/limeobject/' + encodeURIComponent(limetype) + '/',
-        params: { _limit: limit, _sort: '-' + sortProperty }
+        params: { _limit: limit, _sort: '-' + sortName(sortProperty) }
     });
     return extractItems(data).map(mapObject);
 }
@@ -1132,7 +1147,7 @@ async function objectsWhile(context, limetype, sortProperty, isNewer) {
     const objects = [];
     let data = await apiCall(context, {
         path: '/limeobject/' + encodeURIComponent(limetype) + '/',
-        params: { _limit: MAX_PAGE_SIZE, _sort: '-' + sortProperty }
+        params: { _limit: MAX_PAGE_SIZE, _sort: '-' + sortName(sortProperty) }
     });
     for (let page = 1; ; page++) {
         const items = extractItems(data).map(mapObject);
@@ -1416,6 +1431,7 @@ module.exports = {
     hasRawBody,
     readWebhook,
     getObject,
+    sortName,
     triggerMode,
     timeOf,
     objectsWhile,

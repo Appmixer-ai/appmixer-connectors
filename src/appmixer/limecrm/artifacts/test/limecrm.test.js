@@ -507,7 +507,7 @@ describe('limecrm', () => {
             });
             await NewObject.test(context);
             const url = new URL(context.requests[0].url);
-            assert.strictEqual(url.searchParams.get('_sort'), '-id');
+            assert.strictEqual(url.searchParams.get('_sort'), '-_id');
             assert.strictEqual(url.searchParams.get('_limit'), '1');
             assert.deepStrictEqual(context.sent[0].data, { id: 2000, name: 'Newest' });
             assert.deepStrictEqual(context.state, {});
@@ -529,7 +529,7 @@ describe('limecrm', () => {
                 responder: (o) => {
                     const url = new URL(o.url);
                     if (url.searchParams.get('_offset') === '2') return page(objects.slice(2));
-                    return page(objects.slice(0, 2), objects.length > 2 ? LIST + '?_sort=-id&_limit=50&_offset=2' : null);
+                    return page(objects.slice(0, 2), objects.length > 2 ? LIST + '?_sort=-_id&_limit=50&_offset=2' : null);
                 }
             });
             await NewObject.start(context);
@@ -541,7 +541,7 @@ describe('limecrm', () => {
             assert.deepStrictEqual(context.sent.map(s => s.data.id), [1001, 1002, 1003]);
             assert.strictEqual(context.state.cursorId, 1003);
             const first = new URL(context.requests[1].url);
-            assert.strictEqual(first.searchParams.get('_sort'), '-id');
+            assert.strictEqual(first.searchParams.get('_sort'), '-_id');
             assert.strictEqual(first.searchParams.get('_limit'), '50');
 
             await NewObject.tick(context);
@@ -602,6 +602,13 @@ describe('limecrm', () => {
             await UpdatedObject.tick(context);
             assert.strictEqual(context.sent.length, 2);
             assert.deepStrictEqual(context.sent[1].data.originalValues, { name: 'New' });
+        });
+
+        it('sorts by _id when the id is asked for (Lime refuses _sort=id)', () => {
+            assert.strictEqual(lib.sortName('id'), '_id');
+            assert.strictEqual(lib.sortName('-id'), '-_id');
+            assert.strictEqual(lib.sortName('-_timestamp'), '-_timestamp');
+            assert.strictEqual(lib.sortName('name'), 'name');
         });
 
         it('the condition fires only when the property changes to the value', () => {

@@ -47,7 +47,7 @@ module.exports = {
             if (!/^-?[A-Za-z_][A-Za-z0-9_]*$/.test(sortProperty)) {
                 throw new context.CancelError('Sort By must be one property name, optionally prefixed with "-".');
             }
-            params._sort = sortProperty;
+            params._sort = lib.sortName(sortProperty);
         }
         params._limit = lib.MAX_PAGE_SIZE;
 
