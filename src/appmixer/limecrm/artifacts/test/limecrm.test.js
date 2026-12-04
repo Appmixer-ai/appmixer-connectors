@@ -154,6 +154,20 @@ describe('limecrm', () => {
             const profile = await auth.definition.requestProfileInfo({ serverUrl: SERVER_URL + '/' });
             assert.deepStrictEqual(profile, { application: 'acme.lime-crm.com/acme' });
         });
+        it('refuses a Server URL that answers without limetypes and suggests the application segment', async () => {
+            // The bare Lime Cloud host answers /api/v1/limetype/ with 200 but no limetypes.
+            const bare = async () => ({ data: { title: 'solution-lime-sales-template', features: ['import'] } });
+            await assert.rejects(
+                () => auth.definition.validate({ serverUrl: 'https://acme.lime-crm.com/', apiKey: 'k', httpRequest: bare }),
+                /no limetypes.*Did you mean https:\/\/acme\.lime-crm\.com\/acme\?/
+            );
+            await assert.rejects(
+                () => auth.definition.validate({ serverUrl: SERVER_URL, apiKey: 'k', httpRequest: async () => ({ data: '<!doctype html>' }) }),
+                /does not point to a Lime CRM application/
+            );
+            const hal = async () => ({ data: { _links: { self: {}, limetypes: [{ name: 'company', href: SERVER_URL + '/api/v1/limetype/company/' }] } } });
+            assert.strictEqual(await auth.definition.validate({ serverUrl: SERVER_URL, apiKey: 'k', httpRequest: hal }), true);
+        });
     });
 
     describe('lib.resolveApiUrl', () => {
@@ -646,7 +660,9 @@ describe('limecrm', () => {
             await NewObject.receive(context);
             assert.strictEqual(context.responses[0].status, 202);
             assert.strictEqual(context.requests.length, 0, 'the unverified body is not used');
-            assert.ok(context.state.catchUpSince <= now - 5 * 60 * 1000);
+            // From 5 minutes before the delivery (no timestamp header: the time it arrived).
+            assert.ok(context.state.catchUpSince >= now - 5 * 60 * 1000);
+            assert.ok(context.state.catchUpSince <= Date.now() - 5 * 60 * 1000);
 
             // Object 1004 came through a verified delivery in the meantime.
             const body = { event: 'company.new', body: { id: 1004 } };
