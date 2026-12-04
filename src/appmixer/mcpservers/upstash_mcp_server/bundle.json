@@ -12,7 +12,12 @@
             "BREAKING: the tools now come from the official remote Upstash MCP server (https://mcp.upstash.com/mcp) with its own tool names and input schemas (redis_*, qstash_*, workflow_*, index_*, vector_*, search_*, box_*, blob_*, console_* - close to 80 tools instead of the ones of @upstash/mcp-server 0.2.0). Update the Tools selection of MCP - Upstash and the Tool of Call Tool in existing flows, and select only the tools a flow needs.",
             "The connector calls the remote server over Streamable HTTP instead of starting a local MCP server process; the @upstash/mcp-server and pidusage dependencies are removed. Existing accounts keep working - the email and API key are the same.",
             "Connecting an account now checks the email and API key against the Upstash API.",
-            "Call Tool fails when the tool reports an error instead of sending the error text as the result."
+            "Call Tool fails when the tool reports an error instead of sending the error text as the result. An Upstash rate limit (429) fails so that the message is retried.",
+            "Call Tool converts array, object, number and boolean inputs to the types the tool expects: lists such as metrics as a comma-separated list or a JSON array, commands of redis_run_command as a JSON array, count as a number.",
+            "A tool call may take up to 5 minutes (was 60 seconds).",
+            "MCP - Upstash runs only the tools checked in Tools, also when a call names another tool. It answers a failed call with the reason as text, so the AI agent's model sees why the call failed (the agent got a bare HTTP 500 before).",
+            "Rejected credentials (HTTP 401/403 from the MCP server) fail without retries and say to reconnect the account; a network failure names its cause instead of \"fetch failed\". Call Tool uses one connection for reading the tool's input schema and calling it.",
+            "Connecting an account never passes the HTTP client's error on as is, because its request config holds the email and API key."
         ]
     }
 }

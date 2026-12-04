@@ -37,10 +37,24 @@ module.exports = {
                         timeout: 20000
                     });
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('Upstash rejected the email and API key.');
+                    // Never rethrow the HTTP client's error itself: its config holds the request,
+                    // the email and API key (basic auth) among it.
+                    const status = err.response?.status;
+                    // Upstash's own reason: a plain text body ("Unauthorized") or { error }.
+                    const data = err.response?.data;
+                    const reason = typeof data === 'string'
+                        ? data.trim()
+                        : (data?.error?.message || data?.error || data?.message);
+                    const reasonText = typeof reason === 'string' && reason ? reason : undefined;
+                    if ([401, 403].includes(status)) {
+                        throw new Error(reasonText
+                            ? `Upstash rejected the email and API key: ${reasonText}`
+                            : 'Upstash rejected the email and API key.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The Upstash API answered HTTP ${status}${reasonText ? `: ${reasonText}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the Upstash API: ${err.code || err.message}`);
                 }
             },
 
