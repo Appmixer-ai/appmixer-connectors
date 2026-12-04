@@ -1,6 +1,6 @@
 {
     "name": "E2E GitHub MCP - List and Call Tool",
-    "description": "GitHub remote MCP server (https://api.githubcopilot.com/mcp/, personal access token as Bearer): ListTools offers get_me; CallTool get_me returns the token's user; CallTool get_file_contents reads the README of octocat/Hello-World and the Output carries the file content, which the server sends as a second, embedded part. Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up. Needs an account with a real personal access token.",
+    "description": "GitHub remote MCP server (https://api.githubcopilot.com/mcp/, personal access token as Bearer): ListTools offers get_me; CallTool get_me returns the token's user; CallTool list_commits gets perPage and the fields array typed as text, as the inspector sends them, and returns only sha and html_url of one commit; CallTool get_file_contents reads the README of octocat/Hello-World and the Output carries the file content, which the server sends as a second, embedded part. Then the MCP server component, with Tools limited to get_me and get_file_contents, is called the way an AI agent calls it, through its webhook: ?action=listTools offers get_file_contents, ?action=callTool returns its answer, which also arrives on the component's out port, and a callTool for search_repositories, which is not selected, is refused. Read-only, nothing to clean up. Needs an account with a real personal access token.",
     "flow": {
         "87439fcb-c90e-570a-942f-aa0e7e379bdc": {
             "type": "appmixer.utils.controls.OnStart",
@@ -513,7 +513,14 @@
             "y": 656,
             "version": "1.0.0",
             "source": {},
-            "config": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "get_me",
+                        "get_file_contents"
+                    ]
+                }
+            },
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
@@ -551,7 +558,7 @@
                                             {
                                                 "field": "{{{9be790ba-8c0a-5868-b935-d58903dbc94a}}}",
                                                 "assertion": "regex",
-                                                "regex": "Hello World!"
+                                                "regex": "Hello World!|is not enabled on this MCP server"
                                             }
                                         ]
                                     }
@@ -568,8 +575,8 @@
         },
         "21c3554f-08bd-5a6f-ad32-bf2cd478a7f6": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 2352,
-            "y": 528,
+            "x": 2768,
+            "y": 656,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -590,6 +597,12 @@
                     ],
                     "07c7fe95-44ec-55ed-9cd4-63619f3738a1": [
                         "out"
+                    ],
+                    "10487fe4-7761-46da-8ec5-7bc62acb8096": [
+                        "out"
+                    ],
+                    "0d105006-ca51-4b06-8789-f08c45a5fc0e": [
+                        "out"
                     ]
                 }
             },
@@ -605,8 +618,8 @@
         },
         "d62ed2de-1b2b-5b4f-a5ce-c1e5535b41c0": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 2560,
-            "y": 528,
+            "x": 2976,
+            "y": 656,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -639,6 +652,207 @@
                                     "recipients": "test@appmixer.ai",
                                     "testCase": "E2E GitHub MCP - List and Call Tool",
                                     "result": "{{{e719a824-54ba-524e-b039-49bdc11c6fd5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f2127307-bc50-4b1d-b9be-5faa8aa3ff5f": {
+            "type": "appmixer.mcpservers.modelcontextprotocol_server_github.CallTool",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f4a8b7fa-ab25-5da2-8a83-9b711b4535e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "owner": {},
+                                    "repo": {},
+                                    "perPage": {},
+                                    "fields": {}
+                                },
+                                "lambda": {
+                                    "owner": "octocat",
+                                    "repo": "Hello-World",
+                                    "perPage": "1",
+                                    "fields": "sha, html_url"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "list_commits"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "10487fe4-7761-46da-8ec5-7bc62acb8096": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f2127307-bc50-4b1d-b9be-5faa8aa3ff5f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f2127307-bc50-4b1d-b9be-5faa8aa3ff5f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1423956a-9f0e-4b65-bede-1b3a285a3a79": {
+                                            "variable": "$.f2127307-bc50-4b1d-b9be-5faa8aa3ff5f.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1423956a-9f0e-4b65-bede-1b3a285a3a79}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"html_url\":\"https://github.com/octocat/Hello-World/commit/"
+                                            },
+                                            {
+                                                "field": "{{{1423956a-9f0e-4b65-bede-1b3a285a3a79}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"sha\":\"[0-9a-f]{40}\""
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18ba3fe3-efd5-4009-b2bb-e692b78d246a": {
+            "type": "appmixer.utils.http.Post",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "44963ba5-0701-5b17-8b85-322e36284efc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "44963ba5-0701-5b17-8b85-322e36284efc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "e265167f-0c04-4c6a-a54d-83c4c738b364": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/18ba3fe3-efd5-4009-b2bb-e692b78d246a"
+                                                        },
+                                                        {
+                                                            "value": "/components/6604a815-bd6a-58de-ae49-80e2b4eb2c17"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{e265167f-0c04-4c6a-a54d-83c4c738b364}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"search_repositories\", \"arguments\": {\"query\": \"repo:octocat/Hello-World\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0d105006-ca51-4b06-8789-f08c45a5fc0e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18ba3fe3-efd5-4009-b2bb-e692b78d246a": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18ba3fe3-efd5-4009-b2bb-e692b78d246a": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5e59c838-cdf9-42d0-8405-cee5562999c2": {
+                                            "variable": "$.18ba3fe3-efd5-4009-b2bb-e692b78d246a.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5e59c838-cdf9-42d0-8405-cee5562999c2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool search_repositories is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
                                 }
                             }
                         }

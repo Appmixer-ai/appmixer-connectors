@@ -45,10 +45,23 @@ module.exports = {
                         timeout: 20000
                     });
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('GitHub rejected the credentials.');
+                    // Never rethrow the HTTP client's error itself: its config holds the request
+                    // headers, the Authorization header with the token among them.
+                    const status = err.response?.status;
+                    // GitHub's own reason. The MCP server answers in plain text, e.g.
+                    // "unauthorized: token authentication failed".
+                    const data = err.response?.data;
+                    const reason = (typeof data === 'string' ? data : data?.error?.message || data?.message || '')
+                        .trim().slice(0, 500);
+                    if ([401, 403].includes(status)) {
+                        throw new Error(reason
+                            ? `GitHub rejected the personal access token: ${reason}`
+                            : 'GitHub rejected the personal access token.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The GitHub MCP server answered HTTP ${status}${reason ? `: ${reason}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the GitHub MCP server: ${err.code || err.message}`);
                 }
             },
 

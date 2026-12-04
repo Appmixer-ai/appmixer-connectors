@@ -11,10 +11,9 @@ module.exports = {
         if (action === 'listTools') {
             const result = await lib.mcpCall(context, context.auth, 'listTools', []);
             // Filter out tools that are not checked by the user.
-            const selectedTools = context.properties.tools ?
-                lib.normalizeMultiselectInput(context.properties.tools, context, 'Tools') : undefined;
+            const selectedTools = this.getSelectedTools(context);
             let tools = result.tools || [];
-            if (selectedTools?.length > 0) {
+            if (selectedTools.length > 0) {
                 tools = tools.filter(tool => selectedTools.includes(tool.name));
             }
 
@@ -22,27 +21,48 @@ module.exports = {
 
         } else if (action === 'callTool') {
             // AI Agent requested to call a tool.
+            const data = context.messages.webhook?.content?.data;
+            const selectedTools = this.getSelectedTools(context);
             let output;
-            // Wrap the call in a try/catch block to handle errors since we don't want Appmixer to retry
-            // the failed message.
+            // Errors are answered as text with status 200: the agent hands the answer to the model
+            // as the tool result, so the model sees why the call failed. With an error status the
+            // agent only gets "Request failed with status code 500". It also keeps Appmixer from
+            // retrying the message.
             try {
+                if (!data?.name) {
+                    throw new Error('the request names no tool.');
+                }
+                // The webhook is reachable without credentials, so a tool left out of the Tools
+                // selection must not run even when someone asks for it by name.
+                if (selectedTools.length > 0 && !selectedTools.includes(data.name)) {
+                    throw new Error(`the tool ${data.name} is not enabled on this MCP server. Enabled: ${selectedTools.join(', ')}.`);
+                }
                 const result = await lib.mcpCall(
                     context,
                     context.auth,
                     'callTool',
-                    context.messages.webhook?.content?.data ? [{
-                        name: context.messages.webhook.content.data.name,
-                        arguments: context.messages.webhook.content.data.arguments
-                    }] : []
+                    [{ name: data.name, arguments: data.arguments }]
                 );
+                // Every part of the result: get_file_contents sends the file as a second part.
                 output = lib.resultToText(result);
-                await context.response(output, 200, { 'Content-Type': 'text/plain' });
             } catch (err) {
                 output = 'Error calling tool: ' + err.message;
-                await context.response(output, err.response?.status || 500, { 'Content-Type': 'text/plain' });
             }
+            await context.response(output, 200, { 'Content-Type': 'text/plain' });
             // Useful so that other actions can take place in the flow to process the result of calling the tool.
             return context.sendJson({ output }, 'out');
         }
+    },
+
+    /**
+     * The tools checked in the Tools property; empty when all tools are allowed.
+     * @param {object} context
+     * @returns {string[]}
+     */
+    getSelectedTools: function(context) {
+
+        return context.properties.tools
+            ? lib.normalizeMultiselectInput(context.properties.tools, context, 'Tools')
+            : [];
     }
 };
