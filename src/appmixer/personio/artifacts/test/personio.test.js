@@ -326,6 +326,7 @@ describe('personio', () => {
             await UpdateAbsencePeriod.receive(context);
             const [req] = apiRequests(context);
             assert.strictEqual(req.method, 'PATCH');
+            assert.match(req.headers.Accept, /application\/problem\+json/);
             assert.deepStrictEqual(req.data, { ends_at: { date_time: '2026-07-13T00:00:00', type: 'SECOND_HALF' } });
         });
 

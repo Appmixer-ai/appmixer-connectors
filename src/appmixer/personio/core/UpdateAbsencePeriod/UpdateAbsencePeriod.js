@@ -22,9 +22,12 @@ module.exports = {
             throw new context.CancelError('Set at least one field to update.');
         }
 
+        // PATCH /v2/absence-periods/{id} answers 204 or an application/problem+json error and
+        // rejects a request that accepts application/json only (400 validation.request.accept.notAllowed).
         await lib.request(context, {
             method: 'PATCH',
             path: '/v2/absence-periods/' + id,
+            headers: { 'Accept': 'application/json, application/problem+json' },
             params: input.skipApproval ? { skip_approval: true } : undefined,
             data: body
         });
