@@ -13,6 +13,7 @@ const FindEmployments = require('../../core/FindEmployments/FindEmployments');
 const GetAbsenceBalance = require('../../core/GetAbsenceBalance/GetAbsenceBalance');
 const CreateAbsencePeriod = require('../../core/CreateAbsencePeriod/CreateAbsencePeriod');
 const UpdateAbsencePeriod = require('../../core/UpdateAbsencePeriod/UpdateAbsencePeriod');
+const DeleteAbsencePeriod = require('../../core/DeleteAbsencePeriod/DeleteAbsencePeriod');
 const FindAbsencePeriods = require('../../core/FindAbsencePeriods/FindAbsencePeriods');
 const CreateAttendancePeriod = require('../../core/CreateAttendancePeriod/CreateAttendancePeriod');
 const UpdateAttendancePeriod = require('../../core/UpdateAttendancePeriod/UpdateAttendancePeriod');
@@ -289,10 +290,53 @@ describe('personio', () => {
                 person: { id: '3003' },
                 absence_type: { id: 'type-1' },
                 starts_from: { date_time: '2026-07-06T00:00:00', type: 'FIRST_HALF' },
-                ends_at: { date_time: '2026-07-10T00:00:00', type: 'SECOND_HALF' }
+                // Personio ends a day-based period at midnight after its last day.
+                ends_at: { date_time: '2026-07-11T00:00:00', type: 'SECOND_HALF' }
             });
             assert.strictEqual(get.url, 'https://api.personio.de/v2/absence-periods/ap-1');
             assert.deepStrictEqual(context.sent[0].data, { id: 'ap-1' });
+        });
+
+        it('CreateAbsencePeriod sends a single day as midnight to next midnight', async () => {
+            const context = createContext({
+                content: { personId: '3003', absenceTypeId: 'type-1', startDate: '2026-12-31' },
+                responses: [TOKEN, { status: 201, data: { id: 'ap-3' } }, { data: { id: 'ap-3' } }]
+            });
+            await CreateAbsencePeriod.receive(context);
+            const [create] = apiRequests(context);
+            assert.deepStrictEqual(create.data.starts_from, { date_time: '2026-12-31T00:00:00', type: 'FIRST_HALF' });
+            assert.deepStrictEqual(create.data.ends_at, { date_time: '2027-01-01T00:00:00', type: 'SECOND_HALF' });
+        });
+
+        it('CreateAbsencePeriod keeps a half day at the end on the last day', async () => {
+            const context = createContext({
+                content: { personId: '3003', absenceTypeId: 'type-1', startDate: '2026-07-06', endHalf: 'FIRST_HALF' },
+                responses: [TOKEN, { status: 201, data: { id: 'ap-4' } }, { data: { id: 'ap-4' } }]
+            });
+            await CreateAbsencePeriod.receive(context);
+            const [create] = apiRequests(context);
+            assert.deepStrictEqual(create.data.ends_at, { date_time: '2026-07-07T00:00:00', type: 'FIRST_HALF' });
+        });
+
+        it('UpdateAbsencePeriod moves the end to midnight after the new last day', async () => {
+            const context = createContext({
+                content: { absencePeriodId: 'ap-1', endDate: '2026-07-12' },
+                responses: [TOKEN, { status: 204 }]
+            });
+            await UpdateAbsencePeriod.receive(context);
+            const [req] = apiRequests(context);
+            assert.strictEqual(req.method, 'PATCH');
+            assert.deepStrictEqual(req.data, { ends_at: { date_time: '2026-07-13T00:00:00', type: 'SECOND_HALF' } });
+        });
+
+        it('DeleteAbsencePeriod accepts the problem+json answer Personio requires', async () => {
+            const context = createContext({ content: { absencePeriodId: 'ap-1' }, responses: [TOKEN, { status: 204, data: '' }] });
+            await DeleteAbsencePeriod.receive(context);
+            const [req] = apiRequests(context);
+            assert.strictEqual(req.method, 'DELETE');
+            assert.strictEqual(req.url, 'https://api.personio.de/v2/absence-periods/ap-1');
+            assert.match(req.headers.Accept, /application\/problem\+json/);
+            assert.deepStrictEqual(context.sent[0], { data: {}, port: 'out' });
         });
 
         it('CreateAbsencePeriod sends times for hour-based absences', async () => {

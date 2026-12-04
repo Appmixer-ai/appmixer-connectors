@@ -1,6 +1,6 @@
 {
     "name": "E2E Personio - absence period triggers",
-    "description": "Creating, changing and deleting an absence of a throwaway person fires New Absence Period, Absence Period Updated and Absence Period Deleted.",
+    "description": "Creating, changing and deleting an absence of an existing employee fires New Absence Period, Absence Period Updated and Absence Period Deleted.",
     "flow": {
         "f3a39092-d707-460c-a75a-6ddab6608af6": {
             "type": "appmixer.utils.controls.OnStart",
@@ -49,7 +49,7 @@
             }
         },
         "8c77b122-c3e6-47a9-8490-fa4379a7a8eb": {
-            "type": "appmixer.personio.core.CreatePerson",
+            "type": "appmixer.personio.core.FindPersons",
             "x": 688,
             "y": 144,
             "version": "1.0.0",
@@ -67,63 +67,12 @@
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
-                                    "firstName": {},
-                                    "lastName": {
-                                        "29df2845-f10c-449d-8d6e-d482e9e75c9c": {
-                                            "variable": "$.f3a39092-d707-460c-a75a-6ddab6608af6.out.started",
-                                            "functions": [
-                                                {
-                                                    "name": "g_formatDate",
-                                                    "params": [
-                                                        {
-                                                            "value": "YYYYMMDDHHmmss"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "email": {
-                                        "f6c94511-22aa-4f8c-b9f3-95f94933fced": {
-                                            "variable": "$.f3a39092-d707-460c-a75a-6ddab6608af6.out.started",
-                                            "functions": [
-                                                {
-                                                    "name": "g_formatDate",
-                                                    "params": [
-                                                        {
-                                                            "value": "YYYYMMDDHHmmss"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "positionTitle": {},
-                                    "employmentStartDate": {
-                                        "5dbf3bf5-c30b-478d-8b32-8fdcfd236c5d": {
-                                            "variable": "$.f3a39092-d707-460c-a75a-6ddab6608af6.out.started",
-                                            "functions": [
-                                                {
-                                                    "name": "g_now"
-                                                },
-                                                {
-                                                    "name": "g_formatDate",
-                                                    "params": [
-                                                        {
-                                                            "value": "YYYY-MM-DD"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    }
+                                    "email": {},
+                                    "outputType": {}
                                 },
                                 "lambda": {
-                                    "firstName": "E2E",
-                                    "lastName": "AbsenceTriggers {{{29df2845-f10c-449d-8d6e-d482e9e75c9c}}}",
-                                    "email": "e2e.personio.absencetriggers.{{{f6c94511-22aa-4f8c-b9f3-95f94933fced}}}@example.com",
-                                    "positionTitle": "E2E Tester",
-                                    "employmentStartDate": "{{{5dbf3bf5-c30b-478d-8b32-8fdcfd236c5d}}}"
+                                    "email": "matthew.adams@personio-sample.com",
+                                    "outputType": "first"
                                 }
                             }
                         }
@@ -133,7 +82,8 @@
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
-            }
+            },
+            "label": "Find Test Employee"
         },
         "c532c89f-23fd-408b-9b72-d1f3ab02dace": {
             "type": "appmixer.utils.test.Assert",
@@ -238,13 +188,30 @@
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
-                                    "expression": {}
+                                    "expression": {
+                                        "cf13b18a-87bb-4251-a703-a779b1c1fa85": {
+                                            "variable": "$.dd8f901e-3a2d-4c62-8105-c29a085b3a94.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.unit=='DAY')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
                                 },
                                 "lambda": {
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "[[absenceTypes.out.body|jp:$._data[?(@.unit=='DAY')].id]]",
+                                                "field": "{{{cf13b18a-87bb-4251-a703-a779b1c1fa85}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -285,7 +252,24 @@
                                             "functions": []
                                         }
                                     },
-                                    "absenceTypeId": {},
+                                    "absenceTypeId": {
+                                        "581c91bf-deed-4c21-8a51-03ad8604712d": {
+                                            "variable": "$.dd8f901e-3a2d-4c62-8105-c29a085b3a94.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.unit=='DAY')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    },
                                     "startDate": {
                                         "9e23e686-d4d1-4bbb-aa60-79d92dc52a5f": {
                                             "variable": "$.f3a39092-d707-460c-a75a-6ddab6608af6.out.started",
@@ -357,7 +341,7 @@
                                 },
                                 "lambda": {
                                     "personId": "{{{c8c3dc20-095d-4e77-ae51-586b551752c4}}}",
-                                    "absenceTypeId": "[[absenceTypes.out.body|jp:$._data[?(@.unit=='DAY')].id]]",
+                                    "absenceTypeId": "{{{581c91bf-deed-4c21-8a51-03ad8604712d}}}",
                                     "startDate": "{{{9e23e686-d4d1-4bbb-aa60-79d92dc52a5f}}}",
                                     "endDate": "{{{65e173a9-80bd-4f8d-bedd-0f5379f9c98d}}}",
                                     "comment": "AbsenceTrigger {{{add07e56-581a-469a-bd4d-a684ba7d4c01}}}",
@@ -982,8 +966,8 @@
                 "onError": "stopFlow"
             }
         },
-        "622f23b2-a4dc-4537-b502-77439d7bf2f1": {
-            "type": "appmixer.personio.core.DeletePerson",
+        "7bc8ec77-107e-476d-9b9e-c4b417bb3045": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
             "x": 3808,
             "y": 1040,
             "version": "1.0.0",
@@ -998,46 +982,6 @@
                 "transform": {
                     "in": {
                         "a7a84a28-adb7-4d0b-9cec-e8a95437ad74": {
-                            "out": {
-                                "type": "json2new",
-                                "modifiers": {
-                                    "personId": {
-                                        "d92dd974-71ab-43c3-9c71-76309b0a0f01": {
-                                            "variable": "$.8c77b122-c3e6-47a9-8490-fa4379a7a8eb.out.id",
-                                            "functions": []
-                                        }
-                                    }
-                                },
-                                "lambda": {
-                                    "personId": "{{{d92dd974-71ab-43c3-9c71-76309b0a0f01}}}"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            },
-            "label": "Delete Person (cleanup)"
-        },
-        "7bc8ec77-107e-476d-9b9e-c4b417bb3045": {
-            "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 4016,
-            "y": 1040,
-            "version": "1.0.0",
-            "source": {
-                "in": {
-                    "622f23b2-a4dc-4537-b502-77439d7bf2f1": [
-                        "out"
-                    ]
-                }
-            },
-            "config": {
-                "transform": {
-                    "in": {
-                        "622f23b2-a4dc-4537-b502-77439d7bf2f1": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
@@ -1076,7 +1020,7 @@
             "y": 1744,
             "width": 672,
             "height": 220,
-            "content": "## Test data assumption\n\nThe company has at least one day-based absence type (unit DAY). The waits give each webhook time to arrive before the next change, so New Absence Period can still read the absence."
+            "content": "## Test data assumption\n\nThe employee matthew.adams@personio-sample.com (Personio sample data) exists and has an absence policy for the first day-based absence type (unit DAY). A person created through the API has no absence policy, so Personio refuses absences for it. The waits give each webhook time to arrive before the next change, so New Absence Period can still read the absence."
         }
     }
 }

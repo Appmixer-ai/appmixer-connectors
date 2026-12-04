@@ -14,7 +14,7 @@ module.exports = {
                 date: input.startDate, time: input.startTime, half: input.startHalf, label: 'Start', defaultHalf: 'FIRST_HALF'
             }),
             ends_at: lib.absenceBoundary(context, {
-                date: input.endDate, time: input.endTime, half: input.endHalf, label: 'End', defaultHalf: 'SECOND_HALF'
+                date: input.endDate, time: input.endTime, half: input.endHalf, label: 'End', defaultHalf: 'SECOND_HALF', end: true
             }),
             comment: input.comment
         });

@@ -351,13 +351,18 @@ const nextDay = (date) => {
 };
 
 /**
- * starts_from / ends_at of an absence period. Dates are local to the person (no offset). Day-based
- * absences start and end at midnight of the first and the last day; the half-day type says whether
- * the whole day counts (FIRST_HALF at the start, SECOND_HALF at the end, as in Personio's own
- * example) or only half of it. Hour-based absences carry the time of day and no half-day type.
+ * starts_from / ends_at of an absence period. Dates are local to the person (no offset). A day-based
+ * absence starts at midnight of its first day and ends at midnight AFTER its last day: Personio
+ * reads 2026-07-06T00:00 -> 2026-07-07T00:00 as the single day 2026-07-06 and rejects a period
+ * whose start and end are the same midnight. The half-day type says whether the whole day counts
+ * (FIRST_HALF at the start, SECOND_HALF at the end) or only half of it (SECOND_HALF at the start:
+ * from midday of the first day; FIRST_HALF at the end: until midday of the last day). Hour-based
+ * absences carry the time of day and no half-day type.
+ * @param {object} context
+ * @param {object} options { date, time, half, label, defaultHalf, end: true for ends_at }
  * @returns {object|undefined} undefined when no date is set
  */
-const absenceBoundary = (context, { date, time, half, label, defaultHalf }) => {
+const absenceBoundary = (context, { date, time, half, label, defaultHalf, end = false }) => {
 
     const day = toDate(context, date, label + ' Date');
     const clock = toTime(context, time, label + ' Time');
@@ -370,7 +375,7 @@ const absenceBoundary = (context, { date, time, half, label, defaultHalf }) => {
     if (clock) {
         return { date_time: localDateTime(day, clock) };
     }
-    return { date_time: localDateTime(day), type: half || defaultHalf };
+    return { date_time: localDateTime(end ? nextDay(day) : day), type: half || defaultHalf };
 };
 
 /**

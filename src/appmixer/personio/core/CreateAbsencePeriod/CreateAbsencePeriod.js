@@ -21,7 +21,8 @@ module.exports = {
             time: input.endTime,
             half: input.endHalf,
             label: 'End',
-            defaultHalf: 'SECOND_HALF'
+            defaultHalf: 'SECOND_HALF',
+            end: true
         });
 
         const body = lib.compact({
