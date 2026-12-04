@@ -58,6 +58,9 @@ const AUTH_OVERRIDES = {
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
 const TABLEAU_SIGNIN = { status: 200, data: { credentials: { token: 'kv-test-token', site: { id: 'kv-test-site' }, user: { id: 'kv-test-user' } } } };
 
+// Personio exchanges the Client ID and Secret for an access token first (POST /v2/auth/token).
+const PERSONIO_TOKEN = { status: 200, data: { access_token: 'kv-test-token', token_type: 'Bearer', expires_in: 86400 } };
+
 // What a *Url/*Uri/*Domain account field holds differs by connector: a full URL, a bare hostname
 // ("acme.example.com") or just the account name ("acme" for acme.freshservice.com). A connector
 // that validates the field before sending the token rejects the other shapes, so the test tries
@@ -111,6 +114,9 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
         context.httpRequest
             .withArgs(sinon.match({ method: 'POST', url: sinon.match(/\/api\/[\d.]+\/auth\/signin$/) }))
             .resolves(TABLEAU_SIGNIN);
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: 'https://api.personio.de/v2/auth/token' }))
+            .resolves(PERSONIO_TOKEN);
         context.messages = {
             in: {
                 content: {
