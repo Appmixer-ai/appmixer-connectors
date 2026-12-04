@@ -1,0 +1,407 @@
+{
+    "name": "E2E Personio - Person Deleted trigger",
+    "description": "Deleting a throwaway person fires Person Deleted.",
+    "flow": {
+        "aee795c5-a891-4f62-a1ef-5e85d6e0e44d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e7af03e4-7165-40f5-9aa2-4a7ad542b754": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "aee795c5-a891-4f62-a1ef-5e85d6e0e44d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "aee795c5-a891-4f62-a1ef-5e85d6e0e44d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8137263d-4ec7-4429-9162-77e4d79d727f": {
+            "type": "appmixer.personio.core.CreatePerson",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e7af03e4-7165-40f5-9aa2-4a7ad542b754": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e7af03e4-7165-40f5-9aa2-4a7ad542b754": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {
+                                        "17b819e7-2dac-486b-9a05-4c7bff074e96": {
+                                            "variable": "$.aee795c5-a891-4f62-a1ef-5e85d6e0e44d.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "bc66a785-b481-42f0-92e7-cf634d586222": {
+                                            "variable": "$.aee795c5-a891-4f62-a1ef-5e85d6e0e44d.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "positionTitle": {},
+                                    "employmentStartDate": {
+                                        "064bcfaa-6b0f-4320-8fe5-047d26e7da90": {
+                                            "variable": "$.aee795c5-a891-4f62-a1ef-5e85d6e0e44d.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "PersonDeleted {{{17b819e7-2dac-486b-9a05-4c7bff074e96}}}",
+                                    "email": "e2e.personio.persondeleted.{{{bc66a785-b481-42f0-92e7-cf634d586222}}}@example.com",
+                                    "positionTitle": "E2E Tester",
+                                    "employmentStartDate": "{{{064bcfaa-6b0f-4320-8fe5-047d26e7da90}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4c83b8e6-1f28-472f-86ad-21a26c311b61": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8137263d-4ec7-4429-9162-77e4d79d727f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8137263d-4ec7-4429-9162-77e4d79d727f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "524598f4-5cd1-410f-a4d0-6a760dd330a4": {
+                                            "variable": "$.8137263d-4ec7-4429-9162-77e4d79d727f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{524598f4-5cd1-410f-a4d0-6a760dd330a4}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5367dcc1-e39a-4b3e-a4f6-7ab15c6b33a4": {
+            "type": "appmixer.personio.core.DeletePerson",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4c83b8e6-1f28-472f-86ad-21a26c311b61": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4c83b8e6-1f28-472f-86ad-21a26c311b61": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "768f5b3d-8b53-4f91-b890-806c1152226f": {
+                                            "variable": "$.8137263d-4ec7-4429-9162-77e4d79d727f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personId": "{{{768f5b3d-8b53-4f91-b890-806c1152226f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "428d3e98-0973-4057-9d05-21235435e384": {
+            "type": "appmixer.personio.core.PersonDeleted",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c0dae41c-ab7e-41c3-ac60-e3c67350fcae": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "428d3e98-0973-4057-9d05-21235435e384": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "428d3e98-0973-4057-9d05-21235435e384": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dd4c50ec-45ed-4b40-a393-dbdba0067082": {
+                                            "variable": "$.428d3e98-0973-4057-9d05-21235435e384.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{dd4c50ec-45ed-4b40-a393-dbdba0067082}}}",
+                                                        "operator": "notEmpty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "64e51fbc-95b4-4654-bd0f-81d46395c7ec": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c0dae41c-ab7e-41c3-ac60-e3c67350fcae": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c0dae41c-ab7e-41c3-ac60-e3c67350fcae": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b7525c66-3e63-4308-a9ad-fda2bb00a590": {
+                                            "variable": "$.428d3e98-0973-4057-9d05-21235435e384.out.eventName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b7525c66-3e63-4308-a9ad-fda2bb00a590}}}",
+                                                "assertion": "equal",
+                                                "expected": "person.deleted"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7fbd6fd2-3d67-4c4d-a687-72e1786c6af3": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4c83b8e6-1f28-472f-86ad-21a26c311b61": [
+                        "out"
+                    ],
+                    "64e51fbc-95b4-4654-bd0f-81d46395c7ec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c284b3a8-49dc-476b-a3e1-349a578d56d1": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7fbd6fd2-3d67-4c4d-a687-72e1786c6af3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7fbd6fd2-3d67-4c4d-a687-72e1786c6af3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6a8568e7-a0be-44ce-886c-61e839c8859f": {
+                                            "variable": "$.7fbd6fd2-3d67-4c4d-a687-72e1786c6af3.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Personio - Person Deleted trigger",
+                                    "result": "{{{6a8568e7-a0be-44ce-886c-61e839c8859f}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

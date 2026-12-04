@@ -1,0 +1,210 @@
+{
+    "name": "E2E Personio - Employment Started trigger",
+    "customFields": {
+        "manual": "Personio sends employment.started at 00:00 UTC on a hire date. Create a person whose hire date is tomorrow, start the flow shortly before midnight UTC and leave it running past 00:00 UTC."
+    },
+    "description": "Personio sends employment.started at 00:00 UTC on a hire date. Create a person whose hire date is tomorrow, start the flow shortly before midnight UTC and leave it running past 00:00 UTC.",
+    "flow": {
+        "91945e4e-b938-4254-bffa-58506cfe6df4": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ad7c2064-abbf-435b-af3f-6ecbfeb8234d": {
+            "type": "appmixer.personio.core.EmploymentStarted",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "19b99c0a-1216-4c7f-88f1-855b3914c0f2": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ad7c2064-abbf-435b-af3f-6ecbfeb8234d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad7c2064-abbf-435b-af3f-6ecbfeb8234d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fab69871-295f-4ce3-b519-1d1952a6b58c": {
+                                            "variable": "$.ad7c2064-abbf-435b-af3f-6ecbfeb8234d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{fab69871-295f-4ce3-b519-1d1952a6b58c}}}",
+                                                        "operator": "notEmpty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "311ed213-c476-44d0-aa13-f1c3a79ccafa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "19b99c0a-1216-4c7f-88f1-855b3914c0f2": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "19b99c0a-1216-4c7f-88f1-855b3914c0f2": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2aa9b443-bd54-4624-ba92-7934b6d8b2e1": {
+                                            "variable": "$.ad7c2064-abbf-435b-af3f-6ecbfeb8234d.out.eventName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2aa9b443-bd54-4624-ba92-7934b6d8b2e1}}}",
+                                                "assertion": "equal",
+                                                "expected": "employment.started"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "808732ac-e367-496d-82c8-20f90a497f2d": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "311ed213-c476-44d0-aa13-f1c3a79ccafa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 3600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bcf76dc2-272e-4b99-846e-687d9553d0a5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "808732ac-e367-496d-82c8-20f90a497f2d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "808732ac-e367-496d-82c8-20f90a497f2d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a5a47b87-6290-4fa2-802f-b75a845318fc": {
+                                            "variable": "$.808732ac-e367-496d-82c8-20f90a497f2d.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Personio - Employment Started trigger",
+                                    "result": "{{{a5a47b87-6290-4fa2-802f-b75a845318fc}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "8362b40f-ac83-4b64-9aa9-4fde91f5ec05": {
+            "x": 64,
+            "y": 464,
+            "width": 672,
+            "height": 220,
+            "content": "## Manual run\n\nPersonio sends employment.started at 00:00 UTC on a hire date. Create a person whose hire date is tomorrow, start the flow shortly before midnight UTC and leave it running past 00:00 UTC."
+        }
+    }
+}
