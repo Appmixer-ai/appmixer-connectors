@@ -1,0 +1,147 @@
+{
+    "name": "appmixer.google.searchconsole.MakeApiCall",
+    "label": "Make API Call",
+    "description": "Perform an arbitrary authorized call to the Google Search Console API. Provide a path (or a full URL on the Search Console API host), method, query parameters, body and headers. The Authorization header is added automatically.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:google",
+        "scope": [
+            "https://www.googleapis.com/auth/webmasters"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:google:searchconsole",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "GET",
+                            "POST",
+                            "PUT",
+                            "PATCH",
+                            "DELETE"
+                        ]
+                    },
+                    "parameters": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "headers": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url",
+                    "method"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "url": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "API Endpoint Path",
+                        "tooltip": "A path relative to <code>https://searchconsole.googleapis.com</code>, for example <code>/webmasters/v3/sites</code> or <code>/v1/urlInspection/index:inspect</code>. A full URL is accepted only on <code>https://searchconsole.googleapis.com</code> or <code>https://www.googleapis.com</code>; any other host is rejected so your credential is never sent elsewhere. URL-encode a site URL in a path (<code>sc-domain%3Aexample.com</code>)."
+                    },
+                    "method": {
+                        "type": "select",
+                        "index": 2,
+                        "label": "HTTP Method",
+                        "defaultValue": "GET",
+                        "options": [
+                            {
+                                "label": "GET",
+                                "value": "GET"
+                            },
+                            {
+                                "label": "POST",
+                                "value": "POST"
+                            },
+                            {
+                                "label": "PUT",
+                                "value": "PUT"
+                            },
+                            {
+                                "label": "PATCH",
+                                "value": "PATCH"
+                            },
+                            {
+                                "label": "DELETE",
+                                "value": "DELETE"
+                            }
+                        ],
+                        "tooltip": "The HTTP method for the API call."
+                    },
+                    "parameters": {
+                        "type": "key-value",
+                        "index": 3,
+                        "label": "Query Parameters",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "tooltip": "Optional query parameters, for example <code>sitemapIndex</code>."
+                    },
+                    "body": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Request Body",
+                        "tooltip": "Optional JSON request body."
+                    },
+                    "headers": {
+                        "type": "key-value",
+                        "index": 5,
+                        "label": "Request Headers",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "tooltip": "Optional additional headers. The Authorization header is set automatically."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "statusCode": {
+                        "type": "integer",
+                        "title": "Status Code",
+                        "example": 200
+                    },
+                    "headers": {
+                        "type": "object",
+                        "title": "Response Headers",
+                        "properties": {}
+                    },
+                    "body": {
+                        "type": "object",
+                        "title": "Response Body",
+                        "properties": {}
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjQgMy43NSAzMiAzMiI+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0ibTExLjA4MSAzMC41MjctNC43MiA0LjcyMWEuOTMzLjkzMyAwIDAgMS0xLjMxNyAwbC0uMjkyLS4yOTJhLjkzMy45MzMgMCAwIDEgMC0xLjMxNmw0LjcyLTQuNzIxYS45MzMuOTMzIDAgMCAxIDEuMzE4IDBsLjI5MS4yOTFhLjkzLjkzIDAgMCAxIDAgMS4zMTciLz48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMjMuNzUgMzIuNWg2LjA0MmE2LjA0IDYuMDQgMCAwIDAgNi4wNDEtNi4wNDJ2LTE2LjI1YTYuMDQgNi4wNCAwIDAgMC02LjA0MS02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDF6Ii8+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0iTTEzLjc1IDMyLjVhNi4wNCA2LjA0IDAgMCAwIDYuMDQyLTYuMDQyIDYuMDQgNi4wNCAwIDAgMC02LjA0Mi02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDFBNi4wNCA2LjA0IDAgMCAwIDEzLjc1IDMyLjUiLz48cGF0aCBmaWxsPSIjMzRBODUzIiBkPSJNMjcuOTcgMzIuNWgtNS44ODdhNi4wNCA2LjA0IDAgMCAxLTYuMDQxLTYuMDQydi03LjkxNmE2LjA0IDYuMDQgMCAwIDEgNi4wNDEtNi4wNDIgNi4wNCA2LjA0IDAgMCAxIDYuMDQyIDYuMDQydjEzLjgwNGEuMTU0LjE1NCAwIDAgMS0uMTU0LjE1NHoiLz48cGF0aCBmaWxsPSIjMTk2N0QyIiBkPSJNMjguMTI1IDMyLjM0NlYxOC41NDJhNi4wNCA2LjA0IDAgMCAwLTQuMzc1LTUuODA3VjMyLjVoNC4yMmEuMTU0LjE1NCAwIDAgMCAuMTU1LS4xNTQiLz48cGF0aCBmaWxsPSIjRUE0MzM1IiBkPSJNMTkuNzkyIDI2LjU3NWE2LjA0IDYuMDQgMCAwIDAtMy43NS01LjU5djUuNTljMCAxLjcyLjcyIDMuMjczIDEuODc1IDQuMzczYTYuMDIgNi4wMiAwIDAgMCAxLjg3NS00LjM3MyIvPjwvc3ZnPg=="
+}

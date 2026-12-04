@@ -1,0 +1,178 @@
+{
+    "name": "E2E Google Search Console - make api call",
+    "description": "Make API Call GET /webmasters/v3/sites → Assert status 200.",
+    "flow": {
+        "3ceedb0c-3bc4-469b-84f7-604678952098": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3b52b8c5-e226-455e-a752-d87ae3f2b01f": {
+            "type": "appmixer.google.searchconsole.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3ceedb0c-3bc4-469b-84f7-604678952098": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3ceedb0c-3bc4-469b-84f7-604678952098": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/webmasters/v3/sites",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5eff6483-f7ba-4588-b588-285eb0e62878": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3b52b8c5-e226-455e-a752-d87ae3f2b01f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3b52b8c5-e226-455e-a752-d87ae3f2b01f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d6d05a77-dc95-4fcb-949c-692932b3f32a": {
+                                            "variable": "$.3b52b8c5-e226-455e-a752-d87ae3f2b01f.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "fa96f863-d87a-4468-af71-0c962f868764": {
+                                            "variable": "$.3b52b8c5-e226-455e-a752-d87ae3f2b01f.out.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d6d05a77-dc95-4fcb-949c-692932b3f32a}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{fa96f863-d87a-4468-af71-0c962f868764}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "356acc12-6abc-47a5-9d94-8aacce2d8c52": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5eff6483-f7ba-4588-b588-285eb0e62878": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d7c19570-adda-4672-94e5-5bd1b08aaa4f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "356acc12-6abc-47a5-9d94-8aacce2d8c52": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "356acc12-6abc-47a5-9d94-8aacce2d8c52": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "efdef340-522e-4507-be38-0f324e8149fb": {
+                                            "variable": "$.356acc12-6abc-47a5-9d94-8aacce2d8c52.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google Search Console - make api call",
+                                    "result": "{{{efdef340-522e-4507-be38-0f324e8149fb}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
