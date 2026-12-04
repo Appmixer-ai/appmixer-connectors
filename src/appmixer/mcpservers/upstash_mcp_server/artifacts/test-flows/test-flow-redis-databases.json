@@ -1,0 +1,778 @@
+{
+    "name": "E2E Upstash MCP - Redis Databases",
+    "description": "Upstash remote MCP server (https://mcp.upstash.com/mcp, email and API key as Bearer): ListTools offers redis_list_databases; CallTool redis_list_databases returns the Redis databases of the test account; CallTool logs_list with count typed as text (\"1\", as the inspector sends it) is converted to the integer the tool expects. Then the MCP server component (Tools limited to redis_list_databases) is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool, ?action=callTool returns its answer, which also arrives on the component's out port, and ?action=callTool for qstash_list_users (not selected) is refused without contacting Upstash. Read-only, nothing to clean up.",
+    "flow": {
+        "83ba2bf8-adae-5208-8d31-8bcc6a0ac7a4": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "95429dd8-18ec-5e8a-ac2d-299e6a1d7144": {
+            "type": "appmixer.mcpservers.upstash_mcp_server.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "83ba2bf8-adae-5208-8d31-8bcc6a0ac7a4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "83ba2bf8-adae-5208-8d31-8bcc6a0ac7a4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6de0f222-4d74-587f-92e9-28aaf0e51c4c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "95429dd8-18ec-5e8a-ac2d-299e6a1d7144": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "95429dd8-18ec-5e8a-ac2d-299e6a1d7144": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4c93c128-e5b8-5560-9c0f-b14d47cce222": {
+                                            "variable": "$.95429dd8-18ec-5e8a-ac2d-299e6a1d7144.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "6b8d33cb-6dc8-586f-9899-552b6fe13cb8": {
+                                            "variable": "$.95429dd8-18ec-5e8a-ac2d-299e6a1d7144.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='redis_list_databases')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4c93c128-e5b8-5560-9c0f-b14d47cce222}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{6b8d33cb-6dc8-586f-9899-552b6fe13cb8}}}",
+                                                "assertion": "equal",
+                                                "expected": "redis_list_databases"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f74425a9-ab5a-5933-84b7-08a87ab96587": {
+            "type": "appmixer.mcpservers.upstash_mcp_server.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6de0f222-4d74-587f-92e9-28aaf0e51c4c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6de0f222-4d74-587f-92e9-28aaf0e51c4c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "redis_list_databases"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "038b1637-4716-596f-8fe6-b450b98c85e8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f74425a9-ab5a-5933-84b7-08a87ab96587": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f74425a9-ab5a-5933-84b7-08a87ab96587": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0d88edb2-67bb-56f6-a205-24dd405c8e4e": {
+                                            "variable": "$.f74425a9-ab5a-5933-84b7-08a87ab96587.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0d88edb2-67bb-56f6-a205-24dd405c8e4e}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"database_id\": \"[0-9a-f-]{36}\""
+                                            },
+                                            {
+                                                "field": "{{{0d88edb2-67bb-56f6-a205-24dd405c8e4e}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"database_name\""
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2da84bd0-b6f3-5ec7-ace0-9cae4536895d": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "038b1637-4716-596f-8fe6-b450b98c85e8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "038b1637-4716-596f-8fe6-b450b98c85e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "314cddaa-a710-5d0d-8c80-8283468e6afe": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/2da84bd0-b6f3-5ec7-ace0-9cae4536895d"
+                                                        },
+                                                        {
+                                                            "value": "/components/b184633e-114b-563f-a7a9-b94b4c65e67f"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{314cddaa-a710-5d0d-8c80-8283468e6afe}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e7b37d59-4277-5ac6-8302-88f951e300fd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2da84bd0-b6f3-5ec7-ace0-9cae4536895d": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2da84bd0-b6f3-5ec7-ace0-9cae4536895d": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "92f81186-f26d-5de3-8c17-0f0d9ea282e2": {
+                                            "variable": "$.2da84bd0-b6f3-5ec7-ace0-9cae4536895d.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='redis_list_databases')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{92f81186-f26d-5de3-8c17-0f0d9ea282e2}}}",
+                                                "assertion": "equal",
+                                                "expected": "redis_list_databases"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1029fa89-c384-5d05-90b9-0f70d34c6bba": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e7b37d59-4277-5ac6-8302-88f951e300fd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e7b37d59-4277-5ac6-8302-88f951e300fd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "3cc80983-b0bc-514d-892d-6134240afdaa": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/1029fa89-c384-5d05-90b9-0f70d34c6bba"
+                                                        },
+                                                        {
+                                                            "value": "/components/b184633e-114b-563f-a7a9-b94b4c65e67f"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{3cc80983-b0bc-514d-892d-6134240afdaa}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"redis_list_databases\", \"arguments\": {}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "94ca2eed-ff44-536a-8b35-1125664ff25b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1029fa89-c384-5d05-90b9-0f70d34c6bba": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1029fa89-c384-5d05-90b9-0f70d34c6bba": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "863f0fdc-5e7e-57cc-89bc-d83e18b7db5c": {
+                                            "variable": "$.1029fa89-c384-5d05-90b9-0f70d34c6bba.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{863f0fdc-5e7e-57cc-89bc-d83e18b7db5c}}}",
+                                                "assertion": "regex",
+                                                "regex": "database_id"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b184633e-114b-563f-a7a9-b94b4c65e67f": {
+            "type": "appmixer.mcpservers.upstash_mcp_server.MCPServer",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "redis_list_databases"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "abce48bd-a9a3-55e7-b2e1-18beb48419b9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b184633e-114b-563f-a7a9-b94b4c65e67f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b184633e-114b-563f-a7a9-b94b4c65e67f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "aa780f27-34a4-5211-a36f-2a962fa5ac6e": {
+                                            "variable": "$.b184633e-114b-563f-a7a9-b94b4c65e67f.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{aa780f27-34a4-5211-a36f-2a962fa5ac6e}}}",
+                                                "assertion": "regex",
+                                                "regex": "database_id|is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d442c937-5d35-50ff-a49c-60af3e2393d4": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6de0f222-4d74-587f-92e9-28aaf0e51c4c": [
+                        "out"
+                    ],
+                    "038b1637-4716-596f-8fe6-b450b98c85e8": [
+                        "out"
+                    ],
+                    "e7b37d59-4277-5ac6-8302-88f951e300fd": [
+                        "out"
+                    ],
+                    "94ca2eed-ff44-536a-8b35-1125664ff25b": [
+                        "out"
+                    ],
+                    "abce48bd-a9a3-55e7-b2e1-18beb48419b9": [
+                        "out"
+                    ],
+                    "2ee43d50-5aa4-450e-84db-a49ad2d8e540": [
+                        "out"
+                    ],
+                    "90adc3b8-04b6-422f-8b22-95b22f38f2ef": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "31e45b7f-1d0c-5cd7-b38d-26a11ba6aa62": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d442c937-5d35-50ff-a49c-60af3e2393d4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "d442c937-5d35-50ff-a49c-60af3e2393d4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e3ad5dfe-3506-5f0a-9a43-00adf29828be": {
+                                            "variable": "$.d442c937-5d35-50ff-a49c-60af3e2393d4.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Upstash MCP - Redis Databases",
+                                    "result": "{{{e3ad5dfe-3506-5f0a-9a43-00adf29828be}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "343293cd-61b9-4118-a204-e8b7a1ce0fdb": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "94ca2eed-ff44-536a-8b35-1125664ff25b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "94ca2eed-ff44-536a-8b35-1125664ff25b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "48f0fdff-fa50-4767-83e1-a28223b0c8e1": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/343293cd-61b9-4118-a204-e8b7a1ce0fdb"
+                                                        },
+                                                        {
+                                                            "value": "/components/b184633e-114b-563f-a7a9-b94b4c65e67f"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{48f0fdff-fa50-4767-83e1-a28223b0c8e1}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"qstash_list_users\", \"arguments\": {}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2ee43d50-5aa4-450e-84db-a49ad2d8e540": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "343293cd-61b9-4118-a204-e8b7a1ce0fdb": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "343293cd-61b9-4118-a204-e8b7a1ce0fdb": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dac2dd5d-e614-4c23-b3b4-2aa89f2e258c": {
+                                            "variable": "$.343293cd-61b9-4118-a204-e8b7a1ce0fdb.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{dac2dd5d-e614-4c23-b3b4-2aa89f2e258c}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool qstash_list_users is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2c1bb6f8-6849-4001-8927-e52c1afbf3ad": {
+            "type": "appmixer.mcpservers.upstash_mcp_server.CallTool",
+            "x": 688,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6de0f222-4d74-587f-92e9-28aaf0e51c4c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6de0f222-4d74-587f-92e9-28aaf0e51c4c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "service": {},
+                                    "region": {},
+                                    "count": {}
+                                },
+                                "lambda": {
+                                    "service": "qstash",
+                                    "region": "eu",
+                                    "count": "1"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "logs_list"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "90adc3b8-04b6-422f-8b22-95b22f38f2ef": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2c1bb6f8-6849-4001-8927-e52c1afbf3ad": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2c1bb6f8-6849-4001-8927-e52c1afbf3ad": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "113184d9-b744-4424-8333-486a28fe1f52": {
+                                            "variable": "$.2c1bb6f8-6849-4001-8927-e52c1afbf3ad.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{113184d9-b744-4424-8333-486a28fe1f52}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"events\""
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
