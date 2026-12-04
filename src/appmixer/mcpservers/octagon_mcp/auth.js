@@ -45,10 +45,21 @@ module.exports = {
                         timeout: 20000
                     });
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('Octagon rejected the API key.');
+                    // Never rethrow the HTTP client's error itself: its config holds the request
+                    // headers, the Authorization header with the API key among them.
+                    const status = err.response?.status;
+                    // Octagon's own reason: {"error": "Invalid bearer token."}.
+                    const error = err.response?.data?.error;
+                    const reason = typeof error === 'string' ? error : error?.message;
+                    if ([401, 403].includes(status)) {
+                        throw new Error(reason
+                            ? `Octagon rejected the API key: ${reason}`
+                            : 'Octagon rejected the API key.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The Octagon MCP server answered HTTP ${status}${reason ? `: ${reason}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the Octagon MCP server: ${err.code || err.message}`);
                 }
             },
 
