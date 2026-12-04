@@ -1,21 +1,20 @@
-Github MCP Server
+GitHub MCP Server
 -------------------------------
 
-MCP Server for Github. Ported from @modelcontextprotocol/server-github 2025.4.8 (deprecated on npm, server version 0.6.2) into the bundled `server.js` on MCP SDK 1.32. Documentation: <a target=_blank href='https://mcp.so/server/github/modelcontextprotocol?tab=content'>https://mcp.so/server/github/modelcontextprotocol?tab=content</a>
+GitHub repositories, issues, pull requests and code search for AI agents. Documentation: https://github.com/github/github-mcp-server
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-None - the server is `server.js` (plus `server-common.js`, `server-schemas.js` and `server-operations.js`; a subdirectory would be loaded as a component and fail the publish) in this directory (originally @modelcontextprotocol/server-github@2025.4.8, now deprecated).
+The connector calls the official remote MCP server hosted by GitHub over Streamable HTTP:
 
-Generate Command
-----------------
+    https://api.githubcopilot.com/mcp/
 
-Do not re-run it with `--replace`: it would point lib.js back at the deprecated npm package. Kept for reference.
+No MCP server runs next to the engine. The tools (`get_me`, `get_file_contents`, `create_or_update_file`, `issue_read`, `issue_write`, `pull_request_read`, `create_pull_request`, `search_code`, ... - the server's default toolsets, about 45 tools) come from the remote server; it is the hosted form of `github/github-mcp-server`. The reference server `@modelcontextprotocol/server-github`, which this connector bundled before, was archived in May 2025.
 
-appmixer @modelcontextprotocol/server-github /tmp/mcpservers/src/appmixer/mcpservers/ --verbose --replace --label Github --desc MCP Server for Github. --icon https://cdn.creazilla.com/icons/3251047/github-logo-icon-size_512.png --env GITHUB_PERSONAL_ACCESS_TOKEN --docs https://mcp.so/server/github/modelcontextprotocol?tab=content
+An AI agent pays for every tool definition in its context: select only the tools a flow needs in the **Tools** field of MCP - Github.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+`GITHUB_PERSONAL_ACCESS_TOKEN` - a GitHub personal access token (classic or fine-grained) with access to the repositories the flow works with. It is sent as `Authorization: Bearer <token>` to the MCP server only. Organisations that restrict personal access tokens or have the "MCP servers in Copilot" policy off may refuse the server.
