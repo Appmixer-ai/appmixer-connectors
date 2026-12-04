@@ -13,6 +13,8 @@ function pickAccessMethod(method) {
         display_name: method.display_name,
         code: method.code || undefined,
         instant_key_url: method.instant_key_url || undefined,
+        // A mobile key's token for the guest's app (Seam mobile SDK).
+        client_session_token: method.client_session_token || undefined,
         is_issued: !!method.is_issued,
         issued_at: method.issued_at || undefined
     };

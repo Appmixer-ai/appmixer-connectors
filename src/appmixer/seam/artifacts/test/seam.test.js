@@ -353,6 +353,109 @@ describe('appmixer.seam', function() {
         });
     });
 
+    describe('EncodeAccessMethod', function() {
+
+        beforeEach(() => sinon.stub(lib, 'sleep').resolves());
+
+        const input = { accessMethodId: 'am1', encoderId: 'enc1' };
+
+        it('encodes the access method and emits the encoded card', async function() {
+
+            const context = createContext({ messages: { in: { content: input } } });
+            let encodeBody;
+            routeSeam(context, {
+                '/access_methods/encode': (data) => {
+                    encodeBody = data;
+                    return { action_attempt: { action_attempt_id: 'a1', status: 'pending' } };
+                },
+                '/action_attempts/get': {
+                    action_attempt: {
+                        action_attempt_id: 'a1',
+                        status: 'success',
+                        result: {
+                            acs_credential_id: 'cred1',
+                            card_number: '65411202',
+                            external_type: 'salto_ks_tag',
+                            external_type_display_name: 'Salto KS Tag',
+                            is_issued: true,
+                            issued_at: '2026-12-04T09:14:57.018Z'
+                        }
+                    }
+                }
+            });
+
+            await load('EncodeAccessMethod').receive(context);
+
+            assert.deepStrictEqual(encodeBody, { access_method_id: 'am1', acs_encoder_id: 'enc1' });
+            assert.deepStrictEqual(context.sent[0], {
+                port: 'out',
+                data: {
+                    access_method_id: 'am1',
+                    acs_encoder_id: 'enc1',
+                    action_attempt_id: 'a1',
+                    status: 'success',
+                    acs_credential_id: 'cred1',
+                    card_number: '65411202',
+                    external_type: 'salto_ks_tag',
+                    external_type_display_name: 'Salto KS Tag',
+                    is_issued: true,
+                    issued_at: '2026-12-04T09:14:57.018Z'
+                }
+            });
+        });
+
+        it('fails with the encoder error', async function() {
+
+            const context = createContext({ messages: { in: { content: input } } });
+            routeSeam(context, {
+                '/access_methods/encode': {
+                    action_attempt: { action_attempt_id: 'a1', status: 'error', error: { type: 'no_credential_on_encoder', message: 'No card on the encoder' } }
+                }
+            });
+
+            await assert.rejects(load('EncodeAccessMethod').receive(context), /Encoding failed: No card on the encoder/);
+        });
+
+        it('continues with a timeout while no card has been encoded', async function() {
+
+            const context = createContext({ messages: { in: { content: input } } });
+            const pendingAttempt = { action_attempt: { action_attempt_id: 'a1', status: 'pending' } };
+            routeSeam(context, { '/access_methods/encode': pendingAttempt, '/action_attempts/get': pendingAttempt });
+
+            await load('EncodeAccessMethod').receive(context);
+
+            assert.strictEqual(context.sent.length, 0);
+            const [payload, delay] = context.setTimeout.firstCall.args;
+            assert.strictEqual(delay, 60000);
+            assert.strictEqual(payload.actionAttemptId, 'a1');
+            assert.strictEqual(payload.accessMethodId, 'am1');
+            assert.strictEqual(payload.encoderId, 'enc1');
+
+            context.messages = { timeout: { content: { ...payload, deadline: Date.now() - 1 } } };
+            await assert.rejects(load('EncodeAccessMethod').receive(context), /still pending/);
+        });
+
+        it('needs an access method and an encoder before it calls Seam', async function() {
+
+            const context = createContext({ messages: { in: { content: { accessMethodId: 'am1' } } } });
+
+            await assert.rejects(load('EncodeAccessMethod').receive(context), /Encoder is required/);
+            assert.strictEqual(context.httpRequest.callCount, 0);
+        });
+
+        it('ListEncoders offers the encoders as options', async function() {
+
+            const context = createContext({ properties: { isSource: true } });
+            routeSeam(context, {
+                '/acs/encoders/list': { acs_encoders: [{ acs_encoder_id: 'enc1', display_name: 'Front Desk', acs_system_id: 's1' }] }
+            });
+
+            await load('ListEncoders').receive(context);
+
+            assert.deepStrictEqual(load('ListEncoders').toSelectArray(context.sent[0].data), [{ label: 'Front Desk', value: 'enc1' }]);
+        });
+    });
+
     describe('webhook triggers', function() {
 
         const event = { event_id: 'e1', event_type: 'lock.unlocked', device_id: 'd1', connected_account_id: 'c1' };

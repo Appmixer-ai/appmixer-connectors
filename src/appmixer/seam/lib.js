@@ -198,6 +198,73 @@ async function runLockAction(context, { path, label }) {
     });
 }
 
+function encodeOutput({ accessMethodId, encoderId }, attempt) {
+
+    const credential = attempt.result || {};
+    return {
+        access_method_id: accessMethodId,
+        acs_encoder_id: encoderId,
+        action_attempt_id: attempt.action_attempt_id,
+        status: attempt.status,
+        acs_credential_id: credential.acs_credential_id,
+        card_number: credential.card_number,
+        external_type: credential.external_type,
+        external_type_display_name: credential.external_type_display_name,
+        is_issued: credential.is_issued,
+        issued_at: credential.issued_at
+    };
+}
+
+async function finishEncodeAction(context, { ids, attempt, deadline }) {
+
+    if (attempt.status === 'success') {
+        return context.sendJson(encodeOutput(ids, attempt), 'out');
+    }
+    if (attempt.status === 'error') {
+        const error = attempt.error || {};
+        throw new context.CancelError(`Encoding failed: ${error.message || error.type || 'unknown error'}`);
+    }
+    if (Date.now() > deadline) {
+        throw new context.CancelError(
+            `Encoding is still pending: no card was encoded on the encoder for action attempt ${attempt.action_attempt_id} in time.`
+        );
+    }
+    return context.setTimeout(
+        { ...ids, actionAttemptId: attempt.action_attempt_id, deadline },
+        CONTINUATION_INTERVAL_MS
+    );
+}
+
+/**
+ * Encode an access method onto the card placed on an encoder and deliver the encoded card.
+ * Same continuation shape as runLockAction: a few quick reads, then once a minute until the deadline.
+ * @param {object} context
+ */
+async function runEncodeAction(context) {
+
+    if (context.messages.timeout) {
+        const { accessMethodId, encoderId, actionAttemptId, deadline } = context.messages.timeout.content;
+        const attempt = await readActionAttempt(context, actionAttemptId);
+        return finishEncodeAction(context, { ids: { accessMethodId, encoderId }, attempt, deadline });
+    }
+
+    const { accessMethodId, encoderId } = context.messages.in.content;
+    const body = await request(context, '/access_methods/encode', {
+        access_method_id: accessMethodId,
+        acs_encoder_id: encoderId
+    });
+    let attempt = body.action_attempt;
+    for (let i = 0; i < ACTION_ATTEMPT_POLLS && attempt.status === 'pending'; i++) {
+        await module.exports.sleep(ACTION_ATTEMPT_POLL_DELAY_MS);
+        attempt = await readActionAttempt(context, attempt.action_attempt_id);
+    }
+    return finishEncodeAction(context, {
+        ids: { accessMethodId, encoderId },
+        attempt,
+        deadline: Date.now() + ACTION_ATTEMPT_DEADLINE_MS
+    });
+}
+
 function isAuthenticToken(received, expected) {
 
     if (typeof received !== 'string' || typeof expected !== 'string' || !expected) {
@@ -309,6 +376,7 @@ module.exports = {
     compact,
     sleep,
     runLockAction,
+    runEncodeAction,
     registerWebhook,
     unregisterWebhook,
     receiveWebhookEvent,
