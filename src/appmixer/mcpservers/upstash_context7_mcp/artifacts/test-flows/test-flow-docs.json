@@ -1,6 +1,6 @@
 {
     "name": "E2E Context7 MCP - Docs",
-    "description": "Context7 remote MCP server (https://mcp.context7.com/mcp, no account): ListTools offers query-docs; CallTool resolve-library-id finds the Express library id; CallTool query-docs returns Express documentation for that id. Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up.",
+    "description": "Context7 remote MCP server (https://mcp.context7.com/mcp, no account): ListTools offers query-docs; CallTool resolve-library-id finds the Express library id; CallTool query-docs returns Express documentation for that id. Then the MCP server component, with only resolve-library-id checked in Tools, is called the way an AI agent calls it, through its webhook: ?action=listTools offers only that tool, ?action=callTool returns its answer, which also arrives on the component out port, and a callTool for query-docs is refused because it is not in the Tools selection. Read-only, nothing to clean up.",
     "flow": {
         "fb1760ea-f083-5dd2-8301-55fdad03dc60": {
             "type": "appmixer.utils.controls.OnStart",
@@ -386,6 +386,14 @@
                                                     "name": "g_first"
                                                 }
                                             ]
+                                        },
+                                        "c178e5b1-383d-4f28-9349-ab4770356694": {
+                                            "variable": "$.24074637-328a-5e46-a75d-c315ed560900.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
                                         }
                                     }
                                 },
@@ -396,6 +404,11 @@
                                                 "field": "{{{b40002c8-0ae2-5852-9604-d98983564d3a}}}",
                                                 "assertion": "equal",
                                                 "expected": "resolve-library-id"
+                                            },
+                                            {
+                                                "field": "{{{c178e5b1-383d-4f28-9349-ab4770356694}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
                                             }
                                         ]
                                     }
@@ -522,7 +535,13 @@
             "y": 656,
             "version": "1.0.0",
             "source": {},
-            "config": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "resolve-library-id"
+                    ]
+                }
+            },
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
@@ -560,7 +579,113 @@
                                             {
                                                 "field": "{{{c0adc1a1-8124-5e09-9825-e673b15002db}}}",
                                                 "assertion": "regex",
-                                                "regex": "Context7-compatible library ID: /lodash/lodash"
+                                                "regex": "Context7-compatible library ID: /lodash/lodash|is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8a648cc2-836b-444e-a47b-a680a97011bd": {
+            "type": "appmixer.utils.http.Post",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "df5c4afb-c41b-51da-bafd-158b56a5a4f7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "df5c4afb-c41b-51da-bafd-158b56a5a4f7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "9de6421c-14a5-4e4c-86c3-0532a7963cdf": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/8a648cc2-836b-444e-a47b-a680a97011bd"
+                                                        },
+                                                        {
+                                                            "value": "/components/3d7c64f7-115c-59a1-b64f-bbbec9e7fed2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{9de6421c-14a5-4e4c-86c3-0532a7963cdf}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"query-docs\", \"arguments\": {\"libraryId\": \"/lodash/lodash\", \"query\": \"This must not run.\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fbcccca9-49f6-46ef-8b1e-e4ec9e783946": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8a648cc2-836b-444e-a47b-a680a97011bd": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8a648cc2-836b-444e-a47b-a680a97011bd": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "060e8747-a4e8-4885-a56a-412445e3f4cd": {
+                                            "variable": "$.8a648cc2-836b-444e-a47b-a680a97011bd.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{060e8747-a4e8-4885-a56a-412445e3f4cd}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool query-docs is not enabled on this MCP server"
                                             }
                                         ]
                                     }
@@ -577,7 +702,7 @@
         },
         "bd448495-da13-5055-aae4-8aa40db04f16": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 2352,
+            "x": 2768,
             "y": 528,
             "version": "1.0.0",
             "source": {
@@ -599,6 +724,9 @@
                     ],
                     "f81f6353-21a3-56b5-86c5-ac55596e9a07": [
                         "out"
+                    ],
+                    "fbcccca9-49f6-46ef-8b1e-e4ec9e783946": [
+                        "out"
                     ]
                 }
             },
@@ -614,7 +742,7 @@
         },
         "0d555075-20c0-5b4d-87d9-4ee8e56a6508": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 2560,
+            "x": 2976,
             "y": 528,
             "version": "1.0.0",
             "source": {
