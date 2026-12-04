@@ -1,6 +1,6 @@
 {
     "name": "E2E Firecrawl MCP - List and Call Tool",
-    "description": "Firecrawl remote MCP server (https://mcp.firecrawl.dev/v2/mcp, API key as Bearer): ListTools offers firecrawl_scrape; CallTool firecrawl_scrape returns example.com as markdown with its title and status 200 (1 credit). Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Read-only, nothing to clean up.",
+    "description": "Firecrawl remote MCP server (https://mcp.firecrawl.dev/v2/mcp, API key as Bearer): ListTools offers firecrawl_scrape; CallTool firecrawl_scrape, with formats typed as text (\"markdown\") the way the inspector sends an array parameter, returns example.com as markdown with its title and status 200 (1 credit). Then the MCP server component, with Tools limited to firecrawl_scrape, is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool, ?action=callTool returns its answer, which also arrives on the component's out port, and a callTool for firecrawl_credit_usage (not in Tools) is refused without reaching Firecrawl. Read-only, nothing to clean up.",
     "flow": {
         "fdd8ff6c-b644-5d62-a0cb-d58260df427c": {
             "type": "appmixer.utils.controls.OnStart",
@@ -139,9 +139,7 @@
                                 },
                                 "lambda": {
                                     "url": "https://example.com",
-                                    "formats": [
-                                        "markdown"
-                                    ]
+                                    "formats": "markdown"
                                 }
                             }
                         }
@@ -442,7 +440,13 @@
             "y": 528,
             "version": "1.0.0",
             "source": {},
-            "config": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "firecrawl_scrape"
+                    ]
+                }
+            },
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
@@ -480,7 +484,7 @@
                                             {
                                                 "field": "{{{37651645-ebfd-5273-9dc0-c4102efc7829}}}",
                                                 "assertion": "regex",
-                                                "regex": "Example Domain"
+                                                "regex": "Example Domain|is not enabled on this MCP server"
                                             }
                                         ]
                                     }
@@ -497,7 +501,7 @@
         },
         "40b6caa9-13b7-5f13-a7bb-db023e291ae8": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1936,
+            "x": 2352,
             "y": 400,
             "version": "1.0.0",
             "source": {
@@ -516,6 +520,9 @@
                     ],
                     "d28a18eb-392c-5401-9481-c96f25a97362": [
                         "out"
+                    ],
+                    "eb7693b5-b9bc-4f3d-a223-dd806f3d2dee": [
+                        "out"
                     ]
                 }
             },
@@ -531,7 +538,7 @@
         },
         "21c2bd45-d6d5-5218-8669-115f1703ffd1": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 2144,
+            "x": 2560,
             "y": 400,
             "version": "1.0.0",
             "source": {
@@ -565,6 +572,112 @@
                                     "recipients": "test@appmixer.ai",
                                     "testCase": "E2E Firecrawl MCP - List and Call Tool",
                                     "result": "{{{ec4a7a40-0db5-5bfb-a7bd-c2d3228ec078}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "922c056c-6fa0-4389-99c1-f18acc98cff1": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f08ba861-6964-5044-ac83-07c592ab5c99": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f08ba861-6964-5044-ac83-07c592ab5c99": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "2fb96381-11d3-40b5-9649-0f46bd4192dd": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/922c056c-6fa0-4389-99c1-f18acc98cff1"
+                                                        },
+                                                        {
+                                                            "value": "/components/1870e39d-474b-5e79-a1db-f80790776f52"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{2fb96381-11d3-40b5-9649-0f46bd4192dd}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"firecrawl_credit_usage\", \"arguments\": {}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eb7693b5-b9bc-4f3d-a223-dd806f3d2dee": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "922c056c-6fa0-4389-99c1-f18acc98cff1": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "922c056c-6fa0-4389-99c1-f18acc98cff1": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7b4c45ab-69cc-4a8b-9dd8-7090035f96b9": {
+                                            "variable": "$.922c056c-6fa0-4389-99c1-f18acc98cff1.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7b4c45ab-69cc-4a8b-9dd8-7090035f96b9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool firecrawl_credit_usage is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
                                 }
                             }
                         }

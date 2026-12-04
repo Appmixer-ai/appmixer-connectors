@@ -31,10 +31,21 @@ module.exports = {
                         timeout: 20000
                     });
                 } catch (err) {
-                    if ([401, 403].includes(err.response?.status)) {
-                        throw new Error('Firecrawl rejected the API key.');
+                    // Never rethrow the HTTP client's error itself: its config holds the request
+                    // headers, the Authorization header with the API key among them.
+                    const status = err.response?.status;
+                    // Firecrawl's own reason, e.g. "Unauthorized: Invalid token".
+                    const data = err.response?.data;
+                    const reason = typeof data?.error === 'string' ? data.error : data?.error?.message;
+                    if ([401, 403].includes(status)) {
+                        throw new Error(reason
+                            ? `Firecrawl rejected the API key: ${reason}`
+                            : 'Firecrawl rejected the API key.');
                     }
-                    throw err;
+                    if (status) {
+                        throw new Error(`The Firecrawl API answered HTTP ${status}${reason ? `: ${reason}` : '.'}`);
+                    }
+                    throw new Error(`Cannot reach the Firecrawl API: ${err.code || err.message}`);
                 }
             },
 
