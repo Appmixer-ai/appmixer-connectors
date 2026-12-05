@@ -367,7 +367,12 @@ describe('microsoft.planner', function() {
 
     describe('TaskCompleted', function() {
 
-        const task = (id, percent, completed) => ({ id, percentComplete: percent, completedDateTime: completed, assignments: {} });
+        const task = (id, percent, completed) => ({
+            id,
+            percentComplete: percent,
+            completedDateTime: completed,
+            assignments: {}
+        });
 
         it('emits tasks that became completed since the last tick', async function() {
             context.properties = { planId: 'p1' };
