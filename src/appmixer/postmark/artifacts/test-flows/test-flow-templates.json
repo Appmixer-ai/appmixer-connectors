@@ -1,0 +1,740 @@
+{
+    "name": "E2E Postmark - Templates",
+    "description": "Creates a template, reads, updates and finds it, sends an email with it and deletes it.",
+    "flow": {
+        "205cd85c-a53d-40b6-9c20-1f46d5103803": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ccf56507-7119-43a3-84d0-12a7af6d43aa": {
+            "type": "appmixer.postmark.core.CreateTemplate",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "205cd85c-a53d-40b6-9c20-1f46d5103803": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "205cd85c-a53d-40b6-9c20-1f46d5103803": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "03b55589-8c46-4654-bb5c-053228588e03": {
+                                            "variable": "$.205cd85c-a53d-40b6-9c20-1f46d5103803.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "templateType": {},
+                                    "alias": {
+                                        "64b717fa-73c3-41de-bfec-a84143c1f4e7": {
+                                            "variable": "$.205cd85c-a53d-40b6-9c20-1f46d5103803.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "subject": {},
+                                    "htmlBody": {},
+                                    "textBody": {}
+                                },
+                                "lambda": {
+                                    "name": "E2E Template {{{03b55589-8c46-4654-bb5c-053228588e03}}}",
+                                    "templateType": "Standard",
+                                    "alias": "e2e-{{{64b717fa-73c3-41de-bfec-a84143c1f4e7}}}",
+                                    "subject": "E2E Postmark template",
+                                    "htmlBody": "<p>E2E template email sent by the Appmixer Postmark connector.</p>",
+                                    "textBody": "E2E template email sent by the Appmixer Postmark connector."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3d6270e0-261e-4a08-8fbf-f83485bdb912": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ccf56507-7119-43a3-84d0-12a7af6d43aa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ccf56507-7119-43a3-84d0-12a7af6d43aa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "689a9dc4-7060-4861-9bb6-a4a10f702e5e": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.TemplateId",
+                                            "functions": []
+                                        },
+                                        "73abd86b-e13a-4194-8922-57286a1230e4": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.Name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{689a9dc4-7060-4861-9bb6-a4a10f702e5e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{73abd86b-e13a-4194-8922-57286a1230e4}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Template \\d{14}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5cbca814-08ba-43ff-b688-686d74784437": {
+            "type": "appmixer.postmark.core.GetTemplate",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3d6270e0-261e-4a08-8fbf-f83485bdb912": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d6270e0-261e-4a08-8fbf-f83485bdb912": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "template": {
+                                        "b6ef317d-bceb-4266-8e58-053658fe7f4b": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.TemplateId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "template": "{{{b6ef317d-bceb-4266-8e58-053658fe7f4b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b6543e4b-d9de-4b43-a6f8-72c3948ee9a1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5cbca814-08ba-43ff-b688-686d74784437": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5cbca814-08ba-43ff-b688-686d74784437": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "99a0c2e1-18f0-40c6-b2e2-009542b019d4": {
+                                            "variable": "$.5cbca814-08ba-43ff-b688-686d74784437.out.Subject",
+                                            "functions": []
+                                        },
+                                        "dd278d0e-1e80-43c9-9349-51ddbbaf6075": {
+                                            "variable": "$.5cbca814-08ba-43ff-b688-686d74784437.out.TemplateType",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{99a0c2e1-18f0-40c6-b2e2-009542b019d4}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Postmark template"
+                                            },
+                                            {
+                                                "field": "{{{dd278d0e-1e80-43c9-9349-51ddbbaf6075}}}",
+                                                "assertion": "equal",
+                                                "expected": "Standard"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8b9e9c4a-c13e-4bd4-a49d-e6abb3a45823": {
+            "type": "appmixer.postmark.core.UpdateTemplate",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b6543e4b-d9de-4b43-a6f8-72c3948ee9a1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b6543e4b-d9de-4b43-a6f8-72c3948ee9a1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "template": {
+                                        "af10ad67-59f8-4000-b1f4-f878163cc9c2": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.TemplateId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {
+                                        "901e68d8-6a0c-43db-af0b-c98192365352": {
+                                            "variable": "$.205cd85c-a53d-40b6-9c20-1f46d5103803.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "template": "{{{af10ad67-59f8-4000-b1f4-f878163cc9c2}}}",
+                                    "name": "E2E Template {{{901e68d8-6a0c-43db-af0b-c98192365352}}} updated"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e2f7182c-18a0-42cb-a346-a7d2d9660749": {
+            "type": "appmixer.postmark.core.GetTemplate",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8b9e9c4a-c13e-4bd4-a49d-e6abb3a45823": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8b9e9c4a-c13e-4bd4-a49d-e6abb3a45823": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "template": {
+                                        "7eb7ee0a-c662-4cf8-963b-6676c2ffedb2": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.TemplateId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "template": "{{{7eb7ee0a-c662-4cf8-963b-6676c2ffedb2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5f7801d0-fd07-47b5-bb10-c52f330bf554": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e2f7182c-18a0-42cb-a346-a7d2d9660749": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e2f7182c-18a0-42cb-a346-a7d2d9660749": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2431d71f-96d1-4a29-824c-a97c13bf7c5e": {
+                                            "variable": "$.e2f7182c-18a0-42cb-a346-a7d2d9660749.out.Name",
+                                            "functions": []
+                                        },
+                                        "785ddf82-577b-4a38-85ba-e3a9551ab470": {
+                                            "variable": "$.e2f7182c-18a0-42cb-a346-a7d2d9660749.out.Subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2431d71f-96d1-4a29-824c-a97c13bf7c5e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Template \\d{14} updated$"
+                                            },
+                                            {
+                                                "field": "{{{785ddf82-577b-4a38-85ba-e3a9551ab470}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Postmark template"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "49be50d8-8ed9-423c-acec-52de9b70300b": {
+            "type": "appmixer.postmark.core.FindTemplates",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5f7801d0-fd07-47b5-bb10-c52f330bf554": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5f7801d0-fd07-47b5-bb10-c52f330bf554": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "templateType": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "templateType": "Standard",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48e10182-9209-4ab5-bafd-db3818398860": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "49be50d8-8ed9-423c-acec-52de9b70300b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "49be50d8-8ed9-423c-acec-52de9b70300b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6663923b-8fb3-4507-b4ad-cd37b6c50a6e": {
+                                            "variable": "$.49be50d8-8ed9-423c-acec-52de9b70300b.out.TemplateId",
+                                            "functions": []
+                                        },
+                                        "60d4c964-9f16-4fe5-ae6c-95266e15e7fc": {
+                                            "variable": "$.49be50d8-8ed9-423c-acec-52de9b70300b.out.TemplateType",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6663923b-8fb3-4507-b4ad-cd37b6c50a6e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{60d4c964-9f16-4fe5-ae6c-95266e15e7fc}}}",
+                                                "assertion": "equal",
+                                                "expected": "Standard"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "76f7bfd1-b9ab-406e-9581-d43ce03c4cd0": {
+            "type": "appmixer.postmark.core.SendEmailWithTemplate",
+            "x": 2144,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "48e10182-9209-4ab5-bafd-db3818398860": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "48e10182-9209-4ab5-bafd-db3818398860": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "template": {
+                                        "264c5d40-5411-49d1-9512-d83bb2f8d890": {
+                                            "variable": "$.205cd85c-a53d-40b6-9c20-1f46d5103803.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "templateModel": {},
+                                    "from": {},
+                                    "to": {},
+                                    "tag": {},
+                                    "messageStream": {},
+                                    "inlineCss": {}
+                                },
+                                "lambda": {
+                                    "template": "e2e-{{{264c5d40-5411-49d1-9512-d83bb2f8d890}}}",
+                                    "templateModel": "{}",
+                                    "from": "test@appmixer.ai",
+                                    "to": "test@appmixer.ai",
+                                    "tag": "e2e-template",
+                                    "messageStream": "outbound",
+                                    "inlineCss": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5d4160d3-8226-46a6-a1c9-85a64872586e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2352,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "76f7bfd1-b9ab-406e-9581-d43ce03c4cd0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "76f7bfd1-b9ab-406e-9581-d43ce03c4cd0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "781540d4-8ec9-4720-a4e4-4145454ad07c": {
+                                            "variable": "$.76f7bfd1-b9ab-406e-9581-d43ce03c4cd0.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "ad6f0e15-a845-49fe-adf4-ed273d360d54": {
+                                            "variable": "$.76f7bfd1-b9ab-406e-9581-d43ce03c4cd0.out.ErrorCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{781540d4-8ec9-4720-a4e4-4145454ad07c}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{ad6f0e15-a845-49fe-adf4-ed273d360d54}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eed26c88-742c-4e0c-a49b-5c6398a25e35": {
+            "type": "appmixer.postmark.core.DeleteTemplate",
+            "x": 2560,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5d4160d3-8226-46a6-a1c9-85a64872586e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5d4160d3-8226-46a6-a1c9-85a64872586e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "template": {
+                                        "69369401-7783-42d7-90d3-c72fedfa9006": {
+                                            "variable": "$.ccf56507-7119-43a3-84d0-12a7af6d43aa.out.TemplateId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "template": "{{{69369401-7783-42d7-90d3-c72fedfa9006}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81c96dd4-20f8-4100-b12c-86f0f1ef8a5c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2768,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "eed26c88-742c-4e0c-a49b-5c6398a25e35": [
+                        "out"
+                    ],
+                    "3d6270e0-261e-4a08-8fbf-f83485bdb912": [
+                        "out"
+                    ],
+                    "b6543e4b-d9de-4b43-a6f8-72c3948ee9a1": [
+                        "out"
+                    ],
+                    "5f7801d0-fd07-47b5-bb10-c52f330bf554": [
+                        "out"
+                    ],
+                    "48e10182-9209-4ab5-bafd-db3818398860": [
+                        "out"
+                    ],
+                    "5d4160d3-8226-46a6-a1c9-85a64872586e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47d4cf46-f12e-42a1-ae69-50d187189c5f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2976,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81c96dd4-20f8-4100-b12c-86f0f1ef8a5c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "81c96dd4-20f8-4100-b12c-86f0f1ef8a5c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5ad48176-2acb-4a98-9215-4e126f1930d3": {
+                                            "variable": "$.81c96dd4-20f8-4100-b12c-86f0f1ef8a5c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Templates",
+                                    "result": "{{{5ad48176-2acb-4a98-9215-4e126f1930d3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "b8b7635a-d33c-4a5a-8f14-b83828bc1fa7": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe emails are sent from and to **test@appmixer.ai**: the connected Postmark server needs a confirmed sender signature for that address (or the verified domain appmixer.ai). An account still pending approval can only send to its own domain."
+        }
+    }
+}

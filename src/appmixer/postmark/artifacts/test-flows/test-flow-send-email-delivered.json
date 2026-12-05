@@ -1,0 +1,510 @@
+{
+    "name": "E2E Postmark - Send Email, Email Delivered, Find Outbound Messages",
+    "description": "Sends an email, waits for its Email Delivered event and finds it with Find Outbound Messages.",
+    "flow": {
+        "3db18c0d-6750-4deb-b338-0a7686165de3": {
+            "type": "appmixer.postmark.core.EmailDelivered",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2f7a6bc1-c27e-4704-91ce-705853072bae": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3db18c0d-6750-4deb-b338-0a7686165de3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3db18c0d-6750-4deb-b338-0a7686165de3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f29bab56-0372-44fe-b8ce-88a5b30cf590": {
+                                            "variable": "$.3db18c0d-6750-4deb-b338-0a7686165de3.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "cfe53ac5-9dd1-491c-853b-e0a86c3e72ae": {
+                                            "variable": "$.3db18c0d-6750-4deb-b338-0a7686165de3.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "dfd5673b-0e21-4d8a-bd7c-2a7c25143f86": {
+                                            "variable": "$.3db18c0d-6750-4deb-b338-0a7686165de3.out.Recipient",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f29bab56-0372-44fe-b8ce-88a5b30cf590}}}",
+                                                "assertion": "equal",
+                                                "expected": "Delivery"
+                                            },
+                                            {
+                                                "field": "{{{cfe53ac5-9dd1-491c-853b-e0a86c3e72ae}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{dfd5673b-0e21-4d8a-bd7c-2a7c25143f86}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b4629612-1797-49a8-9ea6-f3e4bd93b0ae": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ed2a628f-6bd7-4a07-b04b-fcd0401ba84e": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b4629612-1797-49a8-9ea6-f3e4bd93b0ae": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4629612-1797-49a8-9ea6-f3e4bd93b0ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b6e9c588-f8c3-4f2f-a1b0-880063fd7a4a": {
+            "type": "appmixer.postmark.core.SendEmail",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ed2a628f-6bd7-4a07-b04b-fcd0401ba84e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ed2a628f-6bd7-4a07-b04b-fcd0401ba84e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {},
+                                    "to": {},
+                                    "subject": {
+                                        "08b20e36-3262-4765-b8d2-23eb5f4bd864": {
+                                            "variable": "$.b4629612-1797-49a8-9ea6-f3e4bd93b0ae.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "htmlBody": {},
+                                    "textBody": {},
+                                    "tag": {
+                                        "d2c0d4c8-9361-4b3d-b450-1d751e245c89": {
+                                            "variable": "$.b4629612-1797-49a8-9ea6-f3e4bd93b0ae.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageStream": {},
+                                    "trackOpens": {},
+                                    "metadata": {},
+                                    "replyTo": {},
+                                    "trackLinks": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "from": "test@appmixer.ai",
+                                    "to": "test@appmixer.ai",
+                                    "subject": "E2E Postmark send {{{08b20e36-3262-4765-b8d2-23eb5f4bd864}}}",
+                                    "htmlBody": "<p>E2E test email sent by the Appmixer Postmark connector.</p>",
+                                    "textBody": "E2E test email sent by the Appmixer Postmark connector.",
+                                    "tag": "e2e-{{{d2c0d4c8-9361-4b3d-b450-1d751e245c89}}}",
+                                    "messageStream": "outbound",
+                                    "trackOpens": false,
+                                    "metadata": "{\"source\":\"appmixer-e2e\"}",
+                                    "replyTo": "test@appmixer.ai",
+                                    "trackLinks": "HtmlAndText",
+                                    "headers": "{\"X-E2E-Test\": \"appmixer\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e0898c91-cedd-4cb8-8b04-aa60bf4e096e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b6e9c588-f8c3-4f2f-a1b0-880063fd7a4a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b6e9c588-f8c3-4f2f-a1b0-880063fd7a4a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6bc5eea6-b1c3-49d9-b695-b2f6139483e6": {
+                                            "variable": "$.b6e9c588-f8c3-4f2f-a1b0-880063fd7a4a.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "e6a67516-7ee5-42e7-9277-2531e42fe032": {
+                                            "variable": "$.b6e9c588-f8c3-4f2f-a1b0-880063fd7a4a.out.ErrorCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6bc5eea6-b1c3-49d9-b695-b2f6139483e6}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{e6a67516-7ee5-42e7-9277-2531e42fe032}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "76755136-1c92-4a2a-95e9-ff5275e5fcb5": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e0898c91-cedd-4cb8-8b04-aa60bf4e096e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e0898c91-cedd-4cb8-8b04-aa60bf4e096e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ea561d8d-b5c1-426d-aef9-243aaa60e6fe": {
+            "type": "appmixer.postmark.core.FindOutboundMessages",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "76755136-1c92-4a2a-95e9-ff5275e5fcb5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "76755136-1c92-4a2a-95e9-ff5275e5fcb5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tag": {
+                                        "db1012b0-b4a2-48e0-a2fb-fa9f49e0efec": {
+                                            "variable": "$.b4629612-1797-49a8-9ea6-f3e4bd93b0ae.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageStream": {},
+                                    "outputType": {},
+                                    "fromEmail": {},
+                                    "metadataKey": {},
+                                    "metadataValue": {}
+                                },
+                                "lambda": {
+                                    "tag": "e2e-{{{db1012b0-b4a2-48e0-a2fb-fa9f49e0efec}}}",
+                                    "messageStream": "outbound",
+                                    "outputType": "first",
+                                    "fromEmail": "test@appmixer.ai",
+                                    "metadataKey": "source",
+                                    "metadataValue": "appmixer-e2e"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c1313ebb-bec9-460e-a10e-7c88c635b53f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ea561d8d-b5c1-426d-aef9-243aaa60e6fe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ea561d8d-b5c1-426d-aef9-243aaa60e6fe": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f18636ad-8b4a-45a2-9867-7af0f7f24032": {
+                                            "variable": "$.ea561d8d-b5c1-426d-aef9-243aaa60e6fe.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "70b0c276-1d48-42b8-b93c-a09b2447560c": {
+                                            "variable": "$.ea561d8d-b5c1-426d-aef9-243aaa60e6fe.out.From",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f18636ad-8b4a-45a2-9867-7af0f7f24032}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{70b0c276-1d48-42b8-b93c-a09b2447560c}}}",
+                                                "assertion": "regex",
+                                                "regex": "test@appmixer\\.ai"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81ba32e8-b7c3-4a43-859a-9a07bc767591": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2f7a6bc1-c27e-4704-91ce-705853072bae": [
+                        "out"
+                    ],
+                    "c1313ebb-bec9-460e-a10e-7c88c635b53f": [
+                        "out"
+                    ],
+                    "e0898c91-cedd-4cb8-8b04-aa60bf4e096e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c9684cdb-563e-4477-bba7-c23618e4db28": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81ba32e8-b7c3-4a43-859a-9a07bc767591": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "81ba32e8-b7c3-4a43-859a-9a07bc767591": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "baed9854-e82b-4fc9-9b24-486c73f159bf": {
+                                            "variable": "$.81ba32e8-b7c3-4a43-859a-9a07bc767591.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Send Email, Email Delivered, Find Outbound Messages",
+                                    "result": "{{{baed9854-e82b-4fc9-9b24-486c73f159bf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "afbce6d9-e0ef-4cfe-ba61-f1e2b768a2bb": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe emails are sent from and to **test@appmixer.ai**: the connected Postmark server needs a confirmed sender signature for that address (or the verified domain appmixer.ai). An account still pending approval can only send to its own domain."
+        }
+    }
+}
