@@ -1,0 +1,202 @@
+{
+    "name": "E2E Hunter - sequence email replied trigger",
+    "customFields": {
+        "manual": "A person replies to an email of a started Hunter sequence; the Hunter API can send sequence emails but cannot fake a reply."
+    },
+    "description": "Manual check of a Hunter webhook trigger.",
+    "flow": {
+        "47b44049-182e-4677-9b84-a8a53b25ea68": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "522dffbc-40c9-43e0-a99d-5a10093fe114": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "47b44049-182e-4677-9b84-a8a53b25ea68": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "47b44049-182e-4677-9b84-a8a53b25ea68": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "581636cf-805b-428d-86c6-134e8def3bcd": {
+            "type": "appmixer.hunter.core.SequenceEmailReplied",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4284c523-2a5d-4a9a-bd8d-12e6e109d508": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "581636cf-805b-428d-86c6-134e8def3bcd": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "581636cf-805b-428d-86c6-134e8def3bcd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4ddf31f6-b3d0-4325-a82a-bc20cf594a26": {
+                                            "variable": "$.581636cf-805b-428d-86c6-134e8def3bcd.out.event",
+                                            "functions": []
+                                        },
+                                        "e093d5c6-bd08-4c53-b34f-24c1e90ca033": {
+                                            "variable": "$.581636cf-805b-428d-86c6-134e8def3bcd.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4ddf31f6-b3d0-4325-a82a-bc20cf594a26}}}",
+                                                "assertion": "equal",
+                                                "expected": "message.replied"
+                                            },
+                                            {
+                                                "field": "{{{e093d5c6-bd08-4c53-b34f-24c1e90ca033}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f1eee3d3-6497-4adc-9d6f-9aba8a94b9e0": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 272,
+            "source": {
+                "in": {
+                    "4284c523-2a5d-4a9a-bd8d-12e6e109d508": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73410fe7-0d55-4803-808f-70d4a023b7c5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "f1eee3d3-6497-4adc-9d6f-9aba8a94b9e0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "f1eee3d3-6497-4adc-9d6f-9aba8a94b9e0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "11e6c1f9-45cc-4d49-a3c4-3e0f0c0402b1": {
+                                            "variable": "$.f1eee3d3-6497-4adc-9d6f-9aba8a94b9e0.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Hunter - sequence email replied trigger",
+                                    "result": "{{{11e6c1f9-45cc-4d49-a3c4-3e0f0c0402b1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "287b627f-2b92-4a41-9159-a38eb688eaf5": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 256,
+            "content": "## ✋ Manual steps\n\n1. In Hunter, connect an email account and start a sequence with your own second address as a recipient.\n2. Start this flow.\n3. From the recipient mailbox, reply to the sequence email within 10 minutes.\n\nThe trigger fires with event message.replied. Hunter webhooks are in beta."
+        }
+    }
+}

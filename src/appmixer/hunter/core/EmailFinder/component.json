@@ -1,0 +1,252 @@
+{
+    "name": "appmixer.hunter.core.EmailFinder",
+    "label": "Email Finder",
+    "description": "Get the most likely professional email address of a person from their name and company domain (or company name), or from their LinkedIn handle. Costs 1 Hunter credit when an email is found; sends to Not Found otherwise. Hunter also saves a found email to your leads unless you turned that off in Hunter.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:hunter"
+    },
+    "quota": {
+        "manager": "appmixer:hunter",
+        "resources": [
+            "requests",
+            "searches"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string"
+                    },
+                    "company": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "linkedinHandle": {
+                        "type": "string"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "domain": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Domain",
+                        "tooltip": "The domain name of the company, e.g. stripe.com. Gives better results than the company name. Domain, Company or LinkedIn Handle is required."
+                    },
+                    "company": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Company",
+                        "tooltip": "The company name, e.g. Stripe. Used when the domain is empty."
+                    },
+                    "firstName": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "First Name",
+                        "tooltip": "The person's first name. Give First Name and Last Name, or Full Name, unless you give a LinkedIn Handle."
+                    },
+                    "lastName": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Last Name"
+                    },
+                    "fullName": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Full Name",
+                        "tooltip": "The person's full name, when first and last name are not known separately."
+                    },
+                    "linkedinHandle": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "LinkedIn Handle",
+                        "tooltip": "The part of the profile URL after linkedin.com/in/, or the whole profile URL."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "score",
+                    "verification"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "title": "Email",
+                        "example": "patrick@stripe.com"
+                    },
+                    "score": {
+                        "type": "integer",
+                        "title": "Score",
+                        "example": 97
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "First Name",
+                        "example": "Patrick"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Last Name",
+                        "example": "Collison"
+                    },
+                    "position": {
+                        "type": "string",
+                        "title": "Position",
+                        "example": "CEO"
+                    },
+                    "company": {
+                        "type": "string",
+                        "title": "Company",
+                        "example": "Stripe"
+                    },
+                    "domain": {
+                        "type": "string",
+                        "title": "Domain",
+                        "example": "stripe.com"
+                    },
+                    "accept_all": {
+                        "type": "boolean",
+                        "title": "Accept All",
+                        "example": false
+                    },
+                    "twitter": {
+                        "type": "string",
+                        "title": "Twitter",
+                        "example": "patrickc"
+                    },
+                    "linkedin_url": {
+                        "type": "string",
+                        "title": "LinkedIn URL",
+                        "example": "https://www.linkedin.com/in/patrickcollison"
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "title": "Phone Number",
+                        "example": "+1 415 555 0100"
+                    },
+                    "provenance": {
+                        "type": "string",
+                        "title": "Provenance",
+                        "example": "found"
+                    },
+                    "verification": {
+                        "type": "object",
+                        "title": "Verification",
+                        "properties": {
+                            "date": {
+                                "type": "string",
+                                "title": "Verification.Date",
+                                "example": "2026-11-20"
+                            },
+                            "status": {
+                                "type": "string",
+                                "title": "Verification.Status",
+                                "example": "valid"
+                            }
+                        }
+                    },
+                    "sources": {
+                        "type": "array",
+                        "title": "Sources",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "domain": {
+                                    "type": "string",
+                                    "title": "Domain",
+                                    "example": "hunter.io"
+                                },
+                                "uri": {
+                                    "type": "string",
+                                    "title": "URI",
+                                    "example": "https://hunter.io/about"
+                                },
+                                "extracted_on": {
+                                    "type": "string",
+                                    "title": "Extracted On",
+                                    "example": "2024-03-01"
+                                },
+                                "last_seen_on": {
+                                    "type": "string",
+                                    "title": "Last Seen On",
+                                    "example": "2026-11-02"
+                                },
+                                "still_on_page": {
+                                    "type": "boolean",
+                                    "title": "Still On Page",
+                                    "example": true
+                                }
+                            }
+                        },
+                        "example": []
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string",
+                        "title": "Domain",
+                        "example": "stripe.com"
+                    },
+                    "company": {
+                        "type": "string",
+                        "title": "Company",
+                        "example": "Stripe"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "First Name",
+                        "example": "Patrick"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Last Name",
+                        "example": "Collison"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "title": "Full Name",
+                        "example": "Patrick Collison"
+                    },
+                    "linkedin_handle": {
+                        "type": "string",
+                        "title": "LinkedIn Handle",
+                        "example": "patrickcollison"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk0LjY3IDYxLjY4IDQ4IDQ4Ij48cGF0aCBkPSJtMTIzLjExNyA4Mi45NTQzYy0uOTA5LjI2MTUtMS45MTEuMjY1OS0yLjg0OS4yMjYyLTEuMDktLjA0NjEtMi4yNDUtLjE4MzktMy4yNTItLjYzMTQtLjgyOC0uMzY4MS0xLjQ5Mi0xLjAzMjItMS4xNDUtMS45OTE1LjI0Ni0uNjc2Ni43ODktMS4yODA5IDEuNDE3LTEuNjIxNi43MDctLjM4MzMgMS40ODMtLjMyMSAyLjE5LjAyNTQuNzkzLjM4ODkgMS40NTMgMS4wMjE2IDIuMDUxIDEuNjU5OS4zMTQuMzM0OC42MTMuNjgyMy45MDkgMS4wMzMyLjEzNi4xNjE1IDEuMDYgMS4wODQzLjY3OSAxLjI5OTh6bTE1LjExMy4zMjk4Yy0xLjM5OC0uMzI1NC0zLjA1LS4yMDg4LTQuNDUyLS40MzMtMi4yMDgtLjM1MzItNS40OTctMi45Mjc5LTcuMjgtNS41NDQ4LTEuMjM5LTEuODE4NS0xLjgzLTMuNjcwNi0yLjc3Ny01LjkyNzQtLjY2MS0xLjU3NTMtMi4xMDMtNi41NTc4LTQuMTE4LTQuMjI1Ni0uODMuOTYwNC0xLjc1OSA0LjEyMjEtMi40MzggNC4wNzc2LS41MDMuMTE2OC0uNTg1LS44NjI5LS43NDQtMS4yODE3LS4yODgtLjc2MDMtLjQ0Mi0xLjYzOTktLjgyOS0yLjM1NjktLjMwOS0uNTczMS0uNzE1LTEuMjU5NS0xLjMzNy0xLjUzODEtMS4xMDgtLjU2OTctMi40NDQgMS4xNDc2LTMuMTA3IDMuMTg0LS4yODQgMS4wOTE5LTIuMTg5IDMuMjA4Ni0zLjAxOSAzLjcyMDYtMy43NzYgMi4zMzAxLTExLjM1NTQgNC43ODUxLTEyLjEyODQgMTIuOTU5Ni0uMDAzMi4wMzM5IDAgLjEzNy4xMjgzLjA0NDIuOTAzOS0uNjU0NiAxMS4xNTYxLTguMDM4NyA0LjU3NjEgNi4yMzQ2LTQuMDMwNCA4Ljc0NDggMTUuNDMxIDE0LjMxMzggMTYuNDMyIDE0LjMzNTguMTM1LjAwMy4xMjUtLjA1OC4xMjktLjA5OCAxLjU1My0xMy45NTc0IDE2Ljg5Ni0xMi40ODgyIDIwLjQ2OS0xNS44MzA4IDMuNTQxLTMuMzEyMSAzLjYxMy02LjUxODIuNDk1LTcuMzIwMSIgZmlsbD0iI2ZhNTMyMCIvPjwvc3ZnPg=="
+}
