@@ -400,6 +400,18 @@ describe('limecrm', () => {
             assert.ok(lib.verifySignature(secret, { headers: { 'X-Lime-Signature': sign(secret, pythonRaw) }, data: payload }));
         });
 
+        it('writes whole numbers of float properties as Python does (0.0) when no raw body is available', () => {
+            // Shape of a real company.delete delivery: maps_longitude/latitude are decimal properties.
+            const data = { event: 'company.delete', body: { id: 1067, original_values: { maps_longitude: 0, maps_latitude: 0, createduser: 4001 } } };
+            const pythonRaw = '{"event": "company.delete", "body": {"id": 1067, "original_values": '
+                + '{"maps_longitude": 0.0, "maps_latitude": 0.0, "createduser": 4001}}}';
+            const floatKeys = new Set(['maps_longitude', 'maps_latitude']);
+            assert.strictEqual(lib.pythonJson(data, floatKeys), pythonRaw);
+            const content = { headers: { 'x-lime-signature': sign(secret, pythonRaw) }, data };
+            assert.ok(!lib.verifySignature(secret, content), 'not without knowing the float properties');
+            assert.ok(lib.verifySignature(secret, content, undefined, floatKeys));
+        });
+
         it('checks v2 signatures and refuses stale timestamps', () => {
             const raw = JSON.stringify(payload);
             const now = 1795000000;
@@ -666,7 +678,8 @@ describe('limecrm', () => {
             });
             await NewObject.receive(context);
             assert.strictEqual(context.responses[0].status, 202);
-            assert.strictEqual(context.requests.length, 0, 'the unverified body is not used');
+            // Only the limetype metadata (its float properties) is read; the unverified body is not used.
+            assert.deepStrictEqual(context.requests.map(r => r.url.replace(/\?.*/, '')), ['https://acme.lime-crm.com/acme/api/v1/limetype/company/']);
             // From 5 minutes before the delivery (no timestamp header: the time it arrived).
             assert.ok(context.state.catchUpSince >= now - 5 * 60 * 1000);
             assert.ok(context.state.catchUpSince <= Date.now() - 5 * 60 * 1000);

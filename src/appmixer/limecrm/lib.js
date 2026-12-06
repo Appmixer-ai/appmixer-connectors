@@ -876,19 +876,24 @@ function asciiEscape(text) {
     return text.replace(/[\u007f-\uffff]/g, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-function pythonJson(value) {
+// Python writes a float with a whole value as 0.0 where JSON.parse gives 0, so the
+// properties of a float type (floatKeys: their names) print whole numbers with ".0".
+function pythonJson(value, floatKeys = new Set(), key = undefined) {
 
     if (value === null || value === undefined) return 'null';
     if (typeof value === 'boolean') return value ? 'true' : 'false';
-    if (typeof value === 'number') return Number.isFinite(value) ? String(value) : 'null';
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value)) return 'null';
+        return Number.isInteger(value) && floatKeys.has(key) ? value.toFixed(1) : String(value);
+    }
     if (typeof value === 'string') return asciiEscape(JSON.stringify(value));
-    if (Array.isArray(value)) return '[' + value.map(pythonJson).join(', ') + ']';
+    if (Array.isArray(value)) return '[' + value.map(item => pythonJson(item, floatKeys, key)).join(', ') + ']';
     return '{' + Object.keys(value)
-        .map(key => asciiEscape(JSON.stringify(key)) + ': ' + pythonJson(value[key]))
+        .map(name => asciiEscape(JSON.stringify(name)) + ': ' + pythonJson(value[name], floatKeys, name))
         .join(', ') + '}';
 }
 
-function rawBodyCandidates(content) {
+function rawBodyCandidates(content, floatKeys = new Set()) {
 
     const candidates = [];
     const raw = content.rawBody !== undefined ? content.rawBody : content.raw;
@@ -907,6 +912,7 @@ function rawBodyCandidates(content) {
     }
     const compact = JSON.stringify(data === undefined ? null : data);
     candidates.push(Buffer.from(pythonJson(data), 'utf8'));
+    if (floatKeys.size) candidates.push(Buffer.from(pythonJson(data, floatKeys), 'utf8'));
     candidates.push(Buffer.from(compact, 'utf8'));
     candidates.push(Buffer.from(asciiEscape(compact), 'utf8'));
     return candidates;
@@ -937,16 +943,17 @@ function safeEqual(a, b) {
  * @param {string} secret
  * @param {object} content context.messages.webhook.content
  * @param {number} [nowSeconds]
+ * @param {Set<string>} [floatKeys] names of the float properties (see pythonJson)
  * @returns {boolean}
  */
-function verifySignature(secret, content, nowSeconds = Math.floor(Date.now() / 1000)) {
+function verifySignature(secret, content, nowSeconds = Math.floor(Date.now() / 1000), floatKeys = new Set()) {
 
     const headers = content.headers || {};
     const signature = getHeader(headers, 'x-lime-signature');
     if (!secret || typeof signature !== 'string' || !signature) {
         return false;
     }
-    const candidates = rawBodyCandidates(content);
+    const candidates = rawBodyCandidates(content, floatKeys);
     const trimmed = signature.trim();
 
     if (trimmed.startsWith('v2=')) {
@@ -987,6 +994,15 @@ function parseBody(data) {
     return data;
 }
 
+// Lime property types stored as Python floats.
+const FLOAT_TYPES = ['decimal', 'percent', 'float'];
+
+async function floatPropertyNames(context) {
+
+    const properties = await getPropertiesSafe(context, context.properties.limetype);
+    return new Set(properties.filter(property => FLOAT_TYPES.includes(property.type)).map(property => property.name));
+}
+
 /**
  * The shared receive() of the webhook triggers. Checks the subscription id and the
  * signature, ignores other events and repeated deliveries (same X-Lime-Delivery-Id).
@@ -1007,7 +1023,9 @@ async function readWebhook(context) {
         return { accepted: false };
     }
 
-    if (!verifySignature(state.secret, content)) {
+    // Without the raw body the float properties of the limetype decide how Lime wrote numbers.
+    const floatKeys = hasRawBody(content) ? new Set() : await floatPropertyNames(context);
+    if (!verifySignature(state.secret, content, undefined, floatKeys)) {
         const signature = getHeader(headers, 'x-lime-signature');
         if (state.secret && signature && !hasRawBody(content)) {
             // Only the parsed body is available and its re-serialization does not give the
