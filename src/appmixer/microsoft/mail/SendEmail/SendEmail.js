@@ -25,6 +25,7 @@ function createMessage(json, attachments = []) {
         content,
         toRecipients,
         ccRecipients,
+        bccRecipients,
         saveToSentItems = true
     } = json;
 
@@ -37,6 +38,7 @@ function createMessage(json, attachments = []) {
             },
             toRecipients: toRecipients.split(',').map(createAddress),
             ccRecipients: ccRecipients ? ccRecipients.split(',').map(createAddress) : undefined,
+            bccRecipients: bccRecipients ? bccRecipients.split(',').map(createAddress) : undefined,
             attachments
         },
         saveToSentItems
