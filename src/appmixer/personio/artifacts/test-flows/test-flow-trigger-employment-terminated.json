@@ -1,9 +1,6 @@
 {
     "name": "E2E Personio - Employment Terminated trigger",
-    "customFields": {
-        "manual": "Personio sends employment.terminated at 23:59 UTC on a termination date. Terminate a test employee with today as the termination date and start the flow shortly before 23:59 UTC."
-    },
-    "description": "Personio sends employment.terminated at 23:59 UTC on a termination date. Terminate a test employee with today as the termination date and start the flow shortly before 23:59 UTC.",
+    "description": "Personio sends employment.terminated at 23:59 UTC on a termination date, so the flow does not wait for it. After the trigger has registered its webhook, the flow looks the webhook up in GET /v2/webhooks (its description ends with the first 8 characters of the trigger's component ID) and asks Personio to deliver a signed employment.terminated test event for matthew.adams@personio-sample.com (Personio sample data) with POST /v2/webhooks/{id}/test-event. The test-event API requires the field employment.id and delivers its value as payload.employment.person_id, so the flow passes the person ID there. Nothing is changed in Personio.",
     "flow": {
         "d6547d4e-bbfd-4d39-b816-49c6ff2fb380": {
             "type": "appmixer.utils.controls.OnStart",
@@ -20,7 +17,7 @@
         "c084eeb4-9ab4-4dc2-9d06-49ba1727d0e8": {
             "type": "appmixer.personio.core.EmploymentTerminated",
             "x": 64,
-            "y": 272,
+            "y": 560,
             "version": "1.0.0",
             "source": {},
             "config": {
@@ -34,7 +31,7 @@
         "bc58faba-5d70-42be-b313-d5739dcb998c": {
             "type": "appmixer.utils.controls.Condition",
             "x": 272,
-            "y": 272,
+            "y": 560,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -84,7 +81,7 @@
         "852d41e9-fe77-446a-83dc-a94b60124835": {
             "type": "appmixer.utils.test.Assert",
             "x": 480,
-            "y": 272,
+            "y": 560,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -130,19 +127,25 @@
         },
         "269dbd23-9a52-47a7-9b5e-a3740477ec22": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 688,
-            "y": 272,
+            "x": 1728,
+            "y": 720,
             "version": "1.0.0",
             "source": {
                 "in": {
                     "852d41e9-fe77-446a-83dc-a94b60124835": [
+                        "out"
+                    ],
+                    "5ddf76bb-a84e-47ef-9dcc-24afeb180431": [
+                        "out"
+                    ],
+                    "2d2ac926-414f-4235-9dc9-a382c6e794d9": [
                         "out"
                     ]
                 }
             },
             "config": {
                 "properties": {
-                    "timeout": 3600
+                    "timeout": 420
                 }
             },
             "errorHandling": {
@@ -152,8 +155,8 @@
         },
         "95ca777f-ee28-4165-a38f-2deac2bce106": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 896,
-            "y": 272,
+            "x": 1936,
+            "y": 720,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -196,15 +199,314 @@
                 "autoRetry": false,
                 "onError": "stopFlow"
             }
+        },
+        "418ca27f-4c51-4306-994d-8047f723714c": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d6547d4e-bbfd-4d39-b816-49c6ff2fb380": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d6547d4e-bbfd-4d39-b816-49c6ff2fb380": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a5d4a1db-6b21-4410-8085-ea8009ced59c": {
+            "type": "appmixer.personio.core.FindPersons",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "418ca27f-4c51-4306-994d-8047f723714c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "418ca27f-4c51-4306-994d-8047f723714c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "email": "matthew.adams@personio-sample.com",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d9fc630c-636f-4310-aa7f-aa19019dbae0": {
+            "type": "appmixer.personio.core.MakeApiCall",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a5d4a1db-6b21-4410-8085-ea8009ced59c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a5d4a1db-6b21-4410-8085-ea8009ced59c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/v2/webhooks",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "List webhooks (find the trigger's)"
+        },
+        "5ddf76bb-a84e-47ef-9dcc-24afeb180431": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d9fc630c-636f-4310-aa7f-aa19019dbae0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d9fc630c-636f-4310-aa7f-aa19019dbae0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a8e8c1c3-9023-427c-9603-2b8e1f37c447": {
+                                            "variable": "$.d9fc630c-636f-4310-aa7f-aa19019dbae0.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.description=='Appmixer employment.terminated c084eeb4')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a8e8c1c3-9023-427c-9603-2b8e1f37c447}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a7ed342f-6094-45a2-9ef7-2eaae0dee8d1": {
+            "type": "appmixer.personio.core.MakeApiCall",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5ddf76bb-a84e-47ef-9dcc-24afeb180431": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5ddf76bb-a84e-47ef-9dcc-24afeb180431": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "e0ea6904-2064-4875-93f1-e2b3a56b6cff": {
+                                            "variable": "$.d9fc630c-636f-4310-aa7f-aa19019dbae0.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.description=='Appmixer employment.terminated c084eeb4')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {},
+                                    "body": {
+                                        "8f035826-54b4-4ab4-b4ab-993e1b0ecf20": {
+                                            "variable": "$.a5d4a1db-6b21-4410-8085-ea8009ced59c.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/v2/webhooks/{{{e0ea6904-2064-4875-93f1-e2b3a56b6cff}}}/test-event",
+                                    "method": "POST",
+                                    "body": "{\n  \"event_name\": \"employment.terminated\",\n  \"payload_data\": {\n    \"employment.id\": \"{{{8f035826-54b4-4ab4-b4ab-993e1b0ecf20}}}\"\n  }\n}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Send employment.terminated test event"
+        },
+        "2d2ac926-414f-4235-9dc9-a382c6e794d9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a7ed342f-6094-45a2-9ef7-2eaae0dee8d1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a7ed342f-6094-45a2-9ef7-2eaae0dee8d1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d624b081-58c2-4a6c-8a5a-1379474abfc4": {
+                                            "variable": "$.a7ed342f-6094-45a2-9ef7-2eaae0dee8d1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.event_name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "b16b83f3-5f38-4bd8-b011-91cc348d05a6": {
+                                            "variable": "$.a7ed342f-6094-45a2-9ef7-2eaae0dee8d1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.completed_at"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d624b081-58c2-4a6c-8a5a-1379474abfc4}}}",
+                                                "assertion": "equal",
+                                                "expected": "employment.terminated"
+                                            },
+                                            {
+                                                "field": "{{{b16b83f3-5f38-4bd8-b011-91cc348d05a6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         }
     },
     "notes": {
         "f88b4056-4d6f-4a47-a4c2-195186b2287f": {
             "x": 64,
-            "y": 464,
-            "width": 672,
-            "height": 220,
-            "content": "## Manual run\n\nPersonio sends employment.terminated at 23:59 UTC on a termination date. Terminate a test employee with today as the termination date and start the flow shortly before 23:59 UTC."
+            "y": 912,
+            "width": 760,
+            "height": 240,
+            "content": "## How the event is provoked\n\nPersonio sends employment.terminated at 23:59 UTC on a termination date, so the flow does not wait for it. After the trigger has registered its webhook, the flow looks the webhook up in GET /v2/webhooks (its description ends with the first 8 characters of the trigger's component ID) and asks Personio to deliver a signed employment.terminated test event for matthew.adams@personio-sample.com (Personio sample data) with POST /v2/webhooks/{id}/test-event. The test-event API requires the field employment.id and delivers its value as payload.employment.person_id, so the flow passes the person ID there. Nothing is changed in Personio."
         }
     }
 }
