@@ -131,7 +131,7 @@ describe('Each Component', () => {
             assert.strictEqual(itemCalls.length, 3);
         });
 
-        it('should send done with count 0 for non-array input', async () => {
+        it('should throw CancelError for non-array input (no silent done with count 0)', async () => {
             const context = createMockContext({
                 id: 'test-context-id',
                 messages: {
@@ -144,12 +144,15 @@ describe('Each Component', () => {
                 properties: {}
             });
 
-            await Each.receive(context);
-
-            assert.strictEqual(context.sendJson.callCount, 1);
-            const doneCall = context.sendJson.getCall(0);
-            assert.strictEqual(doneCall.args[0].count, 0);
-            assert.strictEqual(doneCall.args[1], 'done');
+            await assert.rejects(
+                async () => Each.receive(context),
+                (err) => {
+                    assert.ok(err instanceof context.CancelError);
+                    assert.ok(err.message.includes('must be an array'));
+                    return true;
+                }
+            );
+            assert.strictEqual(context.sendJson.callCount, 0);
         });
     });
 
@@ -496,7 +499,7 @@ describe('Each Component', () => {
             assert.strictEqual(doneCalls.length, 0);
 
             // Should update state with new index
-            assert.ok(context.stateSet.calledWith('test-context-id', { index: 2 }));
+            assert.ok(context.stateSet.calledWith('test-context-id', sinon.match({ index: 2 })));
 
             // Should schedule next timeout
             assert.ok(context.setTimeout.calledOnce);
@@ -679,7 +682,7 @@ describe('Each Component', () => {
             assert.strictEqual(itemCalls[0].args[0].value, 'item-2');
 
             // Should update state with CORRECT index (3, not 5 which is batchSize)
-            assert.ok(context.stateSet.calledWith('test-context-id', { index: 3 }));
+            assert.ok(context.stateSet.calledWith('test-context-id', sinon.match({ index: 3 })));
 
             // Should NOT send done yet (more items remain)
             const doneCalls = context.sendJson.getCalls().filter(call => call.args[1] === 'done');
@@ -730,7 +733,7 @@ describe('Each Component', () => {
             assert.strictEqual(itemCalls[0].args[0].index, 5);
 
             // State should be set with incremented index (6, we sent one item)
-            assert.ok(context.stateSet.calledWith('test-context-id', { index: 6 }));
+            assert.ok(context.stateSet.calledWith('test-context-id', sinon.match({ index: 6 })));
 
             // Should NOT send done (more items remain)
             const doneCalls = context.sendJson.getCalls().filter(call => call.args[1] === 'done');
@@ -781,7 +784,8 @@ describe('Each Component', () => {
 
             // Should update state with actual sent count
             assert.ok(context.stateSet.calledWith('test-context-id', sinon.match({ index: sinon.match.number })));
-            const stateSetCall = context.stateSet.getCall(0);
+            // The last write is the progress after the batch (the first one marks the batch as current).
+            const stateSetCall = context.stateSet.lastCall;
             assert.ok(stateSetCall.args[1].index === itemCalls.length);
 
             // Should NOT send done (more items remain)
@@ -831,16 +835,16 @@ describe('Each Component', () => {
 
     describe('Engine-retry idempotency & batch-size guard', () => {
 
-        it('should NOT restart from 0 when the store POST throws (engine re-delivers `in`)', async () => {
-            // Reproduces the customer's scenario 2: the store request fails after the first batch was
-            // already sent. The component is allowed to throw - the engine re-delivers `in` - but on
-            // that re-delivery it must resume from the persisted index, NOT restart the loop from 0.
+        it('should store the list before anything is sent, so a failed store POST re-sends nothing', async () => {
+            // The next batch reads the list from the plugin store, so the list is stored before the next
+            // batch is scheduled and before the first item goes out. A failed POST (EPROTO on a dropped
+            // keep-alive) fails the message before any item was sent; the engine re-delivers 'in'.
             const id = 'test-context-id';
             const list = ['a', 'b', 'c', 'd', 'e'];
             const eproto = new Error('write EPROTO ... packet length too long');
             eproto.code = 'EPROTO';
 
-            // --- Attempt 1: first batch sent, then POST throws ---
+            // --- Attempt 1: POST throws ---
             const ctx1 = createMockContext({
                 id,
                 config: { timeoutIntervalMs: 10 },  // batch size = 10/5 = 2
@@ -850,40 +854,49 @@ describe('Each Component', () => {
             ctx1.callAppmixer = sinon.stub().rejects(eproto);  // POST fails
 
             await assert.rejects(async () => Each.receive(ctx1), /EPROTO/);
+            assert.strictEqual(ctx1.sendJson.getCalls().filter(c => c.args[1] === 'item').length, 0);
+            assert.ok(ctx1.setTimeout.notCalled);
 
-            // Progress (index) was persisted before the throw. The correlationId is derived from the
-            // retry-stable context.id, so it does not need to live in state.
-            const persisted = ctx1.stateSet.getCalls().map(c => c.args[1]).pop();
-            assert.strictEqual(persisted.index, 2);
-            const firstBatchItems = ctx1.sendJson.getCalls().filter(c => c.args[1] === 'item');
-            assert.strictEqual(firstBatchItems.length, 2);
-            const firstCorrelationId = firstBatchItems[0].args[0].correlationId;
-            // correlationId is the (retry-stable) context.id, not a generated/random value.
-            assert.strictEqual(firstCorrelationId, id);
-
-            // --- Attempt 2: engine re-delivers the SAME `in` message (same context.id); state survives ---
+            // --- Attempt 2: engine re-delivers the SAME 'in' message (same context.id) ---
             const ctx2 = createMockContext({
                 id,
                 config: { timeoutIntervalMs: 10 },
                 messages: { in: { content: { list, delay: 5 } } },
                 properties: {}
             });
-            // Simulate the persisted index surviving across the re-delivery.
-            ctx2.stateGet = sinon.stub().resolves(persisted);
-            ctx2.callAppmixer = sinon.stub().resolves({ success: true });  // POST now succeeds
+            ctx2.callAppmixer = sinon.stub().resolves({ success: true });
 
             await Each.receive(ctx2);
 
-            const resumedItems = ctx2.sendJson.getCalls().filter(c => c.args[1] === 'item');
-            // Resumes at index 2 (c, d) - does NOT re-send a/b from index 0.
-            assert.strictEqual(resumedItems.length, 2);
-            assert.strictEqual(resumedItems[0].args[0].index, 2);
-            assert.strictEqual(resumedItems[0].args[0].value, 'c');
-            // Same correlationId as attempt 1 (derived from the stable context.id), so JoinEach pairing
-            // stays intact across the re-delivery.
-            assert.strictEqual(resumedItems[0].args[0].correlationId, firstCorrelationId);
+            const items = ctx2.sendJson.getCalls().filter(c => c.args[1] === 'item');
+            assert.strictEqual(items.length, 2);
+            assert.strictEqual(items[0].args[0].index, 0);
+            // correlationId is the (retry-stable) context.id, so JoinEach pairing stays intact.
+            assert.strictEqual(items[0].args[0].correlationId, id);
             assert.ok(ctx2.callAppmixer.calledWith(sinon.match({ method: 'POST' })));
             assert.ok(ctx2.setTimeout.calledOnce);
+        });
+
+        it('should NOT restart from 0 when the engine re-delivers in after part of the batch went out', async () => {
+            const id = 'test-context-id';
+            const list = ['a', 'b', 'c', 'd', 'e'];
+
+            const ctx = createMockContext({
+                id,
+                config: { timeoutIntervalMs: 10 },
+                messages: { in: { content: { list, delay: 5 } } },
+                properties: {}
+            });
+            // The previous attempt recorded its progress: items 0 and 1 are out.
+            ctx.stateGet = sinon.stub().resolves({ index: 2, token: 'old-token' });
+            ctx.callAppmixer = sinon.stub().resolves({ success: true });
+
+            await Each.receive(ctx);
+
+            const resumedItems = ctx.sendJson.getCalls().filter(c => c.args[1] === 'item');
+            assert.strictEqual(resumedItems[0].args[0].index, 2);
+            assert.strictEqual(resumedItems[0].args[0].value, 'c');
+            assert.strictEqual(resumedItems[0].args[0].correlationId, id);
         });
 
         it('should not touch the plugin store when all items fit in the first batch', async () => {
@@ -930,6 +943,168 @@ describe('Each Component', () => {
             // Progress persisted and continuation scheduled (not an empty, stuck batch).
             assert.ok(context.stateSet.calledWith('test-context-id', sinon.match({ index: 1 })));
             assert.ok(context.setTimeout.calledOnce);
+        });
+    });
+
+    describe('Delayed Each - no pause between batches', () => {
+
+        /**
+         * Runs a delayed loop end to end like the engine: the plugin store, the component state and the
+         * timeouts are shared; a timeout is delivered at its due time, but never sooner than the engine's
+         * one-minute minimum (WAITING_QUEUE_MIN_TIMEOUT).
+         */
+        async function runLoop({ list, delay, config = {} }) {
+
+            const state = {};
+            const store = {};
+            const timeouts = [];
+            const sentAt = [];
+            const items = [];
+            const done = [];
+
+            const createContext = messages => {
+                const context = createMockContext({ id: 'loop-1', config, messages, properties: {} });
+                context.stateGet = sinon.stub().callsFake(async key => state[key]);
+                context.stateSet = sinon.stub().callsFake(async (key, value) => { state[key] = value; });
+                context.stateUnset = sinon.stub().callsFake(async key => { delete state[key]; });
+                context.log = sinon.stub();
+                context.callAppmixer = sinon.stub().callsFake(async ({ endPoint, method, body }) => {
+                    if (method === 'POST') store[endPoint] = body;
+                    if (method === 'GET') return store[endPoint] || null;
+                    if (method === 'DELETE') delete store[endPoint];
+                    return { success: true };
+                });
+                context.sendJson = sinon.stub().callsFake(async (content, port) => {
+                    if (port === 'item') {
+                        sentAt.push(Date.now());
+                        items.push(content.index);
+                    } else {
+                        done.push(content);
+                    }
+                });
+                context.setTimeout = sinon.stub().callsFake(async (content, ms) => {
+                    timeouts.push({ content, ms, firesAt: Date.now() + Math.max(ms, 60000) });
+                    return 'timeout-' + timeouts.length;
+                });
+                return context;
+            };
+
+            await Each.receive(createContext({ in: { content: { list, delay } } }));
+            let delivered = 0;
+            while (delivered < timeouts.length) {
+                const timeout = timeouts[delivered++];
+                const wait = timeout.firesAt - Date.now();
+                if (wait > 0) {
+                    await new Promise(resolve => setTimeout(resolve, wait));
+                }
+                await Each.receive(createContext({ timeout: { content: timeout.content } }));
+            }
+            return { sentAt, items, done, timeouts, state, store };
+        }
+
+        it('should keep the configured delay between all items, also across batches (no 3 minute pause)', async function() {
+
+            this.timeout(20000);
+            const list = Array.from({ length: 500 }, (_, i) => i);
+            const { sentAt, items, done, timeouts, state, store } = await runLoop({ list, delay: 1000 });
+
+            assert.deepStrictEqual(items, list);
+            const gaps = sentAt.slice(1).map((t, i) => t - sentAt[i]);
+            const maxGap = Math.max(...gaps);
+            assert.ok(maxGap <= 1000 + 10, 'Max gap ' + maxGap + ' ms');
+            assert.ok(Math.min(...gaps) >= 1000, 'Min gap ' + Math.min(...gaps) + ' ms');
+            // 500 items: 4 batches of at most 153 items (85% of the 3 minute window).
+            assert.strictEqual(timeouts.length, 3);
+            assert.strictEqual(done.length, 1);
+            assert.strictEqual(done[0].count, 500);
+            // Nothing left behind.
+            assert.deepStrictEqual(state, {});
+            assert.deepStrictEqual(store, {});
+        });
+
+        it('should schedule the next batch before sending, due when its first item is due', async () => {
+
+            const context = createMockContext({
+                id: 'loop-1',
+                messages: { in: { content: { list: Array.from({ length: 500 }, (_, i) => i), delay: 1000 } } },
+                properties: {}
+            });
+            context.callAppmixer = sinon.stub().resolves({ success: true });
+            const start = Date.now();
+
+            await Each.receive(context);
+
+            assert.ok(context.setTimeout.calledOnce);
+            assert.ok(context.setTimeout.calledBefore(context.sendJson));
+            const [content, ms] = context.setTimeout.firstCall.args;
+            // 153 items fit into 85% of the 3 minute window: item 153 is due 153 s after item 0.
+            assert.strictEqual(ms, 153000);
+            assert.strictEqual(content.dueAt, start + 153000);
+            assert.ok(content.token);
+            assert.strictEqual(context.sendJson.getCalls().filter(c => c.args[1] === 'item').length, 153);
+        });
+
+        it('should ignore the timeout of a batch that was retried (stale token)', async () => {
+
+            const context = createMockContext({
+                id: 'loop-1',
+                config: { timeoutIntervalMs: 10 },
+                messages: { timeout: { content: { id: 'loop-1', token: 'old', dueAt: Date.now() } } },
+                properties: {}
+            });
+            context.log = sinon.stub();
+            context.stateGet = sinon.stub().resolves({ index: 2, token: 'current' });
+            context.callAppmixer = sinon.stub().resolves({ items: ['a', 'b', 'c', 'd'], delay: 5, count: 4 });
+
+            await Each.receive(context);
+
+            assert.ok(context.sendJson.notCalled);
+            assert.ok(context.callAppmixer.notCalled);
+            assert.ok(context.setTimeout.notCalled);
+        });
+
+        it('should wait one delay after the last item of the previous batch before sending', async () => {
+
+            const lastSentAt = Date.now();
+            const context = createMockContext({
+                id: 'loop-1',
+                config: { timeoutIntervalMs: 100 },
+                // Delivered early: the engine pushes due timeouts up to a second ahead.
+                messages: { timeout: { content: { id: 'loop-1', token: 't1', dueAt: lastSentAt + 40 } } },
+                properties: {}
+            });
+            context.stateGet = sinon.stub().resolves({ index: 2, token: 't1', lastSentAt });
+            context.callAppmixer = sinon.stub();
+            context.callAppmixer.withArgs(sinon.match({ method: 'GET' }))
+                .resolves({ items: ['a', 'b', 'c'], delay: 50, correlationId: 'c-1', count: 3 });
+            context.callAppmixer.withArgs(sinon.match({ method: 'DELETE' })).resolves({ success: true });
+            let firstAt;
+            context.sendJson = sinon.stub().callsFake(async () => { firstAt = firstAt || Date.now(); });
+
+            await Each.receive(context);
+
+            assert.strictEqual(firstAt - lastSentAt, 50);
+            assert.strictEqual(context.sendJson.firstCall.args[0].index, 2);
+        });
+
+        it('should still continue a loop from a timeout set by the previous version (no token)', async () => {
+
+            const context = createMockContext({
+                id: 'loop-1',
+                config: { timeoutIntervalMs: 100 },
+                messages: { timeout: { content: { id: 'loop-1', timestamp: new Date() } } },
+                properties: {}
+            });
+            context.stateGet = sinon.stub().resolves({ index: 1 });
+            context.callAppmixer = sinon.stub();
+            context.callAppmixer.withArgs(sinon.match({ method: 'GET' }))
+                .resolves({ items: ['a', 'b', 'c'], delay: 5, correlationId: 'c-1', count: 3 });
+            context.callAppmixer.withArgs(sinon.match({ method: 'DELETE' })).resolves({ success: true });
+
+            await Each.receive(context);
+
+            const indexes = context.sendJson.getCalls().filter(c => c.args[1] === 'item').map(c => c.args[0].index);
+            assert.deepStrictEqual(indexes, [1, 2]);
         });
     });
 
