@@ -1044,7 +1044,10 @@ async function readWebhook(context) {
             // Only the parsed body is available and its re-serialization does not give the
             // signed bytes (e.g. a number sent as 100.0). The delivery cannot be trusted, but the
             // event must not be lost: the trigger reads the changes through the API instead.
+            // The timestamp header is not verified either: only a recent one may move the catch-up back.
             const timestamp = Number.parseInt(getHeader(headers, 'x-lime-delivery-timestamp'), 10);
+            const recent = Number.isFinite(timestamp)
+                && Math.abs(Date.now() / 1000 - timestamp) <= SIGNATURE_WINDOW_SECONDS;
             await context.log({
                 step: 'The X-Lime-Signature of a delivery could not be checked: the engine passed no raw request body '
                     + 'and the re-serialized body does not reproduce the signed bytes. The delivery is not used; '
@@ -1055,7 +1058,7 @@ async function readWebhook(context) {
                 accepted: false,
                 unverifiable: true,
                 status: 202,
-                deliveryTime: Number.isFinite(timestamp) ? timestamp * 1000 : Date.now()
+                deliveryTime: recent ? timestamp * 1000 : Date.now()
             };
         }
         await context.log({ step: 'Rejected a webhook call with a missing or invalid X-Lime-Signature header.' });
@@ -1176,6 +1179,8 @@ async function apiGetUrl(context, url) {
 async function objectsWhile(context, limetype, sortProperty, isNewer) {
 
     const objects = [];
+    // Offset pages shift when an object is added between two requests: skip the repeated ones.
+    const seen = new Set();
     let data = await apiCall(context, {
         path: '/limeobject/' + encodeURIComponent(limetype) + '/',
         params: { _limit: MAX_PAGE_SIZE, _sort: '-' + sortName(sortProperty) }
@@ -1184,6 +1189,8 @@ async function objectsWhile(context, limetype, sortProperty, isNewer) {
         const items = extractItems(data).map(mapObject);
         for (const item of items) {
             if (!isNewer(item)) return { objects, complete: true };
+            if (seen.has(item.id)) continue;
+            seen.add(item.id);
             objects.push(item);
         }
         const next = nextLinkOf(data);
@@ -1234,7 +1241,9 @@ async function updateState(context, change) {
  */
 async function requestCatchUp(context, deliveryTime = Date.now()) {
 
-    const since = Math.min(Date.now(), deliveryTime) - CATCH_UP_MARGIN_MS;
+    // An unverified call must not reach further back than a delivery Lime could still send.
+    const earliest = Date.now() - SIGNATURE_WINDOW_SECONDS * 1000;
+    const since = Math.max(earliest, Math.min(Date.now(), deliveryTime)) - CATCH_UP_MARGIN_MS;
     return updateState(context, state => ({
         ...state,
         catchUpSince: state.catchUpSince ? Math.min(state.catchUpSince, since) : since

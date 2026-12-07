@@ -722,6 +722,43 @@ describe('limecrm', () => {
             assert.strictEqual(context.requests.length, before, 'no request once caught up');
         });
 
+        it('a forged call with an old timestamp does not move the catch-up back to old objects', async () => {
+            const secret = 's3cret';
+            const now = Date.now();
+            const context = createContext({
+                properties: { limetype: 'company' },
+                state: { subscriptionId: '12', apiVersion: 'v1', secret, eventName: 'company.new' },
+                webhook: {
+                    headers: { 'x-lime-signature': 'sha256=forged', 'x-lime-delivery-timestamp': '1' },
+                    data: {}
+                },
+                responder: () => page([])
+            });
+            await NewObject.receive(context);
+            assert.strictEqual(context.responses[0].status, 202);
+            // At most the signature window plus the catch-up margin back, never to 1970.
+            assert.ok(context.state.catchUpSince >= now - (5 + 5) * 60 * 1000 - 1000);
+
+            // Nor through requestCatchUp directly.
+            context.state.catchUpSince = undefined;
+            await lib.requestCatchUp(context, 0);
+            assert.ok(context.state.catchUpSince >= now - (5 + 5) * 60 * 1000 - 1000);
+        });
+
+        it('polling does not emit an object twice when the offset pages shift', async () => {
+            let call = 0;
+            const context = createContext({
+                properties: { limetype: 'company', mode: 'polling' },
+                state: { mode: 'polling', cursorId: 100 },
+                // The second page repeats 103: an object was created between the two requests.
+                responder: () => (++call === 1
+                    ? page([{ id: 104 }, { id: 103 }], LIST + '?_sort=-_id&_limit=50&_offset=2')
+                    : page([{ id: 103 }, { id: 102 }, { id: 100 }]))
+            });
+            await NewObject.tick(context);
+            assert.deepStrictEqual(context.sent.map(s => s.data.id), [102, 103, 104]);
+        });
+
         it('Deleted Object logs an unverifiable delivery and answers 202', async () => {
             const secret = 's3cret';
             const signedRaw = '{"event": "company.delete", "body": {"id": 7, "values": {"turnover": 100.0}}}';
