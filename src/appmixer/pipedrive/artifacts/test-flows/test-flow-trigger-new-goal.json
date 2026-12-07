@@ -1,0 +1,372 @@
+{
+    "name": "E2E Pipedrive - NewGoal trigger",
+    "description": "NewGoal fires for a goal created via POST /v1/goals after the trigger's first poll; the goal is deleted afterwards.",
+    "flow": {
+        "47fb690c-1995-4e44-ab0a-0b874bb148a4": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "76abc375-029a-4592-bebd-1275ef7c15f5": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "47fb690c-1995-4e44-ab0a-0b874bb148a4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "47fb690c-1995-4e44-ab0a-0b874bb148a4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "59cfc9bd-5e79-44c9-bc8f-dde770c4eb1b": {
+            "type": "appmixer.pipedrive.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "76abc375-029a-4592-bebd-1275ef7c15f5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "76abc375-029a-4592-bebd-1275ef7c15f5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/users/me",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6eb0e26e-c7f6-44ed-bae3-9e8dd081ea31": {
+            "type": "appmixer.pipedrive.core.MakeApiCall",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "59cfc9bd-5e79-44c9-bc8f-dde770c4eb1b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "59cfc9bd-5e79-44c9-bc8f-dde770c4eb1b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "67ebd9bb-9706-41f1-91d1-eb933000d453": {
+                                            "variable": "$.59cfc9bd-5e79-44c9-bc8f-dde770c4eb1b.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "34e81a01-4702-4051-b4ea-a426deeba6c8": {
+                                            "variable": "$.47fb690c-1995-4e44-ab0a-0b874bb148a4.out.started",
+                                            "functions": []
+                                        },
+                                        "50c18958-9d2b-4a7d-a867-e51d1b7cc20c": {
+                                            "variable": "$.47fb690c-1995-4e44-ab0a-0b874bb148a4.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "e5ba1a4b-eb9c-4e2c-991a-8493f553493a": {
+                                            "variable": "$.47fb690c-1995-4e44-ab0a-0b874bb148a4.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 90
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/goals",
+                                    "method": "POST",
+                                    "body": "{\"title\": \"E2E NewGoal {{{34e81a01-4702-4051-b4ea-a426deeba6c8}}}\", \"assignee\": {\"id\": {{{67ebd9bb-9706-41f1-91d1-eb933000d453}}}, \"type\": \"person\"}, \"type\": {\"name\": \"deals_won\", \"params\": {\"pipeline_id\": null}}, \"expected_outcome\": {\"target\": 10, \"tracking_metric\": \"quantity\"}, \"duration\": {\"start\": \"{{{50c18958-9d2b-4a7d-a867-e51d1b7cc20c}}}\", \"end\": \"{{{e5ba1a4b-eb9c-4e2c-991a-8493f553493a}}}\"}, \"interval\": \"monthly\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f": {
+            "type": "appmixer.pipedrive.crm.NewGoal",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f9561198-06f1-4d40-8028-29f6258eb069": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f": [
+                        "goal"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f": {
+                            "goal": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9e2bc856-b348-41b6-a9d2-56f651caf9ba": {
+                                            "variable": "$.6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f.goal.id",
+                                            "functions": []
+                                        },
+                                        "a5d17af2-bf34-4c6c-a5eb-e402621aedeb": {
+                                            "variable": "$.6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f.goal.title",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9e2bc856-b348-41b6-a9d2-56f651caf9ba}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a5d17af2-bf34-4c6c-a5eb-e402621aedeb}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E NewGoal "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f3babb18-8405-40c0-b338-e88515e29323": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f9561198-06f1-4d40-8028-29f6258eb069": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be6e0942-5639-4939-a452-f2869037ea21": {
+            "type": "appmixer.pipedrive.core.MakeApiCall",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f3babb18-8405-40c0-b338-e88515e29323": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f3babb18-8405-40c0-b338-e88515e29323": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "9b04fba9-a064-45bc-a27c-8d9b3942246c": {
+                                            "variable": "$.6381b6f7-c0ff-4c80-97fc-9ce15a1c7a2f.goal.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/goals/{{{9b04fba9-a064-45bc-a27c-8d9b3942246c}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "94e3e189-757d-4e12-ba91-7bc14d9f97e2": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "be6e0942-5639-4939-a452-f2869037ea21": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "be6e0942-5639-4939-a452-f2869037ea21": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a068407d-f568-45a2-95f5-34a533d0a026": {
+                                            "variable": "$.f3babb18-8405-40c0-b338-e88515e29323.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Pipedrive - NewGoal trigger",
+                                    "result": "{{{a068407d-f568-45a2-95f5-34a533d0a026}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "5c0636ff-8f6b-4774-9738-e6f29676f47a": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 256,
+            "content": "## ⏱ Trigger test\n\nNewGoal records the existing goals on its first poll (flow start) and fires only for goals added later. The provoke lane waits 1 minute (do not remove the Wait), reads the connected user (`GET /users/me`) and creates a monthly *deals won* goal assigned to that user (`POST /goals`, title `E2E NewGoal <start time>`). The trigger lane asserts the goal and deletes it (`DELETE /goals/{id}`).\n\nThe account needs permission to manage goals (Insights). Run this flow alone on a test account: a goal added by anyone else in the meantime also fires the trigger, fails the title assertion and is deleted by the cleanup."
+        }
+    }
+}

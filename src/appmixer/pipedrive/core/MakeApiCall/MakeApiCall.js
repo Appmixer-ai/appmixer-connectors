@@ -50,7 +50,8 @@ module.exports = {
             method,
             url: targetUrl,
             headers: {
-                'Authorization': `Bearer ${context.auth.apiKey}`,
+                // The connection holds a personal API token, which Pipedrive takes in x-api-token (Bearer is for OAuth tokens)
+                'x-api-token': context.auth.apiKey,
                 'Content-Type': 'application/json',
                 ...extraHeaders
             }
