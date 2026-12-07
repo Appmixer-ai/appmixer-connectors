@@ -17,8 +17,11 @@ const { randomUUID } = require('crypto');
 // close to their due time, and the next batch waits until one delay after the last item sent, so the
 // gap between any two items stays the configured delay (plus send latency).
 //
-// Every batch has a token, kept in component state with the progress. A timeout whose token is not
-// the current one (the orphaned timeout of an attempt the engine retried) is ignored.
+// Every batch has a token, kept in component state with the progress, together with the token of the
+// timeout that started the batch ('startedBy'). A timeout carrying either one is handled: the current
+// batch's own timeout, or a re-delivery of the timeout that started it (the engine re-delivers a
+// timeout whose batch threw, e.g. on a sendJson error, and the batch continues from the recorded
+// progress). Any other timeout (the orphaned timeout of an attempt that was retried) is ignored.
 
 // Timeout interval in milliseconds (3 minutes). Also the wall-clock budget for a single batch.
 const TIMEOUT_INTERVAL = (context) => parseInt(context.config.timeoutIntervalMs, 10) || 180000;
@@ -152,7 +155,9 @@ async function scheduleNextBatch(context, id, token, dueAt) {
  * @param {Object} params
  * @returns {Promise<{ newIndex: number, scheduled: boolean, token: string }>}
  */
-async function runBatch(context, { id, list, startIndex, count, correlationId, delay, beforeSend }) {
+async function runBatch(context, {
+    id, list, startIndex, count, correlationId, delay, beforeSend, startedBy, prevLastSentAt
+}) {
 
     const token = randomUUID();
     const remaining = list.length - startIndex;
@@ -161,8 +166,10 @@ async function runBatch(context, { id, list, startIndex, count, correlationId, d
     const scheduled = planned < remaining;
     const nextDueAt = scheduled ? batchStart + planned * delay : null;
 
-    // This batch is the current one from now on: a timeout of an older attempt is ignored.
-    await context.stateSet(id, { index: startIndex, token });
+    // This batch is the current one from now on: a timeout of an older attempt is ignored. The token
+    // of the timeout that started this batch stays accepted, so that its re-delivery (when this batch
+    // throws) resumes the loop instead of being dropped as stale.
+    await context.stateSet(id, { index: startIndex, token, startedBy, lastSentAt: prevLastSentAt });
     if (beforeSend) {
         await beforeSend(scheduled);
     }
@@ -178,7 +185,7 @@ async function runBatch(context, { id, list, startIndex, count, correlationId, d
 
     // Persist progress once the batch finishes. This is at-least-once: a crash after some
     // items were sent but before this stateSet will re-deliver the message and re-send the batch.
-    await context.stateSet(id, { index: newIndex, token, lastSentAt });
+    await context.stateSet(id, { index: newIndex, token, startedBy, lastSentAt });
 
     return { newIndex, scheduled, token, lastSentAt };
 }
@@ -198,8 +205,14 @@ async function handleTimeout(context) {
     }
 
     const lastSentIndexCache = await context.stateGet(id);
-    if (token && lastSentIndexCache?.token && lastSentIndexCache.token !== token) {
-        // A timeout of an attempt that was retried - the current attempt drives the loop.
+    if (
+        token &&
+        lastSentIndexCache?.token &&
+        lastSentIndexCache.token !== token &&
+        lastSentIndexCache.startedBy !== token
+    ) {
+        // A timeout of an attempt that was retried - the current attempt drives the loop. (A
+        // re-delivery of the timeout that started the current batch matches 'startedBy' and resumes.)
         await context.log({ step: 'stale-timeout', message: 'Each timeout: ignoring the timeout of a retried batch.' });
         return;
     }
@@ -239,7 +252,8 @@ async function handleTimeout(context) {
     }
 
     const result = await runBatch(context, {
-        id, list: items, startIndex: currentIndex, count, correlationId, delay
+        id, list: items, startIndex: currentIndex, count, correlationId, delay,
+        startedBy: token, prevLastSentAt: lastSentAt
     });
 
     if (result.newIndex >= items.length) {

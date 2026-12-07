@@ -183,6 +183,25 @@ describe('Each - engine-tracked loop (context.loop)', () => {
 
             assert.ok(context.loop.sendItem.notCalled);
         });
+
+        it('should resume the loop when the timeout that started a failed last batch is re-delivered', async () => {
+            const engine = createEngine();
+            engine.flowState['each-loop:loop-1'] = { items: ['a', 'b', 'c'], count: 3, delay: 5, sequential: false };
+            engine.flowState['each-loop-progress:loop-1'] = { next: 1, token: 't1' };
+            const timeout = { timeout: { content: { tracked: true, loopId: 'loop-1', next: 1, token: 't1' } } };
+
+            // The batch plans to finish the list (no timeout of its own) and its sendItem throws.
+            const failing = engine.each(timeout, 'timeout-msg');
+            failing.loop.sendItem = sinon.stub().rejects(new Error('broker down'));
+            await assert.rejects(() => Each.receive(failing), /broker down/);
+            assert.notStrictEqual(engine.flowState['each-loop-progress:loop-1'].token, 't1');
+
+            // The engine re-delivers the same timeout: the loop continues and finishes.
+            await Each.receive(engine.each(timeout, 'timeout-msg'));
+
+            assert.deepStrictEqual(engine.items('loop-1').map(item => item.index), [1, 2]);
+            assert.deepStrictEqual(engine.flowState, {});
+        });
     });
 
     describe('sequential', () => {

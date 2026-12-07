@@ -72,8 +72,11 @@ async function forget(context, loopId) {
  * @param {string} loopId
  * @param {Object} loop - The stored loop
  * @param {number} startIndex
+ * @param {Object} [origin]
+ * @param {string} [origin.startedBy] - The token of the timeout that started this batch
+ * @param {number} [origin.prevLastSentAt] - When the previous batch sent its last item
  */
-async function sendDelayedBatch(context, loopId, loop, startIndex) {
+async function sendDelayedBatch(context, loopId, loop, startIndex, { startedBy, prevLastSentAt } = {}) {
 
     const { count, delay } = loop;
     const remaining = count - startIndex;
@@ -85,7 +88,11 @@ async function sendDelayedBatch(context, loopId, loop, startIndex) {
     const deadline = batchStart + eachDelay.TIMEOUT_INTERVAL(context) * eachDelay.TIMEOUT_SAFETY_MARGIN;
     const guard = Math.min(eachDelay.HANDOVER_GUARD_MS, eachDelay.TIMEOUT_INTERVAL(context) * 0.05);
 
-    await context.flow.stateSet(progressKey(loopId), { next: startIndex, token });
+    // The token of the timeout that started this batch stays accepted (see handleTimeout): if this
+    // batch throws, the engine re-delivers that timeout and it must resume the loop, not be dropped.
+    await context.flow.stateSet(progressKey(loopId), {
+        next: startIndex, token, startedBy, lastSentAt: prevLastSentAt
+    });
     if (nextDueAt) {
         await context.setTimeout(
             { tracked: true, loopId, next: nextIndex, token, dueAt: nextDueAt },
@@ -112,7 +119,7 @@ async function sendDelayedBatch(context, loopId, loop, startIndex) {
     if (index >= count) {
         return forget(context, loopId);
     }
-    await context.flow.stateSet(progressKey(loopId), { next: index, token, lastSentAt });
+    await context.flow.stateSet(progressKey(loopId), { next: index, token, startedBy, lastSentAt });
     if (!nextDueAt) {
         // The batch planned to finish the list but fell behind: a batch follows one delay later. (A
         // scheduled batch reads the progress, so it also picks up what this one did not send.)
@@ -222,8 +229,10 @@ async function handleTimeout(context) {
         return;
     }
     const progress = await context.flow.stateGet(progressKey(loopId));
-    if (progress?.token && token && progress.token !== token) {
-        // The timeout of a batch that was retried: the current batch drives the loop.
+    if (progress?.token && token && progress.token !== token && progress.startedBy !== token) {
+        // The timeout of a batch that was retried: the current batch drives the loop. A re-delivery of
+        // the timeout that started the current batch (that batch threw) matches 'startedBy' and
+        // resumes from the recorded progress; sendItem skips what was emitted already.
         return;
     }
 
@@ -231,7 +240,10 @@ async function handleTimeout(context) {
     if (typeof progress?.lastSentAt === 'number' && progress.lastSentAt + loop.delay > Date.now()) {
         await sleep(progress.lastSentAt + loop.delay - Date.now());
     }
-    return sendDelayedBatch(context, loopId, loop, startIndex);
+    return sendDelayedBatch(context, loopId, loop, startIndex, {
+        startedBy: token,
+        prevLastSentAt: progress?.lastSentAt
+    });
 }
 
 module.exports = {

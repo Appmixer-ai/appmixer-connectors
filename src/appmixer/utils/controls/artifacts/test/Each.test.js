@@ -1063,6 +1063,48 @@ describe('Each Component', () => {
             assert.ok(context.setTimeout.notCalled);
         });
 
+        it('should resume the loop when the timeout that started a failed batch is re-delivered', async () => {
+
+            // The last batch (it plans to finish the list, so it schedules no timeout) throws on its
+            // first send. The engine re-delivers the timeout that started it; it carries the token of
+            // the previous batch, not the token the failed batch already wrote to state.
+            let state = { index: 2, token: 't1' };
+            const timeout = { timeout: { content: { id: 'loop-1', token: 't1', dueAt: Date.now() } } };
+            const createContext = () => {
+                const context = createMockContext({ id: 'loop-1', config: { timeoutIntervalMs: 1000 }, messages: timeout, properties: {} });
+                context.log = sinon.stub();
+                context.stateGet = sinon.stub().callsFake(async () => state);
+                context.stateSet = sinon.stub().callsFake(async (key, value) => { state = value; });
+                context.stateUnset = sinon.stub().callsFake(async () => { state = undefined; });
+                context.callAppmixer = sinon.stub();
+                context.callAppmixer.withArgs(sinon.match({ method: 'GET' }))
+                    .resolves({ items: ['a', 'b', 'c', 'd'], delay: 5, correlationId: 'c-1', count: 4 });
+                context.callAppmixer.withArgs(sinon.match({ method: 'DELETE' })).resolves({ success: true });
+                return context;
+            };
+
+            const failing = createContext();
+            failing.sendJson = sinon.stub().rejects(new Error('broker down'));
+            await assert.rejects(() => Each.receive(failing), /broker down/);
+            assert.notStrictEqual(state.token, 't1');
+            const failedToken = state.token;
+
+            const redelivered = createContext();
+            await Each.receive(redelivered);
+
+            const indexes = redelivered.sendJson.getCalls().filter(c => c.args[1] === 'item').map(c => c.args[0].index);
+            assert.deepStrictEqual(indexes, [2, 3]);
+            assert.strictEqual(redelivered.sendJson.getCalls().filter(c => c.args[1] === 'done').length, 1);
+            assert.strictEqual(state, undefined);
+
+            // A timeout of the failed attempt is still ignored once another batch took over.
+            state = { index: 2, token: 't2', startedBy: 't1' };
+            const orphan = createContext();
+            orphan.messages = { timeout: { content: { id: 'loop-1', token: failedToken, dueAt: Date.now() } } };
+            await Each.receive(orphan);
+            assert.ok(orphan.sendJson.notCalled);
+        });
+
         it('should wait one delay after the last item of the previous batch before sending', async () => {
 
             const lastSentAt = Date.now();
