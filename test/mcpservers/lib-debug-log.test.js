@@ -22,7 +22,7 @@ const stdioLibs = allLibs.filter(file => fs.readFileSync(file, 'utf8').includes(
 // streamable_http_mcp takes the URL and headers from the user, so it has five parameters.
 const remoteLibs = allLibs.filter(file => {
     const source = fs.readFileSync(file, 'utf8');
-    return source.includes('StreamableHTTPClientTransport') && !/mcpCall: async \(context, url, headers,/.test(source);
+    return source.includes('StreamableHTTPClientTransport') && !/mcpCall: (async )?\(context, url, headers,/.test(source);
 });
 
 // Fakes for the MCP SDK and pidusage, so lib.js can run without the connectors' node_modules.
