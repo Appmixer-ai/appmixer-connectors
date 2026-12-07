@@ -21,6 +21,14 @@ module.exports = {
         if (!Object.keys(body).length) {
             throw new context.CancelError('Set at least one field to update.');
         }
+        // Personio patches the dates only as a pair (422 "Both starts_from and ends_at must be
+        // provided when patching dates"): keep the stored boundary the input leaves out.
+        if (!body.starts_from !== !body.ends_at) {
+            const stored = await lib.getAbsencePeriod(context, id);
+            const missing = body.starts_from ? 'ends_at' : 'starts_from';
+            const { date_time: dateTime, type } = stored[missing] || {};
+            body[missing] = lib.compact({ date_time: dateTime, type });
+        }
 
         // PATCH /v2/absence-periods/{id} answers 204 or an application/problem+json error and
         // rejects a request that accepts application/json only (400 validation.request.accept.notAllowed).

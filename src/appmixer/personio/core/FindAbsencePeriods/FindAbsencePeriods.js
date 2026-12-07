@@ -136,15 +136,17 @@ module.exports = {
             });
         }
 
-        // Period dates are local date-times without offset (2026-07-06T00:00:00).
+        // Period dates are stored as local date-times without offset (2026-07-06T00:00:00), but the
+        // filter only accepts an RFC 3339 date-time (400 without the offset). Personio compares the
+        // wall-clock part, so 2026-07-06T00:00:00Z matches a period that starts that local midnight.
         const from = lib.toDate(context, startsFrom, 'Starts On or After');
         const until = lib.toDate(context, startsUntil, 'Starts On or Before');
         const params = lib.compact({
             limit: 100,
             'person.id': lib.idList(personId),
             'absence_type.id': lib.idList(absenceTypeId),
-            'starts_from.date_time.gte': from && lib.localDateTime(from),
-            'starts_from.date_time.lte': until && lib.localDateTime(until, '23:59:59'),
+            'starts_from.date_time.gte': from && lib.localDateTime(from) + 'Z',
+            'starts_from.date_time.lte': until && lib.localDateTime(until, '23:59:59') + 'Z',
             'updated_at.gte': lib.toTimestamp(context, updatedSince, 'Updated Since')
         });
         const { items } = await lib.getPage(context, '/v2/absence-periods', params);

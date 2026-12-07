@@ -318,16 +318,36 @@ describe('personio', () => {
             assert.deepStrictEqual(create.data.ends_at, { date_time: '2026-07-07T00:00:00', type: 'FIRST_HALF' });
         });
 
-        it('UpdateAbsencePeriod moves the end to midnight after the new last day', async () => {
+        it('UpdateAbsencePeriod moves the end and keeps the stored start (Personio patches dates as a pair)', async () => {
+            const stored = {
+                id: 'ap-1',
+                starts_from: { date_time: '2026-07-06T00:00:00', type: 'SECOND_HALF' },
+                ends_at: { date_time: '2026-07-08T00:00:00', type: 'SECOND_HALF' }
+            };
             const context = createContext({
                 content: { absencePeriodId: 'ap-1', endDate: '2026-07-12' },
+                responses: [TOKEN, { data: stored }, { status: 204 }]
+            });
+            await UpdateAbsencePeriod.receive(context);
+            const [get, req] = apiRequests(context);
+            assert.strictEqual(get.url, 'https://api.personio.de/v2/absence-periods/ap-1');
+            assert.strictEqual(req.method, 'PATCH');
+            assert.match(req.headers.Accept, /application\/problem\+json/);
+            assert.deepStrictEqual(req.data, {
+                starts_from: { date_time: '2026-07-06T00:00:00', type: 'SECOND_HALF' },
+                ends_at: { date_time: '2026-07-13T00:00:00', type: 'SECOND_HALF' }
+            });
+        });
+
+        it('UpdateAbsencePeriod sends a comment alone without reading the period', async () => {
+            const context = createContext({
+                content: { absencePeriodId: 'ap-1', comment: 'Moved' },
                 responses: [TOKEN, { status: 204 }]
             });
             await UpdateAbsencePeriod.receive(context);
-            const [req] = apiRequests(context);
-            assert.strictEqual(req.method, 'PATCH');
-            assert.match(req.headers.Accept, /application\/problem\+json/);
-            assert.deepStrictEqual(req.data, { ends_at: { date_time: '2026-07-13T00:00:00', type: 'SECOND_HALF' } });
+            const reqs = apiRequests(context);
+            assert.strictEqual(reqs.length, 1);
+            assert.deepStrictEqual(reqs[0].data, { comment: 'Moved' });
         });
 
         it('DeleteAbsencePeriod accepts the problem+json answer Personio requires', async () => {
@@ -357,7 +377,7 @@ describe('personio', () => {
             await assert.rejects(UpdateAbsencePeriod.receive(context), /End Date is required/);
         });
 
-        it('FindAbsencePeriods turns dates into local date-time filters', async () => {
+        it('FindAbsencePeriods turns dates into RFC 3339 date-time filters', async () => {
             const context = createContext({
                 content: { personId: '3003', startsFrom: '2026-07-01', startsUntil: '2026-07-31', outputType: 'array' },
                 responses: [TOKEN, { data: { _data: [{ id: 'ap-1' }] } }]
@@ -366,8 +386,8 @@ describe('personio', () => {
             assert.deepStrictEqual(apiRequests(context)[0].params, {
                 limit: 100,
                 'person.id': '3003',
-                'starts_from.date_time.gte': '2026-07-01T00:00:00',
-                'starts_from.date_time.lte': '2026-07-31T23:59:59'
+                'starts_from.date_time.gte': '2026-07-01T00:00:00Z',
+                'starts_from.date_time.lte': '2026-07-31T23:59:59Z'
             });
         });
 
