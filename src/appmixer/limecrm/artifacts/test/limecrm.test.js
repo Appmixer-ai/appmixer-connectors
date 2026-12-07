@@ -412,6 +412,24 @@ describe('limecrm', () => {
             assert.ok(lib.verifySignature(secret, content, undefined, floatKeys));
         });
 
+        it('writes floats in the exponent form of Python (1e-05, 1e+16) when no raw body is available', () => {
+            // Expected strings are json.dumps({"x": v}) output of CPython.
+            const floatKeys = new Set(['x']);
+            const cases = [
+                [0.00001, '1e-05'], [1.234e-7, '1.234e-07'], [-2.5e-5, '-2.5e-05'], [0.0001, '0.0001'],
+                [1e15, '1000000000000000.0'], [1e16, '1e+16'], [1.5e16, '1.5e+16'], [-0, '-0.0'],
+                [0.1 + 0.2, '0.30000000000000004'], [55.6781, '55.6781']
+            ];
+            for (const [value, python] of cases) {
+                assert.strictEqual(lib.pythonJson({ x: value }, floatKeys), '{"x": ' + python + '}');
+            }
+            // A fraction is a Python float even when the limetype metadata are not known.
+            const data = { event: 'deal.delete', body: { id: 7, original_values: { probability: 0.00005 } } };
+            const pythonRaw = '{"event": "deal.delete", "body": {"id": 7, "original_values": {"probability": 5e-05}}}';
+            const content = { headers: { 'x-lime-signature': sign(secret, pythonRaw) }, data };
+            assert.ok(lib.verifySignature(secret, content));
+        });
+
         it('checks v2 signatures and refuses stale timestamps', () => {
             const raw = JSON.stringify(payload);
             const now = 1795000000;

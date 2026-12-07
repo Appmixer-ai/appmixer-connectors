@@ -876,15 +876,28 @@ function asciiEscape(text) {
     return text.replace(/[\u007f-\uffff]/g, char => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 }
 
-// Python writes a float with a whole value as 0.0 where JSON.parse gives 0, so the
-// properties of a float type (floatKeys: their names) print whole numbers with ".0".
+// A float as Python's repr writes it: the same shortest digits as JavaScript, but an exponent
+// below 1e-4 and from 1e16 on (1e-05, 1.5e+16) and a whole value with ".0".
+function pythonFloat(value) {
+
+    if (Object.is(value, -0)) return '-0.0';
+    const [mantissa, exponentText] = value.toExponential().split('e');
+    const exponent = Number(exponentText);
+    if (exponent < -4 || exponent >= 16) {
+        return mantissa + 'e' + (exponent < 0 ? '-' : '+') + String(Math.abs(exponent)).padStart(2, '0');
+    }
+    return Number.isInteger(value) ? String(value) + '.0' : String(value);
+}
+
+// JSON.parse gives 0 for Python's 0.0, so a whole number is written as a float only for the
+// properties of a float type (floatKeys: their names); any other fraction is a Python float.
 function pythonJson(value, floatKeys = new Set(), key = undefined) {
 
     if (value === null || value === undefined) return 'null';
     if (typeof value === 'boolean') return value ? 'true' : 'false';
     if (typeof value === 'number') {
         if (!Number.isFinite(value)) return 'null';
-        return Number.isInteger(value) && floatKeys.has(key) ? value.toFixed(1) : String(value);
+        return !Number.isInteger(value) || floatKeys.has(key) ? pythonFloat(value) : String(value);
     }
     if (typeof value === 'string') return asciiEscape(JSON.stringify(value));
     if (Array.isArray(value)) return '[' + value.map(item => pythonJson(item, floatKeys, key)).join(', ') + ']';
