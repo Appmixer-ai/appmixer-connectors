@@ -1,19 +1,20 @@
 CircleCI MCP Server
 -------------------------------
 
-A specialized server implementation for the Model Context Protocol (MCP) designed to integrate with CircleCI's development workflow. This project serves as a bridge between CircleCI's infrastructure and the Model Context Protocol, enabling enhanced AI-powered development experiences. (@circleci/mcp-server-circleci 0.20.0). Documentation: <a target=_blank href='https://github.com/CircleCI-Public/mcp-server-circleci'>https://github.com/CircleCI-Public/mcp-server-circleci</a>
+CircleCI pipelines for AI agents: runs, workflows, jobs, logs, tests, artifacts, deploys. Documentation: https://circleci.com/docs/guides/toolkit/circleci-mcp-overview/
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-@circleci/mcp-server-circleci@0.20.0
+The connector calls the official remote MCP server hosted by CircleCI over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.circleci.com/v1/mcp
 
-appmixer @circleci/mcp-server-circleci /tmp/mcpservers/src/appmixer/mcpservers/ --verbose --replace --label CircleCI --desc A specialized server implementation for the Model Context Protocol (MCP) designed to integrate with CircleCI's development workflow. This project serves as a bridge between CircleCI's infrastructure and the Model Context Protocol, enabling enhanced AI-powered development experiences. --icon https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfc76Wx2n3ea2DKUS0haMNAod2a_ta3PWAY6gvfETGLXrfgSzyGMSxFhGCM285uydPCJg&usqp=CAU --env CIRCLECI_TOKEN,CIRCLECI_BASE_URL --docs https://github.com/CircleCI-Public/mcp-server-circleci
+No MCP server runs next to the engine. The tools (`get_me`, `list_runs`, `get_run`, `list_workflow_jobs`, `get_job_logs`, `rerun_workflow`, `trigger_run`, ... - about 30) come from the remote server. CircleCI deprecated the local `@circleci/mcp-server-circleci` package this connector used before.
+
+CircleCI cloud only: the remote server does not work with a self-hosted CircleCI Server.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+`CIRCLECI_TOKEN` - a CircleCI personal API token. It is sent as `Authorization: Bearer <token>` to the MCP server. Connecting an account checks it once against the CircleCI API (`GET https://circleci.com/api/v2/me`), which rejects a wrong token.
