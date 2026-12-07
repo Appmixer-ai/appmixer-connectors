@@ -50,7 +50,9 @@ const AUTH_OVERRIDES = {
     qliksense: { tenant: 'kv-test.eu.qlikcloud.com' },
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
-    gorgias: { subdomain: 'kv-test' }
+    gorgias: { subdomain: 'kv-test' },
+    // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
+    contentful: { region: 'us' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.

@@ -1,0 +1,268 @@
+{
+    "name": "E2E Salesforce - Query",
+    "type": "automation",
+    "notes": {},
+    "flow": {
+        "fff09325-abb9-4e87-891b-311161d92931": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 300,
+            "source": {},
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c2839822-7631-40cc-ac08-91bf9e4b0c1c": {
+            "type": "appmixer.salesforce.crm.CreateAccount",
+            "x": 272,
+            "y": 300,
+            "version": "1.1.2",
+            "source": {
+                "account": {
+                    "fff09325-abb9-4e87-891b-311161d92931": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "account": {
+                        "fff09325-abb9-4e87-891b-311161d92931": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {
+                                    "name": "E2E Salesforce Query Account"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2471406b-a1fb-499f-8ff4-d697c42a1814": {
+            "type": "appmixer.salesforce.crm.Query",
+            "x": 480,
+            "y": 300,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c2839822-7631-40cc-ac08-91bf9e4b0c1c": [
+                        "newAccount"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c2839822-7631-40cc-ac08-91bf9e4b0c1c": {
+                            "newAccount": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {
+                                        "38f10daf-20e0-44d5-bdb6-db7106a61c4c": {
+                                            "variable": "$.c2839822-7631-40cc-ac08-91bf9e4b0c1c.newAccount.Id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "query": "SELECT Id, Name FROM Account WHERE Id = '{{{38f10daf-20e0-44d5-bdb6-db7106a61c4c}}}'",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d3131a9d-02c2-4c6a-a945-dabaab72af0f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 300,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2471406b-a1fb-499f-8ff4-d697c42a1814": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2471406b-a1fb-499f-8ff4-d697c42a1814": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "cf288998-a7ed-41e1-8a6e-56ea81323ec0": {
+                                            "variable": "$.2471406b-a1fb-499f-8ff4-d697c42a1814.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].Id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "bee99e54-23e4-4d04-8579-f18ed0ae6320": {
+                                            "variable": "$.2471406b-a1fb-499f-8ff4-d697c42a1814.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].Name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{cf288998-a7ed-41e1-8a6e-56ea81323ec0}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{bee99e54-23e4-4d04-8579-f18ed0ae6320}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Salesforce Query Account"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0b859370-b09d-4825-9e2b-1b6ecc88db9b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 300,
+            "source": {
+                "in": {
+                    "d3131a9d-02c2-4c6a-a945-dabaab72af0f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be932fa7-77d0-45d5-aa31-e4cb50bdb828": {
+            "type": "appmixer.salesforce.crm.DeleteAccount",
+            "x": 1104,
+            "y": 300,
+            "version": "1.1.2",
+            "source": {
+                "in": {
+                    "0b859370-b09d-4825-9e2b-1b6ecc88db9b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0b859370-b09d-4825-9e2b-1b6ecc88db9b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accountId": {
+                                        "bc41ce50-b07c-4144-9602-eed6cfa60ca9": {
+                                            "variable": "$.c2839822-7631-40cc-ac08-91bf9e4b0c1c.newAccount.Id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accountId": "{{{bc41ce50-b07c-4144-9602-eed6cfa60ca9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4fd5e783-e954-447e-b83d-0da6b06e2169": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 300,
+            "source": {
+                "in": {
+                    "be932fa7-77d0-45d5-aa31-e4cb50bdb828": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.1",
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "be932fa7-77d0-45d5-aa31-e4cb50bdb828": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "03f6c801-7ada-4945-a625-e4a924ecf129": {
+                                            "variable": "$.0b859370-b09d-4825-9e2b-1b6ecc88db9b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.com",
+                                    "testCase": "E2E Salesforce - Query",
+                                    "result": "{{{03f6c801-7ada-4945-a625-e4a924ecf129}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
