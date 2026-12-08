@@ -23,8 +23,25 @@ const components = findComponents(CONNECTOR_DIR).map(file => {
     return { name: json.name.split('.').pop(), json };
 });
 const withQuota = components.filter(c => c.json.quota);
+const { rules } = require('../../quota');
 
 describe('salesforce quota', () => {
+
+    it('limits concurrent calls and the daily total, not requests per 20 s', () => {
+
+        // Salesforce limits concurrent long-running requests (25 per production org),
+        // not the number of requests in a 20 s window.
+        assert.strictEqual(rules.length, 2);
+        rules.forEach(rule => assert.strictEqual(rule.resource, 'requests'));
+        const daily = rules.find(rule => rule.throttling === 'window-sliding');
+        assert.strictEqual(daily.limit, 15000);
+        assert.strictEqual(daily.window, 1000 * 60 * 60 * 24);
+        const concurrency = rules.find(rule => rule.throttling === 'limit-concurrency');
+        assert.strictEqual(concurrency.limit, 25);
+        assert.strictEqual(concurrency.window, undefined);
+        assert.ok(!rules.some(rule => rule.throttling === 'window-sliding' && rule.window < 1000 * 60 * 60),
+            'no short sliding window');
+    });
 
     it('declares the quota in the components that call the API', () => {
 
