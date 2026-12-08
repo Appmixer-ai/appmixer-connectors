@@ -1,5 +1,7 @@
 'use strict';
 
+const { resolveApiUrl } = require('../../lib');
+
 function kvToObj(value) {
     // The Designer's key-value field sends its rows as a JSON object string
     // ('{"Accept":"application/json"}'); a plain object and an array of
@@ -41,10 +43,9 @@ module.exports = {
             throw new context.CancelError('HTTP Method is required!');
         }
 
-        const baseUrl = 'https://api.pipedrive.com/v1';
-        const targetUrl = url.startsWith('http://') || url.startsWith('https://')
-            ? url
-            : `${baseUrl}${url}`;
+        // The connection's API token is attached to the request, so the target is pinned to
+        // the Pipedrive API origin: an absolute URL on another host would leak the token.
+        const targetUrl = resolveApiUrl(context, url);
 
         const requestOptions = {
             method,
