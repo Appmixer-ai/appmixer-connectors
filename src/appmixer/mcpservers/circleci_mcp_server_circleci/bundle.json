@@ -1,6 +1,6 @@
 {
     "name": "appmixer.mcpservers.circleci_mcp_server_circleci",
-    "version": "2.0.1",
+    "version": "3.0.0",
     "changelog": { 
         "1.0.0": ["First version."],
         "1.1.0": ["Implemented multiselect input normalization for tools field."],
@@ -12,6 +12,16 @@
         ],
         "2.0.1": [
             "Security: with DEBUG enabled, the connecting-mcp-client and connected-mcp-client log steps no longer write the account credentials (the MCP server env) to the flow log; env values are masked."
+        ],
+        "3.0.0": [
+            "BREAKING: the tools now come from the official remote CircleCI MCP server (https://mcp.circleci.com/v1/mcp); CircleCI deprecated the local @circleci/mcp-server-circleci package. The tool set is different (get_me, list_runs, get_run, get_run_failure_report, list_run_workflows, list_workflow_jobs, get_job, get_job_logs, list_job_tests, list_flaky_tests, rerun_workflow, cancel_workflow, trigger_run, validate_config, deploy and orb tools, ...); get_build_failure_logs, list_followed_projects and the other tools of the local package are gone. Update the Tools selection of MCP - CircleCI and the Tool of Call Tool in existing flows.",
+            "BREAKING: CircleCI cloud only. The CIRCLECI_BASE_URL field for a self-hosted CircleCI Server is removed; an existing account with such a base URL is refused, its token is not sent to the cloud server.",
+            "The connector calls the remote server over Streamable HTTP instead of starting a local MCP server process; the @circleci/mcp-server-circleci and pidusage dependencies and the zod and csv-parse overrides are removed. Existing cloud accounts keep working - the token is the same.",
+            "Call Tool returns the tool's structured result as JSON when the server sends one (get_me returns the user object, not only the one-line summary), and fails when the tool reports an error instead of sending the error text as the result.",
+            "Call Tool converts array, object and number inputs to the types the tool expects, also for CircleCI's optional parameters (step of get_job_logs, filter of list_job_tests): a number such as limit, a list as a comma-separated list or a JSON array, an object such as pipeline_parameters of validate_config as a JSON object. A CircleCI rate limit (429) fails so that the message is retried. A tool call may take up to 5 minutes (was 60 seconds).",
+            "MCP - CircleCI runs only the tools checked in Tools, also when a call names another tool. It answers a failed call with the reason as text, so the AI agent's model sees why the call failed (the agent got a bare HTTP 500 before), and a successful call with the tool's structured result after its one-line summary.",
+            "A rejected token (HTTP 401/403) fails without retries and says to reconnect the account; a network failure names its cause instead of \"fetch failed\". Call Tool uses one connection for reading the tool's input schema and calling it.",
+            "Connecting an account shows CircleCI's reason for a rejected token and never passes the HTTP client's error on as is, because its request config holds the token."
         ]
     }
 }
