@@ -1,0 +1,320 @@
+{
+    "name": "appmixer.channex.core.CreateRatePlan",
+    "label": "Create Rate Plan",
+    "description": "Create a rate plan for a room type with one primary occupancy option and its default rate. Set rates per date with Update Rates And Restrictions. The sell mode cannot be changed later.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "roomTypeId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "sellMode": {
+                        "type": "string"
+                    },
+                    "mealType": {
+                        "type": "string"
+                    },
+                    "occupancy": {
+                        "type": "integer"
+                    },
+                    "rate": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "roomTypeId",
+                    "title",
+                    "occupancy"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID. Required.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "roomTypeId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Room Type",
+                        "tooltip": "Pick a room type of the selected property, or type the room type ID.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRoomTypes?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRoomTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Title",
+                        "tooltip": "Name of the rate plan, e.g. Best Available Rate."
+                    },
+                    "currency": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Currency",
+                        "tooltip": "ISO 4217 currency code. The currency of the property when empty."
+                    },
+                    "sellMode": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Sell Mode",
+                        "tooltip": "Per room: one price regardless of the number of guests. Per person: the price depends on the number of guests. Cannot be changed later.",
+                        "defaultValue": "per_room",
+                        "options": [
+                            {
+                                "label": "Per room",
+                                "value": "per_room"
+                            },
+                            {
+                                "label": "Per person",
+                                "value": "per_person"
+                            }
+                        ]
+                    },
+                    "mealType": {
+                        "type": "select",
+                        "index": 6,
+                        "label": "Meal Type",
+                        "tooltip": "Meal plan included in the rate.",
+                        "options": [
+                            {
+                                "label": "None",
+                                "value": "none"
+                            },
+                            {
+                                "label": "Room Only",
+                                "value": "room_only"
+                            },
+                            {
+                                "label": "Breakfast",
+                                "value": "breakfast"
+                            },
+                            {
+                                "label": "Bed And Breakfast",
+                                "value": "bed_and_breakfast"
+                            },
+                            {
+                                "label": "Continental Breakfast",
+                                "value": "continental_breakfast"
+                            },
+                            {
+                                "label": "English Breakfast",
+                                "value": "english_breakfast"
+                            },
+                            {
+                                "label": "Full Breakfast",
+                                "value": "full_breakfast"
+                            },
+                            {
+                                "label": "Buffet Breakfast",
+                                "value": "buffet_breakfast"
+                            },
+                            {
+                                "label": "Half Board",
+                                "value": "half_board"
+                            },
+                            {
+                                "label": "Full Board",
+                                "value": "full_board"
+                            },
+                            {
+                                "label": "All Inclusive",
+                                "value": "all_inclusive"
+                            },
+                            {
+                                "label": "Lunch",
+                                "value": "lunch"
+                            },
+                            {
+                                "label": "Dinner",
+                                "value": "dinner"
+                            },
+                            {
+                                "label": "Breakfast And Lunch",
+                                "value": "breakfast_and_lunch"
+                            },
+                            {
+                                "label": "Lunch And Dinner",
+                                "value": "lunch_and_dinner"
+                            },
+                            {
+                                "label": "Dinner Bed And Breakfast Plan",
+                                "value": "dinner_bed_and_breakfast_plan"
+                            },
+                            {
+                                "label": "American",
+                                "value": "american"
+                            },
+                            {
+                                "label": "Family American",
+                                "value": "family_american"
+                            },
+                            {
+                                "label": "European Plan",
+                                "value": "european_plan"
+                            },
+                            {
+                                "label": "Family Plan",
+                                "value": "family_plan"
+                            },
+                            {
+                                "label": "Self Catering",
+                                "value": "self_catering"
+                            },
+                            {
+                                "label": "Bermuda",
+                                "value": "bermuda"
+                            },
+                            {
+                                "label": "Carribean Breakfast",
+                                "value": "carribean_breakfast"
+                            }
+                        ]
+                    },
+                    "occupancy": {
+                        "type": "number",
+                        "index": 7,
+                        "label": "Occupancy",
+                        "tooltip": "Number of guests the primary occupancy option is for. It must not be higher than the Max Adults of the room type."
+                    },
+                    "rate": {
+                        "type": "text",
+                        "index": 8,
+                        "label": "Default Rate",
+                        "tooltip": "Default price of the primary occupancy option as a decimal amount, e.g. 120.00. 0 when empty."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Rate Plan ID",
+                        "example": "bab451e7-9ab1-4cc4-aa16-107bf7bbabb2"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "example": "Best Available Rate"
+                    },
+                    "property_id": {
+                        "type": "string",
+                        "title": "Property ID",
+                        "example": "716305c4-561a-4561-a187-7f5b8aeb5920"
+                    },
+                    "room_type_id": {
+                        "type": "string",
+                        "title": "Room Type ID",
+                        "example": "994d1375-dbbd-4072-8724-b2ab32ce781b"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "title": "Currency",
+                        "example": "GBP"
+                    },
+                    "sell_mode": {
+                        "type": "string",
+                        "title": "Sell Mode",
+                        "example": "per_room"
+                    },
+                    "rate_mode": {
+                        "type": "string",
+                        "title": "Rate Mode",
+                        "example": "manual"
+                    },
+                    "meal_type": {
+                        "type": "string",
+                        "title": "Meal Type",
+                        "example": "room_only"
+                    },
+                    "options": {
+                        "type": "array",
+                        "title": "Occupancy Options",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "occupancy": {
+                                    "type": "integer",
+                                    "title": "Occupancy",
+                                    "example": 2
+                                },
+                                "is_primary": {
+                                    "type": "boolean",
+                                    "title": "Primary",
+                                    "example": true
+                                },
+                                "rate": {
+                                    "type": "string",
+                                    "title": "Rate",
+                                    "example": "120.00"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "occupancy": 2,
+                                "is_primary": true,
+                                "rate": "120.00"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

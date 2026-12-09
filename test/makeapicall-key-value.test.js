@@ -51,6 +51,9 @@ const AUTH_OVERRIDES = {
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
     gorgias: { subdomain: 'kv-test' },
+    // Environment is a select (production | staging); lib.js refuses any other value, so the
+    // token placeholder would never reach a request.
+    channex: { environment: 'production' },
     // The Environment select picks one of Worldline's hosts (lib.js refuses anything else), so the
     // placeholder token is not a valid value.
     worldline: { environment: 'test' },
@@ -60,6 +63,9 @@ const AUTH_OVERRIDES = {
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
 const TABLEAU_SIGNIN = { status: 200, data: { credentials: { token: 'kv-test-token', site: { id: 'kv-test-site' }, user: { id: 'kv-test-user' } } } };
+
+// Personio exchanges the Client ID and Secret for an access token first (POST /v2/auth/token).
+const PERSONIO_TOKEN = { status: 200, data: { access_token: 'kv-test-token', token_type: 'Bearer', expires_in: 86400 } };
 
 // What a *Url/*Uri/*Domain account field holds differs by connector: a full URL, a bare hostname
 // ("acme.example.com") or just the account name ("acme" for acme.freshservice.com). A connector
@@ -114,6 +120,9 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
         context.httpRequest
             .withArgs(sinon.match({ method: 'POST', url: sinon.match(/\/api\/[\d.]+\/auth\/signin$/) }))
             .resolves(TABLEAU_SIGNIN);
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: 'https://api.personio.de/v2/auth/token' }))
+            .resolves(PERSONIO_TOKEN);
         context.messages = {
             in: {
                 content: {

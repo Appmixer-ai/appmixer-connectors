@@ -1,6 +1,6 @@
 {
     "name": "appmixer.salesforce",
-    "version": "1.9.0",
+    "version": "1.9.2",
     "changelog": {
         "1.0.0": [
             "Initial version."
@@ -81,6 +81,15 @@
         "1.9.0": [
             "New Trigger: Record Updated - triggers when a record of any standard or custom object is updated so that a field changes, changes to a value, or equals or does not equal a value, with an optional SOQL filter and start date. It polls with a watermark and pages through every change, so changes on old records and more than 200 changes between polls are all emitted, once and in order, and the flow state stays small. Changes and Changes to read the object's Field History and need Field History Tracking on the field.",
             "Get Contacts by Field: the output variables of the One item at a time output (Id, LastName, ...) are offered in the designer also when Field Value is mapped from a variable."
+        ],
+        "1.9.1": [
+            "Query: the output variables are offered in the designer again. The component checked the wrong property for the output-port request and ignored the Output Type, so it offered no variables and flows that used Result (e.g. as the list of Each) failed validation. All items at once now offers Result and Save items to file offers File ID, also when the query contains a variable. One item at a time offers the record as Raw Output, because the queried fields are not known until the query runs.",
+            "Query: the designer draws it as an action with its in port again. It was flagged as a trigger and a webhook, so the designer drew it without an in port, offered it among the triggers and it could not be connected."
+        ],
+        "1.9.2": [
+            "The Salesforce API quota is now counted per user instead of for the whole tenant. Before, the calls of all users shared one window, so busy periods failed idle polling triggers with 'Ran out of quota for appmixer:salesforce'.",
+            "Polling triggers (Account Status Change, Contact Status Change, Lead Status Change, New Event, New Lead, New Opportunity, Record Field Change, Record Updated, Updated Opportunity) wait up to 30 seconds for the quota before a tick fails.",
+            "Removed the quota rule of 25 requests per 20 seconds. Salesforce does not limit the rate of short requests, only how many requests of 20 seconds or longer run at once (25 per production org), so the rule is now a limit of 25 concurrent calls per user. A cold open of a template with many Salesforce components in the Wizard or Designer no longer waits for the window and no longer fails inspector and output-variable calls with 'Ran out of quota'."
         ]
     }
 }
