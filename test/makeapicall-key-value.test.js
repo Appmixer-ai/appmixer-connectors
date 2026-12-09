@@ -51,6 +51,9 @@ const AUTH_OVERRIDES = {
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
     // above would read 'subdomain' as a URL because the name ends in "domain".
     gorgias: { subdomain: 'kv-test' },
+    // Environment is a select (production | staging); lib.js refuses any other value, so the
+    // token placeholder would never reach a request.
+    channex: { environment: 'production' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
     contentful: { region: 'us' }
 };
