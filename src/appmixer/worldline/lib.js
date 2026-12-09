@@ -178,10 +178,11 @@ async function request(context, creds, { method, path, fullPath, params, data, h
     }
 
     const requestHeaders = { ...headers };
-    if (idempotent) {
-        requestHeaders['X-GCS-Idempotence-Key'] = crypto.randomUUID();
-    }
     const hasBody = verb === 'POST' || verb === 'PUT';
+    const body = hasBody ? (typeof data === 'string' ? data : JSON.stringify(data || {})) : undefined;
+    if (idempotent) {
+        requestHeaders['X-GCS-Idempotence-Key'] = idempotenceKey(context, verb, requestPath, body);
+    }
     const contentType = hasBody ? 'application/json' : '';
     const date = new Date().toUTCString();
 
@@ -205,14 +206,39 @@ async function request(context, creds, { method, path, fullPath, params, data, h
         headers: requestHeaders
     };
     if (hasBody) {
-        options.data = typeof data === 'string' ? data : JSON.stringify(data || {});
+        options.data = body;
     }
 
     try {
         return await context.httpRequest(options);
     } catch (error) {
+        if (idempotent && error?.response?.status === 409) {
+            // Worldline is still processing a request with the same idempotence key (an earlier
+            // attempt of this message). A plain Error lets the engine retry; the retry sends the same
+            // key and gets the stored result instead of running the operation again.
+            const retry = new Error('Worldline is still processing an identical request; it will be retried.');
+            retry.status = 409;
+            throw retry;
+        }
         throw apiError(context, error);
     }
+}
+
+/**
+ * X-GCS-Idempotence-Key of a money operation (capture, refund, cancel). The same input message
+ * gives the same key, so when the engine retries the message after a timeout or a 5xx, Worldline
+ * recognises the repeat and returns the first result instead of capturing or refunding again.
+ * Another message (another flow run, another item of an Each loop) gives another key.
+ * Worldline allows at most 40 ASCII characters.
+ */
+function idempotenceKey(context, method, path, body) {
+
+    const message = (context.messages && context.messages.in) || {};
+    const run = message.messageId || message.correlationId || crypto.randomUUID();
+    return crypto.createHash('sha256')
+        .update(JSON.stringify([context.componentId, run, method, path, body || '']))
+        .digest('hex')
+        .slice(0, 40);
 }
 
 /**

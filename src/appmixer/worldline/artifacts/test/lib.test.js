@@ -132,6 +132,34 @@ describe('worldline lib', function() {
             assert.strictEqual(options.headers.Authorization, expected);
         });
 
+        it('idempotence key: the same message keeps its key on a retry, another message gets another key', async function() {
+
+            const keyFor = async (messageId, amount = 1000) => {
+                const context = createContext();
+                context.componentId = 'comp-1';
+                context.messages = { in: { content: {}, correlationId: 'run-1', messageId } };
+                await lib.apiRequest(context, { method: 'POST', path: '/payments/123_0/capture', data: { amount }, idempotent: true });
+                return context.httpRequest.firstCall.args[0].headers['X-GCS-Idempotence-Key'];
+            };
+            const first = await keyFor('msg-1');
+            assert.strictEqual(await keyFor('msg-1'), first, 'a retry of the same message sends the same key');
+            assert.notStrictEqual(await keyFor('msg-2'), first, 'another message (e.g. another Each item) gets another key');
+            assert.notStrictEqual(await keyFor('msg-1', 500), first, 'another body gets another key');
+            assert.ok(first.length <= 40 && /^[0-9a-f]+$/.test(first), 'at most 40 ASCII characters');
+        });
+
+        it('a 409 on an idempotent request (still in progress) is retryable, not a CancelError', async function() {
+
+            const context = createContext();
+            const error = new Error('Request failed');
+            error.response = { status: 409, data: { errorId: 'e1', errors: [{ id: 'IDEMPOTENCE_IN_PROGRESS', message: 'in progress' }] } };
+            context.httpRequest.rejects(error);
+            await assert.rejects(
+                () => lib.apiRequest(context, { method: 'POST', path: '/payments/1_0/refund', data: {}, idempotent: true }),
+                err => err.name !== 'CancelError' && err.status === 409
+            );
+        });
+
         it('GET: no content type, query string is part of the signed path', async function() {
 
             const context = createContext();
