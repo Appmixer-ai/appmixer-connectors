@@ -124,11 +124,19 @@ function apiError(context, error) {
         return error;
     }
     const body = error.response.data || {};
-    const details = (Array.isArray(body.errors) ? body.errors : [])
-        .map(item => [item.id || item.code, item.message, item.propertyName ? `(${item.propertyName})` : '']
-            .filter(Boolean).join(' '))
+    // Two shapes: API errors ({ errors: [{ id, message, propertyName }] }) and request validation
+    // problems ({ title, detail, errors: [{ detail, instance }] }, e.g. a locale in the wrong format).
+    let details = (Array.isArray(body.errors) ? body.errors : [])
+        .map(item => [
+            item.id || item.code,
+            item.message || item.detail,
+            item.propertyName || item.instance ? `(${item.propertyName || item.instance})` : ''
+        ].filter(Boolean).join(' '))
         .filter(Boolean)
         .join('; ');
+    if (!details && typeof body.detail === 'string') {
+        details = body.detail;
+    }
     const message = `Worldline API request failed with status ${status}${details ? `: ${details}` : ''}`
         + (body.errorId ? ` [errorId ${body.errorId}]` : '');
     const result = status >= 400 && status < 500 && status !== 429 && context?.CancelError

@@ -171,5 +171,31 @@ describe('worldline lib', function() {
                 err => err.name === 'CancelError' && err.status === 409 && /INVALID_STATE not active/.test(err.message)
             );
         });
+
+        it('names the invalid field of a request validation error', async function() {
+
+            const context = createContext();
+            const error = new Error('Request failed');
+            error.response = {
+                status: 400,
+                data: {
+                    type: '/validation-error',
+                    title: 'Your request parameters didn\'t validate.',
+                    detail: 'Some errors occured during the validation of your request.',
+                    status: 400,
+                    errors: [{
+                        type: '/invalid-parameters',
+                        title: 'Invalid Parameter',
+                        detail: 'The field Locale must match the regular expression \'^[a-z]{2}-[A-Z]{2}$\'.',
+                        instance: '/locale'
+                    }]
+                }
+            };
+            context.httpRequest.rejects(error);
+            await assert.rejects(
+                () => lib.apiRequest(context, { method: 'POST', path: '/paymentlinks/1/share' }),
+                err => err.status === 400 && /The field Locale must match .* \(\/locale\)/.test(err.message)
+            );
+        });
     });
 });
