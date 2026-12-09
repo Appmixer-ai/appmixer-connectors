@@ -275,8 +275,10 @@ function simpleWebhookTrigger(events, options = {}) {
         async start(context) {
 
             const { propertyId } = context.properties;
-            const registration = await registerWebhook(context, { events: events(context.properties), propertyId });
+            // onStart first: if it fails, no webhook is left registered in Channex (which allows one
+            // webhook per callback URL and event mask, so a leftover would block every later start).
             const extra = options.onStart ? await options.onStart(context) : {};
+            const registration = await registerWebhook(context, { events: events(context.properties), propertyId });
             return context.saveState({ ...registration, ...extra });
         },
 

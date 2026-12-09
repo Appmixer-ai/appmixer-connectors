@@ -144,6 +144,10 @@ async function reconcile(context) {
         return;
     }
     const startedAt = parseTime(due.startedAt);
+    // The dedupe entry of an emitted revision is pruned after DEDUPE_TTL_MS. With Acknowledge set to
+    // Manually a revision nobody acknowledges stays in the feed, so without this cut-off it would be
+    // emitted again a week later. One hour of margin covers clock skew between Channex and Appmixer.
+    const oldest = Date.now() - DEDUPE_TTL_MS + 60 * 60 * 1000;
     const { data } = await lib.apiRequest(context, {
         path: '/booking_revisions/feed',
         params: { 'order[inserted_at]': 'desc', 'pagination[page]': 1, 'pagination[limit]': 100 }
@@ -151,6 +155,7 @@ async function reconcile(context) {
     const revisions = (data.data || []).map(mapRevision)
         .filter(revision => matches(context, revision))
         .filter(revision => !(parseTime(revision.inserted_at) < startedAt))
+        .filter(revision => !(parseTime(revision.inserted_at) < oldest))
         .reverse();
     const known = due.emitted || {};
     for (const revision of revisions) {

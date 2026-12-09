@@ -310,16 +310,25 @@ describe('channex', () => {
             assert.deepStrictEqual(context.getState().emitted, {});
         });
 
+        // Channex writes inserted_at without a time zone (UTC).
+        const ago = ms => new Date(Date.now() - ms).toISOString().replace('Z', '');
+        const HOUR = 60 * 60 * 1000;
+        const DAY = 24 * HOUR;
+
         it('reconciles missed revisions from the feed, newer than the start only', async () => {
 
             const feed = [
-                revisionResource('r9', { insertedAt: '2026-11-30T18:05:00.000000' }),
-                revisionResource('r8', { insertedAt: '2026-11-30T18:01:00.000000' }),
-                revisionResource('old', { insertedAt: '2026-11-29T10:00:00.000000' }),
-                revisionResource('other', { propertyId: 'p2', insertedAt: '2026-11-30T18:02:00.000000' })
+                revisionResource('r9', { insertedAt: ago(HOUR) }),
+                revisionResource('r8', { insertedAt: ago(2 * HOUR) }),
+                revisionResource('old', { insertedAt: ago(4 * HOUR) }),
+                revisionResource('other', { propertyId: 'p2', insertedAt: ago(2 * HOUR) })
             ];
             const context = createContext({
-                state: { ...state, emitted: { r9: { at: Date.now(), acked: false } } },
+                state: {
+                    ...state,
+                    startedAt: new Date(Date.now() - 3 * HOUR).toISOString(),
+                    emitted: { r9: { at: Date.now(), acked: false } }
+                },
                 properties: { propertyId: 'p1' },
                 handler: () => ({ data: { data: feed } })
             });
@@ -330,6 +339,39 @@ describe('channex', () => {
             // Within 5 minutes the tick does nothing.
             await NewBookingRevision.tick(context);
             assert.strictEqual(context.requests.length, 1);
+        });
+
+        it('does not emit again an unacknowledged revision whose dedupe entry expired (Manually)', async () => {
+
+            // Emitted 8 days ago, never acknowledged (Manually), its dedupe entry is pruned by now.
+            const feed = [revisionResource('week-old', { insertedAt: ago(8 * DAY) }), revisionResource('fresh', { insertedAt: ago(HOUR) })];
+            const context = createContext({
+                state: { ...state, startedAt: new Date(Date.now() - 10 * DAY).toISOString(), emitted: {} },
+                properties: { acknowledge: 'manually' },
+                handler: () => ({ data: { data: feed } })
+            });
+            await NewBookingRevision.tick(context);
+            assert.deepStrictEqual(context.sent.map(item => item.data.id), ['fresh']);
+        });
+    });
+
+    describe('webhook trigger start', () => {
+
+        it('registers no webhook when the start lookup fails, so nothing is left behind in Channex', async () => {
+
+            const context = createContext({
+                properties: { ignoreOwnChanges: true },
+                handler: options => {
+                    if (options.url.endsWith('/whoami')) {
+                        const error = new Error('Request failed');
+                        error.response = { status: 503, data: 'unavailable' };
+                        throw error;
+                    }
+                    return { data: { data: { id: 'wh-1' } } };
+                }
+            });
+            await assert.rejects(() => AriChanged.start(context));
+            assert.strictEqual(context.requests.filter(request => request.method === 'POST').length, 0);
         });
     });
 
