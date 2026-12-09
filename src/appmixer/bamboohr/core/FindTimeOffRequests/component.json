@@ -1,0 +1,221 @@
+{
+    "name": "appmixer.bamboohr.core.FindTimeOffRequests",
+    "label": "Find Time Off Requests",
+    "description": "Find time off requests that overlap a date range, or that changed since a time. Set Start Date and End Date, or Updated Since (or all three). BambooHR sends the matches in one unpaged answer; narrow the dates (e.g. to 31 days) or the filters for large companies.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:bamboohr"
+    },
+    "quota": {
+        "manager": "appmixer:bamboohr",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "end": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "updatedSince": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "statuses": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "timeOffTypeIds": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "view",
+                            "approve",
+                            "myRequests"
+                        ]
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "enum": [
+                            "first",
+                            "array",
+                            "object",
+                            "file"
+                        ],
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "start": {
+                        "type": "date-time",
+                        "label": "Start Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Requests that end on or after this date. Required together with End Date unless Updated Since is set.",
+                        "index": 1
+                    },
+                    "end": {
+                        "type": "date-time",
+                        "label": "End Date",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Requests that start on or before this date. Required together with Start Date unless Updated Since is set.",
+                        "index": 2
+                    },
+                    "updatedSince": {
+                        "type": "date-time",
+                        "label": "Updated Since",
+                        "tooltip": "Requests created or changed at or after this time.",
+                        "index": 3
+                    },
+                    "statuses": {
+                        "type": "multiselect",
+                        "label": "Statuses",
+                        "options": [
+                            {
+                                "label": "Requested",
+                                "value": "requested"
+                            },
+                            {
+                                "label": "Approved",
+                                "value": "approved"
+                            },
+                            {
+                                "label": "Denied",
+                                "value": "denied"
+                            },
+                            {
+                                "label": "Canceled",
+                                "value": "canceled"
+                            },
+                            {
+                                "label": "Superseded",
+                                "value": "superceded"
+                            }
+                        ],
+                        "tooltip": "Optional. Only requests in these statuses. Pick from the list or map a comma-separated list.",
+                        "index": 4
+                    },
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Optional. Only the requests of this employee. The internal BambooHR employee ID (Employee ID of Find Employees), not the editable Employee #.",
+                        "index": 5
+                    },
+                    "timeOffTypeIds": {
+                        "type": "multiselect",
+                        "label": "Time Off Types",
+                        "tooltip": "Optional. Only requests of these time off types.",
+                        "source": {
+                            "url": "/component/appmixer/bamboohr/core/ListTimeOffTypes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTimeOffTypes#toSelectArray"
+                            }
+                        },
+                        "index": 6
+                    },
+                    "action": {
+                        "type": "select",
+                        "label": "Requests",
+                        "options": [
+                            {
+                                "label": "All I can view",
+                                "value": "view"
+                            },
+                            {
+                                "label": "Those I can approve",
+                                "value": "approve"
+                            },
+                            {
+                                "label": "My own requests",
+                                "value": "myRequests"
+                            }
+                        ],
+                        "defaultValue": "view",
+                        "tooltip": "Which requests to read: all the connected user can view, only those they can approve, or only their own.",
+                        "index": 7
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "index": 8
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/bamboohr/core/FindTimeOffRequests?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZmlsbD0iIzczQzQxRCIgZD0iTTAgMTJDMCA1LjM3MyA1LjM3MyAwIDEyIDBoNDBjNi42MjcgMCAxMiA1LjM3MyAxMiAxMnY0MGMwIDYuNjI3LTUuMzczIDEyLTEyIDEySDEyQzUuMzczIDY0IDAgNTguNjI3IDAgNTJ6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIgMzIpIHNjYWxlKDEuNikgdHJhbnNsYXRlKDE5NC4xIC0zOTcuMSkiIGQ9Ik0tMTk0LjMsNDA3LjVjLTMuNCwwLTYuMy0yLjctNi4zLTYuM2MwLTMuNiwyLjUtNi42LDYuNC02LjZjNCwwLDYuMywzLjIsNi4zLDYuNUMtMTg3LjksNDA0LjctMTkwLjQsNDA3LjUtMTk0LjMsNDA3LjUgTS0xOTQsMzkyYy0zLjIsMC00LjksMS4xLTYuMSwyLjNsLTAuMywwLjNsMC0xMC42aC0yLjd2MTcuM2MwLDUuMyw0LjEsOC43LDguOCw4LjdjNS4yLDAsOS4xLTQsOS4xLTkuMUMtMTg1LjEsMzk2LjEtMTg5LjMsMzkyLTE5NCwzOTIiLz48L3N2Zz4="
+}

@@ -1,0 +1,596 @@
+{
+    "name": "E2E Upsales - Updated Ticket Changed To",
+    "description": "Updated Ticket with Field = priority and Changed To = 3: a new ticket (priority 1) must not fire; raising its priority to 3 fires once with priority in changedFields, the earlier priority in previous and previousKnown true. Needs the Customer Support product with at least one ticket status and type.",
+    "notes": {},
+    "flow": {
+        "67d414cf-6a94-4aeb-ad2c-452f9866560b": {
+            "type": "appmixer.upsales.core.TicketUpdated",
+            "version": "1.0.0",
+            "x": 0,
+            "y": 0,
+            "source": {},
+            "config": {
+                "properties": {
+                    "watchField": "priority",
+                    "watchValue": "3"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "729c24a5-c52e-4050-9120-c046a3324a60": {
+            "type": "appmixer.utils.controls.Condition",
+            "version": "1.0.0",
+            "x": 250,
+            "y": 0,
+            "source": {
+                "in": {
+                    "67d414cf-6a94-4aeb-ad2c-452f9866560b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "67d414cf-6a94-4aeb-ad2c-452f9866560b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c73af910-ee20-41de-9498-c0c0bcd70b9f": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.title",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{c73af910-ee20-41de-9498-c0c0bcd70b9f}}}",
+                                                        "operator": "regex",
+                                                        "regex": "^E2E Upsales Ticket Changed To \\d+$"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6357fbfe-a98f-4290-a677-ef98bd638f88": {
+            "type": "appmixer.utils.test.Assert",
+            "version": "1.0.0",
+            "x": 500,
+            "y": 0,
+            "source": {
+                "in": {
+                    "729c24a5-c52e-4050-9120-c046a3324a60": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "729c24a5-c52e-4050-9120-c046a3324a60": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3198978d-f286-4021-b041-bed217c0dd92": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.id",
+                                            "functions": []
+                                        },
+                                        "2cf32656-6106-4c00-986e-799dafed7803": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.priority",
+                                            "functions": []
+                                        },
+                                        "350a0aa6-2009-4d30-be3f-015c69f06472": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.previousKnown",
+                                            "functions": []
+                                        },
+                                        "fc44310e-2421-4a67-9d0f-eb7c040b1be3": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.changedFields",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "fdcd02e7-cd1f-49cd-a738-54b4b6a64965": {
+                                            "variable": "$.67d414cf-6a94-4aeb-ad2c-452f9866560b.out.previous",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3198978d-f286-4021-b041-bed217c0dd92}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{2cf32656-6106-4c00-986e-799dafed7803}}}",
+                                                "assertion": "regex",
+                                                "regex": "^3$"
+                                            },
+                                            {
+                                                "field": "{{{350a0aa6-2009-4d30-be3f-015c69f06472}}}",
+                                                "assertion": "regex",
+                                                "regex": "^true$"
+                                            },
+                                            {
+                                                "field": "{{{fc44310e-2421-4a67-9d0f-eb7c040b1be3}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"priority\""
+                                            },
+                                            {
+                                                "field": "{{{fdcd02e7-cd1f-49cd-a738-54b4b6a64965}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"priority\":(?!3[,}])"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4e6d1510-61e3-4b72-8b80-75588bd5739b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "version": "1.0.0",
+            "x": 0,
+            "y": 200,
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e44aa9a9-de56-433b-8651-b00934e7527d": {
+            "type": "appmixer.utils.timers.Wait",
+            "version": "1.0.0",
+            "x": 250,
+            "y": 200,
+            "source": {
+                "in": {
+                    "4e6d1510-61e3-4b72-8b80-75588bd5739b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4e6d1510-61e3-4b72-8b80-75588bd5739b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "916ca0c7-7159-4129-b60d-b979419c5e0e": {
+            "type": "appmixer.upsales.core.MakeApiCall",
+            "version": "1.0.0",
+            "x": 500,
+            "y": 200,
+            "source": {
+                "in": {
+                    "e44aa9a9-de56-433b-8651-b00934e7527d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e44aa9a9-de56-433b-8651-b00934e7527d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/ticketStatus",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b7c40c7f-26e5-4bf3-aedf-189337ccbc48": {
+            "type": "appmixer.upsales.core.MakeApiCall",
+            "version": "1.0.0",
+            "x": 750,
+            "y": 200,
+            "source": {
+                "in": {
+                    "916ca0c7-7159-4129-b60d-b979419c5e0e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "916ca0c7-7159-4129-b60d-b979419c5e0e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/ticketTypes",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7d156748-5972-4748-ae9f-e7f0330ef03d": {
+            "type": "appmixer.upsales.core.CreateTicket",
+            "version": "1.0.0",
+            "x": 1000,
+            "y": 200,
+            "source": {
+                "in": {
+                    "b7c40c7f-26e5-4bf3-aedf-189337ccbc48": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b7c40c7f-26e5-4bf3-aedf-189337ccbc48": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {
+                                        "c0db3645-8211-43e1-85c2-5fd2891fdbb3": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "description": {},
+                                    "priority": {},
+                                    "statusId": {
+                                        "d35d44d0-a4fc-42e6-8b30-a359431fdb24": {
+                                            "variable": "$.916ca0c7-7159-4129-b60d-b979419c5e0e.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "typeId": {
+                                        "396f2926-391f-42a4-ae60-8f0a29190366": {
+                                            "variable": "$.b7c40c7f-26e5-4bf3-aedf-189337ccbc48.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "title": "E2E Upsales Ticket Changed To {{{c0db3645-8211-43e1-85c2-5fd2891fdbb3}}}",
+                                    "description": "E2E check of the Field / Changed To filter of Updated Ticket.",
+                                    "priority": 1,
+                                    "statusId": "{{{d35d44d0-a4fc-42e6-8b30-a359431fdb24}}}",
+                                    "typeId": "{{{396f2926-391f-42a4-ae60-8f0a29190366}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "66a1eea1-73e8-45af-a3b9-81e4e362f986": {
+            "type": "appmixer.utils.test.Assert",
+            "version": "1.0.0",
+            "x": 1250,
+            "y": 200,
+            "source": {
+                "in": {
+                    "7d156748-5972-4748-ae9f-e7f0330ef03d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7d156748-5972-4748-ae9f-e7f0330ef03d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0a5a8d60-df25-4919-bd4e-a052ac7d9fdf": {
+                                            "variable": "$.7d156748-5972-4748-ae9f-e7f0330ef03d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0a5a8d60-df25-4919-bd4e-a052ac7d9fdf}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c78fcad6-0cb0-4ff7-be88-918706a60cbd": {
+            "type": "appmixer.utils.timers.Wait",
+            "version": "1.0.0",
+            "x": 1500,
+            "y": 200,
+            "source": {
+                "in": {
+                    "66a1eea1-73e8-45af-a3b9-81e4e362f986": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "66a1eea1-73e8-45af-a3b9-81e4e362f986": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "88c3d044-7719-45e8-96dd-e7f5349dd61a": {
+            "type": "appmixer.upsales.core.UpdateTicket",
+            "version": "1.0.0",
+            "x": 1750,
+            "y": 200,
+            "source": {
+                "in": {
+                    "c78fcad6-0cb0-4ff7-be88-918706a60cbd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c78fcad6-0cb0-4ff7-be88-918706a60cbd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketId": {
+                                        "159ef33c-5fbf-4745-8104-4087620f2b21": {
+                                            "variable": "$.7d156748-5972-4748-ae9f-e7f0330ef03d.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "priority": {}
+                                },
+                                "lambda": {
+                                    "ticketId": "{{{159ef33c-5fbf-4745-8104-4087620f2b21}}}",
+                                    "priority": 3
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bd4d894f-e1a5-4158-85da-7b47493d198c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "version": "1.0.0",
+            "x": 2000,
+            "y": 200,
+            "source": {
+                "in": {
+                    "88c3d044-7719-45e8-96dd-e7f5349dd61a": [
+                        "out"
+                    ],
+                    "6357fbfe-a98f-4290-a677-ef98bd638f88": [
+                        "out"
+                    ],
+                    "66a1eea1-73e8-45af-a3b9-81e4e362f986": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "40222410-3545-44c3-b9d6-b5e0601c55c5": {
+            "type": "appmixer.upsales.core.DeleteTicket",
+            "version": "1.0.0",
+            "x": 2250,
+            "y": 200,
+            "source": {
+                "in": {
+                    "bd4d894f-e1a5-4158-85da-7b47493d198c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bd4d894f-e1a5-4158-85da-7b47493d198c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketId": {
+                                        "790eacac-a8c7-497b-8cc2-52422d744216": {
+                                            "variable": "$.7d156748-5972-4748-ae9f-e7f0330ef03d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "ticketId": "{{{790eacac-a8c7-497b-8cc2-52422d744216}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6d720848-bc00-4b7e-8ac7-54f2eaea8477": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "version": "1.0.0",
+            "x": 2500,
+            "y": 200,
+            "source": {
+                "in": {
+                    "40222410-3545-44c3-b9d6-b5e0601c55c5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "40222410-3545-44c3-b9d6-b5e0601c55c5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a7f9524b-5827-4589-ab32-7fc997f1ffc8": {
+                                            "variable": "$.bd4d894f-e1a5-4158-85da-7b47493d198c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Upsales - Updated Ticket Changed To",
+                                    "result": "{{{a7f9524b-5827-4589-ab32-7fc997f1ffc8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

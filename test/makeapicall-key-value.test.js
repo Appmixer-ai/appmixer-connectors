@@ -39,6 +39,8 @@ const CONFIG = {
 // Account fields a connector validates before any request (it refuses to send the
 // token anywhere else), keyed by the connector directory (src/appmixer/<connector>).
 const AUTH_OVERRIDES = {
+    // lib.js accepts only a Freshservice account name ("acme" for acme.freshservice.com).
+    freshservice: { domain: 'kv-test' },
     // lib.js accepts only a *.workday.com / *.myworkday.com hostname.
     workday: { host: 'kv-test.workday.com' },
     // The site is the content URL of a Tableau site ("mysite"), not a host: lib.js accepts letters,
@@ -51,11 +53,16 @@ const AUTH_OVERRIDES = {
     gorgias: { subdomain: 'kv-test' },
     // Environment is a select (production | staging); lib.js refuses any other value, so the
     // token placeholder would never reach a request.
-    channex: { environment: 'production' }
+    channex: { environment: 'production' },
+    // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
+    contentful: { region: 'us' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
 const TABLEAU_SIGNIN = { status: 200, data: { credentials: { token: 'kv-test-token', site: { id: 'kv-test-site' }, user: { id: 'kv-test-user' } } } };
+
+// Personio exchanges the Client ID and Secret for an access token first (POST /v2/auth/token).
+const PERSONIO_TOKEN = { status: 200, data: { access_token: 'kv-test-token', token_type: 'Bearer', expires_in: 86400 } };
 
 // What a *Url/*Uri/*Domain account field holds differs by connector: a full URL, a bare hostname
 // ("acme.example.com") or just the account name ("acme" for acme.freshservice.com). A connector
@@ -110,6 +117,9 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
         context.httpRequest
             .withArgs(sinon.match({ method: 'POST', url: sinon.match(/\/api\/[\d.]+\/auth\/signin$/) }))
             .resolves(TABLEAU_SIGNIN);
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: 'https://api.personio.de/v2/auth/token' }))
+            .resolves(PERSONIO_TOKEN);
         context.messages = {
             in: {
                 content: {
