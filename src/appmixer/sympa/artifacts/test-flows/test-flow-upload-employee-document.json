@@ -1,0 +1,385 @@
+{
+    "name": "E2E Sympa - upload employee document",
+    "description": "End-to-end test for the Sympa connector: Upload Employee Document to a test user.",
+    "flow": {
+        "889420de-0bc8-4345-b6b7-98c3cdecfab2": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "65d76fff-c05c-4d9f-b10f-78b389be0771": {
+            "type": "appmixer.utils.files.SaveFile",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.3",
+            "source": {
+                "in": {
+                    "889420de-0bc8-4345-b6b7-98c3cdecfab2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "889420de-0bc8-4345-b6b7-98c3cdecfab2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {},
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-appmixer-sympa.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Appmixer E2E fixture for Sympa Upload Employee Document.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ee66aedf-1a4b-49ba-9acd-f10659d6c0af": {
+            "type": "appmixer.sympa.core.FindPeople",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "65d76fff-c05c-4d9f-b10f-78b389be0771": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "65d76fff-c05c-4d9f-b10f-78b389be0771": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interfaceName": {},
+                                    "filter": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "interfaceName": "GenericPerson",
+                                    "filter": "Test_user eq true",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2a14327c-6cb3-4379-b0df-b912dfd5bac4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ee66aedf-1a4b-49ba-9acd-f10659d6c0af": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ee66aedf-1a4b-49ba-9acd-f10659d6c0af": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b30b6163-b2ae-4faf-a8e4-9f0a1431550c": {
+                                            "variable": "$.ee66aedf-1a4b-49ba-9acd-f10659d6c0af.out.Employee_number",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b30b6163-b2ae-4faf-a8e4-9f0a1431550c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "887561df-8eff-4040-b5e3-1616d08a2f30": {
+            "type": "appmixer.sympa.core.UploadEmployeeDocument",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ee66aedf-1a4b-49ba-9acd-f10659d6c0af": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ee66aedf-1a4b-49ba-9acd-f10659d6c0af": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interfaceName": {},
+                                    "employeeNumber": {
+                                        "4dd6b866-6cdf-4eb2-b555-ee5294539c43": {
+                                            "variable": "$.ee66aedf-1a4b-49ba-9acd-f10659d6c0af.out.Employee_number",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fileId": {
+                                        "2a1f1cbb-ecfe-4ad7-bf8c-04bd536e6337": {
+                                            "variable": "$.65d76fff-c05c-4d9f-b10f-78b389be0771.file.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "documentType": {},
+                                    "date": {
+                                        "06e97c39-7d7e-40e9-acaa-9affa0bd5c85": {
+                                            "variable": "$.889420de-0bc8-4345-b6b7-98c3cdecfab2.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "fileName": {}
+                                },
+                                "lambda": {
+                                    "interfaceName": "GenericFiles",
+                                    "employeeNumber": "{{{4dd6b866-6cdf-4eb2-b555-ee5294539c43}}}",
+                                    "fileId": "{{{2a1f1cbb-ecfe-4ad7-bf8c-04bd536e6337}}}",
+                                    "documentType": "Employee CV from ATS",
+                                    "date": "{{{06e97c39-7d7e-40e9-acaa-9affa0bd5c85}}}",
+                                    "fileName": "e2e-appmixer-sympa-cv.txt"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "67861ab7-6356-4a9d-b76b-11c05b4d1556": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "887561df-8eff-4040-b5e3-1616d08a2f30": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "887561df-8eff-4040-b5e3-1616d08a2f30": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "25dbd9c0-5881-40b4-bd7f-f5b82125ece5": {
+                                            "variable": "$.887561df-8eff-4040-b5e3-1616d08a2f30.out.documentId",
+                                            "functions": []
+                                        },
+                                        "bd70c462-7288-491d-a131-7f0af0e4f884": {
+                                            "variable": "$.887561df-8eff-4040-b5e3-1616d08a2f30.out.location",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{25dbd9c0-5881-40b4-bd7f-f5b82125ece5}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{bd70c462-7288-491d-a131-7f0af0e4f884}}}",
+                                                "assertion": "regex",
+                                                "regex": "/Documents\\("
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "77eee512-9583-4ba6-b9f4-a482d76c584c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a14327c-6cb3-4379-b0df-b912dfd5bac4": [
+                        "out"
+                    ],
+                    "67861ab7-6356-4a9d-b76b-11c05b4d1556": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8bef1c3c-ac48-4671-ab7e-2a06eca53f21": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "x": 1312,
+            "y": 144,
+            "version": "1.1.0",
+            "source": {
+                "in": {
+                    "77eee512-9583-4ba6-b9f4-a482d76c584c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "77eee512-9583-4ba6-b9f4-a482d76c584c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "eef6d4d0-b858-4761-b10e-6206d152472d": {
+                                            "variable": "$.65d76fff-c05c-4d9f-b10f-78b389be0771.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{eef6d4d0-b858-4761-b10e-6206d152472d}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3e3e02e3-af96-4e83-b40f-fa075973829f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8bef1c3c-ac48-4671-ab7e-2a06eca53f21": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "8bef1c3c-ac48-4671-ab7e-2a06eca53f21": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "ea3eab5d-5722-4773-957e-22cee9768250": {
+                                            "variable": "$.77eee512-9583-4ba6-b9f4-a482d76c584c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Sympa - upload employee document",
+                                    "result": "{{{ea3eab5d-5722-4773-957e-22cee9768250}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "c011a637-a079-41cf-babc-7ee8fd6a4bb1": {
+            "x": 64,
+            "y": 304,
+            "width": 560,
+            "height": 240,
+            "content": "## Test data assumption\n\nNeeds the **GenericFiles** interface and a **test user** (Test_user = true) in GenericPerson; the document goes to the first one. Document type \"Employee CV from ATS\" (Sympa's example) must exist in the tenant.\n\nThe Sympa API cannot delete documents, so every run leaves one small text file on the test user's profile."
+        }
+    }
+}

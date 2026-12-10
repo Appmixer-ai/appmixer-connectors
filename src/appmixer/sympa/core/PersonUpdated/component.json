@@ -1,0 +1,238 @@
+{
+    "name": "appmixer.sympa.core.PersonUpdated",
+    "label": "Person Updated",
+    "description": "Triggers when the record of a person in a Sympa Person interface changes, including newly added people. Each change fires once. Sympa has no webhooks, so the trigger polls at the chosen interval; a change can take up to 30 minutes to appear, because Sympa serves reads from a reporting database.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:sympa"
+    },
+    "quota": {
+        "manager": "appmixer:sympa",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "trigger": true,
+    "tick": true,
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "interfaceName": {
+                    "type": "string"
+                },
+                "pollInterval": {
+                    "type": "string",
+                    "enum": [
+                        "15",
+                        "30",
+                        "60"
+                    ]
+                }
+            },
+            "required": [
+                "interfaceName"
+            ]
+        },
+        "inspector": {
+            "inputs": {
+                "interfaceName": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Interface",
+                    "tooltip": "The Sympa interface to read people from. Interface names are a system name followed by the interface; the standard set is GenericPerson. Pick one of the interfaces your API key may use, or type its name.",
+                    "source": {
+                        "url": "/component/appmixer/sympa/core/ListInterfaces?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListInterfaces#personInterfaces"
+                        }
+                    },
+                    "defaultValue": "GenericPerson"
+                },
+                "pollInterval": {
+                    "type": "select",
+                    "index": 2,
+                    "label": "Polling Interval",
+                    "defaultValue": "15",
+                    "tooltip": "How often Sympa is checked. Sympa has no webhooks and allows 100 requests per hour per interface, shared with every other flow that uses the interface, so poll as rarely as your flow allows.",
+                    "options": [
+                        {
+                            "label": "Every 15 minutes",
+                            "value": "15"
+                        },
+                        {
+                            "label": "Every 30 minutes",
+                            "value": "30"
+                        },
+                        {
+                            "label": "Every hour",
+                            "value": "60"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "Employee_number"
+                ],
+                "properties": {
+                    "Employee_number": {
+                        "type": "string",
+                        "title": "Employee Number",
+                        "example": "35830"
+                    },
+                    "Given_first_names": {
+                        "type": "string",
+                        "title": "Given First Names",
+                        "example": "Aaron Topi Reijo"
+                    },
+                    "Preferred_given_name": {
+                        "type": "string",
+                        "title": "Preferred Given Name",
+                        "example": "Aaron"
+                    },
+                    "Surname": {
+                        "type": "string",
+                        "title": "Surname",
+                        "example": "Ruotsalainen"
+                    },
+                    "Surname_prefix": {
+                        "type": "string",
+                        "title": "Surname Prefix",
+                        "example": "van"
+                    },
+                    "Initials": {
+                        "type": "string",
+                        "title": "Initials",
+                        "example": "A.R."
+                    },
+                    "E-mail_address_work": {
+                        "type": "string",
+                        "title": "Work Email",
+                        "example": "aaron.ruotsalainen@example.com"
+                    },
+                    "Phone_number_work": {
+                        "type": "string",
+                        "title": "Work Phone",
+                        "example": "+358 40 330 1001"
+                    },
+                    "Candidate_ID_from_ATS": {
+                        "type": "string",
+                        "title": "Candidate ID from ATS",
+                        "example": "50378539"
+                    },
+                    "Country_setting": {
+                        "type": "string",
+                        "title": "Country Setting",
+                        "example": "Finland"
+                    },
+                    "Manager": {
+                        "type": "string",
+                        "title": "Manager (Employee Number)",
+                        "example": "35825"
+                    },
+                    "E-mail_address_private": {
+                        "type": "string",
+                        "title": "Private Email",
+                        "example": "aaron.r@example.net"
+                    },
+                    "Phone_number_private": {
+                        "type": "string",
+                        "title": "Private Phone",
+                        "example": "050 399 4191"
+                    },
+                    "CO_Address": {
+                        "type": "string",
+                        "title": "C/O Address",
+                        "example": "C/O Abrahamsson 22B"
+                    },
+                    "Street_address": {
+                        "type": "string",
+                        "title": "Street Address",
+                        "example": "Leppävaarankatu 4 D 5"
+                    },
+                    "Postal_code": {
+                        "type": "string",
+                        "title": "Postal Code",
+                        "example": "02600"
+                    },
+                    "City": {
+                        "type": "string",
+                        "title": "City",
+                        "example": "Espoo"
+                    },
+                    "Region": {
+                        "type": "string",
+                        "title": "Region",
+                        "example": "Uusimaa"
+                    },
+                    "Country": {
+                        "type": "string",
+                        "title": "Country",
+                        "example": "Finland"
+                    },
+                    "Personal_ID_number": {
+                        "type": "string",
+                        "title": "Personal ID Number",
+                        "example": "010190-123A"
+                    },
+                    "Tax_identification_number": {
+                        "type": "string",
+                        "title": "Tax Identification Number",
+                        "example": "123456789"
+                    },
+                    "Juridical_gender": {
+                        "type": "string",
+                        "title": "Juridical Gender",
+                        "example": "Male"
+                    },
+                    "Date_of_birth": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Date of Birth",
+                        "example": "1974-02-14"
+                    },
+                    "Original_hire_date": {
+                        "type": "string",
+                        "format": "date",
+                        "title": "Original Hire Date",
+                        "example": "2018-12-03"
+                    },
+                    "Test_user": {
+                        "type": "boolean",
+                        "title": "Test User",
+                        "example": false
+                    },
+                    "created": {
+                        "type": "string",
+                        "title": "Created",
+                        "example": "2024-05-03T10:21:03Z"
+                    },
+                    "modified": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Modified",
+                        "example": "2024-05-03T11:31:31Z"
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "title": "Active",
+                        "example": true
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMi40NSAwIDg4LjMgODguMyI+PHBhdGggZmlsbD0iI0UzMkEyNiIgZD0iTTQ0LjgsNzUuNkgxOC42Yy0xLDAtMS44LTAuOC0xLjgtMS44di00LjRjMC0xLDAuOC0xLjgsMS44LTEuOGgyNi4yYzEsMCwxLjgsMC44LDEuOCwxLjh2NC40IEM0Ni42LDc0LjksNDUuOCw3NS42LDQ0LjgsNzUuNnoiLz48cGF0aCBmaWxsPSIjRTMyQTI2IiBkPSJNNDQuOCw4OC4zSDE4LjZjLTEsMC0xLjgtMC44LTEuOC0xLjh2LTQuNGMwLTEsMC44LTEuOCwxLjgtMS44aDI2LjJjMSwwLDEuOCwwLjgsMS44LDEuOHY0LjQgQzQ2LjYsODcuNSw0NS44LDg4LjMsNDQuOCw4OC4zeiIvPjxwYXRoIGZpbGw9IiNFMzJBMjYiIGQ9Ik01NC4xLDkuM2MtNi02LTEzLjktOS4zLTIyLjQtOS4zQzE0LjIsMCwwLDE0LjIsMCwzMS43YzAsNS4yLDEuNSwxMC40LDQuMywxNS40QzYsNTAsOS41LDU0LjMsMTUuMSw2MC4zIGMwLjgsMC44LDEuOSwxLjMsMywxLjNoMi44YzEsMCwyLTAuNCwyLjgtMS4xYzMtMi43LDUuNy01LjMsOC03LjVjMi4zLDIuMyw1LDQuOCw4LDcuNWMwLjgsMC43LDEuNywxLjEsMi44LDEuMWgyLjggYzEuMSwwLDIuMi0wLjUsMy0xLjNjNS42LTYsOS4xLTEwLjMsMTAuOC0xMy4yYzIuOS01LDQuMy0xMC4xLDQuMy0xNS40QzYzLjQsMjMuMiw2MC4xLDE1LjMsNTQuMSw5LjN6IE0zMS43LDI1LjkgYzEuNywwLDMuMywwLjcsNC41LDEuOXMxLjksMi44LDEuOSw0LjVjMCwxLTAuMywyLTAuOSwzYy0wLjMsMC42LTEuNSwyLjEtNS41LDYuMmMtNC00LjEtNS4xLTUuNi01LjUtNi4yYy0wLjYtMS0wLjktMi0wLjktMyBDMjUuNCwyOC44LDI4LjIsMjUuOSwzMS43LDI1Ljl6IE00NC4yLDM5LjNjMS4zLTIuMywyLTQuNiwyLTcuMWMwLTMuOS0xLjUtNy41LTQuMi0xMC4zYy0yLjctMi43LTYuNC00LjItMTAuMi00LjIgYy04LDAtMTQuNSw2LjUtMTQuNSwxNC41YzAsMi40LDAuNyw0LjgsMiw3LjFjMC45LDEuNiwzLjIsNC4yLDYuNyw3LjljLTEuOSwxLjgtNCwzLjgtNi4zLDUuOWMtNS4zLTUuOC03LjQtOC43LTguMi0xMC4xIGMtMi4xLTMuNy0zLjItNy41LTMuMi0xMS4zYzAtMTMsMTAuNi0yMy41LDIzLjUtMjMuNWM2LjMsMCwxMi4yLDIuNCwxNi42LDYuOWM0LjQsNC40LDYuOSwxMC4zLDYuOSwxNi42YzAsMy44LTEuMSw3LjYtMy4yLDExLjMgYy0wLjgsMS40LTIuOSw0LjMtOC4yLDEwLjFjLTIuMy0yLjEtNC40LTQuMS02LjMtNS45QzQxLDQzLjYsNDMuMyw0MC45LDQ0LjIsMzkuM3oiLz48L3N2Zz4="
+}
