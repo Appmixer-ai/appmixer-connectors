@@ -1,0 +1,451 @@
+{
+    "name": "E2E Worldline - payment links",
+    "description": "Create Payment Link, Get Payment Link, Cancel Payment Link.",
+    "flow": {
+        "95206455-5287-4b25-92b3-13f02aff8403": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fccfedaa-f86c-459a-ba12-42a60f6da42c": {
+            "type": "appmixer.worldline.core.CreatePaymentLink",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "95206455-5287-4b25-92b3-13f02aff8403": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "95206455-5287-4b25-92b3-13f02aff8403": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "amount": {},
+                                    "currencyCode": {},
+                                    "merchantReference": {},
+                                    "description": {},
+                                    "recipientName": {},
+                                    "expirationDate": {
+                                        "91e4a5cb-fc7e-412f-b0bf-81073e04e215": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 10080
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "authorizationMode": {},
+                                    "isReusableLink": {},
+                                    "displayQRCode": {}
+                                },
+                                "lambda": {
+                                    "amount": 1500,
+                                    "currencyCode": "EUR",
+                                    "merchantReference": "E2E-PL",
+                                    "description": "E2E test deposit",
+                                    "recipientName": "E2E Tester",
+                                    "expirationDate": "{{{91e4a5cb-fc7e-412f-b0bf-81073e04e215}}}",
+                                    "authorizationMode": "PRE_AUTHORIZATION",
+                                    "isReusableLink": false,
+                                    "displayQRCode": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c43c9d39-3f08-40c8-bd5c-fb5b15e1846c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fccfedaa-f86c-459a-ba12-42a60f6da42c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fccfedaa-f86c-459a-ba12-42a60f6da42c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "26740079-691a-4495-9e5b-8cf45a3fa74b": {
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.status",
+                                            "functions": []
+                                        },
+                                        "a68e5b09-a0d0-4d80-9a42-a41bc9d0b7bd": {
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.redirectionUrl",
+                                            "functions": []
+                                        },
+                                        "f2934110-892d-4043-85d4-aca4293796e6": {
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.qrCodeBase64",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{26740079-691a-4495-9e5b-8cf45a3fa74b}}}",
+                                                "assertion": "equal",
+                                                "expected": "ACTIVE"
+                                            },
+                                            {
+                                                "field": "{{{a68e5b09-a0d0-4d80-9a42-a41bc9d0b7bd}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{f2934110-892d-4043-85d4-aca4293796e6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6deb1ef-6162-4f8c-bf44-3322bda45ef0": {
+            "type": "appmixer.worldline.core.GetPaymentLink",
+            "x": 688,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c43c9d39-3f08-40c8-bd5c-fb5b15e1846c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c43c9d39-3f08-40c8-bd5c-fb5b15e1846c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "c1febb34-e324-40fd-ae9a-d66647b7fdc6": {
+                                            "functions": [],
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{c1febb34-e324-40fd-ae9a-d66647b7fdc6}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8aa8c0a4-5d4d-4958-ad9b-cf53848a27d1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6deb1ef-6162-4f8c-bf44-3322bda45ef0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6deb1ef-6162-4f8c-bf44-3322bda45ef0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "42fc543f-7cc1-4c74-8b41-5153728402e4": {
+                                            "variable": "$.e6deb1ef-6162-4f8c-bf44-3322bda45ef0.out.status",
+                                            "functions": []
+                                        },
+                                        "9f8a83be-c782-46a2-bc86-38da093a17af": {
+                                            "variable": "$.e6deb1ef-6162-4f8c-bf44-3322bda45ef0.out.merchantReference",
+                                            "functions": []
+                                        },
+                                        "e3353d7f-9eaa-4d1d-a24a-1cbc1e1ce1af": {
+                                            "variable": "$.e6deb1ef-6162-4f8c-bf44-3322bda45ef0.out.amount",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{42fc543f-7cc1-4c74-8b41-5153728402e4}}}",
+                                                "assertion": "equal",
+                                                "expected": "ACTIVE"
+                                            },
+                                            {
+                                                "field": "{{{9f8a83be-c782-46a2-bc86-38da093a17af}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E-PL"
+                                            },
+                                            {
+                                                "field": "{{{e3353d7f-9eaa-4d1d-a24a-1cbc1e1ce1af}}}",
+                                                "assertion": "equal",
+                                                "expected": 1500
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a11d21b9-4089-4b78-94bb-7af0cf7a4de2": {
+            "type": "appmixer.worldline.core.CancelPaymentLink",
+            "x": 1104,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8aa8c0a4-5d4d-4958-ad9b-cf53848a27d1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8aa8c0a4-5d4d-4958-ad9b-cf53848a27d1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "47a05d33-c8c1-4c28-8f15-222095b474bf": {
+                                            "functions": [],
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{47a05d33-c8c1-4c28-8f15-222095b474bf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b5e73b67-c17c-40d9-8cf3-d1a0cd1b6b2f": {
+            "type": "appmixer.worldline.core.GetPaymentLink",
+            "x": 1312,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a11d21b9-4089-4b78-94bb-7af0cf7a4de2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a11d21b9-4089-4b78-94bb-7af0cf7a4de2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "eb0965ce-cc30-437e-b7df-3735fe6b3b17": {
+                                            "functions": [],
+                                            "variable": "$.fccfedaa-f86c-459a-ba12-42a60f6da42c.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{eb0965ce-cc30-437e-b7df-3735fe6b3b17}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6a0d8163-1eea-4b6c-8299-732058e53ae8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b5e73b67-c17c-40d9-8cf3-d1a0cd1b6b2f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b5e73b67-c17c-40d9-8cf3-d1a0cd1b6b2f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7e9472ee-27c4-467e-8d11-e5b4e521d674": {
+                                            "variable": "$.b5e73b67-c17c-40d9-8cf3-d1a0cd1b6b2f.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7e9472ee-27c4-467e-8d11-e5b4e521d674}}}",
+                                                "assertion": "equal",
+                                                "expected": "CANCELLED"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03e39489-b186-44f3-b161-f5104603b3bb": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c43c9d39-3f08-40c8-bd5c-fb5b15e1846c": [
+                        "out"
+                    ],
+                    "8aa8c0a4-5d4d-4958-ad9b-cf53848a27d1": [
+                        "out"
+                    ],
+                    "6a0d8163-1eea-4b6c-8299-732058e53ae8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "537dc857-5fe1-4eff-9144-c7224ba88088": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "03e39489-b186-44f3-b161-f5104603b3bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "03e39489-b186-44f3-b161-f5104603b3bb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "3b18417d-e6e9-4ce5-82ad-99152d6d8063": {
+                                            "functions": [],
+                                            "variable": "$.03e39489-b186-44f3-b161-f5104603b3bb.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - payment links",
+                                    "result": "{{{3b18417d-e6e9-4ce5-82ad-99152d6d8063}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

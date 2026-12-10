@@ -1,0 +1,369 @@
+{
+    "name": "E2E Worldline - share payment link",
+    "description": "Create Payment Link, Share Payment Link by email, Cancel Payment Link (cleanup).",
+    "flow": {
+        "23a654fb-86d9-44ee-9169-2e1a28ce4b72": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c577b368-cb2f-477b-a26a-3afb1165cea4": {
+            "type": "appmixer.worldline.core.CreatePaymentLink",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "23a654fb-86d9-44ee-9169-2e1a28ce4b72": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "23a654fb-86d9-44ee-9169-2e1a28ce4b72": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "amount": {},
+                                    "currencyCode": {},
+                                    "merchantReference": {},
+                                    "expirationDate": {
+                                        "ac6c8993-4e49-4604-807a-b0fa1de33d6b": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 10080
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "amount": 1000,
+                                    "currencyCode": "EUR",
+                                    "merchantReference": "E2E-SHARE",
+                                    "expirationDate": "{{{ac6c8993-4e49-4604-807a-b0fa1de33d6b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c9b24e7e-ec87-41a7-b157-b11dcd1f9963": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c577b368-cb2f-477b-a26a-3afb1165cea4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c577b368-cb2f-477b-a26a-3afb1165cea4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6b7e2c41-f462-48d7-b5eb-6321a9f2763c": {
+                                            "variable": "$.c577b368-cb2f-477b-a26a-3afb1165cea4.out.paymentLinkId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6b7e2c41-f462-48d7-b5eb-6321a9f2763c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d55ff9ba-5872-49e5-a914-78bfaf0a3c51": {
+            "type": "appmixer.worldline.core.SharePaymentLink",
+            "x": 688,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c9b24e7e-ec87-41a7-b157-b11dcd1f9963": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c9b24e7e-ec87-41a7-b157-b11dcd1f9963": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "715a5926-d575-48ea-8c5e-0ddbde909e91": {
+                                            "functions": [],
+                                            "variable": "$.c577b368-cb2f-477b-a26a-3afb1165cea4.out.paymentLinkId"
+                                        }
+                                    },
+                                    "recipient": {},
+                                    "locale": {}
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{715a5926-d575-48ea-8c5e-0ddbde909e91}}}",
+                                    "recipient": "auth@appmixer.ai",
+                                    "locale": "en-US"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2991f95e-a6ec-4b05-8e37-e8d54eb0a3af": {
+            "type": "appmixer.worldline.core.GetPaymentLink",
+            "x": 896,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d55ff9ba-5872-49e5-a914-78bfaf0a3c51": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d55ff9ba-5872-49e5-a914-78bfaf0a3c51": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "7555740f-6b5e-4c52-aff5-127aad5e85af": {
+                                            "functions": [],
+                                            "variable": "$.c577b368-cb2f-477b-a26a-3afb1165cea4.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{7555740f-6b5e-4c52-aff5-127aad5e85af}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "965269eb-da77-4c0f-9a07-f682246b5105": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2991f95e-a6ec-4b05-8e37-e8d54eb0a3af": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2991f95e-a6ec-4b05-8e37-e8d54eb0a3af": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "323f2204-6366-4e0e-88c3-945d34ed70c5": {
+                                            "variable": "$.2991f95e-a6ec-4b05-8e37-e8d54eb0a3af.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{323f2204-6366-4e0e-88c3-945d34ed70c5}}}",
+                                                "assertion": "equal",
+                                                "expected": "ACTIVE"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bbb0396c-38dd-4eb2-befb-70f6a2f1ad21": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c9b24e7e-ec87-41a7-b157-b11dcd1f9963": [
+                        "out"
+                    ],
+                    "965269eb-da77-4c0f-9a07-f682246b5105": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "33304c54-317c-4394-a479-f5ddabc0cba7": {
+            "type": "appmixer.worldline.core.CancelPaymentLink",
+            "x": 1520,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bbb0396c-38dd-4eb2-befb-70f6a2f1ad21": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bbb0396c-38dd-4eb2-befb-70f6a2f1ad21": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "paymentLinkId": {
+                                        "ff0c1a47-1ecb-42cf-944f-d014a04fb353": {
+                                            "functions": [],
+                                            "variable": "$.c577b368-cb2f-477b-a26a-3afb1165cea4.out.paymentLinkId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "paymentLinkId": "{{{ff0c1a47-1ecb-42cf-944f-d014a04fb353}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c4da1c17-b239-403c-8e64-6b82826c0c41": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "33304c54-317c-4394-a479-f5ddabc0cba7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "33304c54-317c-4394-a479-f5ddabc0cba7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "52f0b2b0-b2d8-4d11-832e-8c0c4fb342af": {
+                                            "functions": [],
+                                            "variable": "$.bbb0396c-38dd-4eb2-befb-70f6a2f1ad21.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - share payment link",
+                                    "result": "{{{52f0b2b0-b2d8-4d11-832e-8c0c4fb342af}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "c722a687-e57e-4af4-a91e-ef87ec70911d": {
+            "x": 64,
+            "y": 16,
+            "width": 720,
+            "height": 200,
+            "content": "## Test data assumption — validated email\n\nIn the Worldline **test** environment, Share Payment Link emails go only to **validated** addresses (at most 50 per customer per day); any other recipient fails with `409 CONFLICT_PAYMENTLINK … recipient is unauthorized`. The address the test account was registered with is validated, so the flow shares to `auth@appmixer.ai` (the login of the shared Worldline test account). On another test account, use its login email."
+        }
+    }
+}

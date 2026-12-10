@@ -54,6 +54,9 @@ const AUTH_OVERRIDES = {
     // Environment is a select (production | staging); lib.js refuses any other value, so the
     // token placeholder would never reach a request.
     channex: { environment: 'production' },
+    // The Environment select picks one of Worldline's hosts (lib.js refuses anything else), so the
+    // placeholder token is not a valid value.
+    worldline: { environment: 'test' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
     contentful: { region: 'us' }
 };
