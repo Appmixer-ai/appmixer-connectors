@@ -1,0 +1,207 @@
+{
+    "name": "E2E Hunter - sequence email opened or clicked trigger",
+    "customFields": {
+        "manual": "A person opens a sequence email or clicks its link in a real mail client; opens and clicks are tracked by Hunter and cannot be caused through the API."
+    },
+    "description": "Manual check of a Hunter webhook trigger.",
+    "flow": {
+        "17863308-fee2-4b37-8749-73329188e7c0": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48ff072c-42d1-475b-b0e7-615bb1b3f2a1": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "17863308-fee2-4b37-8749-73329188e7c0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "17863308-fee2-4b37-8749-73329188e7c0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d4b08e0e-541e-4c4c-8c0e-d45415b0de94": {
+            "type": "appmixer.hunter.core.SequenceEmailOpenedOrClicked",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "events": [
+                        "message.read",
+                        "message.clicked"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0a96bfa0-bb34-4538-a249-3b08454e7866": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "d4b08e0e-541e-4c4c-8c0e-d45415b0de94": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d4b08e0e-541e-4c4c-8c0e-d45415b0de94": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bc6a066a-c664-482a-85d4-b670d2041127": {
+                                            "variable": "$.d4b08e0e-541e-4c4c-8c0e-d45415b0de94.out.event",
+                                            "functions": []
+                                        },
+                                        "dfa29262-e142-4e5f-a11a-6c72f84d56c6": {
+                                            "variable": "$.d4b08e0e-541e-4c4c-8c0e-d45415b0de94.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bc6a066a-c664-482a-85d4-b670d2041127}}}",
+                                                "assertion": "regex",
+                                                "regex": "^message\\.(read|clicked)$"
+                                            },
+                                            {
+                                                "field": "{{{dfa29262-e142-4e5f-a11a-6c72f84d56c6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bc9598a6-169d-44ab-afda-8480e17eb7c2": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 272,
+            "source": {
+                "in": {
+                    "0a96bfa0-bb34-4538-a249-3b08454e7866": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7a8e1560-54da-4d04-b40a-4df127927ca5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "bc9598a6-169d-44ab-afda-8480e17eb7c2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "bc9598a6-169d-44ab-afda-8480e17eb7c2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5a994e1b-81d8-44f2-ac14-1d9a84421f2b": {
+                                            "variable": "$.bc9598a6-169d-44ab-afda-8480e17eb7c2.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Hunter - sequence email opened or clicked trigger",
+                                    "result": "{{{5a994e1b-81d8-44f2-ac14-1d9a84421f2b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "7fa9cf2c-8d3f-41f3-9a29-bcfa6e683d4d": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 256,
+            "content": "## ✋ Manual steps\n\n1. In Hunter, connect an email account and start a sequence with open and link tracking on and your own second address as a recipient.\n2. Start this flow.\n3. Open the sequence email in the recipient mailbox (load images) or click its link within 10 minutes. Hunter does not record opens from the sender's IP address.\n\nThe trigger fires with event message.read or message.clicked."
+        }
+    }
+}

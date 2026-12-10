@@ -1,0 +1,565 @@
+{
+    "name": "E2E Hunter - email finder, verifier, domain search and enrichment",
+    "description": "Find an email, verify it, search a domain and enrich a company and a person. Spends about 4 Hunter credits.",
+    "flow": {
+        "78de6c75-5484-4e4c-9fd1-c57987dcd089": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fce5fe78-fe96-4aa3-97c8-333699c5cfca": {
+            "type": "appmixer.hunter.core.EmailFinder",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "78de6c75-5484-4e4c-9fd1-c57987dcd089": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "78de6c75-5484-4e4c-9fd1-c57987dcd089": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "domain": {},
+                                    "firstName": {},
+                                    "lastName": {}
+                                },
+                                "lambda": {
+                                    "domain": "reddit.com",
+                                    "firstName": "Alexis",
+                                    "lastName": "Ohanian"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ca5937b8-06e1-4f28-99c2-05c28d1e7c45": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "fce5fe78-fe96-4aa3-97c8-333699c5cfca": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fce5fe78-fe96-4aa3-97c8-333699c5cfca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6c563207-c318-4379-bcf6-40a892a8ff91": {
+                                            "variable": "$.fce5fe78-fe96-4aa3-97c8-333699c5cfca.out.email",
+                                            "functions": []
+                                        },
+                                        "aa038a73-8766-4d7b-b83f-cf9a57d8c529": {
+                                            "variable": "$.fce5fe78-fe96-4aa3-97c8-333699c5cfca.out.score",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6c563207-c318-4379-bcf6-40a892a8ff91}}}",
+                                                "assertion": "regex",
+                                                "regex": "@reddit\\.com$"
+                                            },
+                                            {
+                                                "field": "{{{aa038a73-8766-4d7b-b83f-cf9a57d8c529}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e28e3ef2-111a-449f-a553-98edcce070fb": {
+            "type": "appmixer.hunter.core.VerifyEmail",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "fce5fe78-fe96-4aa3-97c8-333699c5cfca": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fce5fe78-fe96-4aa3-97c8-333699c5cfca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "a5539a73-7454-4fc8-b6bf-4da6d7186de9": {
+                                            "variable": "$.fce5fe78-fe96-4aa3-97c8-333699c5cfca.out.email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "email": "{{{a5539a73-7454-4fc8-b6bf-4da6d7186de9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9ae3792c-2d6d-4a89-a59c-a31f67040c61": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "e28e3ef2-111a-449f-a553-98edcce070fb": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e28e3ef2-111a-449f-a553-98edcce070fb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fc3944bb-11fe-40da-8813-a20cbe8563bd": {
+                                            "variable": "$.e28e3ef2-111a-449f-a553-98edcce070fb.out.status",
+                                            "functions": []
+                                        },
+                                        "6e19b025-aa90-438e-8631-cd279a0a2d72": {
+                                            "variable": "$.e28e3ef2-111a-449f-a553-98edcce070fb.out.mx_records",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fc3944bb-11fe-40da-8813-a20cbe8563bd}}}",
+                                                "assertion": "regex",
+                                                "regex": "^(valid|invalid|accept_all|webmail|disposable|unknown)$"
+                                            },
+                                            {
+                                                "field": "{{{6e19b025-aa90-438e-8631-cd279a0a2d72}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a2d91d15-ce66-44d8-b3d4-31845c1d21ae": {
+            "type": "appmixer.hunter.core.DomainSearch",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "e28e3ef2-111a-449f-a553-98edcce070fb": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e28e3ef2-111a-449f-a553-98edcce070fb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "domain": {},
+                                    "limit": {}
+                                },
+                                "lambda": {
+                                    "domain": "hunter.io",
+                                    "limit": 1
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7cf7a539-9b26-4a36-ac3b-3794848b8550": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "a2d91d15-ce66-44d8-b3d4-31845c1d21ae": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a2d91d15-ce66-44d8-b3d4-31845c1d21ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9be2502f-682a-4241-a94a-dd753606ba61": {
+                                            "variable": "$.a2d91d15-ce66-44d8-b3d4-31845c1d21ae.out.domain",
+                                            "functions": []
+                                        },
+                                        "33d73264-14d7-4ad9-9a16-7fa559bbc831": {
+                                            "variable": "$.a2d91d15-ce66-44d8-b3d4-31845c1d21ae.out.results",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9be2502f-682a-4241-a94a-dd753606ba61}}}",
+                                                "assertion": "equal",
+                                                "expected": "hunter.io"
+                                            },
+                                            {
+                                                "field": "{{{33d73264-14d7-4ad9-9a16-7fa559bbc831}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "da2666ce-45ea-47b8-a41b-d5c550c91d28": {
+            "type": "appmixer.hunter.core.EnrichCompany",
+            "x": 896,
+            "y": 400,
+            "source": {
+                "in": {
+                    "a2d91d15-ce66-44d8-b3d4-31845c1d21ae": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a2d91d15-ce66-44d8-b3d4-31845c1d21ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "domain": {}
+                                },
+                                "lambda": {
+                                    "domain": "hunter.io"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b57ccb6e-3d85-4453-a698-93b838a77e24": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "source": {
+                "in": {
+                    "da2666ce-45ea-47b8-a41b-d5c550c91d28": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "da2666ce-45ea-47b8-a41b-d5c550c91d28": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b3749b47-890e-4861-8f69-9cfd31d34167": {
+                                            "variable": "$.da2666ce-45ea-47b8-a41b-d5c550c91d28.out.domain",
+                                            "functions": []
+                                        },
+                                        "2d35784b-7cfb-41a4-beb6-c4ec31e9cf9a": {
+                                            "variable": "$.da2666ce-45ea-47b8-a41b-d5c550c91d28.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b3749b47-890e-4861-8f69-9cfd31d34167}}}",
+                                                "assertion": "equal",
+                                                "expected": "hunter.io"
+                                            },
+                                            {
+                                                "field": "{{{2d35784b-7cfb-41a4-beb6-c4ec31e9cf9a}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1103c10a-e207-454f-a25e-cbd8c0ad1c10": {
+            "type": "appmixer.hunter.core.EnrichPersonAndCompany",
+            "x": 1104,
+            "y": 528,
+            "source": {
+                "in": {
+                    "da2666ce-45ea-47b8-a41b-d5c550c91d28": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "da2666ce-45ea-47b8-a41b-d5c550c91d28": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {}
+                                },
+                                "lambda": {
+                                    "email": "matt@hunter.io"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f09ba1d4-4942-43fe-8e62-978bc0261e9b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 528,
+            "source": {
+                "in": {
+                    "1103c10a-e207-454f-a25e-cbd8c0ad1c10": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "1103c10a-e207-454f-a25e-cbd8c0ad1c10": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ae83b70a-0c00-4be5-abbd-5f323dd28a39": {
+                                            "variable": "$.1103c10a-e207-454f-a25e-cbd8c0ad1c10.out.company.domain",
+                                            "functions": []
+                                        },
+                                        "878b821b-d1b8-4ef0-8377-a7ed28136a83": {
+                                            "variable": "$.1103c10a-e207-454f-a25e-cbd8c0ad1c10.out.person.email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ae83b70a-0c00-4be5-abbd-5f323dd28a39}}}",
+                                                "assertion": "equal",
+                                                "expected": "hunter.io"
+                                            },
+                                            {
+                                                "field": "{{{878b821b-d1b8-4ef0-8377-a7ed28136a83}}}",
+                                                "assertion": "equal",
+                                                "expected": "matt@hunter.io"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b52b4a4d-c4c1-4c2c-b5b4-6cbfb615e27d": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 528,
+            "source": {
+                "in": {
+                    "ca5937b8-06e1-4f28-99c2-05c28d1e7c45": [
+                        "out"
+                    ],
+                    "9ae3792c-2d6d-4a89-a59c-a31f67040c61": [
+                        "out"
+                    ],
+                    "7cf7a539-9b26-4a36-ac3b-3794848b8550": [
+                        "out"
+                    ],
+                    "b57ccb6e-3d85-4453-a698-93b838a77e24": [
+                        "out"
+                    ],
+                    "f09ba1d4-4942-43fe-8e62-978bc0261e9b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bcd2341b-fd14-4ff7-a49e-731fa484374f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 528,
+            "source": {
+                "in": {
+                    "b52b4a4d-c4c1-4c2c-b5b4-6cbfb615e27d": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "b52b4a4d-c4c1-4c2c-b5b4-6cbfb615e27d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6ffd6828-c746-4eb5-b99c-ef2e801d7c61": {
+                                            "variable": "$.b52b4a4d-c4c1-4c2c-b5b4-6cbfb615e27d.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Hunter - email finder, verifier, domain search and enrichment",
+                                    "result": "{{{6ffd6828-c746-4eb5-b99c-ef2e801d7c61}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "c05b6c54-2d43-4bfb-a98d-52b3da59dd1c": {
+            "x": 64,
+            "y": 720,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe flow uses public examples of the Hunter API docs: Alexis Ohanian at reddit.com (Email Finder, then Email Verifier on the found address), hunter.io (Domain Search with Limit 1, Company Enrichment) and matt@hunter.io (Combined Enrichment).\n\nOne run spends about **4 Hunter credits** (1 per found email, domain search and enrichment, 0.5 per verification); the Free plan has 50 a month. Hunter saves the found and verified addresses as leads unless that is turned off in Hunter, so the account gains a lead per run."
+        }
+    }
+}

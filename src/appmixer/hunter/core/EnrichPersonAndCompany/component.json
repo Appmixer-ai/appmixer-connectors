@@ -1,0 +1,449 @@
+{
+    "name": "appmixer.hunter.core.EnrichPersonAndCompany",
+    "label": "Enrich Person And Company",
+    "description": "Get the person behind an email address and the company they work for: name, location, job, social profiles, and the company details. Costs Hunter credits when found; sends to Not Found when Hunter knows nothing about the email.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:hunter"
+    },
+    "quota": {
+        "manager": "appmixer:hunter",
+        "resources": [
+            "requests",
+            "searches"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "email": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Email",
+                        "tooltip": "The email address of the person, e.g. matt@hunter.io."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "person",
+                    "company"
+                ],
+                "properties": {
+                    "person": {
+                        "type": "object",
+                        "title": "Person",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Person.Person ID",
+                                "example": "b3ae14fb-6725-56d1-ac68-a76f8ce04dec"
+                            },
+                            "email": {
+                                "type": "string",
+                                "title": "Person.Email",
+                                "example": "matt@hunter.io"
+                            },
+                            "name": {
+                                "type": "object",
+                                "title": "Person.Name",
+                                "properties": {
+                                    "fullName": {
+                                        "type": "string",
+                                        "title": "Person.Name.Name.Full Name",
+                                        "example": "Matt Tharp"
+                                    },
+                                    "givenName": {
+                                        "type": "string",
+                                        "title": "Person.Name.Name.Given Name",
+                                        "example": "Matt"
+                                    },
+                                    "familyName": {
+                                        "type": "string",
+                                        "title": "Person.Name.Name.Family Name",
+                                        "example": "Tharp"
+                                    }
+                                }
+                            },
+                            "location": {
+                                "type": "string",
+                                "title": "Person.Location",
+                                "example": "Los Angeles, CA, US"
+                            },
+                            "timeZone": {
+                                "type": "string",
+                                "title": "Person.Time Zone",
+                                "example": "America/Los_Angeles"
+                            },
+                            "bio": {
+                                "type": "string",
+                                "title": "Person.Bio",
+                                "example": "Head of Growth at Hunter."
+                            },
+                            "site": {
+                                "type": "string",
+                                "title": "Person.Site",
+                                "example": "https://matttharp.com"
+                            },
+                            "avatar": {
+                                "type": "string",
+                                "title": "Person.Avatar",
+                                "example": "https://avatars.hunter.io/matt.png"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "title": "Person.Phone",
+                                "example": "+1 310 555 0100"
+                            },
+                            "geo": {
+                                "type": "object",
+                                "title": "Person.Geo",
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "title": "Person.Geo.Geo.City",
+                                        "example": "Los Angeles"
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "title": "Person.Geo.Geo.State",
+                                        "example": "California"
+                                    },
+                                    "stateCode": {
+                                        "type": "string",
+                                        "title": "Person.Geo.Geo.State Code",
+                                        "example": "CA"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "title": "Person.Geo.Geo.Country",
+                                        "example": "United States"
+                                    },
+                                    "countryCode": {
+                                        "type": "string",
+                                        "title": "Person.Geo.Geo.Country Code",
+                                        "example": "US"
+                                    }
+                                }
+                            },
+                            "employment": {
+                                "type": "object",
+                                "title": "Person.Employment",
+                                "properties": {
+                                    "domain": {
+                                        "type": "string",
+                                        "title": "Person.Employment.Employment.Domain",
+                                        "example": "hunter.io"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "title": "Person.Employment.Employment.Name",
+                                        "example": "Hunter"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "title": "Person.Employment.Employment.Title",
+                                        "example": "Head of Growth"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "title": "Person.Employment.Employment.Role",
+                                        "example": "marketing"
+                                    },
+                                    "seniority": {
+                                        "type": "string",
+                                        "title": "Person.Employment.Employment.Seniority",
+                                        "example": "executive"
+                                    }
+                                }
+                            },
+                            "linkedin": {
+                                "type": "object",
+                                "title": "Person.LinkedIn",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "title": "Person.LinkedIn.LinkedIn.Handle",
+                                        "example": "matttharp"
+                                    }
+                                }
+                            },
+                            "twitter": {
+                                "type": "object",
+                                "title": "Person.Twitter",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "title": "Person.Twitter.Twitter.Handle",
+                                        "example": "matttharp"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "company": {
+                        "type": "object",
+                        "title": "Company",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Company.Company ID",
+                                "example": "95ca56a8-a019-5c41-881e-293d9ca4741a"
+                            },
+                            "name": {
+                                "type": "string",
+                                "title": "Company.Name",
+                                "example": "Hunter"
+                            },
+                            "legalName": {
+                                "type": "string",
+                                "title": "Company.Legal Name",
+                                "example": "Hunter Web Services, Inc."
+                            },
+                            "domain": {
+                                "type": "string",
+                                "title": "Company.Domain",
+                                "example": "hunter.io"
+                            },
+                            "domainAliases": {
+                                "type": "array",
+                                "title": "Company.Domain Aliases",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "hunter.email"
+                                ]
+                            },
+                            "description": {
+                                "type": "string",
+                                "title": "Company.Description",
+                                "example": "Hunter helps you find and verify professional email addresses."
+                            },
+                            "foundedYear": {
+                                "type": "integer",
+                                "title": "Company.Founded Year",
+                                "example": 2015
+                            },
+                            "location": {
+                                "type": "string",
+                                "title": "Company.Location",
+                                "example": "Dover, DE 19901, United States"
+                            },
+                            "timeZone": {
+                                "type": "string",
+                                "title": "Company.Time Zone",
+                                "example": "America/New_York"
+                            },
+                            "logo": {
+                                "type": "string",
+                                "title": "Company.Logo",
+                                "example": "https://logos.hunter.io/hunter.io"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "title": "Company.Phone",
+                                "example": "+1 302 555 0100"
+                            },
+                            "type": {
+                                "type": "string",
+                                "title": "Company.Type",
+                                "example": "private"
+                            },
+                            "emailProvider": {
+                                "type": "string",
+                                "title": "Company.Email Provider",
+                                "example": "Google"
+                            },
+                            "category": {
+                                "type": "object",
+                                "title": "Company.Category",
+                                "properties": {
+                                    "sector": {
+                                        "type": "string",
+                                        "title": "Company.Category.Category.Sector",
+                                        "example": "Information Technology"
+                                    },
+                                    "industryGroup": {
+                                        "type": "string",
+                                        "title": "Company.Category.Category.Industry Group",
+                                        "example": "Software & Services"
+                                    },
+                                    "industry": {
+                                        "type": "string",
+                                        "title": "Company.Category.Category.Industry",
+                                        "example": "Internet Software & Services"
+                                    },
+                                    "subIndustry": {
+                                        "type": "string",
+                                        "title": "Company.Category.Category.Sub Industry",
+                                        "example": "Internet Software & Services"
+                                    }
+                                }
+                            },
+                            "geo": {
+                                "type": "object",
+                                "title": "Company.Geo",
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.City",
+                                        "example": "Dover"
+                                    },
+                                    "state": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.State",
+                                        "example": "Delaware"
+                                    },
+                                    "stateCode": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.State Code",
+                                        "example": "DE"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.Country",
+                                        "example": "United States"
+                                    },
+                                    "countryCode": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.Country Code",
+                                        "example": "US"
+                                    },
+                                    "postalCode": {
+                                        "type": "string",
+                                        "title": "Company.Geo.Geo.Postal Code",
+                                        "example": "19901"
+                                    }
+                                }
+                            },
+                            "metrics": {
+                                "type": "object",
+                                "title": "Company.Metrics",
+                                "properties": {
+                                    "employees": {
+                                        "type": "string",
+                                        "title": "Company.Metrics.Metrics.Employees",
+                                        "example": "11-50"
+                                    },
+                                    "employeesCount": {
+                                        "type": "integer",
+                                        "title": "Company.Metrics.Metrics.Employees Count",
+                                        "example": 40
+                                    },
+                                    "annualRevenue": {
+                                        "type": "integer",
+                                        "title": "Company.Metrics.Metrics.Annual Revenue",
+                                        "example": 10000000
+                                    },
+                                    "estimatedAnnualRevenue": {
+                                        "type": "integer",
+                                        "title": "Company.Metrics.Metrics.Estimated Annual Revenue",
+                                        "example": 10000000
+                                    },
+                                    "raised": {
+                                        "type": "number",
+                                        "title": "Company.Metrics.Metrics.Raised",
+                                        "example": 0
+                                    }
+                                }
+                            },
+                            "linkedin": {
+                                "type": "object",
+                                "title": "Company.LinkedIn",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "title": "Company.LinkedIn.LinkedIn.Handle",
+                                        "example": "company/hunterio"
+                                    }
+                                }
+                            },
+                            "twitter": {
+                                "type": "object",
+                                "title": "Company.Twitter",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "title": "Company.Twitter.Twitter.Handle",
+                                        "example": "hunterio"
+                                    }
+                                }
+                            },
+                            "facebook": {
+                                "type": "object",
+                                "title": "Company.Facebook",
+                                "properties": {
+                                    "handle": {
+                                        "type": "string",
+                                        "title": "Company.Facebook.Facebook.Handle",
+                                        "example": "hunterio"
+                                    }
+                                }
+                            },
+                            "tags": {
+                                "type": "array",
+                                "title": "Company.Tags",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "B2B",
+                                    "SaaS"
+                                ]
+                            },
+                            "tech": {
+                                "type": "array",
+                                "title": "Company.Technologies",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "google-apps",
+                                    "stripe"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "title": "Email",
+                        "example": "matt@hunter.io"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk0LjY3IDYxLjY4IDQ4IDQ4Ij48cGF0aCBkPSJtMTIzLjExNyA4Mi45NTQzYy0uOTA5LjI2MTUtMS45MTEuMjY1OS0yLjg0OS4yMjYyLTEuMDktLjA0NjEtMi4yNDUtLjE4MzktMy4yNTItLjYzMTQtLjgyOC0uMzY4MS0xLjQ5Mi0xLjAzMjItMS4xNDUtMS45OTE1LjI0Ni0uNjc2Ni43ODktMS4yODA5IDEuNDE3LTEuNjIxNi43MDctLjM4MzMgMS40ODMtLjMyMSAyLjE5LjAyNTQuNzkzLjM4ODkgMS40NTMgMS4wMjE2IDIuMDUxIDEuNjU5OS4zMTQuMzM0OC42MTMuNjgyMy45MDkgMS4wMzMyLjEzNi4xNjE1IDEuMDYgMS4wODQzLjY3OSAxLjI5OTh6bTE1LjExMy4zMjk4Yy0xLjM5OC0uMzI1NC0zLjA1LS4yMDg4LTQuNDUyLS40MzMtMi4yMDgtLjM1MzItNS40OTctMi45Mjc5LTcuMjgtNS41NDQ4LTEuMjM5LTEuODE4NS0xLjgzLTMuNjcwNi0yLjc3Ny01LjkyNzQtLjY2MS0xLjU3NTMtMi4xMDMtNi41NTc4LTQuMTE4LTQuMjI1Ni0uODMuOTYwNC0xLjc1OSA0LjEyMjEtMi40MzggNC4wNzc2LS41MDMuMTE2OC0uNTg1LS44NjI5LS43NDQtMS4yODE3LS4yODgtLjc2MDMtLjQ0Mi0xLjYzOTktLjgyOS0yLjM1NjktLjMwOS0uNTczMS0uNzE1LTEuMjU5NS0xLjMzNy0xLjUzODEtMS4xMDgtLjU2OTctMi40NDQgMS4xNDc2LTMuMTA3IDMuMTg0LS4yODQgMS4wOTE5LTIuMTg5IDMuMjA4Ni0zLjAxOSAzLjcyMDYtMy43NzYgMi4zMzAxLTExLjM1NTQgNC43ODUxLTEyLjEyODQgMTIuOTU5Ni0uMDAzMi4wMzM5IDAgLjEzNy4xMjgzLjA0NDIuOTAzOS0uNjU0NiAxMS4xNTYxLTguMDM4NyA0LjU3NjEgNi4yMzQ2LTQuMDMwNCA4Ljc0NDggMTUuNDMxIDE0LjMxMzggMTYuNDMyIDE0LjMzNTguMTM1LjAwMy4xMjUtLjA1OC4xMjktLjA5OCAxLjU1My0xMy45NTc0IDE2Ljg5Ni0xMi40ODgyIDIwLjQ2OS0xNS44MzA4IDMuNTQxLTMuMzEyMSAzLjYxMy02LjUxODIuNDk1LTcuMzIwMSIgZmlsbD0iI2ZhNTMyMCIvPjwvc3ZnPg=="
+}

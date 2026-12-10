@@ -1,0 +1,295 @@
+{
+    "name": "appmixer.hunter.core.SequenceEmailOpenedOrClicked",
+    "label": "Sequence Email Opened Or Clicked",
+    "description": "Triggers when a recipient opens an email of a Hunter sequence or clicks a link in it, every time Hunter records it (optionally also when an email is sent). Opens need open tracking, clicks need link tracking on the sequence. Uses Hunter webhooks, which are in beta.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:hunter"
+    },
+    "quota": {
+        "manager": "appmixer:hunter",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "events": {
+                    "type": [
+                        "array",
+                        "string"
+                    ],
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sequenceId": {
+                    "type": "string"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "events": {
+                    "type": "multiselect",
+                    "index": 1,
+                    "label": "Events",
+                    "defaultValue": [
+                        "message.read",
+                        "message.clicked"
+                    ],
+                    "options": [
+                        {
+                            "label": "Opened",
+                            "value": "message.read"
+                        },
+                        {
+                            "label": "Clicked",
+                            "value": "message.clicked"
+                        },
+                        {
+                            "label": "Sent",
+                            "value": "message.sent"
+                        }
+                    ],
+                    "tooltip": "The email events to trigger on. Leave empty for Opened and Clicked. The Event output says which one happened."
+                },
+                "sequenceId": {
+                    "type": "text",
+                    "index": 2,
+                    "label": "Sequence",
+                    "source": {
+                        "url": "/component/appmixer/hunter/core/ListSequences?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListSequences#toSelectArray"
+                        }
+                    },
+                    "tooltip": "Only emails of this sequence. Leave empty for all sequences of your team. Pick one, or type its ID."
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "event",
+                    "status",
+                    "subject",
+                    "sent_at",
+                    "owner"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "title": "Message ID",
+                        "example": 4829
+                    },
+                    "event": {
+                        "type": "string",
+                        "title": "Event",
+                        "example": "message.replied"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "replied"
+                    },
+                    "message_id": {
+                        "type": "string",
+                        "title": "Provider Message ID",
+                        "example": "<CAF7x9Q2kLm@mail.gmail.com>"
+                    },
+                    "thread_id": {
+                        "type": "string",
+                        "title": "Thread ID",
+                        "example": "192a7f3c8b1d4e55"
+                    },
+                    "to": {
+                        "type": "string",
+                        "title": "To",
+                        "example": "alexis@reddit.com"
+                    },
+                    "subject": {
+                        "type": "string",
+                        "title": "Subject",
+                        "example": "Quick question"
+                    },
+                    "body": {
+                        "type": "string",
+                        "title": "Body",
+                        "example": "<p>Hi Alexis,</p>"
+                    },
+                    "manually_edited": {
+                        "type": "boolean",
+                        "title": "Manually Edited",
+                        "example": false
+                    },
+                    "opens": {
+                        "type": "integer",
+                        "title": "Opens",
+                        "example": 2
+                    },
+                    "clicks": {
+                        "type": "integer",
+                        "title": "Clicks",
+                        "example": 1
+                    },
+                    "bounced": {
+                        "type": "boolean",
+                        "title": "Bounced",
+                        "example": false
+                    },
+                    "replied": {
+                        "type": "boolean",
+                        "title": "Replied",
+                        "example": true
+                    },
+                    "last_activity_at": {
+                        "type": "string",
+                        "title": "Last Activity At",
+                        "example": "2026-10-06T10:02:41.000Z"
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "title": "Sent At",
+                        "example": "2026-10-06T09:14:03.512Z"
+                    },
+                    "lead": {
+                        "type": "object",
+                        "title": "Lead",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "title": "Lead.ID",
+                                "example": 1
+                            },
+                            "email": {
+                                "type": "string",
+                                "title": "Lead.Email",
+                                "example": "alexis@reddit.com"
+                            },
+                            "first_name": {
+                                "type": "string",
+                                "title": "Lead.First Name",
+                                "example": "Alexis"
+                            },
+                            "last_name": {
+                                "type": "string",
+                                "title": "Lead.Last Name",
+                                "example": "Ohanian"
+                            },
+                            "position": {
+                                "type": "string",
+                                "title": "Lead.Position",
+                                "example": "Cofounder"
+                            },
+                            "company": {
+                                "type": "string",
+                                "title": "Lead.Company",
+                                "example": "Reddit"
+                            },
+                            "website": {
+                                "type": "string",
+                                "title": "Lead.Website",
+                                "example": "reddit.com"
+                            },
+                            "country_code": {
+                                "type": "string",
+                                "title": "Lead.Country Code",
+                                "example": "US"
+                            },
+                            "linkedin_url": {
+                                "type": "string",
+                                "title": "Lead.LinkedIn URL",
+                                "example": "https://www.linkedin.com/in/alexisohanian"
+                            },
+                            "phone_number": {
+                                "type": "string",
+                                "title": "Lead.Phone Number",
+                                "example": "+1 415 555 0100"
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ]
+                    },
+                    "campaign": {
+                        "type": "object",
+                        "title": "Sequence",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "title": "Sequence.ID",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "title": "Sequence.Name",
+                                "example": "My first sequence"
+                            },
+                            "recipients_count": {
+                                "type": "integer",
+                                "title": "Sequence.Recipients Count",
+                                "example": 250
+                            },
+                            "started_at": {
+                                "type": "string",
+                                "title": "Sequence.Started At",
+                                "example": "2026-10-01T08:00:00.000Z"
+                            },
+                            "archived": {
+                                "type": "boolean",
+                                "title": "Sequence.Archived",
+                                "example": false
+                            },
+                            "paused": {
+                                "type": "boolean",
+                                "title": "Sequence.Paused",
+                                "example": false
+                            },
+                            "last_email_sent_at": {
+                                "type": "string",
+                                "title": "Sequence.Last Email Sent At",
+                                "example": "2026-10-01T08:00:00.000Z"
+                            }
+                        }
+                    },
+                    "owner": {
+                        "type": "object",
+                        "title": "Owner",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "title": "Owner.ID",
+                                "example": 1
+                            },
+                            "email": {
+                                "type": "string",
+                                "title": "Owner.Email",
+                                "example": "sam@yourcompany.com"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "email"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk0LjY3IDYxLjY4IDQ4IDQ4Ij48cGF0aCBkPSJtMTIzLjExNyA4Mi45NTQzYy0uOTA5LjI2MTUtMS45MTEuMjY1OS0yLjg0OS4yMjYyLTEuMDktLjA0NjEtMi4yNDUtLjE4MzktMy4yNTItLjYzMTQtLjgyOC0uMzY4MS0xLjQ5Mi0xLjAzMjItMS4xNDUtMS45OTE1LjI0Ni0uNjc2Ni43ODktMS4yODA5IDEuNDE3LTEuNjIxNi43MDctLjM4MzMgMS40ODMtLjMyMSAyLjE5LjAyNTQuNzkzLjM4ODkgMS40NTMgMS4wMjE2IDIuMDUxIDEuNjU5OS4zMTQuMzM0OC42MTMuNjgyMy45MDkgMS4wMzMyLjEzNi4xNjE1IDEuMDYgMS4wODQzLjY3OSAxLjI5OTh6bTE1LjExMy4zMjk4Yy0xLjM5OC0uMzI1NC0zLjA1LS4yMDg4LTQuNDUyLS40MzMtMi4yMDgtLjM1MzItNS40OTctMi45Mjc5LTcuMjgtNS41NDQ4LTEuMjM5LTEuODE4NS0xLjgzLTMuNjcwNi0yLjc3Ny01LjkyNzQtLjY2MS0xLjU3NTMtMi4xMDMtNi41NTc4LTQuMTE4LTQuMjI1Ni0uODMuOTYwNC0xLjc1OSA0LjEyMjEtMi40MzggNC4wNzc2LS41MDMuMTE2OC0uNTg1LS44NjI5LS43NDQtMS4yODE3LS4yODgtLjc2MDMtLjQ0Mi0xLjYzOTktLjgyOS0yLjM1NjktLjMwOS0uNTczMS0uNzE1LTEuMjU5NS0xLjMzNy0xLjUzODEtMS4xMDgtLjU2OTctMi40NDQgMS4xNDc2LTMuMTA3IDMuMTg0LS4yODQgMS4wOTE5LTIuMTg5IDMuMjA4Ni0zLjAxOSAzLjcyMDYtMy43NzYgMi4zMzAxLTExLjM1NTQgNC43ODUxLTEyLjEyODQgMTIuOTU5Ni0uMDAzMi4wMzM5IDAgLjEzNy4xMjgzLjA0NDIuOTAzOS0uNjU0NiAxMS4xNTYxLTguMDM4NyA0LjU3NjEgNi4yMzQ2LTQuMDMwNCA4Ljc0NDggMTUuNDMxIDE0LjMxMzggMTYuNDMyIDE0LjMzNTguMTM1LjAwMy4xMjUtLjA1OC4xMjktLjA5OCAxLjU1My0xMy45NTc0IDE2Ljg5Ni0xMi40ODgyIDIwLjQ2OS0xNS44MzA4IDMuNTQxLTMuMzEyMSAzLjYxMy02LjUxODIuNDk1LTcuMzIwMSIgZmlsbD0iI2ZhNTMyMCIvPjwvc3ZnPg=="
+}
