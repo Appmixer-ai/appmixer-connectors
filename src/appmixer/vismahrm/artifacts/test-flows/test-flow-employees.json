@@ -1,0 +1,551 @@
+{
+    "name": "E2E Visma HR - find employees by group and get employee",
+    "description": "Find Employees (active, first), Get Employee with the line manager, then Find Employees again by the group of the first employee: its accounting dimension value + email, and its tag + tax unit + employee number + last name. Read-only: nothing is created in Visma.",
+    "flow": {
+        "ef1849f1-87c3-43c3-af81-447d5b0c2c1c": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60ab7213-ed6e-4c38-9ec8-1592ecc462ed": {
+            "type": "appmixer.vismahrm.core.FindEmployees",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "ef1849f1-87c3-43c3-af81-447d5b0c2c1c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ef1849f1-87c3-43c3-af81-447d5b0c2c1c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "onlyActive": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "onlyActive": true,
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1c896677-51b3-407e-93a1-960045576beb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "60ab7213-ed6e-4c38-9ec8-1592ecc462ed": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "60ab7213-ed6e-4c38-9ec8-1592ecc462ed": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0737108d-28d5-4940-8351-29b6dcccef41": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.id",
+                                            "functions": []
+                                        },
+                                        "dbade833-9693-41ae-b087-adc251586c5d": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.email",
+                                            "functions": []
+                                        },
+                                        "4e5ff00f-5173-48f3-baf0-163f45af68c2": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.isActive",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0737108d-28d5-4940-8351-29b6dcccef41}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{dbade833-9693-41ae-b087-adc251586c5d}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{4e5ff00f-5173-48f3-baf0-163f45af68c2}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "531e46cd-f050-480a-8c4c-22c54f0fdb4e": {
+            "type": "appmixer.vismahrm.core.GetEmployee",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "1c896677-51b3-407e-93a1-960045576beb": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "1c896677-51b3-407e-93a1-960045576beb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "df43504d-21cc-40c2-b7e0-603ac7dac2a6": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "includeManager": {}
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{df43504d-21cc-40c2-b7e0-603ac7dac2a6}}}",
+                                    "includeManager": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c806d237-c422-474e-99cf-8fcf4097b94a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "source": {
+                "in": {
+                    "531e46cd-f050-480a-8c4c-22c54f0fdb4e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "531e46cd-f050-480a-8c4c-22c54f0fdb4e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7ddfa7a6-6167-4f89-9b02-5d278b5aad2b": {
+                                            "variable": "$.531e46cd-f050-480a-8c4c-22c54f0fdb4e.out.id",
+                                            "functions": []
+                                        },
+                                        "ea3a9893-9104-4902-9749-72907c1dbd41": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7ddfa7a6-6167-4f89-9b02-5d278b5aad2b}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{ea3a9893-9104-4902-9749-72907c1dbd41}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "385d1caf-b125-4761-81ba-42dadd034e1b": {
+            "type": "appmixer.vismahrm.core.FindEmployees",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "c806d237-c422-474e-99cf-8fcf4097b94a": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c806d237-c422-474e-99cf-8fcf4097b94a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "onlyActive": {},
+                                    "dimension": {
+                                        "4c66f645-51eb-4993-ab19-9f9013014f2e": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.accountingDimensions",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].dimension"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "dimensionValue": {
+                                        "b6d2271c-79c4-4082-820c-1ebe9d0dd07a": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.accountingDimensions",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].value"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "fe680605-3d04-46c1-abed-9e816ad57b26": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.email",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "onlyActive": true,
+                                    "dimension": "{{{4c66f645-51eb-4993-ab19-9f9013014f2e}}}",
+                                    "dimensionValue": "{{{b6d2271c-79c4-4082-820c-1ebe9d0dd07a}}}",
+                                    "email": "{{{fe680605-3d04-46c1-abed-9e816ad57b26}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c4dd3ea8-855b-4e38-ac0e-053d294a96ac": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "385d1caf-b125-4761-81ba-42dadd034e1b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "385d1caf-b125-4761-81ba-42dadd034e1b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "671bdb4a-b049-4c3a-90b3-482638fd571a": {
+                                            "variable": "$.385d1caf-b125-4761-81ba-42dadd034e1b.out.id",
+                                            "functions": []
+                                        },
+                                        "5e762f38-4ef1-475d-8b54-a846b0b034ac": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.id",
+                                            "functions": []
+                                        },
+                                        "f318990c-5d2d-43a0-b3b8-561b26165eb3": {
+                                            "variable": "$.385d1caf-b125-4761-81ba-42dadd034e1b.out.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{671bdb4a-b049-4c3a-90b3-482638fd571a}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{5e762f38-4ef1-475d-8b54-a846b0b034ac}}}"
+                                            },
+                                            {
+                                                "field": "{{{f318990c-5d2d-43a0-b3b8-561b26165eb3}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e8c360b-3372-47a3-86bd-a96acaf84566": {
+            "type": "appmixer.vismahrm.core.FindEmployees",
+            "x": 1520,
+            "y": 400,
+            "source": {
+                "in": {
+                    "c4dd3ea8-855b-4e38-ac0e-053d294a96ac": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c4dd3ea8-855b-4e38-ac0e-053d294a96ac": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "onlyActive": {},
+                                    "tagId": {
+                                        "8e641e36-d48f-43b0-9a23-840ad8432880": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.tagIds",
+                                            "functions": [
+                                                {
+                                                    "name": "g_first",
+                                                    "params": []
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "employeeNumber": {
+                                        "cb372384-2f92-4b54-b7c3-77a94937ecb5": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.number",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {},
+                                    "taxUnitId": {
+                                        "5b1e0c3a-7d2f-4e8a-9b6c-1f2e3d4c5b6a": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.taxUnitId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {
+                                        "6c2f1d4b-8e3a-4f9b-8c7d-2a3b4c5d6e7f": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.lastName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "onlyActive": true,
+                                    "tagId": "{{{8e641e36-d48f-43b0-9a23-840ad8432880}}}",
+                                    "employeeNumber": "{{{cb372384-2f92-4b54-b7c3-77a94937ecb5}}}",
+                                    "outputType": "first",
+                                    "taxUnitId": "{{{5b1e0c3a-7d2f-4e8a-9b6c-1f2e3d4c5b6a}}}",
+                                    "name": "{{{6c2f1d4b-8e3a-4f9b-8c7d-2a3b4c5d6e7f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "52d2b320-6eff-40b7-b3d8-30c1a7f56997": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "source": {
+                "in": {
+                    "8e8c360b-3372-47a3-86bd-a96acaf84566": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e8c360b-3372-47a3-86bd-a96acaf84566": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "11a64f8c-9b7c-4c20-be9d-89d9dc03404d": {
+                                            "variable": "$.8e8c360b-3372-47a3-86bd-a96acaf84566.out.id",
+                                            "functions": []
+                                        },
+                                        "7d4a5c55-4ec7-455e-9a54-cd10485cf034": {
+                                            "variable": "$.60ab7213-ed6e-4c38-9ec8-1592ecc462ed.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{11a64f8c-9b7c-4c20-be9d-89d9dc03404d}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{7d4a5c55-4ec7-455e-9a54-cd10485cf034}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bbe1dc39-fb56-412e-950a-fe3d878f0215": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1936,
+            "y": 400,
+            "source": {
+                "in": {
+                    "1c896677-51b3-407e-93a1-960045576beb": [
+                        "out"
+                    ],
+                    "c806d237-c422-474e-99cf-8fcf4097b94a": [
+                        "out"
+                    ],
+                    "c4dd3ea8-855b-4e38-ac0e-053d294a96ac": [
+                        "out"
+                    ],
+                    "52d2b320-6eff-40b7-b3d8-30c1a7f56997": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d912090e-210f-4572-a55e-f3e3817f1eed": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 400,
+            "source": {
+                "in": {
+                    "bbe1dc39-fb56-412e-950a-fe3d878f0215": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "bbe1dc39-fb56-412e-950a-fe3d878f0215": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "44fbd5f9-3c76-4ce5-ac63-b14a61a8fc78": {
+                                            "variable": "$.bbe1dc39-fb56-412e-950a-fe3d878f0215.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Visma HR - find employees by group and get employee",
+                                    "result": "{{{44fbd5f9-3c76-4ce5-ac63-b14a61a8fc78}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "25efba64-ddce-4464-83c3-7f2fc1bf9ea3": {
+            "x": 64,
+            "y": 208,
+            "width": 560,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nThe tenant needs active employees with an email, at least one **accounting dimension value** and one **tag** on their current position (the synthetic demo data: 5 employees across 2 departments).\n\nThe flow reads the first active employee and finds it again through its own group, so it needs no fixed IDs. The Employee API has no write scope in this connector, so the data must be created in Visma HR beforehand."
+        }
+    }
+}

@@ -1,0 +1,253 @@
+{
+    "name": "appmixer.vismahrm.core.FindEmployees",
+    "label": "Find Employees",
+    "description": "Find employees by group (accounting dimension value or tag), tax unit, manager, email, employee number, name or external ID. Reads one page of at most 200 employees from Visma (the API maximum) and applies the group, tax unit, email, number, name and external ID filters to that page; if an employee you need is missing, narrow the Visma filters (Only Active, Manager, Changed Since). Outputs only the respondent fields: national IDs, bank accounts, tax and salary data are never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "onlyActive": {
+                        "type": "boolean",
+                        "default": true
+                    },
+                    "includeDrafts": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "managerId": {
+                        "type": "string"
+                    },
+                    "changedSince": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dimension": {
+                        "type": "string"
+                    },
+                    "dimensionValue": {
+                        "type": "string"
+                    },
+                    "tagId": {
+                        "type": "string"
+                    },
+                    "taxUnitId": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "employeeNumber": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "externalId": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "enum": [
+                            "first",
+                            "array",
+                            "object",
+                            "file"
+                        ],
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "onlyActive": {
+                        "type": "toggle",
+                        "label": "Only Active",
+                        "defaultValue": true,
+                        "tooltip": "Only employees with a position that is active today (Visma filter <code>onlyActive</code>).",
+                        "index": 1
+                    },
+                    "includeDrafts": {
+                        "type": "toggle",
+                        "label": "Include Drafts",
+                        "defaultValue": false,
+                        "tooltip": "Also return draft employees (Visma filter <code>includeDrafts</code>).",
+                        "index": 2
+                    },
+                    "managerId": {
+                        "type": "text",
+                        "label": "Manager",
+                        "tooltip": "Only employees whose line manager is this employee (Visma filter <code>manager</code>). Pick an employee, or type the employee ID.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 3
+                    },
+                    "changedSince": {
+                        "type": "date-time",
+                        "label": "Changed Since",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Only employees changed after this day (Visma filter <code>fromLastChangedDate</code>, the day itself is excluded).",
+                        "index": 4
+                    },
+                    "dimension": {
+                        "type": "text",
+                        "label": "Group: Accounting Dimension",
+                        "tooltip": "The accounting dimension that defines the group, e.g. the department dimension. Pick one, or type the dimension ID. Used with Group: Dimension Value.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListGroups?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true,
+                                    "groupType": "dimension"
+                                },
+                                "transform": "./ListGroups#toSelectArray"
+                            }
+                        },
+                        "index": 5
+                    },
+                    "dimensionValue": {
+                        "type": "text",
+                        "label": "Group: Dimension Value",
+                        "tooltip": "Only employees whose current position has this value of the accounting dimension, e.g. the department number. Pick one, or type the value.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListGroups?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true,
+                                    "groupType": "dimensionValue"
+                                },
+                                "transform": "./ListGroups#toSelectArray",
+                                "messages": {
+                                    "in/dimension": "inputs/in/dimension"
+                                }
+                            }
+                        },
+                        "index": 6
+                    },
+                    "tagId": {
+                        "type": "text",
+                        "label": "Group: Tag",
+                        "tooltip": "Only employees whose current position has this tag. Pick a tag, or type the tag ID.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListGroups?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true,
+                                    "groupType": "tag"
+                                },
+                                "transform": "./ListGroups#toSelectArray"
+                            }
+                        },
+                        "index": 7
+                    },
+                    "taxUnitId": {
+                        "type": "text",
+                        "label": "Tax Unit",
+                        "tooltip": "Only employees whose current position belongs to this tax unit (legal entity / location). Pick one, or type the tax unit ID.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListTaxUnits?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTaxUnits#toSelectArray"
+                            }
+                        },
+                        "index": 8
+                    },
+                    "email": {
+                        "type": "text",
+                        "label": "Email",
+                        "tooltip": "Exact email address (any of the employee's addresses, case-insensitive).",
+                        "index": 9
+                    },
+                    "employeeNumber": {
+                        "type": "text",
+                        "label": "Employee Number",
+                        "tooltip": "Exact employee number.",
+                        "index": 10
+                    },
+                    "name": {
+                        "type": "text",
+                        "label": "Name",
+                        "tooltip": "Part of the employee's current first and last name, case-insensitive.",
+                        "index": 11
+                    },
+                    "externalId": {
+                        "type": "text",
+                        "label": "External ID",
+                        "tooltip": "Exact value of one of the employee's external IDs.",
+                        "index": 12
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "index": 13
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/vismahrm/core/FindEmployees?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}
