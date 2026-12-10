@@ -1,0 +1,266 @@
+{
+    "name": "E2E SAP SuccessFactors - users",
+    "description": "Find Users returns an active user; Get User reads it by user ID.",
+    "flow": {
+        "fb174a87-22c2-4d7e-822f-58ce126ce799": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7a938c7b-8e66-4835-88f1-6c78e2267842": {
+            "type": "appmixer.successfactors.core.FindUsers",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fb174a87-22c2-4d7e-822f-58ce126ce799": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fb174a87-22c2-4d7e-822f-58ce126ce799": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "includeInactive": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "includeInactive": false,
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "710026c4-b1ec-48bb-abcc-3411a13d5cb6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7a938c7b-8e66-4835-88f1-6c78e2267842": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7a938c7b-8e66-4835-88f1-6c78e2267842": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2fffe811-8dde-4c3f-87da-61cb61246ddb": {
+                                            "variable": "$.7a938c7b-8e66-4835-88f1-6c78e2267842.out.userId",
+                                            "functions": []
+                                        },
+                                        "5275b881-7be2-431c-a6f5-edeb84d563af": {
+                                            "variable": "$.7a938c7b-8e66-4835-88f1-6c78e2267842.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2fffe811-8dde-4c3f-87da-61cb61246ddb}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{5275b881-7be2-431c-a6f5-edeb84d563af}}}",
+                                                "assertion": "regex",
+                                                "regex": "^(t|T|e)$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9b5f5235-66e9-4ba3-8afe-6afa791f7888": {
+            "type": "appmixer.successfactors.core.GetUser",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "710026c4-b1ec-48bb-abcc-3411a13d5cb6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "710026c4-b1ec-48bb-abcc-3411a13d5cb6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "e43748fa-3419-4953-b292-79c2a36007e8": {
+                                            "variable": "$.7a938c7b-8e66-4835-88f1-6c78e2267842.out.userId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userId": "{{{e43748fa-3419-4953-b292-79c2a36007e8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae9865e6-ba53-4332-9f1e-d78f2407aac0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9b5f5235-66e9-4ba3-8afe-6afa791f7888": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9b5f5235-66e9-4ba3-8afe-6afa791f7888": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a7f56268-ca75-4479-808f-c9e4ccc7edbf": {
+                                            "variable": "$.9b5f5235-66e9-4ba3-8afe-6afa791f7888.out.userId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a7f56268-ca75-4479-808f-c9e4ccc7edbf}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "befd1bcd-c9a7-4467-ab3b-30fbf3ae2933": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "710026c4-b1ec-48bb-abcc-3411a13d5cb6": [
+                        "out"
+                    ],
+                    "ae9865e6-ba53-4332-9f1e-d78f2407aac0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b227c131-9b3e-498b-807f-97f1404d006f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "befd1bcd-c9a7-4467-ab3b-30fbf3ae2933": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "befd1bcd-c9a7-4467-ab3b-30fbf3ae2933": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "7a9932c0-f1e8-4da7-9524-06c3e5a02bf4": {
+                                            "variable": "$.befd1bcd-c9a7-4467-ab3b-30fbf3ae2933.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E SAP SuccessFactors - users",
+                                    "result": "{{{7a9932c0-f1e8-4da7-9524-06c3e5a02bf4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

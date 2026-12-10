@@ -55,7 +55,9 @@ const AUTH_OVERRIDES = {
     // token placeholder would never reach a request.
     channex: { environment: 'production' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
-    contentful: { region: 'us' }
+    contentful: { region: 'us' },
+    // lib.js accepts only an https API server on an SAP domain (*.sapsf.com, *.hr.cloud.sap, ...).
+    successfactors: { apiServer: 'https://api17.sapsf.com' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.

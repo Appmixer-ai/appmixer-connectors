@@ -413,5 +413,24 @@ module.exports = [
         messageIncludes: 'ignoreAuth=true',
         paths: ['salesforce/crm/RecordUpdated/component.json'],
         reason: 'The out port source is GetObjectFields, which calls the Salesforce describe API of the connected org (instance URL and token from the account) to list the fields of the chosen object. It needs the caller\'s account; with ignoreAuth=true the designer would call it unauthenticated and the variable picker would fail.'
+    },
+    {
+        validator: 'dynamic-outport-required-inputs',
+        messageIncludes: 'ignoreAuth=true',
+        paths: [
+            'successfactors/core/FindRecords/component.json',
+            'successfactors/core/GetRecord/component.json',
+            'successfactors/core/NewOrUpdatedRecord/component.json'
+        ],
+        reason: 'The generic SAP SuccessFactors components work with any entity, so the variable picker lists the fields of the chosen entity: the generateOutputPortOptions branch reads GET /odata/v2/<Entity>/$metadata from the account\'s own API server with its bearer token (lib.entityItemSchema, cached for an hour). Without the account the API server and the token are unknown. On any failure the branch falls back to the generic options instead of failing. The named Find components, whose schemas are static, do carry ignoreAuth=true.'
+    },
+    {
+        validator: 'dynamic-outport-required-inputs',
+        messageIncludes: 'maps required input "in/entity"',
+        paths: [
+            'successfactors/core/FindRecords/component.json',
+            'successfactors/core/GetRecord/component.json'
+        ],
+        reason: 'Here schema generation does need the value: the entity name selects which $metadata is read to list the record fields. With a literal "dummy" the picker could never show fields. When the entity is bound to a variable, no entity is known at design time, and the generic output the picker then degrades to is all these components could offer anyway.'
     }
 ];
