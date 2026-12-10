@@ -1,0 +1,919 @@
+{
+    "name": "E2E Netlify - sites, environment variables and cache",
+    "description": "Creates a site, reads, renames and finds it, sets an environment variable, purges the cache, reads the variable back with Make API Call, then deletes the variable and the site.",
+    "flow": {
+        "692e34b9-b85e-4ba0-bc4d-46c62bb063fe": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dca12bcd-b496-425f-88e9-024d78570538": {
+            "type": "appmixer.netlify.core.CreateSite",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "692e34b9-b85e-4ba0-bc4d-46c62bb063fe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "692e34b9-b85e-4ba0-bc4d-46c62bb063fe": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "34dfdcd4-749f-423a-b0d5-4dd68335a485": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "name": "e2e-appmixer-{{{34dfdcd4-749f-423a-b0d5-4dd68335a485}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "550a36c6-4851-43bc-9053-32ecea0f6a27": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dca12bcd-b496-425f-88e9-024d78570538": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dca12bcd-b496-425f-88e9-024d78570538": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1e1e367f-087b-4b2f-909b-32882a27d46a": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        },
+                                        "0ca7f0c2-8db4-4012-b138-efd7ce9f908c": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1e1e367f-087b-4b2f-909b-32882a27d46a}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0ca7f0c2-8db4-4012-b138-efd7ce9f908c}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-appmixer-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9320fe75-ecc7-46a1-b874-57a078e6b969": {
+            "type": "appmixer.netlify.core.GetSite",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dca12bcd-b496-425f-88e9-024d78570538": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dca12bcd-b496-425f-88e9-024d78570538": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {
+                                        "7f7f711e-514c-4b06-8443-c37c582e9e5f": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteId": "{{{7f7f711e-514c-4b06-8443-c37c582e9e5f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0394688a-1bed-427a-a89d-1e33b674006d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9320fe75-ecc7-46a1-b874-57a078e6b969": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9320fe75-ecc7-46a1-b874-57a078e6b969": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "cefe60ec-bc0f-4dd8-b110-f037baa4ea18": {
+                                            "variable": "$.9320fe75-ecc7-46a1-b874-57a078e6b969.out.name",
+                                            "functions": []
+                                        },
+                                        "40ce81c7-dde0-44a7-8015-6c229cdf2fbd": {
+                                            "variable": "$.9320fe75-ecc7-46a1-b874-57a078e6b969.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{cefe60ec-bc0f-4dd8-b110-f037baa4ea18}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-appmixer-[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{40ce81c7-dde0-44a7-8015-6c229cdf2fbd}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e001966f-e7f8-424b-87fa-d7e1f589e70e": {
+            "type": "appmixer.netlify.core.UpdateSite",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9320fe75-ecc7-46a1-b874-57a078e6b969": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9320fe75-ecc7-46a1-b874-57a078e6b969": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {
+                                        "67c86982-146a-4063-ab45-37739ec146cb": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {
+                                        "9f353059-d059-4bd8-86ed-9e5edb5be61b": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteId": "{{{67c86982-146a-4063-ab45-37739ec146cb}}}",
+                                    "name": "{{{9f353059-d059-4bd8-86ed-9e5edb5be61b}}}-upd"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0cef4797-c64a-49a7-a576-4263ee9ab2bf": {
+            "type": "appmixer.netlify.core.GetSite",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e001966f-e7f8-424b-87fa-d7e1f589e70e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e001966f-e7f8-424b-87fa-d7e1f589e70e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {
+                                        "a581b54b-4ce6-4c5b-b6c2-fe4c2419cb05": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteId": "{{{a581b54b-4ce6-4c5b-b6c2-fe4c2419cb05}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Get Site (after update)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8ec923aa-9fcf-4632-abcd-ec52ce1078a4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0cef4797-c64a-49a7-a576-4263ee9ab2bf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0cef4797-c64a-49a7-a576-4263ee9ab2bf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7fdeb3c5-e08f-4aed-aead-e988b83d657f": {
+                                            "variable": "$.0cef4797-c64a-49a7-a576-4263ee9ab2bf.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7fdeb3c5-e08f-4aed-aead-e988b83d657f}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-appmixer-[0-9]+-upd$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "057a308d-ce38-4089-af85-d30535e4987b": {
+            "type": "appmixer.netlify.core.FindSites",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0cef4797-c64a-49a7-a576-4263ee9ab2bf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0cef4797-c64a-49a7-a576-4263ee9ab2bf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "75a6c3a3-9a00-49a6-8e53-e6a7cbe923a6": {
+                                            "variable": "$.0cef4797-c64a-49a7-a576-4263ee9ab2bf.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "filter": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{75a6c3a3-9a00-49a6-8e53-e6a7cbe923a6}}}",
+                                    "filter": "all",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "75962d04-dbd4-49e7-8133-5b1421592eae": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "057a308d-ce38-4089-af85-d30535e4987b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "057a308d-ce38-4089-af85-d30535e4987b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c24f0f92-0917-46fa-ba19-d9ef3d528947": {
+                                            "variable": "$.057a308d-ce38-4089-af85-d30535e4987b.out.id",
+                                            "functions": []
+                                        },
+                                        "cd9ce74f-a4cd-4d0a-b687-67703f95fea5": {
+                                            "variable": "$.057a308d-ce38-4089-af85-d30535e4987b.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c24f0f92-0917-46fa-ba19-d9ef3d528947}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{cd9ce74f-a4cd-4d0a-b687-67703f95fea5}}}",
+                                                "assertion": "regex",
+                                                "regex": "-upd$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "410ccd1b-4160-4246-8e1f-5a157c397a5f": {
+            "type": "appmixer.netlify.core.SetEnvironmentVariable",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "057a308d-ce38-4089-af85-d30535e4987b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "057a308d-ce38-4089-af85-d30535e4987b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accountId": {
+                                        "132e4176-54b5-42b4-8893-afd77a50bf55": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.account_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "siteId": {
+                                        "6d3a067b-0f83-42eb-a276-75c1d60c376f": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "key": {},
+                                    "value": {},
+                                    "deployContext": {},
+                                    "isSecret": {}
+                                },
+                                "lambda": {
+                                    "accountId": "{{{132e4176-54b5-42b4-8893-afd77a50bf55}}}",
+                                    "siteId": "{{{6d3a067b-0f83-42eb-a276-75c1d60c376f}}}",
+                                    "key": "E2E_API_URL",
+                                    "value": "https://example.com/e2e",
+                                    "deployContext": "all",
+                                    "isSecret": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "35ff8711-ed1c-4274-9b31-40235d820351": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "410ccd1b-4160-4246-8e1f-5a157c397a5f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "410ccd1b-4160-4246-8e1f-5a157c397a5f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6109d701-bd2a-41bc-97ac-d3204ff95b98": {
+                                            "variable": "$.410ccd1b-4160-4246-8e1f-5a157c397a5f.out.key",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6109d701-bd2a-41bc-97ac-d3204ff95b98}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E_API_URL"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "229b8977-dd1b-4f3e-aa30-73cd3306d41f": {
+            "type": "appmixer.netlify.core.PurgeCache",
+            "x": 1520,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "410ccd1b-4160-4246-8e1f-5a157c397a5f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "410ccd1b-4160-4246-8e1f-5a157c397a5f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {
+                                        "65e8988b-3bbb-4634-ab58-a345e5a83e97": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "cacheTags": {}
+                                },
+                                "lambda": {
+                                    "siteId": "{{{65e8988b-3bbb-4634-ab58-a345e5a83e97}}}",
+                                    "cacheTags": "e2e, pricing"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "241c63ba-ac03-457e-9499-e942f23519ff": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "229b8977-dd1b-4f3e-aa30-73cd3306d41f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "229b8977-dd1b-4f3e-aa30-73cd3306d41f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0f3edbb1-babc-4b6c-9f1a-d225c65b5481": {
+                                            "variable": "$.229b8977-dd1b-4f3e-aa30-73cd3306d41f.out.siteId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0f3edbb1-babc-4b6c-9f1a-d225c65b5481}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4c6cbd10-18a6-402e-a45d-7814ca1bcd09": {
+            "type": "appmixer.netlify.core.MakeApiCall",
+            "x": 1728,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "229b8977-dd1b-4f3e-aa30-73cd3306d41f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "229b8977-dd1b-4f3e-aa30-73cd3306d41f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "69577883-ac10-4c18-8b86-c97e699850e3": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.account_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {},
+                                    "parameters": {
+                                        "4a0dedd9-f4c3-48f8-96cf-9e6cf0195a63": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/accounts/{{{69577883-ac10-4c18-8b86-c97e699850e3}}}/env/E2E_API_URL",
+                                    "method": "GET",
+                                    "parameters": "{\"site_id\": \"{{{4a0dedd9-f4c3-48f8-96cf-9e6cf0195a63}}}\"}",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Make API Call (read the site variable; 404 without site_id)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e4c87a5d-8fbf-4139-87cc-9d2be6fc40ed": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4c6cbd10-18a6-402e-a45d-7814ca1bcd09": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4c6cbd10-18a6-402e-a45d-7814ca1bcd09": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7c0523c7-9861-4a2f-ac88-ceb60bea45e0": {
+                                            "variable": "$.4c6cbd10-18a6-402e-a45d-7814ca1bcd09.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.key"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "61e9e6fd-fcb4-4d85-8bd9-27ea308c1e8d": {
+                                            "variable": "$.4c6cbd10-18a6-402e-a45d-7814ca1bcd09.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7c0523c7-9861-4a2f-ac88-ceb60bea45e0}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E_API_URL"
+                                            },
+                                            {
+                                                "field": "{{{61e9e6fd-fcb4-4d85-8bd9-27ea308c1e8d}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae76818a-ae7d-4427-b471-5e5964139933": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "550a36c6-4851-43bc-9053-32ecea0f6a27": [
+                        "out"
+                    ],
+                    "0394688a-1bed-427a-a89d-1e33b674006d": [
+                        "out"
+                    ],
+                    "8ec923aa-9fcf-4632-abcd-ec52ce1078a4": [
+                        "out"
+                    ],
+                    "75962d04-dbd4-49e7-8133-5b1421592eae": [
+                        "out"
+                    ],
+                    "35ff8711-ed1c-4274-9b31-40235d820351": [
+                        "out"
+                    ],
+                    "241c63ba-ac03-457e-9499-e942f23519ff": [
+                        "out"
+                    ],
+                    "e4c87a5d-8fbf-4139-87cc-9d2be6fc40ed": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "42065d72-c043-4d81-8f59-3b936e69500d": {
+            "type": "appmixer.netlify.core.MakeApiCall",
+            "x": 2352,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ae76818a-ae7d-4427-b471-5e5964139933": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae76818a-ae7d-4427-b471-5e5964139933": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "0a2a8690-4c8d-42e9-900a-ef51c8fe8c7b": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.account_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {},
+                                    "parameters": {
+                                        "e33e8570-bb68-4985-8d00-c33782097d37": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/accounts/{{{0a2a8690-4c8d-42e9-900a-ef51c8fe8c7b}}}/env/E2E_API_URL",
+                                    "method": "DELETE",
+                                    "parameters": "{\"site_id\": \"{{{e33e8570-bb68-4985-8d00-c33782097d37}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Make API Call (delete the variable)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0519c350-4e26-47a1-a7b4-4cc2f58b95ed": {
+            "type": "appmixer.netlify.core.DeleteSite",
+            "x": 2560,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "42065d72-c043-4d81-8f59-3b936e69500d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "42065d72-c043-4d81-8f59-3b936e69500d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {
+                                        "b5a0016f-cbe6-44dc-8579-5377262de4e0": {
+                                            "variable": "$.dca12bcd-b496-425f-88e9-024d78570538.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteId": "{{{b5a0016f-cbe6-44dc-8579-5377262de4e0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "58f7c40e-b3f2-45d1-a690-43d5a0c4de9c": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2768,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0519c350-4e26-47a1-a7b4-4cc2f58b95ed": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "0519c350-4e26-47a1-a7b4-4cc2f58b95ed": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "ab32a03d-cb00-418f-83ee-0b49099240f0": {
+                                            "variable": "$.ae76818a-ae7d-4427-b471-5e5964139933.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Netlify - sites, environment variables and cache",
+                                    "result": "{{{ab32a03d-cb00-418f-83ee-0b49099240f0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
