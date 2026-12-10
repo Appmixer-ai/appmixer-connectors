@@ -1,0 +1,134 @@
+{
+    "name": "appmixer.google.searchconsole.SitemapProcessed",
+    "label": "Sitemap Processed",
+    "description": "Fires when Google downloads a sitemap of the property again, or when the number of its errors or warnings grows. Checks the property's submitted sitemaps periodically; Google decides when it reads a sitemap, which can take hours or days.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "tick": true,
+    "auth": {
+        "service": "appmixer:google",
+        "scope": [
+            "https://www.googleapis.com/auth/webmasters"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:google:searchconsole",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "properties": {
+                "siteUrl": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "siteUrl"
+            ]
+        },
+        "inspector": {
+            "inputs": {
+                "siteUrl": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Site URL",
+                    "tooltip": "Pick a property, or type its URL as Search Console shows it: <code>https://www.example.com/</code> for a URL-prefix property (with the trailing slash) or <code>sc-domain:example.com</code> for a Domain property.",
+                    "source": {
+                        "url": "/component/appmixer/google/searchconsole/ListSites?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListSites#toSelectArray"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "path"
+                ],
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "title": "Path",
+                        "example": "https://www.example.com/sitemap.xml"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Type",
+                        "example": "sitemap"
+                    },
+                    "lastSubmitted": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Last Submitted",
+                        "example": "2026-11-30T08:15:42.120Z"
+                    },
+                    "lastDownloaded": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Last Downloaded",
+                        "example": "2026-12-01T03:02:11.517Z"
+                    },
+                    "isPending": {
+                        "type": "boolean",
+                        "title": "Is Pending",
+                        "example": false
+                    },
+                    "isSitemapsIndex": {
+                        "type": "boolean",
+                        "title": "Is Sitemaps Index",
+                        "example": false
+                    },
+                    "errors": {
+                        "type": "string",
+                        "title": "Errors",
+                        "example": "0"
+                    },
+                    "warnings": {
+                        "type": "string",
+                        "title": "Warnings",
+                        "example": "2"
+                    },
+                    "contents": {
+                        "type": "array",
+                        "title": "Contents",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "title": "Type",
+                                    "example": "web"
+                                },
+                                "submitted": {
+                                    "type": "string",
+                                    "title": "Submitted",
+                                    "example": "128"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "type": "web",
+                                "submitted": "128"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjQgMy43NSAzMiAzMiI+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0ibTExLjA4MSAzMC41MjctNC43MiA0LjcyMWEuOTMzLjkzMyAwIDAgMS0xLjMxNyAwbC0uMjkyLS4yOTJhLjkzMy45MzMgMCAwIDEgMC0xLjMxNmw0LjcyLTQuNzIxYS45MzMuOTMzIDAgMCAxIDEuMzE4IDBsLjI5MS4yOTFhLjkzLjkzIDAgMCAxIDAgMS4zMTciLz48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMjMuNzUgMzIuNWg2LjA0MmE2LjA0IDYuMDQgMCAwIDAgNi4wNDEtNi4wNDJ2LTE2LjI1YTYuMDQgNi4wNCAwIDAgMC02LjA0MS02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDF6Ii8+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0iTTEzLjc1IDMyLjVhNi4wNCA2LjA0IDAgMCAwIDYuMDQyLTYuMDQyIDYuMDQgNi4wNCAwIDAgMC02LjA0Mi02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDFBNi4wNCA2LjA0IDAgMCAwIDEzLjc1IDMyLjUiLz48cGF0aCBmaWxsPSIjMzRBODUzIiBkPSJNMjcuOTcgMzIuNWgtNS44ODdhNi4wNCA2LjA0IDAgMCAxLTYuMDQxLTYuMDQydi03LjkxNmE2LjA0IDYuMDQgMCAwIDEgNi4wNDEtNi4wNDIgNi4wNCA2LjA0IDAgMCAxIDYuMDQyIDYuMDQydjEzLjgwNGEuMTU0LjE1NCAwIDAgMS0uMTU0LjE1NHoiLz48cGF0aCBmaWxsPSIjMTk2N0QyIiBkPSJNMjguMTI1IDMyLjM0NlYxOC41NDJhNi4wNCA2LjA0IDAgMCAwLTQuMzc1LTUuODA3VjMyLjVoNC4yMmEuMTU0LjE1NCAwIDAgMCAuMTU1LS4xNTQiLz48cGF0aCBmaWxsPSIjRUE0MzM1IiBkPSJNMTkuNzkyIDI2LjU3NWE2LjA0IDYuMDQgMCAwIDAtMy43NS01LjU5djUuNTljMCAxLjcyLjcyIDMuMjczIDEuODc1IDQuMzczYTYuMDIgNi4wMiAwIDAgMCAxLjg3NS00LjM3MyIvPjwvc3ZnPg=="
+}
