@@ -79,9 +79,103 @@ function collectEntry(context, result) {
     return entry;
 }
 
+// Engine-tracked loops (Appmixer-ai/appmixer-core#4403). The engine sets context.loop (role 'end') on
+// a Continue Each whose descriptor carries the designer-set 'loop: { eachId }' field. Then:
+//   - on 'in' it records this item's 'Add to Result' entry with context.loop.setResult() and emits
+//     nothing: no acknowledgement, no Correlation ID or Index needed - the engine tracks the item;
+//   - on the engine's loop-complete signal (input port 'loop', { event: 'complete', ... }) it emits the
+//     summary once on 'out': { loopId, result, count, completed, dropped, failed, errors }.
+// Without the field (no context.loop) it works exactly as 1.0: one acknowledgement and one 'out'
+// message per item.
+//
+// The complete signal is delivered at least once. A duplicate needs a node dying between publishing
+// and recording it, so it is rare, but a second 'out' would run the steps after the loop twice: the
+// loops already emitted are remembered for a while and a repeated signal is ignored.
+const EMITTED_KEY = componentId => `continue-each-emitted:${componentId}`;
+const EMITTED_LOCK = componentId => `continue-each-emitted:${componentId}`;
+// The engine's janitor redelivers only after the 5-minute delivery lease expired; an hour is ample and
+// keeps the record small.
+const EMITTED_TTL_MS = 60 * 60 * 1000;
+
+/**
+ * Whether this Continue Each ends an engine-tracked loop.
+ * @param {Object} context - Appmixer context
+ * @returns {boolean}
+ */
+function isTracked(context) {
+
+    return !!context.loop && context.loop.role === 'end';
+}
+
+/**
+ * Remember that the summary of `loopId` went out. Returns false when it went out already.
+ * @param {Object} context - Appmixer context
+ * @param {string} loopId
+ * @param {Function} emit
+ * @returns {Promise<boolean>}
+ */
+async function emitOnce(context, loopId, emit) {
+
+    let lock = null;
+    try {
+        lock = await context.lock(EMITTED_LOCK(context.componentId));
+        const now = Date.now();
+        const emitted = (await context.flow.stateGet(EMITTED_KEY(context.componentId))) || {};
+        if (emitted[loopId]) {
+            return false;
+        }
+        await emit();
+        // Emit first, record after: a crash in between repeats the summary rather than losing it.
+        const kept = { [loopId]: now };
+        Object.entries(emitted).forEach(([id, at]) => {
+            if (now - at < EMITTED_TTL_MS) {
+                kept[id] = at;
+            }
+        });
+        await context.flow.stateSet(EMITTED_KEY(context.componentId), kept);
+        return true;
+    } finally {
+        lock?.unlock();
+    }
+}
+
+/**
+ * The engine's loop-complete signal: emit the summary once.
+ * @param {Object} context - Appmixer context
+ */
+async function handleComplete(context) {
+
+    const { loopId, result = [], count = 0, completed = 0, dropped = 0, failed = 0, errors = [] } =
+        context.messages.loop.content;
+    const summary = { loopId, result, count, completed, dropped, failed, errors };
+
+    const emitted = await emitOnce(context, loopId, () => context.sendJson(summary, 'out'));
+    if (!emitted) {
+        await context.log({
+            step: 'duplicate-complete',
+            message: `Continue Each: the loop ${loopId} is already complete, ignoring a repeated signal.`
+        });
+    }
+}
+
 module.exports = {
 
     async receive(context) {
+
+        if (context.messages.loop) {
+            if (context.messages.loop.content?.event === 'complete') {
+                return handleComplete(context);
+            }
+            // Other loop signals are for the Each.
+            return;
+        }
+
+        if (isTracked(context)) {
+            // One item of an engine-tracked loop reached the loop end. The engine records the entry
+            // (and marks the item as reached) once receive() returns; setResult is synchronous.
+            context.loop.setResult(collectEntry(context, context.messages.in.content.result));
+            return;
+        }
 
         const { correlationId, index: rawIndex, result } = context.messages.in.content;
 
