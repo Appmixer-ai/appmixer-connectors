@@ -1,0 +1,517 @@
+'use strict';
+
+const assert = require('assert');
+
+const lib = require('../../lib');
+const auth = require('../../auth');
+const FindEmployees = require('../../core/FindEmployees/FindEmployees');
+const GetEmployee = require('../../core/GetEmployee/GetEmployee');
+const ListGroups = require('../../core/ListGroups/ListGroups');
+const ListTaxUnits = require('../../core/ListTaxUnits/ListTaxUnits');
+const ListEmployees = require('../../core/ListEmployees/ListEmployees');
+const MakeApiCall = require('../../core/MakeApiCall/MakeApiCall');
+
+class CancelError extends Error {
+    constructor(message) {
+        super(message);
+        this.name = 'CancelError';
+    }
+}
+
+const TODAY = lib.today();
+const YESTERDAY = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+const LAST_YEAR = (Number(TODAY.slice(0, 4)) - 1) + TODAY.slice(4);
+const NEXT_YEAR = (Number(TODAY.slice(0, 4)) + 1) + TODAY.slice(4);
+
+const tokenResponse = (token = 'token-1') => ({ data: { access_token: token, expires_in: 3600, token_type: 'Bearer' } });
+
+const httpError = (status, data, headers = {}) => {
+    const err = new Error('Request failed with status code ' + status);
+    err.response = { status, headers, data };
+    return err;
+};
+
+// Responses are consumed in order; an Error makes httpRequest reject with it.
+const createContext = ({ content = {}, properties = {}, responses = [], tenantId = 'tenant-a', config } = {}) => {
+
+    const cache = new Map();
+    const context = {
+        auth: { tenantId },
+        config: config || { clientId: 'isv_appmixer_test', clientSecret: 'secret-1' },
+        properties,
+        componentId: 'component-1',
+        flowDescriptor: { 'component-1': { label: 'Find' } },
+        messages: { in: { content } },
+        CancelError,
+        requests: [],
+        sent: [],
+        logs: [],
+        async httpRequest(options) {
+            context.requests.push(options);
+            const next = responses.shift();
+            if (!next) {
+                throw new Error('Unexpected request ' + options.method + ' ' + options.url);
+            }
+            if (next instanceof Error) {
+                throw next;
+            }
+            return { status: 200, headers: {}, ...next };
+        },
+        async sendJson(payload, port) {
+            context.sent.push({ payload, port });
+        },
+        async log(entry) {
+            context.logs.push(entry);
+        },
+        async lock() {
+            return { unlock() {} };
+        },
+        staticCache: {
+            async get(key) { return cache.get(key); },
+            async set(key, value) { cache.set(key, value); }
+        }
+    };
+    return context;
+};
+
+const employee = (overrides = {}) => ({
+    id: 'emp-1',
+    number: '001',
+    isDraft: false,
+    personNames: [
+        { firstName: 'Kari', lastName: 'Olsen', activeEnd: YESTERDAY },
+        { firstName: 'Kari', lastName: 'Nordmann', activeStart: TODAY }
+    ],
+    personIds: [{ type: 'NationalId', value: '01019012345' }],
+    emails: [{ type: 'Private', address: 'kari@private.no' }, { type: 'Business', address: 'Kari.Nordmann@example.no' }],
+    address: { streetName: 'Karenslyst Allé 56', cityName: 'Oslo', zipCode: '0277', countryCode: 'NO' },
+    additionalAccounts: [{ accountNumber: '12345678903' }],
+    taxInformation: { taxPercentage: 33 },
+    externalIds: [{ key: 'LegacyEmployeeId', value: 'E-1001' }],
+    lastChange: '2026-12-01T08:30:00Z',
+    _embedded: {
+        positions: [
+            {
+                id: 'pos-old',
+                activeStart: '2015-01-01',
+                activeEnd: LAST_YEAR,
+                manager: 'mgr-old',
+                taxUnitIds: [{ value: 'tu-old' }]
+            },
+            {
+                id: 'pos-1',
+                activeStart: '2021-03-01',
+                activeEnd: null,
+                manager: 'mgr-1',
+                typeOfWork: [{ value: '2511101' }],
+                taxUnitIds: [{ value: 'tu-old', activeEnd: YESTERDAY }, { value: 'tu-1', activeStart: TODAY }],
+                accountingDimensions: [
+                    { dimension: 'Avdeling', dimensionValues: [{ value: '100', activeEnd: YESTERDAY }, { value: '200', activeStart: TODAY }] },
+                    { dimension: 'Prosjekt', dimensionValues: [{ value: 'P7' }] }
+                ],
+                tags: ['tag-1'],
+                salaryInformation: [{ value: 650000 }]
+            }
+        ]
+    },
+    ...overrides
+});
+
+const page = (employees, nextToken) => ({ data: { cursor: nextToken ? { nextToken } : null, data: employees } });
+
+describe('vismahrm', () => {
+
+    beforeEach(() => {
+        lib.clearTokenCache();
+    });
+
+    describe('tokens', () => {
+
+        it('requests a token per tenant with tenant_id and the read scope, and caches it', async () => {
+
+            const contextA = createContext({ responses: [tokenResponse('token-a'), page([]), page([])] });
+            await lib.request(contextA, { path: '/employees' });
+            await lib.request(contextA, { path: '/employees' });
+            assert.strictEqual(contextA.requests.length, 3, 'one token request for two API calls');
+            const body = new URLSearchParams(contextA.requests[0].data);
+            assert.strictEqual(contextA.requests[0].url, 'https://connect.visma.com/connect/token');
+            assert.strictEqual(body.get('grant_type'), 'client_credentials');
+            assert.strictEqual(body.get('tenant_id'), 'tenant-a');
+            assert.strictEqual(body.get('scope'), 'visma_net_employee:employees:read');
+            assert.strictEqual(body.get('client_id'), 'isv_appmixer_test');
+            assert.strictEqual(contextA.requests[1].headers.Authorization, 'Bearer token-a');
+
+            const contextB = createContext({ tenantId: 'tenant-b', responses: [tokenResponse('token-b'), page([])] });
+            await lib.request(contextB, { path: '/employees' });
+            assert.strictEqual(new URLSearchParams(contextB.requests[0].data).get('tenant_id'), 'tenant-b');
+            assert.strictEqual(contextB.requests[1].headers.Authorization, 'Bearer token-b');
+        });
+
+        it('renews the token once on 401', async () => {
+
+            const context = createContext({
+                responses: [tokenResponse('old'), httpError(401, {}), tokenResponse('new'), page([])]
+            });
+            await lib.request(context, { path: '/employees' });
+            assert.strictEqual(context.requests.length, 4);
+            assert.strictEqual(context.requests[3].headers.Authorization, 'Bearer new');
+        });
+
+        it('does not renew twice: a second 401 is an error', async () => {
+
+            const context = createContext({
+                responses: [tokenResponse('old'), httpError(401, {}), tokenResponse('new'), httpError(401, { title: 'Unauthorized' })]
+            });
+            await assert.rejects(() => lib.request(context, { path: '/employees' }), /Visma HR API error \(401\)/);
+            assert.strictEqual(context.requests.length, 4);
+        });
+
+        it('explains a pending scope and never puts the secret in the message', async () => {
+
+            const context = createContext({
+                responses: [httpError(400, { error: 'invalid_scope' })]
+            });
+            await assert.rejects(() => lib.getAccessToken(context), (err) => {
+                assert.ok(err instanceof CancelError);
+                assert.match(err.message, /invalid_scope/);
+                assert.match(err.message, /authorised the app/);
+                assert.ok(!err.message.includes('secret-1'));
+                return true;
+            });
+        });
+
+        it('fails without the service configuration', async () => {
+
+            const context = createContext({ config: {} });
+            await assert.rejects(() => lib.getAccessToken(context), /service configuration of appmixer:vismahrm/);
+            assert.strictEqual(context.requests.length, 0);
+        });
+    });
+
+    describe('errors and retries', () => {
+
+        let originalSleep;
+        const waits = [];
+
+        beforeEach(() => {
+            originalSleep = lib.sleep;
+            waits.length = 0;
+            lib.sleep = async (ms) => { waits.push(ms); };
+        });
+
+        afterEach(() => {
+            lib.sleep = originalSleep;
+        });
+
+        it('retries 429 honouring Retry-After', async () => {
+
+            const context = createContext({
+                responses: [tokenResponse(), httpError(429, {}, { 'Retry-After': '3' }), page([])]
+            });
+            await lib.request(context, { path: '/employees' });
+            assert.deepStrictEqual(waits, [3000]);
+        });
+
+        it('retries 5xx at most twice', async () => {
+
+            const context = createContext({
+                responses: [tokenResponse(), httpError(503, {}), httpError(502, {}), httpError(500, { title: 'Internal' })]
+            });
+            await assert.rejects(() => lib.request(context, { path: '/employees' }), (err) => {
+                assert.ok(!(err instanceof CancelError), '5xx stays retryable for the engine');
+                return true;
+            });
+            assert.deepStrictEqual(waits, [1000, 2000]);
+        });
+
+        it('does not retry 4xx and maps the RFC 7807 problem', async () => {
+
+            const context = createContext({
+                responses: [tokenResponse(), httpError(400, {
+                    title: 'Validation failed', detail: 'page-size must be between 1 and 200', status: 400, correlationId: 'C-1'
+                })]
+            });
+            await assert.rejects(() => lib.request(context, { path: '/employees' }), (err) => {
+                assert.ok(err instanceof CancelError);
+                assert.strictEqual(err.message,
+                    'Visma HR API error (400): Validation failed: page-size must be between 1 and 200 (correlation ID C-1)');
+                assert.ok(!err.message.includes('Bearer'));
+                return true;
+            });
+            assert.deepStrictEqual(waits, []);
+        });
+    });
+
+    describe('timelines and field minimisation', () => {
+
+        it('outputs the values active today and nothing sensitive', () => {
+
+            const record = lib.toEmployeeRecord(employee(), TODAY);
+            assert.strictEqual(record.lastName, 'Nordmann');
+            assert.strictEqual(record.email, 'Kari.Nordmann@example.no');
+            assert.strictEqual(record.positionId, 'pos-1');
+            assert.strictEqual(record.isActive, true);
+            assert.strictEqual(record.taxUnitId, 'tu-1');
+            assert.strictEqual(record.managerId, 'mgr-1');
+            assert.strictEqual(record.typeOfWork, '2511101');
+            assert.strictEqual(record.employmentStart, '2021-03-01');
+            assert.deepStrictEqual(record.accountingDimensions, [
+                { dimension: 'Avdeling', value: '200' },
+                { dimension: 'Prosjekt', value: 'P7' }
+            ]);
+            assert.deepStrictEqual(record.tagIds, ['tag-1']);
+            assert.strictEqual(record.city, 'Oslo');
+            const text = JSON.stringify(record);
+            for (const secret of ['01019012345', '12345678903', 'Karenslyst', 'taxPercentage', '650000', 'personIds']) {
+                assert.ok(!text.includes(secret), secret + ' must not be output');
+            }
+            const declared = FindEmployees.ITEM_SCHEMA.properties;
+            assert.deepStrictEqual(Object.keys(record).filter(key => !(key in declared)), []);
+        });
+
+        it('takes the latest position when none is active today', () => {
+
+            const record = lib.toEmployeeRecord(employee({
+                _embedded: { positions: [{ id: 'past', activeStart: '2010-01-01', activeEnd: LAST_YEAR }, { id: 'future', activeStart: NEXT_YEAR }] }
+            }), TODAY);
+            assert.strictEqual(record.positionId, 'future');
+            assert.strictEqual(record.isActive, false);
+        });
+
+        it('falls back to the first email without a Business one', () => {
+
+            assert.strictEqual(lib.preferredEmail([{ type: 'Private', address: 'a@b.no' }]), 'a@b.no');
+            assert.strictEqual(lib.preferredEmail([]), undefined);
+        });
+    });
+
+    describe('FindEmployees', () => {
+
+        const other = employee({
+            id: 'emp-2',
+            number: '002',
+            personNames: [{ firstName: 'Ola', lastName: 'Hansen' }],
+            emails: [{ type: 'Business', address: 'ola@example.no' }],
+            externalIds: [],
+            _embedded: {
+                positions: [{
+                    id: 'pos-2',
+                    activeStart: '2020-01-01',
+                    taxUnitIds: [{ value: 'tu-2' }],
+                    accountingDimensions: [{ dimension: 'Avdeling', dimensionValues: [{ value: '100' }] }],
+                    tags: ['tag-2']
+                }]
+            }
+        });
+
+        it('reads one page of 200 with positions and the Visma filters', async () => {
+
+            const context = createContext({
+                content: { onlyActive: true, managerId: 'mgr-1', changedSince: '2026-11-30', outputType: 'array' },
+                responses: [tokenResponse(), page([employee(), other], 'next-page')]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 2, 'one page only, the cursor is not followed');
+            assert.deepStrictEqual(context.requests[1].params, {
+                'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1', fromLastChangedDate: '2026-11-30'
+            });
+            assert.strictEqual(context.requests[1].url, 'https://api.employeecore.hrm.visma.net/v2/employees');
+            assert.strictEqual(context.sent[0].payload.count, 2);
+        });
+
+        it('filters the group by the accounting dimension value active today', async () => {
+
+            const context = createContext({
+                content: { dimension: 'Avdeling', dimensionValue: '100', outputType: 'array' },
+                responses: [tokenResponse(), page([employee(), other])]
+            });
+            await FindEmployees.receive(context);
+            // emp-1 was in 100 until yesterday, in 200 today.
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-2']);
+        });
+
+        it('filters by tag, tax unit, email, number, name and external ID', async () => {
+
+            const cases = [
+                [{ tagId: 'tag-1' }, ['emp-1']],
+                [{ taxUnitId: 'tu-2' }, ['emp-2']],
+                [{ email: 'kari@PRIVATE.no' }, ['emp-1']],
+                [{ employeeNumber: '002' }, ['emp-2']],
+                [{ name: 'nordm' }, ['emp-1']],
+                [{ externalId: 'E-1001' }, ['emp-1']]
+            ];
+            for (const [filters, ids] of cases) {
+                lib.clearTokenCache();
+                const context = createContext({
+                    content: { ...filters, outputType: 'array' },
+                    responses: [tokenResponse(), page([employee(), other])]
+                });
+                await FindEmployees.receive(context);
+                const found = context.sent[0].payload.result.map(item => item.id);
+                assert.deepStrictEqual(found, ids, JSON.stringify(filters));
+            }
+        });
+
+        it('sends notFound when nothing matches, and leaves onlyActive out when switched off', async () => {
+
+            const context = createContext({
+                content: { onlyActive: false, tagId: 'missing', outputType: 'first' },
+                responses: [tokenResponse(), page([employee()])]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests[1].params.onlyActive, undefined);
+            assert.deepStrictEqual(context.sent, [{ payload: {}, port: 'notFound' }]);
+        });
+
+        it('generates the output port options without a request', async () => {
+
+            const context = createContext({ properties: { generateOutputPortOptions: true }, content: { outputType: 'first' } });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 0);
+            assert.ok(context.sent[0].payload.some(option => option.value === 'email'));
+        });
+    });
+
+    describe('GetEmployee', () => {
+
+        it('resolves the line manager', async () => {
+
+            const manager = employee({
+                id: 'mgr-1',
+                number: '007',
+                personNames: [{ firstName: 'Ola', lastName: 'Hansen' }],
+                emails: [{ type: 'Business', address: 'ola@example.no' }]
+            });
+            const context = createContext({
+                content: { employeeId: 'emp-1' },
+                responses: [tokenResponse(), { data: employee() }, { data: manager }]
+            });
+            await GetEmployee.receive(context);
+            assert.strictEqual(context.requests[1].url, 'https://api.employeecore.hrm.visma.net/v2/employees/emp-1');
+            assert.deepStrictEqual(context.requests[1].params, { embed: '(positions)' });
+            assert.strictEqual(context.requests[2].url, 'https://api.employeecore.hrm.visma.net/v2/employees/mgr-1');
+            const out = context.sent[0].payload;
+            assert.strictEqual(out.id, 'emp-1');
+            assert.deepStrictEqual(out.manager, {
+                id: 'mgr-1', number: '007', firstName: 'Ola', lastName: 'Hansen', email: 'ola@example.no', typeOfWork: '2511101'
+            });
+        });
+
+        it('keeps the manager ID when the manager is gone, and skips the manager when switched off', async () => {
+
+            const context = createContext({
+                content: { employeeId: 'emp-1' },
+                responses: [tokenResponse(), { data: employee() }, httpError(404, {})]
+            });
+            await GetEmployee.receive(context);
+            assert.deepStrictEqual(context.sent[0].payload.manager, { id: 'mgr-1' });
+
+            const without = createContext({ content: { employeeId: 'emp-1', includeManager: false }, responses: [{ data: employee() }] });
+            await GetEmployee.receive(without);
+            assert.strictEqual(without.sent[0].payload.manager, undefined);
+        });
+
+        it('reports a missing employee and requires the ID', async () => {
+
+            const context = createContext({ content: { employeeId: 'nope' }, responses: [tokenResponse(), httpError(404, {})] });
+            await assert.rejects(() => GetEmployee.receive(context), /Employee not found: nope/);
+            await assert.rejects(() => GetEmployee.receive(createContext({ content: {} })), /Employee ID is required!/);
+        });
+    });
+
+    describe('dynamic sources', () => {
+
+        it('lists the dimensions and the values of one dimension', async () => {
+
+            const context = createContext({ properties: { groupType: 'dimension' }, responses: [tokenResponse(), page([employee()])] });
+            await ListGroups.receive(context);
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['Avdeling', 'Prosjekt']);
+            assert.strictEqual(context.requests[1].params.onlyActive, true);
+
+            const values = createContext({
+                properties: { groupType: 'dimensionValue' },
+                content: { dimension: 'Avdeling' },
+                responses: [page([employee()])]
+            });
+            await ListGroups.receive(values);
+            assert.deepStrictEqual(ListGroups.toSelectArray(values.sent[0].payload), [{ label: '200 (1)', value: '200' }]);
+        });
+
+        it('lists tags and tax units with the name active today', async () => {
+
+            const tags = createContext({ properties: { groupType: 'tag' }, responses: [tokenResponse(), { data: [{ id: 'tag-1', name: 'Survey A' }] }] });
+            await ListGroups.receive(tags);
+            assert.deepStrictEqual(ListGroups.toSelectArray(tags.sent[0].payload), [{ label: 'Survey A', value: 'tag-1' }]);
+
+            const units = createContext({
+                responses: [{ data: [{ id: 'tu-1', names: [{ value: 'Tromsø', activeEnd: YESTERDAY }, { value: 'Oslo', activeStart: TODAY }], taxUnitNrs: [{ value: '912081818' }] }] }]
+            });
+            await ListTaxUnits.receive(units);
+            assert.deepStrictEqual(ListTaxUnits.toSelectArray(units.sent[0].payload), [{ label: 'Oslo (912081818)', value: 'tu-1' }]);
+        });
+
+        it('returns an empty list in the inspector instead of failing, and caches', async () => {
+
+            const failing = createContext({ properties: { isSource: true }, responses: [httpError(400, { error: 'invalid_scope' })] });
+            await ListEmployees.receive(failing);
+            assert.deepStrictEqual(failing.sent[0].payload, { result: [], count: 0 });
+
+            const cached = createContext({
+                properties: { isSource: true },
+                responses: [tokenResponse(), page([employee()])]
+            });
+            await ListEmployees.receive(cached);
+            await ListEmployees.receive(cached);
+            assert.strictEqual(cached.requests.length, 2, 'the second call is served from the cache');
+            assert.deepStrictEqual(ListEmployees.toSelectArray(cached.sent[1].payload), [{ label: 'Kari Nordmann (001)', value: 'emp-1' }]);
+        });
+    });
+
+    describe('MakeApiCall', () => {
+
+        it('resolves paths under /v2 and refuses other hosts', () => {
+
+            const context = createContext();
+            assert.strictEqual(lib.resolveApiUrl(context, '/employees'), 'https://api.employeecore.hrm.visma.net/v2/employees');
+            assert.strictEqual(lib.resolveApiUrl(context, 'v2/taxUnits'), 'https://api.employeecore.hrm.visma.net/v2/taxUnits');
+            assert.strictEqual(lib.resolveApiUrl(context, 'https://api.employeecore.hrm.visma.net/v2/tags'),
+                'https://api.employeecore.hrm.visma.net/v2/tags');
+            for (const bad of ['https://evil.example/v2/employees', '//evil.example/x', 'https://u:p@api.employeecore.hrm.visma.net/v2/x',
+                'https://api.employeecore.hrm.visma.net/other']) {
+                assert.throws(() => lib.resolveApiUrl(context, bad), CancelError, bad);
+            }
+        });
+
+        it('sends the Designer key-value inputs and the employee media type', async () => {
+
+            const context = createContext({
+                content: {
+                    url: '/employees', method: 'POST', body: '{"number":"9"}',
+                    parameters: '{"page-size":"1"}', headers: '{"Authorization":"Bearer stolen","X-Test":"1"}'
+                },
+                responses: [tokenResponse(), { status: 202, data: { id: 'job-1' } }]
+            });
+            await MakeApiCall.receive(context);
+            const call = context.requests[1];
+            assert.deepStrictEqual(call.params, { 'page-size': '1' });
+            assert.strictEqual(call.headers.Authorization, 'Bearer token-1');
+            assert.strictEqual(call.headers['X-Test'], '1');
+            assert.strictEqual(call.headers['Content-Type'], 'application/vnd.no.payroll.employee.V2.1+json');
+            assert.deepStrictEqual(call.data, { number: '9' });
+            assert.strictEqual(context.sent[0].payload.statusCode, 202);
+        });
+    });
+
+    describe('auth', () => {
+
+        it('validates with a fresh token and one employee read, and names the account by tenant', async () => {
+
+            const context = createContext({ responses: [tokenResponse(), page([{ id: 'emp-1' }])] });
+            const authContext = { ...context, tenantId: ' tenant-a ', auth: undefined };
+            assert.strictEqual(await auth.definition.validate(authContext), true);
+            assert.deepStrictEqual(context.requests[1].params, { 'page-size': 1, fields: '(id)' });
+            assert.strictEqual(new URLSearchParams(context.requests[0].data).get('tenant_id'), 'tenant-a');
+            assert.deepStrictEqual(await auth.definition.requestProfileInfo(authContext), { name: 'Visma HR tenant-a' });
+        });
+    });
+});
