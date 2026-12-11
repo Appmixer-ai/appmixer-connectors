@@ -1,0 +1,204 @@
+{
+    "name": "appmixer.mailgun.core.EmailFailed",
+    "label": "Email Failed",
+    "description": "Triggers when Mailgun cannot deliver a message: permanently (the address does not exist, it bounced before or it is suppressed) or temporarily (Mailgun will retry).",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "domain": {
+                    "type": "string"
+                },
+                "failureType": {
+                    "type": "string"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "domain": {
+                    "type": "text",
+                    "label": "Domain",
+                    "index": 1,
+                    "tooltip": "Only events of this domain (a domain webhook). Leave empty for every domain of the account (an account webhook; changes to account webhooks can take up to 10 minutes to apply). Mailgun allows 3 webhook URLs per event type, so at most 3 running flows can listen to the same event of a domain (or of the account).",
+                    "source": {
+                        "url": "/component/appmixer/mailgun/core/ListDomains?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListDomains#toSelectArray"
+                        }
+                    }
+                },
+                "failureType": {
+                    "type": "select",
+                    "label": "Failure Type",
+                    "index": 2,
+                    "defaultValue": "all",
+                    "tooltip": "Permanent failures, temporary failures, or both.",
+                    "options": [
+                        {
+                            "label": "Permanent and temporary",
+                            "value": "all"
+                        },
+                        {
+                            "label": "Permanent only",
+                            "value": "permanent"
+                        },
+                        {
+                            "label": "Temporary only",
+                            "value": "temporary"
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "event",
+                    "timestamp",
+                    "severity"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Event ID",
+                        "example": "CPgfbmQMTCKtHW6uIWtuVe"
+                    },
+                    "event": {
+                        "type": "string",
+                        "title": "Event",
+                        "example": "delivered"
+                    },
+                    "timestamp": {
+                        "type": "number",
+                        "title": "Timestamp",
+                        "example": 1765497600.123456
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Date",
+                        "example": "2026-12-12T00:00:00.123Z"
+                    },
+                    "logLevel": {
+                        "type": "string",
+                        "title": "Log Level",
+                        "example": "info"
+                    },
+                    "recipient": {
+                        "type": "string",
+                        "title": "Recipient",
+                        "example": "alice@example.com"
+                    },
+                    "recipientDomain": {
+                        "type": "string",
+                        "title": "Recipient Domain",
+                        "example": "example.com"
+                    },
+                    "messageId": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "20261212000000.1.ABCDEF0123456789@mg.example.com"
+                    },
+                    "subject": {
+                        "type": "string",
+                        "title": "Subject",
+                        "example": "Your order has shipped"
+                    },
+                    "from": {
+                        "type": "string",
+                        "title": "From",
+                        "example": "Acme <orders@mg.example.com>"
+                    },
+                    "to": {
+                        "type": "string",
+                        "title": "To",
+                        "example": "alice@example.com"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "title": "Tags",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "orders"
+                        ]
+                    },
+                    "userVariables": {
+                        "type": "object",
+                        "title": "User Variables",
+                        "properties": {},
+                        "example": {
+                            "orderId": "1001"
+                        }
+                    },
+                    "severity": {
+                        "type": "string",
+                        "title": "Severity",
+                        "example": "permanent"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "title": "Reason",
+                        "example": "bounce"
+                    },
+                    "deliveryStatus": {
+                        "type": "object",
+                        "title": "Delivery Status",
+                        "properties": {
+                            "code": {
+                                "type": "integer",
+                                "title": "Delivery Status.Code",
+                                "example": 250
+                            },
+                            "message": {
+                                "type": "string",
+                                "title": "Delivery Status.Message",
+                                "example": "OK"
+                            },
+                            "description": {
+                                "type": "string",
+                                "title": "Delivery Status.Description",
+                                "example": ""
+                            },
+                            "attemptNo": {
+                                "type": "integer",
+                                "title": "Delivery Status.Attempt No",
+                                "example": 1
+                            },
+                            "mxHost": {
+                                "type": "string",
+                                "title": "Delivery Status.MX Host",
+                                "example": "mx.example.com"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}

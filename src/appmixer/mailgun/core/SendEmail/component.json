@@ -1,0 +1,213 @@
+{
+    "name": "appmixer.mailgun.core.SendEmail",
+    "label": "Send Email",
+    "description": "Send an email from one of your Mailgun domains. Mailgun queues the message and returns its ID.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "cc": {
+                        "type": "string"
+                    },
+                    "bcc": {
+                        "type": "string"
+                    },
+                    "replyTo": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "html": {
+                        "type": "string"
+                    },
+                    "tag": {
+                        "type": "string"
+                    },
+                    "customVariables": {
+                        "type": "string"
+                    },
+                    "tracking": {
+                        "type": "string"
+                    },
+                    "deliveryTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "testMode": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "domain",
+                    "from",
+                    "to",
+                    "subject"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "domain": {
+                        "type": "text",
+                        "label": "Domain",
+                        "index": 1,
+                        "tooltip": "The sending domain. Pick one, or type the domain name, e.g. <code>mg.example.com</code>.",
+                        "source": {
+                            "url": "/component/appmixer/mailgun/core/ListDomains?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDomains#toSelectArray"
+                            }
+                        }
+                    },
+                    "from": {
+                        "type": "text",
+                        "label": "From",
+                        "tooltip": "The sender, e.g. <code>Acme &lt;orders@mg.example.com&gt;</code>. The address should belong to the sending domain.",
+                        "index": 2
+                    },
+                    "to": {
+                        "type": "text",
+                        "label": "To",
+                        "tooltip": "One or more recipients separated by commas, e.g. <code>alice@example.com, Bob &lt;bob@example.com&gt;</code>. A sandbox domain sends only to its authorized recipients.",
+                        "index": 3
+                    },
+                    "cc": {
+                        "type": "text",
+                        "label": "CC",
+                        "tooltip": "Carbon copy recipients, separated by commas.",
+                        "index": 4
+                    },
+                    "bcc": {
+                        "type": "text",
+                        "label": "BCC",
+                        "tooltip": "Blind carbon copy recipients, separated by commas.",
+                        "index": 5
+                    },
+                    "replyTo": {
+                        "type": "text",
+                        "label": "Reply To",
+                        "tooltip": "The Reply-To address.",
+                        "index": 6
+                    },
+                    "subject": {
+                        "type": "text",
+                        "label": "Subject",
+                        "tooltip": "The subject line.",
+                        "index": 7
+                    },
+                    "text": {
+                        "type": "textarea",
+                        "label": "Text",
+                        "index": 8,
+                        "tooltip": "The plain text body. Text or HTML is required."
+                    },
+                    "html": {
+                        "type": "textarea",
+                        "label": "HTML",
+                        "index": 9,
+                        "tooltip": "The HTML body. Text or HTML is required."
+                    },
+                    "tag": {
+                        "type": "text",
+                        "label": "Tag",
+                        "tooltip": "A tag for tracking and analytics, e.g. <code>orders</code>.",
+                        "index": 10
+                    },
+                    "customVariables": {
+                        "type": "textarea",
+                        "label": "Custom Variables",
+                        "tooltip": "A JSON object of your own data attached to the message (sent as <code>v:</code> variables), e.g. <code>{\"orderId\": \"1001\"}</code>. It comes back in the events and webhooks as User Variables.",
+                        "index": 11
+                    },
+                    "tracking": {
+                        "type": "select",
+                        "label": "Tracking",
+                        "tooltip": "Turn open and click tracking on or off for this message. Leave empty to use the domain setting.",
+                        "options": [
+                            {
+                                "label": "Domain setting",
+                                "value": ""
+                            },
+                            {
+                                "label": "On",
+                                "value": "yes"
+                            },
+                            {
+                                "label": "Off",
+                                "value": "no"
+                            },
+                            {
+                                "label": "HTML only",
+                                "value": "htmlonly"
+                            }
+                        ],
+                        "index": 12
+                    },
+                    "deliveryTime": {
+                        "type": "date-time",
+                        "label": "Delivery Time",
+                        "tooltip": "Schedule the message for later (up to 3 or 7 days ahead, depending on your plan). Leave empty to send now.",
+                        "index": 13
+                    },
+                    "testMode": {
+                        "type": "toggle",
+                        "label": "Test Mode",
+                        "defaultValue": false,
+                        "tooltip": "Mailgun accepts the message but does not deliver it. Test messages are still counted on your plan.",
+                        "index": 14
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "<20261212000000.1.ABCDEF0123456789@mg.example.com>"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "example": "Queued. Thank you."
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}
