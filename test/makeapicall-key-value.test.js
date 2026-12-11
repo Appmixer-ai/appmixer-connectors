@@ -58,7 +58,9 @@ const AUTH_OVERRIDES = {
     // placeholder token is not a valid value.
     worldline: { environment: 'test' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
-    contentful: { region: 'us' }
+    contentful: { region: 'us' },
+    // The region picks the API host that receives the key: lib.js accepts only 'us' and 'eu'.
+    mailgun: { region: 'us' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
