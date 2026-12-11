@@ -1,0 +1,242 @@
+{
+    "name": "appmixer.mailgun.core.SendTemplateEmail",
+    "label": "Send Template Email",
+    "description": "Send an email rendered from a template stored for the domain, with your values for its placeholders.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string"
+                    },
+                    "template": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "cc": {
+                        "type": "string"
+                    },
+                    "bcc": {
+                        "type": "string"
+                    },
+                    "replyTo": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "templateVersion": {
+                        "type": "string"
+                    },
+                    "templateVariables": {
+                        "type": "string"
+                    },
+                    "generateText": {
+                        "type": "boolean"
+                    },
+                    "tag": {
+                        "type": "string"
+                    },
+                    "customVariables": {
+                        "type": "string"
+                    },
+                    "tracking": {
+                        "type": "string"
+                    },
+                    "deliveryTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "testMode": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "to",
+                    "template"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "domain": {
+                        "type": "text",
+                        "label": "Domain",
+                        "index": 1,
+                        "tooltip": "The sending domain. Pick one, or type the domain name, e.g. <code>mg.example.com</code>.",
+                        "source": {
+                            "url": "/component/appmixer/mailgun/core/ListDomains?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDomains#toSelectArray"
+                            }
+                        }
+                    },
+                    "template": {
+                        "type": "text",
+                        "label": "Template",
+                        "index": 2,
+                        "tooltip": "The name of a template stored for the domain (Sending &gt; Templates). Pick one after selecting the Domain, or type the name.",
+                        "source": {
+                            "url": "/component/appmixer/mailgun/core/ListTemplates?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/domain": "inputs/in/domain"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTemplates#toSelectArray"
+                            }
+                        }
+                    },
+                    "from": {
+                        "type": "text",
+                        "label": "From",
+                        "tooltip": "The sender, e.g. <code>Acme &lt;orders@mg.example.com&gt;</code>. Optional when the template sets a From header.",
+                        "index": 3
+                    },
+                    "to": {
+                        "type": "text",
+                        "label": "To",
+                        "tooltip": "One or more recipients separated by commas, e.g. <code>alice@example.com, Bob &lt;bob@example.com&gt;</code>. A sandbox domain sends only to its authorized recipients.",
+                        "index": 4
+                    },
+                    "cc": {
+                        "type": "text",
+                        "label": "CC",
+                        "tooltip": "Carbon copy recipients, separated by commas.",
+                        "index": 5
+                    },
+                    "bcc": {
+                        "type": "text",
+                        "label": "BCC",
+                        "tooltip": "Blind carbon copy recipients, separated by commas.",
+                        "index": 6
+                    },
+                    "replyTo": {
+                        "type": "text",
+                        "label": "Reply To",
+                        "tooltip": "The Reply-To address.",
+                        "index": 7
+                    },
+                    "subject": {
+                        "type": "text",
+                        "label": "Subject",
+                        "tooltip": "The subject line. Optional when the template sets a Subject header; overrides it when set.",
+                        "index": 8
+                    },
+                    "templateVersion": {
+                        "type": "text",
+                        "label": "Template Version",
+                        "index": 9,
+                        "tooltip": "The tag of a template version to render. Leave empty to use the active version."
+                    },
+                    "templateVariables": {
+                        "type": "textarea",
+                        "label": "Template Variables",
+                        "index": 10,
+                        "tooltip": "A JSON object with the values for the template placeholders, e.g. <code>{\"name\": \"Alice\", \"orderId\": \"1001\"}</code> for <code>{{name}}</code> and <code>{{orderId}}</code>."
+                    },
+                    "generateText": {
+                        "type": "toggle",
+                        "label": "Generate Text Version",
+                        "index": 11,
+                        "defaultValue": false,
+                        "tooltip": "Also render a plain text version of the template."
+                    },
+                    "tag": {
+                        "type": "text",
+                        "label": "Tag",
+                        "tooltip": "A tag for tracking and analytics, e.g. <code>orders</code>.",
+                        "index": 12
+                    },
+                    "customVariables": {
+                        "type": "textarea",
+                        "label": "Custom Variables",
+                        "tooltip": "A JSON object of your own data attached to the message (sent as <code>v:</code> variables), e.g. <code>{\"orderId\": \"1001\"}</code>. It comes back in the events and webhooks as User Variables.",
+                        "index": 13
+                    },
+                    "tracking": {
+                        "type": "select",
+                        "label": "Tracking",
+                        "tooltip": "Turn open and click tracking on or off for this message. Leave empty to use the domain setting.",
+                        "options": [
+                            {
+                                "label": "Domain setting",
+                                "value": ""
+                            },
+                            {
+                                "label": "On",
+                                "value": "yes"
+                            },
+                            {
+                                "label": "Off",
+                                "value": "no"
+                            },
+                            {
+                                "label": "HTML only",
+                                "value": "htmlonly"
+                            }
+                        ],
+                        "index": 14
+                    },
+                    "deliveryTime": {
+                        "type": "date-time",
+                        "label": "Delivery Time",
+                        "tooltip": "Schedule the message for later (up to 3 or 7 days ahead, depending on your plan). Leave empty to send now.",
+                        "index": 15
+                    },
+                    "testMode": {
+                        "type": "toggle",
+                        "label": "Test Mode",
+                        "defaultValue": false,
+                        "tooltip": "Mailgun accepts the message but does not deliver it. Test messages are still counted on your plan.",
+                        "index": 16
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "<20261212000000.1.ABCDEF0123456789@mg.example.com>"
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "example": "Queued. Thank you."
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}
