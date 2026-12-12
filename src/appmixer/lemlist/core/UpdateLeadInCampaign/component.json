@@ -1,0 +1,154 @@
+{
+    "name": "appmixer.lemlist.core.UpdateLeadInCampaign",
+    "label": "Update Lead in Campaign",
+    "description": "Update a lead of a campaign. Contact fields (first name, last name, job title) are written on the contact, the company name on the company the lead is linked to. Only the fields you set change.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:lemlist"
+    },
+    "quota": {
+        "manager": "appmixer:lemlist",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "campaignId": {
+                        "type": "string"
+                    },
+                    "leadId": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "companyName": {
+                        "type": "string"
+                    },
+                    "jobTitle": {
+                        "type": "string"
+                    },
+                    "preferredContactMethod": {
+                        "type": "string",
+                        "enum": [
+                            "email",
+                            "linkedIn"
+                        ]
+                    },
+                    "updateStrategy": {
+                        "type": "string",
+                        "enum": [
+                            "overwrite",
+                            "overwriteIgnoreEmpty",
+                            "fillEmptyOnly"
+                        ]
+                    }
+                },
+                "required": [
+                    "campaignId",
+                    "leadId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "campaignId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Campaign",
+                        "tooltip": "Pick a campaign, or type the campaign ID (cam_...).",
+                        "source": {
+                            "url": "/component/appmixer/lemlist/core/ListCampaigns?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListCampaigns#toSelectArray"
+                            }
+                        }
+                    },
+                    "leadId": {
+                        "type": "text",
+                        "label": "Lead ID",
+                        "tooltip": "The lead ID (lea_...). Get it from Create Lead in Campaign, Get Lead or Find Campaign Leads.",
+                        "index": 2
+                    },
+                    "firstName": {
+                        "type": "text",
+                        "label": "First Name",
+                        "tooltip": "New first name.",
+                        "index": 3
+                    },
+                    "lastName": {
+                        "type": "text",
+                        "label": "Last Name",
+                        "tooltip": "New last name.",
+                        "index": 4
+                    },
+                    "companyName": {
+                        "type": "text",
+                        "label": "Company Name",
+                        "tooltip": "New name of the company the lead is linked to (renamed in place). When the lead has no company yet, it is linked to a company with this name.",
+                        "index": 5
+                    },
+                    "jobTitle": {
+                        "type": "text",
+                        "label": "Job Title",
+                        "tooltip": "New job title.",
+                        "index": 6
+                    },
+                    "preferredContactMethod": {
+                        "type": "select",
+                        "label": "Preferred Contact Method",
+                        "tooltip": "The channel to reach the lead on.",
+                        "options": [
+                            {
+                                "label": "Email",
+                                "value": "email"
+                            },
+                            {
+                                "label": "LinkedIn",
+                                "value": "linkedIn"
+                            }
+                        ],
+                        "index": 7
+                    },
+                    "updateStrategy": {
+                        "type": "select",
+                        "index": 8,
+                        "label": "Update Strategy",
+                        "tooltip": "What the lead, its contact and its company keep.",
+                        "defaultValue": "overwrite",
+                        "options": [
+                            {
+                                "label": "Overwrite (an empty value clears the field)",
+                                "value": "overwrite"
+                            },
+                            {
+                                "label": "Overwrite, ignore empty values",
+                                "value": "overwriteIgnoreEmpty"
+                            },
+                            {
+                                "label": "Fill empty fields only",
+                                "value": "fillEmptyOnly"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        "out"
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAxIiBoZWlnaHQ9IjEwMSIgdmlld0JveD0iMCAwIDEwMSAxMDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTguNzQ4OCAwLjgyODEyNUg4My4xMzVDOTIuOTY5NSAwLjgyODEyNSAxMDAuOTQyIDguODAwNTUgMTAwLjk0MiAxOC42MzVWODMuMDIxMkMxMDAuOTQyIDkyLjg1NTcgOTIuOTY5NSAxMDAuODI4IDgzLjEzNSAxMDAuODI4SDE4Ljc0ODhDOC45MTQzMSAxMDAuODI4IDAuOTQxODk1IDkyLjg1NTcgMC45NDE4OTUgODMuMDIxMlYxOC42MzVDMC45NDE4OTUgOC44MDA1NSA4LjkxNDMxIDAuODI4MTI1IDE4Ljc0ODggMC44MjgxMjVaIiBmaWxsPSIjMzE2QkZGIi8+CjxwYXRoIGQ9Ik00OC45MDg4IDI3LjcwNThINzEuNTE2OUM3Mi45NjY2IDI3LjcwNTggNzQuMTQxOCAyOC44ODA5IDc0LjE0MTggMzAuMzMwNlYzNC40MDE1Qzc0LjE0MTggMzUuODUxMiA3Mi45NjY2IDM3LjAyNjQgNzEuNTE2OSAzNy4wMjY0SDQ4LjkwODhDNDcuNDU5MSAzNy4wMjY0IDQ2LjI4NCAzNS44NTEyIDQ2LjI4NCAzNC40MDE1VjMwLjMzMDZDNDYuMjg0IDI4Ljg4MDkgNDcuNDU5MSAyNy43MDU4IDQ4LjkwODggMjcuNzA1OFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00OC45MzA0IDQ2LjI3MDZINjYuODc2OEM2OC4zMjY1IDQ2LjI3MDYgNjkuNTAxNyA0Ny40NDU4IDY5LjUwMTcgNDguODk1NVY1Mi45NDgxQzY5LjUwMTcgNTQuMzk3OCA2OC4zMjY1IDU1LjU3MjkgNjYuODc2OCA1NS41NzI5SDQ4LjkzMDRDNDcuNDgwNyA1NS41NzI5IDQ2LjMwNTUgNTQuMzk3OCA0Ni4zMDU1IDUyLjk0ODFWNDguODk1NUM0Ni4zMDU1IDQ3LjQ0NTggNDcuNDgwNyA0Ni4yNzA2IDQ4LjkzMDQgNDYuMjcwNloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik03NC4xNTYgNjcuNDQ2NlY3MS41MDQ1Qzc0LjE1NiA3Mi45NTM0IDcyLjk4IDc0LjEyOTMgNzEuNTMxMSA3NC4xMjkzSDM4LjAwODhDMzIuNDkwMyA3My43NzY1IDI4LjA4MDYgNjkuMzY2OCAyNy43Mjc4IDYzLjg0ODNWMzAuMTUxN0MyNy43Mjc4IDI4LjcwMjggMjguOTAzOCAyNy41MjY5IDMwLjM1MjcgMjcuNTI2OUgzNC4zNzI5QzM1LjgyMTkgMjcuNTI2OSAzNi45OTc4IDI4LjcwMjggMzYuOTk3OCAzMC4xNTE3VjU4LjA5NDhDMzYuOTk3OCA2MS44NjYyIDM5LjcwOTcgNjQuODIxNyA0My40ODExIDY0LjgyMTdINzEuNTMxMUM3Mi45OCA2NC44MjE3IDc0LjE1NiA2NS45OTc2IDc0LjE1NiA2Ny40NDY2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg=="
+}

@@ -1,0 +1,428 @@
+{
+    "name": "E2E lemlist - contacts",
+    "description": "Creates a contact, reads it back by ID, unsubscribes it and deletes it.",
+    "flow": {
+        "28e7f5d9-6191-4480-9073-871071b6f51d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "563c45fe-2c76-424c-9096-54b159be69f8": {
+            "type": "appmixer.lemlist.core.UpsertContact",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "28e7f5d9-6191-4480-9073-871071b6f51d": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "28e7f5d9-6191-4480-9073-871071b6f51d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "0d24eb10-d968-4827-8eec-9902956bd1b9": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {},
+                                    "jobTitle": {},
+                                    "updateStrategy": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e-lemlist-contact-{{{0d24eb10-d968-4827-8eec-9902956bd1b9}}}@appmixer-test.com",
+                                    "firstName": "E2E",
+                                    "lastName": "Contact",
+                                    "jobTitle": "QA Engineer",
+                                    "updateStrategy": "overwriteIgnoreEmpty"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6e715fe2-3344-424e-a918-c79bc323a9bb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "563c45fe-2c76-424c-9096-54b159be69f8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "563c45fe-2c76-424c-9096-54b159be69f8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c231ec72-78b6-4a59-8bbe-e5bf5b2e2a9b": {
+                                            "variable": "$.563c45fe-2c76-424c-9096-54b159be69f8.out._id",
+                                            "functions": []
+                                        },
+                                        "7d16b7df-bbff-4321-b343-534b364b18f3": {
+                                            "variable": "$.563c45fe-2c76-424c-9096-54b159be69f8.out.email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c231ec72-78b6-4a59-8bbe-e5bf5b2e2a9b}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            },
+                                            {
+                                                "field": "{{{7d16b7df-bbff-4321-b343-534b364b18f3}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-lemlist-contact-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce": {
+            "type": "appmixer.lemlist.core.GetContact",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "563c45fe-2c76-424c-9096-54b159be69f8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "563c45fe-2c76-424c-9096-54b159be69f8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "a5b2d5de-de84-43c6-8df5-2d112eb3a404": {
+                                            "variable": "$.563c45fe-2c76-424c-9096-54b159be69f8.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{a5b2d5de-de84-43c6-8df5-2d112eb3a404}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "86c6265f-90ea-4b97-9685-a5d073a70ce6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f734d02f-1621-491e-af32-61df21a76c5b": {
+                                            "variable": "$.2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce.out._id",
+                                            "functions": []
+                                        },
+                                        "eaef2c62-d049-4991-9f1b-d78a501d134d": {
+                                            "variable": "$.2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce.out.email",
+                                            "functions": []
+                                        },
+                                        "ebe559d3-04bf-40fa-ab14-ed2cba7c971d": {
+                                            "variable": "$.2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce.out.fields.firstName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f734d02f-1621-491e-af32-61df21a76c5b}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            },
+                                            {
+                                                "field": "{{{eaef2c62-d049-4991-9f1b-d78a501d134d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-lemlist-contact-"
+                                            },
+                                            {
+                                                "field": "{{{ebe559d3-04bf-40fa-ab14-ed2cba7c971d}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02da39d6-a909-4260-987f-5ab0814bca0b": {
+            "type": "appmixer.lemlist.core.UnsubscribeContact",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "2d4f13c8-3a67-4d9e-9ca0-c4e216ccf1ce": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "e4ee6376-ec55-4738-af63-1aa4dbee038e": {
+                                            "variable": "$.563c45fe-2c76-424c-9096-54b159be69f8.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contactId": "{{{e4ee6376-ec55-4738-af63-1aa4dbee038e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3ee3ee37-5870-4d00-b9d5-bfe82bbd2bc4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "02da39d6-a909-4260-987f-5ab0814bca0b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "02da39d6-a909-4260-987f-5ab0814bca0b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "216d4d4a-b14e-4bc8-8f0b-24aeb0a3fac7": {
+                                            "variable": "$.02da39d6-a909-4260-987f-5ab0814bca0b.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{216d4d4a-b14e-4bc8-8f0b-24aeb0a3fac7}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fe898454-bba0-4d45-8a42-d9dce684a61b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "6e715fe2-3344-424e-a918-c79bc323a9bb": [
+                        "out"
+                    ],
+                    "86c6265f-90ea-4b97-9685-a5d073a70ce6": [
+                        "out"
+                    ],
+                    "3ee3ee37-5870-4d00-b9d5-bfe82bbd2bc4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21495ba4-bf5e-499a-8847-72b6c3bb3c4a": {
+            "type": "appmixer.lemlist.core.DeleteContact",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "fe898454-bba0-4d45-8a42-d9dce684a61b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fe898454-bba0-4d45-8a42-d9dce684a61b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "8e265ce7-60aa-461a-a6b7-03876e511cf8": {
+                                            "variable": "$.563c45fe-2c76-424c-9096-54b159be69f8.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{8e265ce7-60aa-461a-a6b7-03876e511cf8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e201cd0d-3d65-4f66-9c40-a36510bc4fd2": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "source": {
+                "in": {
+                    "21495ba4-bf5e-499a-8847-72b6c3bb3c4a": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "21495ba4-bf5e-499a-8847-72b6c3bb3c4a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "b971ffcc-e7ab-4aef-b9ac-98cb54071fcb": {
+                                            "variable": "$.fe898454-bba0-4d45-8a42-d9dce684a61b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - contacts",
+                                    "result": "{{{b971ffcc-e7ab-4aef-b9ac-98cb54071fcb}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
