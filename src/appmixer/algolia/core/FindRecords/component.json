@@ -1,0 +1,129 @@
+{
+    "name": "appmixer.algolia.core.FindRecords",
+    "label": "Find Records",
+    "description": "Search the records of an index with a full-text query and filters, ranked by relevance. Returns at most 1000 records (one page); narrow the query or the filters if the record you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:algolia"
+    },
+    "quota": {
+        "manager": "appmixer:algolia",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "indexName": {
+                        "type": "string"
+                    },
+                    "query": {
+                        "type": "string"
+                    },
+                    "filters": {
+                        "type": "string"
+                    },
+                    "attributesToRetrieve": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "indexName"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "indexName": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Index Name",
+                        "tooltip": "Name of the index. Pick one, or type an index name.",
+                        "source": {
+                            "url": "/component/appmixer/algolia/core/ListIndices?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListIndices#toSelectArray"
+                            }
+                        }
+                    },
+                    "query": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Query",
+                        "tooltip": "Full-text search query. Leave empty to match all records (then filtered by Filters)."
+                    },
+                    "filters": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Filters",
+                        "tooltip": "Algolia filter expression, for example <code>category:apparel AND price &lt; 20</code>. Filtering on an attribute needs it in the index setting <code>attributesForFaceting</code> (or a numeric attribute)."
+                    },
+                    "attributesToRetrieve": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Attributes to Retrieve",
+                        "tooltip": "Optional comma separated list of attributes to return, for example <code>name,price</code>. All retrievable attributes by default."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 5,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/algolia/core/FindRecords?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/indexName": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwM0RGRiIgZD0iTTEyIDBDNS40NDUgMCAuMTAzIDUuMjg1LjAxIDExLjgxN2MtLjA5NyA2LjYzNCA1LjI4NSAxMi4xMzEgMTEuOTIgMTIuMTdhMTEuOTEgMTEuOTEgMCAwIDAgNS43NzUtMS40NDMuMjgxLjI4MSAwIDAgMCAuMDUyLS40NTdsLTEuMTIyLS45OTRhLjc5Ljc5IDAgMCAwLS44MzMtLjE0IDkuNjkzIDkuNjkzIDAgMCAxLTMuOTIzLjc3Yy01LjM2LS4wNjctOS42OTItNC41MjctOS42MDctOS44ODguMDg0LTUuMjkzIDQuNDE3LTkuNTczIDkuNzMtOS41NzNoOS43M3YxNy4yOTZsLTUuNTIyLTQuOTA3YS40MDcuNDA3IDAgMCAwLS41OTYuMDYzIDQuNTIgNC41MiAwIDAgMS0zLjkzNCAxLjc5MyA0LjUzOCA0LjUzOCAwIDAgMS00LjE5Mi00LjE2OCA0LjUzIDQuNTMgMCAwIDEgNC41MTItNC44NzIgNC41MzIgNC41MzIgMCAwIDEgNC41MDkgNC4xMjZjLjAxOC4yMDUuMTEuMzk3LjI2NS41MzNsMS40MzggMS4yNzVhLjI4LjI4IDAgMCAwIC40NjItLjE1OCA2LjgyIDYuODIgMCAwIDAgLjA5OS0xLjcyNWMtLjIzMi0zLjM3Ni0yLjk2Ni02LjA5Mi02LjM0NS02LjMtMy44NzMtLjI0LTcuMTEgMi43OS03LjIxNCA2LjU4OC0uMSAzLjcgMi45MzMgNi44OTIgNi42MzQgNi45NzRhNi43NSA2Ljc1IDAgMCAwIDQuMTM2LTEuMjk0bDcuMjEyIDYuMzk0YS40OC40OCAwIDAgMCAuNzk3LS4zNlYuNDU2QS40NTYuNDU2IDAgMCAwIDIzLjU0IDBaIi8+PC9zdmc+"
+}
