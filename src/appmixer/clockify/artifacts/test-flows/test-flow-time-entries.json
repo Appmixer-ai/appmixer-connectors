@@ -1,0 +1,860 @@
+{
+    "name": "E2E Clockify - time entries",
+    "description": "Creates a time entry, gets it, updates it, finds it, then deletes it. Also covers Find Workspaces and Make API Call.",
+    "flow": {
+        "ad744df7-4536-4ee3-862c-2e0583863a94": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "338210eb-b917-4c3d-a76b-fa47f6b24d34": {
+            "type": "appmixer.clockify.core.CreateTimeEntry",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ad744df7-4536-4ee3-862c-2e0583863a94": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad744df7-4536-4ee3-862c-2e0583863a94": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "start": {
+                                        "cd44cf99-ce2b-4828-8c60-d4a718494c55": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": -120
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "end": {
+                                        "949913ca-8441-4c01-9dcb-122033742d6b": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": -60
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "description": {
+                                        "8bb7981f-5d00-4443-bd33-db673e6dd55a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": {}
+                                },
+                                "lambda": {
+                                    "start": "{{{cd44cf99-ce2b-4828-8c60-d4a718494c55}}}",
+                                    "end": "{{{949913ca-8441-4c01-9dcb-122033742d6b}}}",
+                                    "description": "E2E Clockify entry {{{8bb7981f-5d00-4443-bd33-db673e6dd55a}}}",
+                                    "type": "REGULAR"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "39ebdb0f-59d6-4109-b04c-121a66d0d85e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "338210eb-b917-4c3d-a76b-fa47f6b24d34": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "338210eb-b917-4c3d-a76b-fa47f6b24d34": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f4e7ca50-1170-4f57-8233-f8e01189d46d": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.id",
+                                            "functions": []
+                                        },
+                                        "037c2a83-2cd0-4176-8f77-b4c8d67f89f7": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f4e7ca50-1170-4f57-8233-f8e01189d46d}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{037c2a83-2cd0-4176-8f77-b4c8d67f89f7}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Clockify entry "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4351989e-3e9f-4620-94d7-624c11534b39": {
+            "type": "appmixer.clockify.core.GetTimeEntry",
+            "x": 688,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "39ebdb0f-59d6-4109-b04c-121a66d0d85e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "39ebdb0f-59d6-4109-b04c-121a66d0d85e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "workspaceId": {
+                                        "1a92d053-e073-410c-8397-c4c420138463": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "timeEntryId": {
+                                        "5de4c91b-2855-4ccf-9ab9-8d1efeeaa95c": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "workspaceId": "{{{1a92d053-e073-410c-8397-c4c420138463}}}",
+                                    "timeEntryId": "{{{5de4c91b-2855-4ccf-9ab9-8d1efeeaa95c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "668f2d4c-8092-4748-b03f-c589312e4a77": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4351989e-3e9f-4620-94d7-624c11534b39": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4351989e-3e9f-4620-94d7-624c11534b39": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e3a6c0f8-6a6e-4e16-8839-b7356e30be78": {
+                                            "variable": "$.4351989e-3e9f-4620-94d7-624c11534b39.out.timeInterval.start",
+                                            "functions": []
+                                        },
+                                        "dabedcb7-2912-4ce5-a414-863bd5ab0898": {
+                                            "variable": "$.4351989e-3e9f-4620-94d7-624c11534b39.out.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e3a6c0f8-6a6e-4e16-8839-b7356e30be78}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{dabedcb7-2912-4ce5-a414-863bd5ab0898}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Clockify entry "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "84a491cd-da18-4460-a3ac-81fd222b5ed4": {
+            "type": "appmixer.clockify.core.UpdateTimeEntry",
+            "x": 1104,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "668f2d4c-8092-4748-b03f-c589312e4a77": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "668f2d4c-8092-4748-b03f-c589312e4a77": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "workspaceId": {
+                                        "ee2f7e08-eeb9-4647-a694-588bee36caa3": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "timeEntryId": {
+                                        "10695e92-61b9-4861-ae66-bb0cfda1e862": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "description": {
+                                        "63cbbfa0-76d9-4e35-ac00-87a05256a0db": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "billable": {}
+                                },
+                                "lambda": {
+                                    "workspaceId": "{{{ee2f7e08-eeb9-4647-a694-588bee36caa3}}}",
+                                    "timeEntryId": "{{{10695e92-61b9-4861-ae66-bb0cfda1e862}}}",
+                                    "description": "E2E Clockify updated {{{63cbbfa0-76d9-4e35-ac00-87a05256a0db}}}",
+                                    "billable": "false"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60c87f8c-baa9-4a3a-b387-f3cf4086d0ec": {
+            "type": "appmixer.clockify.core.GetTimeEntry",
+            "x": 1312,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "84a491cd-da18-4460-a3ac-81fd222b5ed4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "84a491cd-da18-4460-a3ac-81fd222b5ed4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "workspaceId": {
+                                        "cec9f25b-74c8-4068-afe6-d57638addd7a": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "timeEntryId": {
+                                        "a6f42de6-5c2e-4e28-9e1c-27789d10e2f1": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "workspaceId": "{{{cec9f25b-74c8-4068-afe6-d57638addd7a}}}",
+                                    "timeEntryId": "{{{a6f42de6-5c2e-4e28-9e1c-27789d10e2f1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "307adad6-623a-4281-ba13-29ac1d4785d3": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "60c87f8c-baa9-4a3a-b387-f3cf4086d0ec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "60c87f8c-baa9-4a3a-b387-f3cf4086d0ec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "25daabed-6d67-475a-870b-53994380185e": {
+                                            "variable": "$.60c87f8c-baa9-4a3a-b387-f3cf4086d0ec.out.description",
+                                            "functions": []
+                                        },
+                                        "a9b84603-7bfc-4148-a1d2-c2a803ba8666": {
+                                            "variable": "$.60c87f8c-baa9-4a3a-b387-f3cf4086d0ec.out.billable",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{25daabed-6d67-475a-870b-53994380185e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Clockify updated "
+                                            },
+                                            {
+                                                "field": "{{{a9b84603-7bfc-4148-a1d2-c2a803ba8666}}}",
+                                                "assertion": "equal",
+                                                "expected": false
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0efaf264-f68f-4b7e-8213-92d032e32b5b": {
+            "type": "appmixer.clockify.core.FindTimeEntries",
+            "x": 1728,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "307adad6-623a-4281-ba13-29ac1d4785d3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "307adad6-623a-4281-ba13-29ac1d4785d3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "workspaceId": {
+                                        "0fcce3d6-6920-479d-8f49-2fd2986c04ec": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "description": {},
+                                    "start": {
+                                        "79e4a086-f1ac-45b4-98bd-c7cdf7ac91b1": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": -180
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "workspaceId": "{{{0fcce3d6-6920-479d-8f49-2fd2986c04ec}}}",
+                                    "description": "E2E Clockify updated",
+                                    "start": "{{{79e4a086-f1ac-45b4-98bd-c7cdf7ac91b1}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4fa75f03-0b81-46ff-84d4-fd34e533e360": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 1168,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0efaf264-f68f-4b7e-8213-92d032e32b5b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0efaf264-f68f-4b7e-8213-92d032e32b5b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c70afd23-5bac-48e7-b2f0-57ad9aac208f": {
+                                            "variable": "$.0efaf264-f68f-4b7e-8213-92d032e32b5b.out.id",
+                                            "functions": []
+                                        },
+                                        "1872223f-46e6-485c-a1d5-a722a3329994": {
+                                            "variable": "$.0efaf264-f68f-4b7e-8213-92d032e32b5b.out.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c70afd23-5bac-48e7-b2f0-57ad9aac208f}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{1872223f-46e6-485c-a1d5-a722a3329994}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Clockify updated "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9498ab5f-abbd-4361-8345-108c0c28df71": {
+            "type": "appmixer.clockify.core.FindWorkspaces",
+            "x": 2144,
+            "y": 1296,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4fa75f03-0b81-46ff-84d4-fd34e533e360": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4fa75f03-0b81-46ff-84d4-fd34e533e360": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2b9ee808-8cbc-48d5-b856-0ef2b874cffb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2352,
+            "y": 1424,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9498ab5f-abbd-4361-8345-108c0c28df71": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9498ab5f-abbd-4361-8345-108c0c28df71": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c695d3d1-cdf9-4382-902e-4ed72eb0a9fb": {
+                                            "variable": "$.9498ab5f-abbd-4361-8345-108c0c28df71.out.id",
+                                            "functions": []
+                                        },
+                                        "c34df3df-d2bf-4a8f-9184-5b793001b79d": {
+                                            "variable": "$.9498ab5f-abbd-4361-8345-108c0c28df71.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c695d3d1-cdf9-4382-902e-4ed72eb0a9fb}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c34df3df-d2bf-4a8f-9184-5b793001b79d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47a0aba9-e77f-46af-bbbc-1df658a4e07a": {
+            "type": "appmixer.clockify.core.MakeApiCall",
+            "x": 2560,
+            "y": 1552,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2b9ee808-8cbc-48d5-b856-0ef2b874cffb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2b9ee808-8cbc-48d5-b856-0ef2b874cffb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "10d890be-81eb-4d39-a857-ffc2b6525897": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        },
+                                        "a12423b4-1b19-44d7-a6c2-7ead59d08a6d": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.userId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/v1/workspaces/{{{10d890be-81eb-4d39-a857-ffc2b6525897}}}/user/{{{a12423b4-1b19-44d7-a6c2-7ead59d08a6d}}}/time-entries",
+                                    "method": "GET",
+                                    "parameters": "{\"page-size\":\"1\",\"description\":\"E2E Clockify updated\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "647cf923-d9ba-4521-a53a-2aae6d6404fe": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2768,
+            "y": 1680,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "47a0aba9-e77f-46af-bbbc-1df658a4e07a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "47a0aba9-e77f-46af-bbbc-1df658a4e07a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "eab61cef-c699-431d-97e2-eb516a8795fd": {
+                                            "variable": "$.47a0aba9-e77f-46af-bbbc-1df658a4e07a.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "f336586c-e328-483a-b26d-618faa3ff55b": {
+                                            "variable": "$.47a0aba9-e77f-46af-bbbc-1df658a4e07a.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].description"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{eab61cef-c699-431d-97e2-eb516a8795fd}}}",
+                                                "assertion": "equal",
+                                                "expected": 200
+                                            },
+                                            {
+                                                "field": "{{{f336586c-e328-483a-b26d-618faa3ff55b}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Clockify updated "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f7bb2076-9e80-4645-b779-8d2130ce1f7f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2976,
+            "y": 1808,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "39ebdb0f-59d6-4109-b04c-121a66d0d85e": [
+                        "out"
+                    ],
+                    "668f2d4c-8092-4748-b03f-c589312e4a77": [
+                        "out"
+                    ],
+                    "307adad6-623a-4281-ba13-29ac1d4785d3": [
+                        "out"
+                    ],
+                    "4fa75f03-0b81-46ff-84d4-fd34e533e360": [
+                        "out"
+                    ],
+                    "2b9ee808-8cbc-48d5-b856-0ef2b874cffb": [
+                        "out"
+                    ],
+                    "647cf923-d9ba-4521-a53a-2aae6d6404fe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3bfe07e6-1a69-447d-bbf3-07b4c99640c4": {
+            "type": "appmixer.clockify.core.DeleteTimeEntry",
+            "x": 3184,
+            "y": 1936,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f7bb2076-9e80-4645-b779-8d2130ce1f7f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f7bb2076-9e80-4645-b779-8d2130ce1f7f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "workspaceId": {
+                                        "3f3bf6cc-0be5-4fde-927e-85f2e781ebb3": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.workspaceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "timeEntryId": {
+                                        "061155e3-1d63-4ef9-989c-dd0ac4dc15e5": {
+                                            "variable": "$.338210eb-b917-4c3d-a76b-fa47f6b24d34.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "workspaceId": "{{{3f3bf6cc-0be5-4fde-927e-85f2e781ebb3}}}",
+                                    "timeEntryId": "{{{061155e3-1d63-4ef9-989c-dd0ac4dc15e5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e4d62c5a-31e4-49bf-819f-629a7560e1fd": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3392,
+            "y": 2064,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3bfe07e6-1a69-447d-bbf3-07b4c99640c4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3bfe07e6-1a69-447d-bbf3-07b4c99640c4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "47d76513-4890-4372-9859-4e6ede6de048": {
+                                            "variable": "$.f7bb2076-9e80-4645-b779-8d2130ce1f7f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Clockify - time entries",
+                                    "result": "{{{47d76513-4890-4372-9859-4e6ede6de048}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
