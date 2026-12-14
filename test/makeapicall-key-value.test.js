@@ -61,7 +61,10 @@ const AUTH_OVERRIDES = {
     contentful: { region: 'us' },
     // The Application ID becomes the API host ({appId}.algolia.net); lib.js accepts letters and
     // digits only, so the "kv-test" placeholder (with a dash) is refused before any request.
-    algolia: { applicationId: 'KVTEST1' }
+    algolia: { applicationId: 'KVTEST1' },
+    // Region is a select (us | eu | ap) that picks the Cloudinary data center; lib.js refuses any
+    // other value so the API secret is never sent elsewhere.
+    cloudinary: { region: 'us' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.

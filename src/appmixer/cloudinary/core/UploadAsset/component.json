@@ -1,0 +1,225 @@
+{
+    "name": "appmixer.cloudinary.core.UploadAsset",
+    "label": "Upload Asset",
+    "description": "Upload an image, video or other file to Cloudinary from a file or a public URL, and get its delivery URL.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:cloudinary"
+    },
+    "quota": {
+        "manager": "appmixer:cloudinary",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "fileId": {
+                        "type": "string"
+                    },
+                    "fileUrl": {
+                        "type": "string"
+                    },
+                    "resourceType": {
+                        "type": "string"
+                    },
+                    "publicId": {
+                        "type": "string"
+                    },
+                    "assetFolder": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "tags": {
+                        "type": "string"
+                    },
+                    "uploadPreset": {
+                        "type": "string"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "fileId": {
+                        "type": "filepicker",
+                        "index": 1,
+                        "label": "File",
+                        "tooltip": "A file to upload (up to 45 MB). Leave empty to upload from File URL instead."
+                    },
+                    "fileUrl": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "File URL",
+                        "tooltip": "A public HTTP or HTTPS URL of the file; Cloudinary downloads it. Used only when File is empty. Remote URLs have no size limit of their own beyond your plan's."
+                    },
+                    "resourceType": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Resource Type",
+                        "tooltip": "The type of the asset. Auto lets Cloudinary detect it from the file. Use Video for audio files too.",
+                        "defaultValue": "auto",
+                        "options": [
+                            {
+                                "label": "Auto",
+                                "value": "auto"
+                            },
+                            {
+                                "label": "Image",
+                                "value": "image"
+                            },
+                            {
+                                "label": "Video (and audio)",
+                                "value": "video"
+                            },
+                            {
+                                "label": "Raw (other files)",
+                                "value": "raw"
+                            }
+                        ]
+                    },
+                    "publicId": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Public ID",
+                        "tooltip": "The public ID of the asset, which becomes part of its delivery URL, e.g. <code>products/blue_sweater</code>. Leave empty to let Cloudinary generate a random one."
+                    },
+                    "assetFolder": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Asset Folder",
+                        "tooltip": "The folder to put the asset in, e.g. <code>products</code>. Applies to product environments in dynamic folder mode (all accounts created since June 2024); in the legacy fixed folder mode, put the folder into the Public ID instead."
+                    },
+                    "displayName": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Display Name",
+                        "tooltip": "A user-friendly name shown in the Media Library (dynamic folder mode only). It cannot contain a forward slash."
+                    },
+                    "tags": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Tags",
+                        "tooltip": "Comma-separated tags to assign to the asset, e.g. <code>sale,summer</code>."
+                    },
+                    "uploadPreset": {
+                        "type": "text",
+                        "index": 8,
+                        "label": "Upload Preset",
+                        "tooltip": "The name of an upload preset (Console → Settings → Upload Presets) whose options apply to this upload."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "asset_id",
+                    "public_id",
+                    "resource_type",
+                    "type",
+                    "version",
+                    "bytes",
+                    "created_at",
+                    "secure_url"
+                ],
+                "properties": {
+                    "asset_id": {
+                        "type": "string",
+                        "title": "Asset ID",
+                        "example": "3515c6000a548515f1134043f9785c2f"
+                    },
+                    "public_id": {
+                        "type": "string",
+                        "title": "Public ID",
+                        "example": "products/blue_sweater"
+                    },
+                    "display_name": {
+                        "type": "string",
+                        "title": "Display Name",
+                        "example": "blue_sweater"
+                    },
+                    "asset_folder": {
+                        "type": "string",
+                        "title": "Asset Folder",
+                        "example": "products"
+                    },
+                    "resource_type": {
+                        "type": "string",
+                        "title": "Resource Type",
+                        "example": "image"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Delivery Type",
+                        "example": "upload"
+                    },
+                    "format": {
+                        "type": "string",
+                        "title": "Format",
+                        "example": "jpg"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "title": "Version",
+                        "example": 1719307544
+                    },
+                    "bytes": {
+                        "type": "integer",
+                        "title": "Size (Bytes)",
+                        "example": 896838
+                    },
+                    "width": {
+                        "type": "integer",
+                        "title": "Width",
+                        "example": 1920
+                    },
+                    "height": {
+                        "type": "integer",
+                        "title": "Height",
+                        "example": 1441
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2024-06-25T09:25:44Z",
+                        "format": "date-time"
+                    },
+                    "secure_url": {
+                        "type": "string",
+                        "title": "Secure URL",
+                        "example": "https://res.cloudinary.com/demo/image/upload/v1719307544/products/blue_sweater.jpg"
+                    },
+                    "url": {
+                        "type": "string",
+                        "title": "URL",
+                        "example": "http://res.cloudinary.com/demo/image/upload/v1719307544/products/blue_sweater.jpg"
+                    },
+                    "tags": {
+                        "type": "array",
+                        "title": "Tags",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "sale",
+                            "summer"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzM0NDhDNSIgZD0iTTI0IDE0Ljg1OThjMCAyLjE3MjktMS4zNzU3IDMuOTc0LTMuNTkwMyA0LjY5OTZsLS4wOTk1LjAzMThWMTcuOTg5YzEuMzc3Ny0uNTgwNSAyLjE4NjktMS43Mjc1IDIuMTg2OS0zLjEyOTEtLjAwNzItMi0xLjYwODctMy42Mjg4LTMuNjA4Mi0zLjY2OTloLS41OTY0bC0uMTQzMi0uNTY4NmMtLjcwMjUtMi44OTk2LTMuMjg4Ni00Ljk0ODktNi4yNzIxLTQuOTdhNi4zOTE1IDYuMzkxNSAwIDAgMC01LjgxMSAzLjY2NGwtLjE4MjguMzc1Ny0uNDE3NS4wNDM3YTQuNDMxMSA0LjQzMTEgMCAwIDAtMy4zMDUyIDIuMDg4Yy0xLjI4MDMgMi4wODU2LS42Mjc0IDQuODE0MyAxLjQ1ODMgNi4wOTQ3djEuNjg5N2gtLjAxbC0uMTQ5LS4wNjc1YTUuOTQwMiA1Ljk0MDIgMCAwIDEtMy4zNjU4LTQuMzQ5NGMtLjU3ODctMy4yMjkxIDEuNTctNi4zMTYxIDQuNzk5MS02Ljg5NDhhNy44NzY2IDcuODc2NiAwIDAgMSA2Ljk4MzktNC4xNDljMy40NzI0LjAyNSA2LjUzNSAyLjI4IDcuNTkwMSA1LjU4ODMgMi41Nzg5LjMzNjYgNC41MTM4IDIuNTI0NSA0LjUzMjcgNS4xMjUxem0tMTUuMzE3Ni0xLjMyMmguNTY0N2EuMDY1Ni4wNjU2IDAgMCAwIC4wNDU3LS4xMTEzTDcuMDg0IDExLjIxNThsLS4wMDA3LS4wMDA3YS4wNjU2LjA2NTYgMCAwIDAtLjA5MjcuMDAwN0w0Ljc4IDEzLjQyNjVhLjA2NTYuMDY1NiAwIDAgMCAuMDQ3Ny4xMTEzaC41NTY2YS4wNjU2LjA2NTYgMCAwIDEgLjA2NTcuMDY1NnY1LjA1NzRjMCAuNjU4OC41MzQgMS4xOTI4IDEuMTkyOCAxLjE5MjhIOS4yNDdhLjA2NTYuMDY1NiAwIDAgMCAuMDQ1Ny0uMTExM2wtLjMzLS4zM2ExLjE5MjggMS4xOTI4IDAgMCAxLS4zNDgtLjgzOXYtNC45N2EuMDY3Ni4wNjc2IDAgMCAxIC4wNjc2LS4wNjU1em05Ljc2OSAyLjU0NjZoLjU2NjdhLjA2NTUuMDY1NSAwIDAgMCAuMDQ1Ny0uMTEzM2wtMi4yMTA3LTIuMjA4Ny0uMDAxNS0uMDAxNWEuMDYzNi4wNjM2IDAgMCAwLS4wODk5LjAwMTVMMTQuNTUxIDE1Ljk3MWEuMDY1Ny4wNjU3IDAgMCAwIC4wNDU3LjExMzNoLjU1NjdhLjA2NTYuMDY1NiAwIDAgMSAuMDY1Ni4wNjU2djIuNTEwOGMwIC42NTg4LjUzNCAxLjE5MjggMS4xOTI4IDEuMTkyOGgyLjYwNjNhLjA2NTUuMDY1NSAwIDAgMCAuMDQ1Ny0uMTExM2wtLjMzLS4zM2ExLjE5MjggMS4xOTI4IDAgMCAxLS4zNDgtLjgzOVYxNi4xNWEuMDY1Ni4wNjU2IDAgMCAxIC4wNjU3LS4wNjU2em0tNC44ODQ0LTEuMjc0M2guNTY0NmEuMDY1Ni4wNjU2IDAgMCAwIC4wNDc3LS4xMTE0bC0yLjIxMDctMi4yMDI3LS4wMDA2LS4wMDA2YS4wNjU2LjA2NTYgMCAwIDAtLjA5MjguMDAwNmwtMi4yMDg3IDIuMjA2OGEuMDY1Ni4wNjU2IDAgMCAwIC4wNDU3LjExMTNoLjU2MjZhLjA2NzYuMDY3NiAwIDAgMSAuMDY1Ny4wNjc2djMuNzc5MWMwIC42NTg4LjUzNCAxLjE5MjggMS4xOTI4IDEuMTkyOGgyLjU5ODNhLjA2NTYuMDY1NiAwIDAgMCAuMDQ3Ny0uMTExM2wtLjMzMi0uMzNhMS4xOTMgMS4xOTMgMCAwIDEtLjM0Ni0uODM5di0zLjY5NTZjMC0uMDM2Ni4wMjkxLS4wNjY1LjA2NTctLjA2NzZ6Ii8+PC9zdmc+"
+}
