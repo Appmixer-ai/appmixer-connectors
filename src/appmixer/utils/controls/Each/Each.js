@@ -2,6 +2,7 @@
 
 const eachDelay = require('./EachDelay');
 const eachSequential = require('./EachSequential');
+const eachTracked = require('./EachTracked');
 const continuityScope = require('./continuityScope');
 
 function parseVariable(listVariable) {
@@ -94,8 +95,19 @@ const generateOutputPortOptions = async function(context) {
     ], 'item');
 };
 
+/**
+ * The list to iterate. Nothing to iterate (null, undefined, an empty string, JSON 'null') is an empty
+ * list. Any other value that is not an array (or a JSON array string) is an error: a silent 'done' with
+ * count 0 hid a wrong variable mapping.
+ * @param {Object} context - Appmixer context
+ * @param {*} list
+ * @returns {Array}
+ */
 const getItemsList = function(context, list) {
     if (typeof list === 'string') {
+        if (list.trim() === '') {
+            return [];
+        }
         // Try to parse string as JSON.
         try {
             list = JSON.parse(list);
@@ -108,8 +120,39 @@ const getItemsList = function(context, list) {
         }
     }
 
+    if (list === null || list === undefined) {
+        return [];
+    }
+
+    if (!Array.isArray(list)) {
+        const type = typeof list === 'object' ? 'an object' : `a ${typeof list}`;
+        throw new context.CancelError(
+            `Property 'list' must be an array or a JSON array string, but it is ${type}. ` +
+            'Select a list variable, or use a modifier (e.g. \'Split\') to turn the value into an array.'
+        );
+    }
+
     return list;
 };
+
+/**
+ * The validated delay in milliseconds.
+ * @param {Object} context - Appmixer context
+ * @returns {number}
+ */
+function getDelay(context) {
+
+    // The inspector is numeric, but a transform/lambda can feed any value (a non-numeric string, an
+    // object, ...). An invalid delay must be rejected here: otherwise it flows into the delayed path as
+    // a NaN/negative batch size, producing empty batches that never advance the index and re-schedule
+    // timeouts forever.
+    const rawDelay = context.messages.in.content.delay;
+    const delay = (rawDelay == null || rawDelay === '') ? 0 : Number(rawDelay);
+    if (!Number.isFinite(delay) || delay < 0) {
+        throw new context.CancelError('Property \'delay\' must be a non-negative number (milliseconds).');
+    }
+    return delay;
+}
 
 
 /**
@@ -118,6 +161,8 @@ const getItemsList = function(context, list) {
  */
 async function startLoop(context) {
 
+    // Validate the delay before the list, as before.
+    const delay = getDelay(context);
     let list = getItemsList(context, context.messages.in.content.list);
 
     // Use context.id as the Each<->JoinEach pairing correlation ID. It is unique per Each
@@ -128,27 +173,18 @@ async function startLoop(context) {
     // which can be shared across the items of a parent Each and would collide in nested loops.
     const eachCorrelationId = context.id;
 
-    // Normalize and validate the delay. The inspector is numeric, but a transform/lambda can feed
-    // any value (a non-numeric string, an object, ...). An invalid delay must be rejected here:
-    // otherwise it flows into the delayed path as a NaN/negative batch size, producing empty
-    // batches that never advance the index and re-schedule timeouts forever.
-    const rawDelay = context.messages.in.content.delay;
-    const delay = (rawDelay == null || rawDelay === '') ? 0 : Number(rawDelay);
-    if (!Number.isFinite(delay) || delay < 0) {
-        throw new context.CancelError('Property \'delay\' must be a non-negative number (milliseconds).');
-    }
-
-    if (!Array.isArray(list)) {
-        if (context.messages.in.content.sequential) {
-            // Nothing to wait for - see continuityScope.js.
-            await continuityScope.release(context);
-        }
-        // Not an array, send empty done
-        await context.sendJson({ count: 0, correlationId: eachCorrelationId, result: [] }, 'done');
-        return;
-    }
-
     const count = list.length;
+
+    if (eachTracked.isTracked(context)) {
+        // A loop ended by a bound Continue Each - see EachTracked.js. Validation above runs first, so
+        // an invalid list or delay fails the message before the engine opens a loop.
+        return eachTracked.handleStart(context, {
+            list,
+            delay,
+            sequential: !!context.messages.in.content.sequential,
+            correlationId: eachCorrelationId
+        });
+    }
 
     if (context.messages.in.content.sequential) {
         // Sequential iteration is acknowledgement-driven - see EachSequential.js.
@@ -207,6 +243,11 @@ module.exports = {
 
         const { buildOutPortOptions = false } = context.properties;
 
+        if (context.messages.loop) {
+            // An engine-tracked loop: the engine reports an item finished - see EachTracked.js.
+            return eachTracked.handleSignal(context);
+        }
+
         if (context.messages.webhook) {
             // ContinueEach acknowledged the item in flight of a sequential Each loop (it calls this
             // component's webhook URL directly, see EachSequential.js).
@@ -214,6 +255,10 @@ module.exports = {
         }
 
         if (context.messages.timeout) {
+            if (context.messages.timeout.content?.tracked) {
+                // The next batch of an engine-tracked parallel loop with a delay.
+                return eachTracked.handleTimeout(context);
+            }
             if (context.messages.timeout.content?.sequential) {
                 // The item in flight of a sequential Each loop was not acknowledged in time.
                 return eachSequential.handleTimeout(context);
@@ -226,9 +271,9 @@ module.exports = {
             return await generateOutputPortOptions(context);
         }
 
-        if (!context.messages.in.content.sequential) {
-            // Only a sequential loop is ever woken up on the webhook port, so the continuity scope the
-            // engine stored for this message is never read - see continuityScope.js.
+        if (!context.messages.in.content.sequential || eachTracked.isTracked(context)) {
+            // Only an unbound sequential loop is ever woken up on the webhook port, so the continuity
+            // scope the engine stored for this message is never read - see continuityScope.js.
             await continuityScope.release(context);
             return startLoop(context);
         }
