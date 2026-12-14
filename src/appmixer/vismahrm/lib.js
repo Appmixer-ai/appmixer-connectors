@@ -23,6 +23,11 @@ const ACCEPT = EMPLOYEE_MEDIA_TYPE + ', application/json;q=0.9';
 // GET /employees: page-size 1..200 (default 50).
 const MAX_PAGE_SIZE = 200;
 
+// Filters the API does not offer (group, tax unit, email, ...) are applied in the connector, so their
+// result is only complete when every page is read. getAllEmployees stops after this many pages
+// (50 x 200 = 10 000 employees) and reports that more were left.
+const MAX_SCAN_PAGES = 50;
+
 // Renew a token this long before Visma Connect expires it (the documented lifetime is 3600 s).
 const TOKEN_RENEW_MARGIN_MS = 2 * 60 * 1000;
 
@@ -460,19 +465,44 @@ const toDate = (context, value, label) => {
 };
 
 /**
- * One page of GET /employees with the positions embedded.
+ * One page of GET /employees with the positions embedded. With a cursor, the cursor is the only
+ * parameter: Visma repeats the original query and rejects any other parameter next to it.
  * @returns {Promise<{employees: object[], nextToken: string|undefined}>}
  */
 const getEmployeesPage = async (context, params = {}) => {
 
-    const { data, headers } = await request(context, {
-        path: '/employees',
-        params: { 'page-size': MAX_PAGE_SIZE, embed: '(positions)', ...params }
-    });
+    const query = params.cursor
+        ? { cursor: params.cursor }
+        : { 'page-size': MAX_PAGE_SIZE, embed: '(positions)', ...params };
+    const { data, headers } = await request(context, { path: '/employees', params: query });
     const body = parseBody(data) || {};
     const employees = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : []);
     const headerNext = headers && (headers['x-cursor-next'] || headers['X-Cursor-Next']);
     return { employees, nextToken: (body.cursor && body.cursor.nextToken) || headerNext || undefined };
+};
+
+/**
+ * Every page of GET /employees for the given Visma filters, following the cursor, up to maxPages.
+ * Nothing is sent before the last page is read, so a failed request never leaves a partial output.
+ * @returns {Promise<{employees: object[], truncated: boolean}>} truncated: pages were left unread
+ */
+const getAllEmployees = async (context, params = {}, { maxPages = MAX_SCAN_PAGES } = {}) => {
+
+    let page = await getEmployeesPage(context, params);
+    const employees = [...page.employees];
+    const seen = new Set();
+    let pages = 1;
+    while (page.nextToken && pages < maxPages) {
+        if (seen.has(page.nextToken)) {
+            // The same cursor twice would loop forever; Visma has nothing more to give.
+            return { employees, truncated: false };
+        }
+        seen.add(page.nextToken);
+        page = await getEmployeesPage(context, { cursor: page.nextToken });
+        employees.push(...page.employees);
+        pages += 1;
+    }
+    return { employees, truncated: Boolean(page.nextToken) };
 };
 
 // Outputs ------------------------------------------------------------------------------------
@@ -715,6 +745,7 @@ module.exports = {
     READ_SCOPE,
     EMPLOYEE_MEDIA_TYPE,
     MAX_PAGE_SIZE,
+    MAX_SCAN_PAGES,
     credentials,
     getAccessToken,
     authHeaders,
@@ -735,6 +766,7 @@ module.exports = {
     requireId,
     toDate,
     getEmployeesPage,
+    getAllEmployees,
     sendArrayOutput,
     getOutputPortOptions,
     toCsv,

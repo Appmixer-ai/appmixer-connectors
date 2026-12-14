@@ -166,7 +166,8 @@ const lower = (value) => String(value).trim().toLowerCase();
 
 /**
  * The filters the Employee API does not offer, applied to the page in the connector: group (accounting
- * dimension value or tag), tax unit, email, employee number, name, external ID.
+ * dimension value or tag), tax unit, email, employee number, name, external ID. They are applied to every
+ * page the Visma filters return, so a group is complete however large the company is (up to MAX_SCAN_PAGES).
  */
 const matches = (record, employee, filters) => {
 
@@ -230,18 +231,33 @@ module.exports = {
             });
         }
 
-        // One page of up to 200 employees (the API maximum), positions embedded: the component
-        // description tells users to narrow the Visma filters instead of paging through the company.
         const params = lib.compact({
             onlyActive: onlyActive === false || onlyActive === 'false' ? undefined : true,
             includeDrafts: includeDrafts === true || includeDrafts === 'true' ? true : undefined,
             manager: lib.isEmpty(managerId) ? undefined : String(managerId).trim(),
             fromLastChangedDate: lib.toDate(context, changedSince, 'Changed Since')
         });
-        const { employees } = await lib.getEmployeesPage(context, params);
+        const filters = { dimension, dimensionValue, tagId, taxUnitId, email, employeeNumber, name, externalId };
+        const filteredInConnector = Object.values(filters).some(value => !lib.isEmpty(value));
+
+        let employees;
+        if (filteredInConnector) {
+            // The API cannot filter by group, tax unit, email, number, name or external ID, so one page
+            // would silently miss matching employees: read every page the Visma filters return.
+            const all = await lib.getAllEmployees(context, params);
+            if (all.truncated) {
+                throw new context.CancelError(
+                    'More than ' + lib.MAX_SCAN_PAGES * lib.MAX_PAGE_SIZE + ' employees match the Visma filters, '
+                    + 'so the group, tax unit, email, number, name and external ID filters cannot be applied to all of them. '
+                    + 'Narrow the Visma filters (Only Active, Manager, Changed Since).');
+            }
+            employees = all.employees;
+        } else {
+            // Only Visma filters: one page of up to 200 employees (the API maximum), as the description says.
+            ({ employees } = await lib.getEmployeesPage(context, params));
+        }
 
         const day = lib.today();
-        const filters = { dimension, dimensionValue, tagId, taxUnitId, email, employeeNumber, name, externalId };
         const records = [];
         for (const employee of employees) {
             const record = lib.toEmployeeRecord(employee, day);
