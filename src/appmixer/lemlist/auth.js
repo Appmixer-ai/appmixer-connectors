@@ -14,7 +14,7 @@ module.exports = {
             apiKey: {
                 type: 'password',
                 name: 'API Key',
-                tooltip: 'In lemlist, click your profile picture (bottom left), then <i>Settings &rarr; Integrations</i> and <i>Generate a new API key</i>. The key is shown only once. It acts as the user who created it, with that user\'s permissions (webhook triggers need <i>Edit integrations</i>).'
+                tooltip: 'In lemlist, click your profile picture (bottom left), then <i>Settings &rarr; Integrations</i> and <i>Generate a new API key</i>. The key is shown only once. It acts as the user who created it, with the permissions of that user (webhook triggers need <i>Edit integrations</i>).'
             }
         },
 
