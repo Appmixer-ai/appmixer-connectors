@@ -127,9 +127,11 @@ describe('Each Component - continuity scope lifetime', () => {
         const context = createContext({ list: { key: 'value' }, sequential: true });
         const before = Date.now();
 
-        await Each.receive(context);
+        // A non-array list is a CancelError (no loop starts), not a silent 'done' with count 0.
+        await assert.rejects(() => Each.receive(context), err => err instanceof context.CancelError);
 
         assertMaxWaitBetween(context, before, Date.now());
+        assert.ok(context.sendJson.notCalled);
     });
 
     it('a sequential loop with a rejected input lets the continuity scope go', async () => {
