@@ -315,12 +315,6 @@ module.exports = [
         reason: 'The limit input is a long-published part of these components (they also feed the site/drive/group/user pickers of the other SharePoint and OneDrive components) and existing flows set it. Removing it is a breaking change deferred to a future major version. Surfaced now only because sharepoint 2.3.0 / onedrive 1.5.0 add output examples to these files.'
     },
     {
-        validator: 'find-list-no-pagination',
-        messageIncludes: 'a pagination loop',
-        paths: ['vismahrm/core/FindEmployees/component.json'],
-        reason: 'The Visma.net Employee API cannot filter by group (accounting dimension value or tag), tax unit, email, number, name or external ID, so the connector applies those filters. On one page of 200 they silently drop group members in larger companies, which breaks the Questback C10 import (all employees of a group, components#3247). Only when such a filter is set does Find read every page the Visma filters return, capped at 50 pages / 10 000 employees with a CancelError above the cap (never a silent cut), and it sends nothing before the last page is read. With only Visma filters it stays one page.'
-    },
-    {
         validator: 'delete-returns-empty',
         paths: ['postgres/db/DeleteRow/component.json'],
         reason: 'Pre-existing published component: DeleteRow deletes by WHERE filter (potentially many rows) and returns { rowCount }, declared as an outPort option that existing flows map. Switching to the standard empty-object return is a breaking output change deferred to a future major version.'

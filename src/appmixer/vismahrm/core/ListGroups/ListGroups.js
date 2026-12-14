@@ -8,8 +8,7 @@ const lib = require('../../lib');
 // dimension in the dimension input, 'tag' the tags of the company.
 const collectDimensions = async (context, dimension) => {
 
-    // Every page (up to lib.MAX_SCAN_PAGES), so a value used only by employees past the first 200 is listed too.
-    const { employees } = await lib.getAllEmployees(context, { onlyActive: true });
+    const { employees } = await lib.getEmployeesPage(context, { onlyActive: true });
     const day = lib.today();
     const counts = new Map();
     for (const employee of employees) {
