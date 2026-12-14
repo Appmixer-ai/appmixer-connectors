@@ -304,16 +304,16 @@ describe('vismahrm', () => {
             }
         });
 
-        it('reads one page of 200 with positions when only the Visma filters are set', async () => {
+        it('reads one page of 200 with positions when no group filter is set', async () => {
 
             const context = createContext({
-                content: { onlyActive: true, managerId: 'mgr-1', changedSince: '2026-11-30', outputType: 'array' },
+                content: { onlyActive: true, changedSince: '2026-11-30', outputType: 'array' },
                 responses: [tokenResponse(), page([employee(), other], 'next-page')]
             });
             await FindEmployees.receive(context);
             assert.strictEqual(context.requests.length, 2, 'one page only, the cursor is not followed');
             assert.deepStrictEqual(context.requests[1].params, {
-                'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1', fromLastChangedDate: '2026-11-30'
+                'page-size': 200, embed: '(positions)', onlyActive: true, fromLastChangedDate: '2026-11-30'
             });
             assert.strictEqual(context.requests[1].url, 'https://api.employeecore.hrm.visma.net/v2/employees');
             assert.strictEqual(context.sent[0].payload.count, 2);
@@ -335,6 +335,43 @@ describe('vismahrm', () => {
             // emp-2 is on the second page: one page would have missed it.
             assert.deepStrictEqual(context.sent.map(item => item.port), ['out']);
             assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-2']);
+        });
+
+        it('reads every page of a manager\'s team', async () => {
+
+            const context = createContext({
+                content: { onlyActive: true, managerId: 'mgr-1', outputType: 'array' },
+                responses: [tokenResponse(), page([employee()], 'cursor-2'), page([other])]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 3, 'token + two pages');
+            assert.deepStrictEqual(context.requests[1].params, {
+                'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1'
+            });
+            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-1', 'emp-2']);
+        });
+
+        it('uses the page size of the pageSize property (E2E flows) and caps the scan by it', async () => {
+
+            const responses = [tokenResponse()];
+            for (let i = 1; i <= lib.MAX_SCAN_PAGES; i++) {
+                responses.push(page([employee({ id: 'emp-p' + i })], 'cursor-' + (i + 1)));
+            }
+            const context = createContext({ content: { tagId: 'tag-1', outputType: 'array' }, properties: { pageSize: 2 }, responses });
+            await assert.rejects(FindEmployees.receive(context), /More than 100 employees match the Visma filters/);
+            assert.strictEqual(context.requests[1].params['page-size'], 2);
+        });
+
+        it('ignores a pageSize property outside 1..200', async () => {
+
+            const context = createContext({
+                content: { outputType: 'array' },
+                properties: { pageSize: 500 },
+                responses: [tokenResponse(), page([employee()])]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests[1].params['page-size'], 200);
         });
 
         it('fails instead of cutting the group off when the pages run past the limit', async () => {

@@ -318,7 +318,13 @@ module.exports = [
         validator: 'find-list-no-pagination',
         messageIncludes: 'a pagination loop',
         paths: ['vismahrm/core/FindEmployees/component.json'],
-        reason: 'The Visma.net Employee API cannot filter by group (accounting dimension value or tag), tax unit, email, number, name or external ID, so the connector applies those filters. On one page of 200 they silently drop group members in larger companies, which breaks the Questback C10 import (all employees of a group, components#3247). Only when such a filter is set does Find read every page the Visma filters return, capped at 50 pages / 10 000 employees with a CancelError above the cap (never a silent cut), and it sends nothing before the last page is read. With only Visma filters it stays one page.'
+        reason: 'The Visma.net Employee API cannot filter by group (accounting dimension value or tag), tax unit, email, number, name or external ID, so the connector applies those filters. On one page of 200 they silently drop group members in larger companies, which breaks the Questback C10 import (all employees of a group, components#3247). Decided by the product owner on components#3247 (2026-12-14): Find follows the cursor when such a filter or a manager is set, capped at 50 pages / 10 000 employees with a CancelError above the cap (never a silent cut), and it sends nothing before the last page is read. Without them it stays one page.'
+    },
+    {
+        validator: 'find-description-one-page',
+        messageIncludes: 'promises all items',
+        paths: ['vismahrm/core/FindEmployees/component.json'],
+        reason: 'With a group, tax unit, email, number, name, external ID or manager filter this Find does read every page (see the find-list-no-pagination entry above, decided on components#3247), so "returns all that match" is the truth; the description names the 10 000 cap, the one-page maximum of 200 without those filters, and tells the user to narrow the Visma filters.'
     },
     {
         validator: 'delete-returns-empty',

@@ -469,11 +469,11 @@ const toDate = (context, value, label) => {
  * parameter: Visma repeats the original query and rejects any other parameter next to it.
  * @returns {Promise<{employees: object[], nextToken: string|undefined}>}
  */
-const getEmployeesPage = async (context, params = {}) => {
+const getEmployeesPage = async (context, params = {}, { pageSize = MAX_PAGE_SIZE } = {}) => {
 
     const query = params.cursor
         ? { cursor: params.cursor }
-        : { 'page-size': MAX_PAGE_SIZE, embed: '(positions)', ...params };
+        : { 'page-size': pageSize, embed: '(positions)', ...params };
     const { data, headers } = await request(context, { path: '/employees', params: query });
     const body = parseBody(data) || {};
     const employees = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : []);
@@ -482,13 +482,25 @@ const getEmployeesPage = async (context, params = {}) => {
 };
 
 /**
- * Every page of GET /employees for the given Visma filters, following the cursor, up to maxPages.
+ * The page size of GET /employees: MAX_PAGE_SIZE, unless the hidden component property pageSize
+ * (1..200) sets a smaller one. Only E2E flows set it, to make a handful of test employees span pages.
+ * @returns {number}
+ */
+const pageSizeProperty = (context) => {
+
+    const value = Number(context.properties && context.properties.pageSize);
+    return Number.isInteger(value) && value >= 1 && value <= MAX_PAGE_SIZE ? value : MAX_PAGE_SIZE;
+};
+
+/**
+ * Every page of GET /employees for the given Visma filters, following the cursor, up to maxPages pages
+ * of pageSize employees (the cursor keeps the page size of the first request).
  * Nothing is sent before the last page is read, so a failed request never leaves a partial output.
  * @returns {Promise<{employees: object[], truncated: boolean}>} truncated: pages were left unread
  */
-const getAllEmployees = async (context, params = {}, { maxPages = MAX_SCAN_PAGES } = {}) => {
+const getAllEmployees = async (context, params = {}, { maxPages = MAX_SCAN_PAGES, pageSize = MAX_PAGE_SIZE } = {}) => {
 
-    let page = await getEmployeesPage(context, params);
+    let page = await getEmployeesPage(context, params, { pageSize });
     const employees = [...page.employees];
     const seen = new Set();
     let pages = 1;
@@ -767,6 +779,7 @@ module.exports = {
     toDate,
     getEmployeesPage,
     getAllEmployees,
+    pageSizeProperty,
     sendArrayOutput,
     getOutputPortOptions,
     toCsv,

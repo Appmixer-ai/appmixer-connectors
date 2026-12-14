@@ -239,22 +239,24 @@ module.exports = {
         });
         const filters = { dimension, dimensionValue, tagId, taxUnitId, email, employeeNumber, name, externalId };
         const filteredInConnector = Object.values(filters).some(value => !lib.isEmpty(value));
+        const pageSize = lib.pageSizeProperty(context);
 
         let employees;
-        if (filteredInConnector) {
+        if (filteredInConnector || params.manager) {
             // The API cannot filter by group, tax unit, email, number, name or external ID, so one page
-            // would silently miss matching employees: read every page the Visma filters return.
-            const all = await lib.getAllEmployees(context, params);
+            // would silently miss matching employees: read every page the Visma filters return. A
+            // manager's team is a group too (C10 imports all of it), so it is read completely as well.
+            const all = await lib.getAllEmployees(context, params, { pageSize });
             if (all.truncated) {
                 throw new context.CancelError(
-                    'More than ' + lib.MAX_SCAN_PAGES * lib.MAX_PAGE_SIZE + ' employees match the Visma filters, '
+                    'More than ' + lib.MAX_SCAN_PAGES * pageSize + ' employees match the Visma filters, '
                     + 'so the group, tax unit, email, number, name and external ID filters cannot be applied to all of them. '
                     + 'Narrow the Visma filters (Only Active, Manager, Changed Since).');
             }
             employees = all.employees;
         } else {
-            // Only Visma filters: one page of up to 200 employees (the API maximum), as the description says.
-            ({ employees } = await lib.getEmployeesPage(context, params));
+            // No group: one page of up to 200 employees (the API maximum), as the description says.
+            ({ employees } = await lib.getEmployeesPage(context, params, { pageSize }));
         }
 
         const day = lib.today();
