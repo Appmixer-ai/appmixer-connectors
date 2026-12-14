@@ -304,7 +304,7 @@ describe('vismahrm', () => {
             }
         });
 
-        it('reads one page of 200 with positions and the Visma filters', async () => {
+        it('reads one page of 200 with positions when only the Visma filters are set', async () => {
 
             const context = createContext({
                 content: { onlyActive: true, managerId: 'mgr-1', changedSince: '2026-11-30', outputType: 'array' },
@@ -317,6 +317,51 @@ describe('vismahrm', () => {
             });
             assert.strictEqual(context.requests[1].url, 'https://api.employeecore.hrm.visma.net/v2/employees');
             assert.strictEqual(context.sent[0].payload.count, 2);
+        });
+
+        it('follows the cursor with only the cursor parameter when a group filter is set', async () => {
+
+            const context = createContext({
+                content: { onlyActive: true, managerId: 'mgr-1', tagId: 'tag-2', outputType: 'array' },
+                responses: [tokenResponse(), page([employee()], 'cursor-2'), page([other], 'cursor-3'), page([])]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 4, 'token + three pages');
+            assert.deepStrictEqual(context.requests[1].params, {
+                'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1'
+            });
+            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.requests[3].params, { cursor: 'cursor-3' });
+            // emp-2 is on the second page: one page would have missed it.
+            assert.deepStrictEqual(context.sent.map(item => item.port), ['out']);
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-2']);
+        });
+
+        it('fails instead of cutting the group off when the pages run past the limit', async () => {
+
+            const responses = [tokenResponse()];
+            for (let i = 1; i <= lib.MAX_SCAN_PAGES; i++) {
+                responses.push(page([employee({ id: 'emp-p' + i })], 'cursor-' + (i + 1)));
+            }
+            const context = createContext({ content: { tagId: 'tag-1', outputType: 'object' }, responses });
+            await assert.rejects(FindEmployees.receive(context), err => {
+                assert.strictEqual(err.name, 'CancelError');
+                assert.match(err.message, /More than 10000 employees match the Visma filters/);
+                return true;
+            });
+            assert.strictEqual(context.requests.length, 1 + lib.MAX_SCAN_PAGES);
+            assert.strictEqual(context.sent.length, 0, 'nothing is sent before every page is read');
+        });
+
+        it('stops when Visma repeats a cursor', async () => {
+
+            const context = createContext({
+                content: { tagId: 'tag-1', outputType: 'array' },
+                responses: [tokenResponse(), page([employee()], 'same'), page([other], 'same')]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 3);
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-1']);
         });
 
         it('filters the group by the accounting dimension value active today', async () => {
@@ -435,6 +480,22 @@ describe('vismahrm', () => {
             });
             await ListGroups.receive(values);
             assert.deepStrictEqual(ListGroups.toSelectArray(values.sent[0].payload), [{ label: '200 (1)', value: '200' }]);
+        });
+
+        it('collects the dimension values from every page', async () => {
+
+            const second = employee({
+                id: 'emp-9',
+                _embedded: { positions: [{ id: 'pos-9', activeStart: '2020-01-01', accountingDimensions: [{ dimension: 'Avdeling', dimensionValues: [{ value: '300' }] }] }] }
+            });
+            const context = createContext({
+                properties: { groupType: 'dimensionValue' },
+                content: { dimension: 'Avdeling' },
+                responses: [tokenResponse(), page([employee()], 'cursor-2'), page([second])]
+            });
+            await ListGroups.receive(context);
+            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['200', '300']);
         });
 
         it('lists tags and tax units with the name active today', async () => {
