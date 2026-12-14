@@ -465,15 +465,15 @@ const toDate = (context, value, label) => {
 };
 
 /**
- * One page of GET /employees with the positions embedded. With a cursor, the cursor is the only
- * parameter: Visma repeats the original query and rejects any other parameter next to it.
+ * One page of GET /employees with the positions embedded. A cursor goes with the same query as the
+ * first page: the spec says Visma repeats the original query, but the live API does not (observed
+ * 2026-12-14). A follow-up with the cursor alone comes back without positions and at the default
+ * page size, while the cursor plus the original parameters is accepted and keeps both.
  * @returns {Promise<{employees: object[], nextToken: string|undefined}>}
  */
 const getEmployeesPage = async (context, params = {}, { pageSize = MAX_PAGE_SIZE } = {}) => {
 
-    const query = params.cursor
-        ? { cursor: params.cursor }
-        : { 'page-size': pageSize, embed: '(positions)', ...params };
+    const query = { 'page-size': pageSize, embed: '(positions)', ...params };
     const { data, headers } = await request(context, { path: '/employees', params: query });
     const body = parseBody(data) || {};
     const employees = Array.isArray(body.data) ? body.data : (Array.isArray(body) ? body : []);
@@ -493,28 +493,60 @@ const pageSizeProperty = (context) => {
 };
 
 /**
- * Every page of GET /employees for the given Visma filters, following the cursor, up to maxPages pages
- * of pageSize employees (the cursor keeps the page size of the first request).
- * Nothing is sent before the last page is read, so a failed request never leaves a partial output.
- * @returns {Promise<{employees: object[], truncated: boolean}>} truncated: pages were left unread
+ * One pass over every page of GET /employees, following the cursor.
+ * @returns {Promise<{employees: object[], truncated: boolean, duplicates: boolean}>}
  */
-const getAllEmployees = async (context, params = {}, { maxPages = MAX_SCAN_PAGES, pageSize = MAX_PAGE_SIZE } = {}) => {
+const scanEmployees = async (context, params, { maxPages, pageSize }) => {
 
     let page = await getEmployeesPage(context, params, { pageSize });
-    const employees = [...page.employees];
+    const byId = new Map();
+    let duplicates = false;
+    const add = (list) => {
+        for (const employee of list) {
+            const id = employee && employee.id;
+            if (id !== undefined && byId.has(id)) {
+                duplicates = true;
+                continue;
+            }
+            byId.set(id === undefined ? Symbol('no-id') : id, employee);
+        }
+    };
+    add(page.employees);
     const seen = new Set();
     let pages = 1;
     while (page.nextToken && pages < maxPages) {
         if (seen.has(page.nextToken)) {
             // The same cursor twice would loop forever; Visma has nothing more to give.
-            return { employees, truncated: false };
+            return { employees: [...byId.values()], truncated: false, duplicates };
         }
         seen.add(page.nextToken);
-        page = await getEmployeesPage(context, { cursor: page.nextToken });
-        employees.push(...page.employees);
+        page = await getEmployeesPage(context, { ...params, cursor: page.nextToken }, { pageSize });
+        add(page.employees);
         pages += 1;
     }
-    return { employees, truncated: Boolean(page.nextToken) };
+    return { employees: [...byId.values()], truncated: Boolean(page.nextToken), duplicates };
+};
+
+/**
+ * Every page of GET /employees for the given Visma filters, up to maxPages pages of pageSize employees.
+ * Nothing is sent before the last page is read, so a failed request never leaves a partial output.
+ *
+ * The cursor is an offset and the API has no sort parameter. An employee seen on two pages means the
+ * order moved between requests, so another employee may have been skipped: the pages are read once
+ * more, and if the order moves again the call fails instead of returning an incomplete group.
+ * @returns {Promise<{employees: object[], truncated: boolean}>} truncated: pages were left unread
+ */
+const getAllEmployees = async (context, params = {}, { maxPages = MAX_SCAN_PAGES, pageSize = MAX_PAGE_SIZE } = {}) => {
+
+    let scan = await scanEmployees(context, params, { maxPages, pageSize });
+    if (scan.duplicates && !scan.truncated) {
+        scan = await scanEmployees(context, params, { maxPages, pageSize });
+        if (scan.duplicates) {
+            throw cancelError(context, 'Visma returned the employees in a different order on different pages twice, '
+                + 'so some employees may be missing from the group. Try again later.');
+        }
+    }
+    return { employees: scan.employees, truncated: scan.truncated };
 };
 
 // Outputs ------------------------------------------------------------------------------------

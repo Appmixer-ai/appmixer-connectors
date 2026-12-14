@@ -319,7 +319,7 @@ describe('vismahrm', () => {
             assert.strictEqual(context.sent[0].payload.count, 2);
         });
 
-        it('follows the cursor with only the cursor parameter when a group filter is set', async () => {
+        it('follows the cursor with the original query when a group filter is set', async () => {
 
             const context = createContext({
                 content: { onlyActive: true, managerId: 'mgr-1', tagId: 'tag-2', outputType: 'array' },
@@ -330,8 +330,10 @@ describe('vismahrm', () => {
             assert.deepStrictEqual(context.requests[1].params, {
                 'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1'
             });
-            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
-            assert.deepStrictEqual(context.requests[3].params, { cursor: 'cursor-3' });
+            // Live Visma drops the positions and the page size when the cursor comes alone.
+            const query = { 'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1' };
+            assert.deepStrictEqual(context.requests[2].params, { ...query, cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.requests[3].params, { ...query, cursor: 'cursor-3' });
             // emp-2 is on the second page: one page would have missed it.
             assert.deepStrictEqual(context.sent.map(item => item.port), ['out']);
             assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-2']);
@@ -348,8 +350,46 @@ describe('vismahrm', () => {
             assert.deepStrictEqual(context.requests[1].params, {
                 'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1'
             });
-            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.requests[2].params, {
+                'page-size': 200, embed: '(positions)', onlyActive: true, manager: 'mgr-1', cursor: 'cursor-2'
+            });
             assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-1', 'emp-2']);
+        });
+
+        it('reads the pages again when an employee shows up twice (the order moved), and keeps each once', async () => {
+
+            const third = employee({ id: 'emp-3' });
+            const context = createContext({
+                content: { onlyActive: true, managerId: 'mgr-1', outputType: 'array' },
+                responses: [
+                    tokenResponse(),
+                    // First pass: emp-1 twice, so emp-3 may have been skipped.
+                    page([employee(), other], 'cursor-2'), page([employee()]),
+                    // Second pass: a stable order.
+                    page([employee(), other], 'cursor-2'), page([third])
+                ]
+            });
+            await FindEmployees.receive(context);
+            assert.strictEqual(context.requests.length, 5, 'token + two passes of two pages');
+            assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['emp-1', 'emp-2', 'emp-3']);
+        });
+
+        it('fails when the order moves on both passes instead of returning an incomplete group', async () => {
+
+            const context = createContext({
+                content: { tagId: 'tag-1', outputType: 'array' },
+                responses: [
+                    tokenResponse(),
+                    page([employee(), other], 'cursor-2'), page([other]),
+                    page([employee(), other], 'cursor-2'), page([employee()])
+                ]
+            });
+            await assert.rejects(FindEmployees.receive(context), err => {
+                assert.strictEqual(err.name, 'CancelError');
+                assert.match(err.message, /different order/);
+                return true;
+            });
+            assert.strictEqual(context.sent.length, 0);
         });
 
         it('uses the page size of the pageSize property (E2E flows) and caps the scan by it', async () => {
@@ -531,7 +571,9 @@ describe('vismahrm', () => {
                 responses: [tokenResponse(), page([employee()], 'cursor-2'), page([second])]
             });
             await ListGroups.receive(context);
-            assert.deepStrictEqual(context.requests[2].params, { cursor: 'cursor-2' });
+            assert.deepStrictEqual(context.requests[2].params, {
+                'page-size': 200, embed: '(positions)', onlyActive: true, cursor: 'cursor-2'
+            });
             assert.deepStrictEqual(context.sent[0].payload.result.map(item => item.id), ['200', '300']);
         });
 
