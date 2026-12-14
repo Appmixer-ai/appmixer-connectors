@@ -2,6 +2,7 @@
 const { MongoClient, Timestamp } = require('mongodb');
 const fs = require('fs');
 const tmp = require('tmp');
+const { resolveSrvUri } = require('./srv');
 
 let MONGO_CONNECTOR_OPEN_CONNECTIONS;
 if (process.MONGO_CONNECTOR_OPEN_CONNECTIONS) {
@@ -58,16 +59,17 @@ module.exports = {
                 tmpFile = `${tmpDir.name}/key.crt`;
                 fs.writeFileSync(tmpFile, options.tlsCAFileContent);
                 options.tlsCAFile = tmpFile;
+                // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+                delete options.tlsCAFileContent;
             } catch (err) {
                 await context.service.stateUnset(connectionId);
                 throw new Error(`Failed to create TLS certificate: ${err.message}`);
             }
         }
 
-        // Create a new MongoDB client
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            // mongodb+srv:// is resolved here, not by the driver (GHSA-qmhq-mh7j-xr7c, see srv.js).
+            const client = new MongoClient(await resolveSrvUri(connectionUri), options);
             // Connect to MongoDB
             await client.connect();
             MONGO_CONNECTOR_OPEN_CONNECTIONS[connectionId] = client;
@@ -219,11 +221,13 @@ module.exports = {
             tmpFile = `${tmpDir.name}/key.crt`;
             fs.writeFileSync(tmpFile, options.tlsCAFileContent);
             options.tlsCAFile = tmpFile;
+            // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+            delete options.tlsCAFileContent;
         }
 
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            // mongodb+srv:// is resolved here, not by the driver (GHSA-qmhq-mh7j-xr7c, see srv.js).
+            const client = new MongoClient(await resolveSrvUri(connectionUri), options);
             await client.connect();
             return client;  // Temporary client returned directly for auth
         } finally {
