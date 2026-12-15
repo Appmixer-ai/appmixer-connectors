@@ -1,12 +1,13 @@
 'use strict';
 
 const assert = require('assert');
-const Module = require('module');
 const path = require('path');
 const sinon = require('sinon');
 
-// lib.js, CreateLead and UpdateLead require jsforce at load time. A fake Connection records the
-// options jsforce receives (jsforce 1.7.1 sends options.headers with create and update).
+// CreateLead and UpdateLead call lib.getSalesforceAPI(). It is stubbed with a fake Connection that
+// records the options jsforce receives (jsforce 1.7.1 sends options.headers with create and update).
+// Stubbing the method (instead of intercepting require('jsforce')) also works when another test file
+// has already loaded lib.js with the real jsforce into the require cache.
 const jsforceCalls = [];
 const FakeConnection = function() {};
 FakeConnection.prototype.sobject = function(type) {
@@ -23,21 +24,11 @@ FakeConnection.prototype.sobject = function(type) {
     };
 };
 
-/* eslint-disable no-underscore-dangle */
-const originalLoad = Module._load;
-Module._load = function(request, ...args) {
-    if (request === 'jsforce') {
-        return { Connection: FakeConnection, Date: {} };
-    }
-    return originalLoad.call(this, request, ...args);
-};
 const lib = require(path.join(__dirname, '../../crm/lib.js'));
 const UpdateObjectRecord = require(path.join(__dirname, '../../crm/UpdateObjectRecord/UpdateObjectRecord.js'));
 const CreateObjectRecord = require(path.join(__dirname, '../../crm/CreateObjectRecord/CreateObjectRecord.js'));
 const UpdateLead = require(path.join(__dirname, '../../crm/UpdateLead/UpdateLead.js'));
 const CreateLead = require(path.join(__dirname, '../../crm/CreateLead/CreateLead.js'));
-Module._load = originalLoad;
-/* eslint-enable no-underscore-dangle */
 
 const createContext = ({ content = {}, properties = {}, port = 'in' } = {}) => ({
     messages: { [port]: { content } },
@@ -56,6 +47,16 @@ const createContext = ({ content = {}, properties = {}, port = 'in' } = {}) => (
 const autoAssign = (context) => context.httpRequest.firstCall.args[0].headers['Sforce-Auto-Assign'];
 
 describe('salesforce assignment rules (Sforce-Auto-Assign)', () => {
+
+    let getSalesforceAPIStub;
+
+    before(() => {
+        getSalesforceAPIStub = sinon.stub(lib, 'getSalesforceAPI').callsFake(() => new FakeConnection());
+    });
+
+    after(() => {
+        getSalesforceAPIStub.restore();
+    });
 
     beforeEach(() => {
         jsforceCalls.length = 0;
