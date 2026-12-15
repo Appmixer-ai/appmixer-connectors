@@ -31,13 +31,19 @@ const httpError = (status, data, headers = {}) => {
     return err;
 };
 
+const KEY_A = 'key-a-0123456789abcdef';
+const KEY_B = 'key-b-0123456789abcdef';
+const TENANT_KEYS = JSON.stringify({ 'TENANT-A': KEY_A, 'tenant-b': KEY_B, 'tenant-weak': 'short' });
+const CONFIG = { clientId: 'isv_appmixer_test', clientSecret: 'secret-1', tenantKeys: TENANT_KEYS };
+const KEYS = { 'tenant-a': KEY_A, 'tenant-b': KEY_B };
+
 // Responses are consumed in order; an Error makes httpRequest reject with it.
-const createContext = ({ content = {}, properties = {}, responses = [], tenantId = 'tenant-a', config } = {}) => {
+const createContext = ({ content = {}, properties = {}, responses = [], tenantId = 'tenant-a', connectionKey, config } = {}) => {
 
     const cache = new Map();
     const context = {
-        auth: { tenantId },
-        config: config || { clientId: 'isv_appmixer_test', clientSecret: 'secret-1' },
+        auth: { tenantId, connectionKey: connectionKey === undefined ? KEYS[tenantId] : connectionKey },
+        config: config || CONFIG,
         properties,
         componentId: 'component-1',
         flowDescriptor: { 'component-1': { label: 'Find' } },
@@ -178,6 +184,64 @@ describe('vismahrm', () => {
                 assert.ok(!err.message.includes('secret-1'));
                 return true;
             });
+        });
+
+        it('refuses a tenant without its connection key and requests no token', async () => {
+
+            const cases = [
+                { tenantId: 'tenant-a', connectionKey: KEY_B },
+                { tenantId: 'tenant-b', connectionKey: KEY_A },
+                { tenantId: 'tenant-c', connectionKey: KEY_A },
+                { tenantId: 'tenant-weak', connectionKey: 'short' },
+                { tenantId: 'tenant-a', connectionKey: KEY_A + 'x' }
+            ];
+            for (const item of cases) {
+                const context = createContext({ ...item, responses: [tokenResponse()] });
+                await assert.rejects(() => lib.request(context, { path: '/employees' }), (err) => {
+                    assert.ok(err instanceof CancelError);
+                    assert.match(err.message, /do not match a Visma tenant connected/);
+                    assert.ok(!err.message.includes(KEY_A) && !err.message.includes(KEY_B));
+                    return true;
+                });
+                assert.strictEqual(context.requests.length, 0, JSON.stringify(item));
+            }
+        });
+
+        it('requires the connection key', async () => {
+
+            const context = createContext({ connectionKey: '' });
+            await assert.rejects(() => lib.getAccessToken(context), /Connection Key is required/);
+            assert.strictEqual(context.requests.length, 0);
+        });
+
+        it('does not serve a cached token of the tenant to an account with a wrong key', async () => {
+
+            const good = createContext({ responses: [tokenResponse('token-a'), page([])] });
+            await lib.request(good, { path: '/employees' });
+            const bad = createContext({ connectionKey: KEY_B, responses: [page([])] });
+            await assert.rejects(() => lib.getAccessToken(bad), /do not match/);
+            assert.strictEqual(bad.requests.length, 0);
+        });
+
+        it('matches the tenant ID case-insensitively and accepts tenantKeys as an object', async () => {
+
+            const context = createContext({
+                tenantId: ' Tenant-A ',
+                connectionKey: ' ' + KEY_A + ' ',
+                config: { ...CONFIG, tenantKeys: { 'tenant-a': KEY_A } },
+                responses: [tokenResponse('token-a')]
+            });
+            assert.strictEqual(await lib.getAccessToken(context), 'token-a');
+            assert.strictEqual(new URLSearchParams(context.requests[0].data).get('tenant_id'), 'Tenant-A');
+        });
+
+        it('fails closed when tenantKeys is missing or not a JSON object', async () => {
+
+            for (const tenantKeys of [undefined, '', 'not json', '["tenant-a"]', '{}']) {
+                const context = createContext({ config: { ...CONFIG, tenantKeys } });
+                await assert.rejects(() => lib.getAccessToken(context), tenantKeys === '{}' ? /do not match/ : /set tenantKeys/);
+                assert.strictEqual(context.requests.length, 0);
+            }
         });
 
         it('fails without the service configuration', async () => {
@@ -647,11 +711,21 @@ describe('vismahrm', () => {
         it('validates with a fresh token and one employee read, and names the account by tenant', async () => {
 
             const context = createContext({ responses: [tokenResponse(), page([{ id: 'emp-1' }])] });
-            const authContext = { ...context, tenantId: ' tenant-a ', auth: undefined };
+            const authContext = { ...context, tenantId: ' tenant-a ', connectionKey: KEY_A, auth: undefined };
             assert.strictEqual(await auth.definition.validate(authContext), true);
             assert.deepStrictEqual(context.requests[1].params, { 'page-size': 1, fields: '(id)' });
             assert.strictEqual(new URLSearchParams(context.requests[0].data).get('tenant_id'), 'tenant-a');
             assert.deepStrictEqual(await auth.definition.requestProfileInfo(authContext), { name: 'Visma HR tenant-a' });
+        });
+
+        it('does not validate another tenant with a known tenant ID only', async () => {
+
+            const context = createContext({ responses: [tokenResponse(), page([{ id: 'emp-1' }])] });
+            const authContext = { ...context, tenantId: 'tenant-b', connectionKey: KEY_A, auth: undefined };
+            await assert.rejects(() => auth.definition.validate(authContext), /do not match/);
+            const withoutKey = { ...context, tenantId: 'tenant-b', auth: undefined };
+            await assert.rejects(() => auth.definition.validate(withoutKey), /Connection Key is required/);
+            assert.strictEqual(context.requests.length, 0);
         });
     });
 });
