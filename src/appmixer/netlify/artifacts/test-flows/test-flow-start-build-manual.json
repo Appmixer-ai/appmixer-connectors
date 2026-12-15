@@ -1,0 +1,292 @@
+{
+    "name": "E2E Netlify - start build and deploy failed (manual)",
+    "customFields": {
+        "manual": "Needs a Git-linked site with a failing build command; the Netlify API cannot link a Git repository."
+    },
+    "description": "Starts a build of a Git-linked site whose build command fails, so Start Build returns a queued build and Deploy Failed fires.",
+    "flow": {
+        "192f93e2-fa20-491d-baa5-2d3af5f958d8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec79178e-df96-420b-a868-12249c44123f": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "192f93e2-fa20-491d-baa5-2d3af5f958d8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "192f93e2-fa20-491d-baa5-2d3af5f958d8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Wait (hook registered)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "74d707a1-b56b-44d8-bdf0-46870dc1a422": {
+            "type": "appmixer.netlify.core.StartBuild",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ec79178e-df96-420b-a868-12249c44123f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec79178e-df96-420b-a868-12249c44123f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {},
+                                    "clearCache": {},
+                                    "title": {}
+                                },
+                                "lambda": {
+                                    "siteId": "appmixer-e2e-netlify-git.netlify.app",
+                                    "clearCache": false,
+                                    "title": "Appmixer E2E build"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f38b469a-34fc-4a88-9190-6e816bbc266b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "74d707a1-b56b-44d8-bdf0-46870dc1a422": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "74d707a1-b56b-44d8-bdf0-46870dc1a422": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b72e8a62-94c2-4cc9-a33e-8061500c9369": {
+                                            "variable": "$.74d707a1-b56b-44d8-bdf0-46870dc1a422.out.id",
+                                            "functions": []
+                                        },
+                                        "941b1a40-3f30-49df-8a54-70abfc40b3ed": {
+                                            "variable": "$.74d707a1-b56b-44d8-bdf0-46870dc1a422.out.deploy_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b72e8a62-94c2-4cc9-a33e-8061500c9369}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{941b1a40-3f30-49df-8a54-70abfc40b3ed}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "57a1ecc3-ce2d-4861-8870-a4a18b5d1c05": {
+            "type": "appmixer.netlify.core.DeployFailed",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "siteId": "appmixer-e2e-netlify-git.netlify.app"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ca008b28-9ad4-42db-972f-1245a354500d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "57a1ecc3-ce2d-4861-8870-a4a18b5d1c05": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "57a1ecc3-ce2d-4861-8870-a4a18b5d1c05": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d237955a-ed1a-4dcd-a847-bbd7125e6961": {
+                                            "variable": "$.57a1ecc3-ce2d-4861-8870-a4a18b5d1c05.out.state",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d237955a-ed1a-4dcd-a847-bbd7125e6961}}}",
+                                                "assertion": "equal",
+                                                "expected": "error"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "768d27cb-e38b-4364-8d47-5814e398cde6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f38b469a-34fc-4a88-9190-6e816bbc266b": [
+                        "out"
+                    ],
+                    "ca008b28-9ad4-42db-972f-1245a354500d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b6938bd5-ed48-44c9-901b-93920f4234fe": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "768d27cb-e38b-4364-8d47-5814e398cde6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "768d27cb-e38b-4364-8d47-5814e398cde6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f46cb837-94b5-4c72-bddd-699424b3978e": {
+                                            "variable": "$.768d27cb-e38b-4364-8d47-5814e398cde6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Netlify - start build and deploy failed (manual)",
+                                    "result": "{{{f46cb837-94b5-4c72-bddd-699424b3978e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "90b79fb0-95d7-434e-a4ad-2ca23d90cb40": {
+            "x": 64,
+            "y": 272,
+            "width": 736,
+            "height": 256,
+            "content": "## ⚠️ Manual test data\n\nStart Build needs a site linked to a Git repository, and the Netlify API cannot link one without a Git provider installation.\n\n1. In Netlify import any small Git repository as a site named `appmixer-e2e-netlify-git` (appmixer-e2e-netlify-git.netlify.app).\n2. Project configuration → Build & deploy → set the **Build command** to `exit 1`, so every build fails.\n3. Run the flow: Start Build queues a build, the build fails and Deploy Failed fires."
+        }
+    }
+}

@@ -1,0 +1,203 @@
+{
+    "name": "appmixer.netlify.core.SetEnvironmentVariable",
+    "label": "Set Environment Variable",
+    "description": "Set the value of an environment variable of a Netlify site or team for one deploy context. Creates the variable when it does not exist yet. Changes take effect with the next build.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:netlify"
+    },
+    "quota": {
+        "manager": "appmixer:netlify",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "accountId": {
+                        "type": "string"
+                    },
+                    "siteId": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "deployContext": {
+                        "type": "string"
+                    },
+                    "isSecret": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "accountId",
+                    "key",
+                    "value"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "accountId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Team",
+                        "tooltip": "The team ID or team slug (Team settings → General → Team details). Get Site returns it as Team ID."
+                    },
+                    "siteId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Site",
+                        "tooltip": "Set the variable on this site. Leave empty to set a shared variable of the team.",
+                        "source": {
+                            "url": "/component/appmixer/netlify/core/ListSites?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSites#toSelectArray"
+                            }
+                        }
+                    },
+                    "key": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Key",
+                        "tooltip": "The variable name, for example <code>API_URL</code> (case-sensitive)."
+                    },
+                    "value": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Value",
+                        "tooltip": "The value for the selected deploy context."
+                    },
+                    "deployContext": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Deploy Context",
+                        "defaultValue": "all",
+                        "tooltip": "The deploy context that uses this value.",
+                        "options": [
+                            {
+                                "label": "All",
+                                "value": "all"
+                            },
+                            {
+                                "label": "Production",
+                                "value": "production"
+                            },
+                            {
+                                "label": "Deploy Previews",
+                                "value": "deploy-preview"
+                            },
+                            {
+                                "label": "Branch Deploys",
+                                "value": "branch-deploy"
+                            },
+                            {
+                                "label": "Local Development",
+                                "value": "dev"
+                            }
+                        ]
+                    },
+                    "isSecret": {
+                        "type": "toggle",
+                        "index": 6,
+                        "label": "Secret",
+                        "defaultValue": false,
+                        "tooltip": "Create the variable as a secret (readable only by code running on Netlify). Applies only when the variable is created."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "key",
+                    "values"
+                ],
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "title": "Key",
+                        "example": "API_URL"
+                    },
+                    "scopes": {
+                        "type": "array",
+                        "title": "Scopes",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "builds",
+                            "functions",
+                            "runtime",
+                            "post-processing"
+                        ]
+                    },
+                    "values": {
+                        "type": "array",
+                        "title": "Values",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "title": "Value ID",
+                                    "example": "0f3b2c1d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "https://api.example.com"
+                                },
+                                "context": {
+                                    "type": "string",
+                                    "title": "Context",
+                                    "example": "all"
+                                },
+                                "context_parameter": {
+                                    "type": "string",
+                                    "title": "Context Parameter",
+                                    "example": ""
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": "0f3b2c1d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+                                "value": "https://api.example.com",
+                                "context": "all"
+                            }
+                        ]
+                    },
+                    "is_secret": {
+                        "type": "boolean",
+                        "title": "Secret",
+                        "example": false
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated At",
+                        "example": "2026-12-01T09:00:00.000Z"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwQzdCNyIgZD0ibTkuNzkzIDEyLjQwNSAxMC4yOTkgMy4xM2MuMzQ3LjEwNi41NjEuMDUzLjc3NS0uMTYxbDIuOTQzLTIuOTE2YS42MTYuNjE2IDAgMCAwIDAtLjkxbC0yLjk0My0yLjkxNWMtLjIxNC0uMjE0LS40MjgtLjI2OC0uNzc2LS4xNjFsLTEwLjI5OCAzLjEzYy0uNDI4LjEzMy0uNDI4LjY2OCAwIC44MDJtLTEuODQ2IDEuMzkxTDcuOTIgMTkuMzZjMCAuNTYyLjEwNy44NTUuMzc0IDEuMTIzbDMuMjkgMy4zMTZjLjI2OC4yNjguNTg5LjI2OC44MyAwbDIuODM1LTIuODM1Yy4yNjgtLjI2Ny4yNjgtLjU2MiAwLS44M2wtNi42MDctNi42MDZjLS4yOTQtLjI5NS0uNjk1LS4xMzQtLjY5NS4yNjdtMC0zLjU4NWMtLjAyNy40MDIuNDAxLjU2Mi42OTYuMjY4bDYuNjA3LTYuNjA3Yy4yNjctLjI2OC4yNjctLjU4OSAwLS44M0wxMi40MTUuMThjLS4yNC0uMjQtLjU2Mi0uMjQtLjgzIDBsLTMuMjkgMy4zMTdjLS4yNjcuMjY3LS4zNzQuNDgxLS4zNzQuODN6bS00LjA5MiA1LjAzYy0uMjY4LjI2OC0uNTYyLjI2OC0uODMgMEwuMTkgMTIuNDA1Yy0uMjY3LS4yNC0uMjY3LS41NjIgMC0uODNMMy4wMjUgOC43NGMuMjY4LS4yNjcuNTYyLS4yNjcuODMgMGwyLjgzNSAyLjgzNWMuMjY3LjI2OC4yNjcuNTg5IDAgLjgzeiIvPjwvc3ZnPg=="
+}
