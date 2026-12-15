@@ -1,0 +1,237 @@
+{
+    "name": "E2E CatalystOne - New Event trigger",
+    "description": "Manual end-to-end test of the New Event webhook trigger: the flow subscribes to an employee event while it runs and checks the event it receives.",
+    "customFields": {
+        "manual": "Needs a person: update an employee profile in CatalystOne while the flow runs. The API has no way to cause a webhook event, and the event type names must be checked against GET /webhooks/eventTypes on the tenant first."
+    },
+    "notes": {
+        "5a9c6382-8193-4332-95dc-fa8c09da45a0": {
+            "x": 64,
+            "y": 0,
+            "width": 640,
+            "height": 288,
+            "content": "## ✋ Manual flow: cause an event during the run\n\nThe CatalystOne API cannot cause a webhook event, so this flow cannot provoke its own.\n\n1. Check that **Event Type** on New Event names an event type of your tenant (the picker lists them; `employee.profile.updated` is an assumption).\n2. Start the flow. Starting it creates the webhook subscription.\n3. Update the profile of a test employee in CatalystOne.\n4. New Event fires and the flow completes. Stopping the flow deletes the subscription.\n\n`customFields.manual` marks the flow as manual: the pipeline's Testing stage skips it (AfterAll waits 900 s)."
+        }
+    },
+    "flow": {
+        "3fa34c4e-201d-4ced-9e24-55b71c726f2a": {
+            "type": "appmixer.catalystone.core.NewEvent",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "eventTypes": "employee.profile.updated"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2500a9aa-a4a1-46dd-8b90-680d9c997acf": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3fa34c4e-201d-4ced-9e24-55b71c726f2a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3fa34c4e-201d-4ced-9e24-55b71c726f2a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4a4f8895-2d2d-436d-85a7-b3688971cc2d": {
+                                            "variable": "$.3fa34c4e-201d-4ced-9e24-55b71c726f2a.out.receivedAt",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4a4f8895-2d2d-436d-85a7-b3688971cc2d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dcce165b-5bd1-43c9-a3bb-8653becc7051": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2500a9aa-a4a1-46dd-8b90-680d9c997acf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 900
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "656c3f23-f7ae-478f-974c-619bf500fa20": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dcce165b-5bd1-43c9-a3bb-8653becc7051": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "dcce165b-5bd1-43c9-a3bb-8653becc7051": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6dffbfc9-7192-4029-ad8e-a5ee49abf308": {
+                                            "variable": "$.dcce165b-5bd1-43c9-a3bb-8653becc7051.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - New Event trigger",
+                                    "result": "{{{6dffbfc9-7192-4029-ad8e-a5ee49abf308}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a9e49a8f-8462-4a83-83c7-4748fe10fa00": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1022af64-40d3-430f-8365-a98734ec7b95": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a9e49a8f-8462-4a83-83c7-4748fe10fa00": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a9e49a8f-8462-4a83-83c7-4748fe10fa00": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - New Event trigger"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02907dec-5939-4ce3-81ac-290383ccfda7": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 480,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1022af64-40d3-430f-8365-a98734ec7b95": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1022af64-40d3-430f-8365-a98734ec7b95": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
