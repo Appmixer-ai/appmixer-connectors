@@ -28,6 +28,14 @@ const MAX_PAGE_SIZE = 200;
 // (50 x 200 = 10 000 employees) and reports that more were left.
 const MAX_SCAN_PAGES = 50;
 
+// The client credentials are shared by every customer, and Visma issues a token for any tenant that
+// authorised the app. A tenant ID is an identifier, not a secret, so it alone must never bind an account:
+// the service configuration lists every tenant the administrator connected, each with its own
+// connection key (tenantKeys, a JSON object { "<tenant ID>": "<connection key>" }), and an account gets a
+// token only with the tenant's key. The administrator generates the key (e.g. openssl rand -hex 24) and
+// gives it only to that customer, together with the invitation code.
+const MIN_CONNECTION_KEY_LENGTH = 16;
+
 // Renew a token this long before Visma Connect expires it (the documented lifetime is 3600 s).
 const TOKEN_RENEW_MARGIN_MS = 2 * 60 * 1000;
 
@@ -52,21 +60,83 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : value);
 
 /**
- * The client credentials of the Appmixer app (service configuration of appmixer:vismahrm, set in the
- * Back Office) and the tenant of the connected account. Components read the tenant from context.auth,
- * the auth.js callbacks from the context itself.
+ * The client credentials of the Visma Developer Portal app (service configuration of appmixer:vismahrm, set in the
+ * Back Office) and the tenant and connection key of the connected account. Components read the account
+ * from context.auth, the auth.js callbacks from the context itself.
  * @param {object} context
- * @returns {{clientId: string, clientSecret: string, tenantId: string}}
+ * @returns {{clientId: string, clientSecret: string, tenantId: string, connectionKey: string}}
  */
 const credentials = (context) => {
 
     const config = context.config || {};
-    const tenantId = context.auth && !isEmpty(context.auth.tenantId) ? context.auth.tenantId : context.tenantId;
+    const account = context.auth && !isEmpty(context.auth.tenantId) ? context.auth : context;
+    const { tenantId, connectionKey } = account;
     return {
         clientId: trimmed(config.clientId),
         clientSecret: trimmed(config.clientSecret),
-        tenantId: isEmpty(tenantId) ? tenantId : String(tenantId).trim()
+        tenantId: isEmpty(tenantId) ? tenantId : String(tenantId).trim(),
+        connectionKey: isEmpty(connectionKey) ? connectionKey : String(connectionKey).trim()
     };
+};
+
+const normalizeTenantId = (tenantId) => String(tenantId).trim().toLowerCase();
+
+const sha256 = (value) => crypto.createHash('sha256').update(String(value), 'utf8').digest();
+
+/**
+ * The tenants of the service configuration (tenantKeys): normalised tenant ID -> connection key. A key
+ * shorter than MIN_CONNECTION_KEY_LENGTH is ignored, so a weak key never connects a tenant.
+ * @returns {Map<string, string>|null} null when tenantKeys is missing or not a JSON object
+ */
+const parseTenantKeys = (config) => {
+
+    let value = config && config.tenantKeys;
+    if (isEmpty(value)) {
+        return null;
+    }
+    if (typeof value === 'string') {
+        try {
+            value = JSON.parse(value);
+        } catch (e) {
+            return null;
+        }
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return null;
+    }
+    const keys = new Map();
+    for (const [tenantId, key] of Object.entries(value)) {
+        if (typeof key === 'string' && key.trim().length >= MIN_CONNECTION_KEY_LENGTH && tenantId.trim()) {
+            keys.set(normalizeTenantId(tenantId), key.trim());
+        }
+    }
+    return keys;
+};
+
+/**
+ * Refuse the account unless the administrator connected its tenant and the account holds that
+ * tenant's connection key. Runs before every token request (validate and every component), so removing
+ * a tenant from tenantKeys or changing its key stops its accounts at the next call. The message is the
+ * same for an unknown tenant and a wrong key: it does not tell which tenants are connected.
+ */
+const assertTenantEntitled = (context, creds) => {
+
+    const keys = parseTenantKeys(context.config);
+    if (!keys) {
+        throw cancelError(context, 'The Visma HR connector is not configured: set tenantKeys (a JSON object of '
+            + 'tenant ID -> connection key) in the service configuration of appmixer:vismahrm.');
+    }
+    if (isEmpty(creds.connectionKey)) {
+        throw cancelError(context, 'Connection Key is required!');
+    }
+    const expected = keys.get(normalizeTenantId(creds.tenantId));
+    // Compare digests of equal length in constant time; an unknown tenant is compared against its own
+    // input so it takes the same path as a wrong key.
+    const match = crypto.timingSafeEqual(sha256(creds.connectionKey), sha256(expected === undefined ? '\u0000' + creds.connectionKey : expected));
+    if (expected === undefined || !match) {
+        throw cancelError(context, 'The tenant ID and connection key do not match a Visma tenant connected to this '
+            + 'service. Use the connection key you received from your administrator for this tenant.');
+    }
 };
 
 const tokenCacheKey = ({ clientId, clientSecret, tenantId }) => crypto.createHash('sha256')
@@ -147,8 +217,9 @@ const retryDelay = (err, attempt, now = Date.now()) => {
 };
 
 /**
- * An access token of the tenant (client credentials grant with tenant_id). Cached per tenant in memory
- * until shortly before it expires.
+ * An access token of the tenant (client credentials grant with tenant_id), only for an account holding
+ * the tenant's connection key (assertTenantEntitled). Cached per tenant in memory until shortly before it
+ * expires.
  * @param {object} context
  * @param {object} [options] { force: true } skips the cache
  * @returns {Promise<string>}
@@ -163,6 +234,7 @@ const getAccessToken = async (context, { force = false } = {}) => {
     if (isEmpty(creds.tenantId)) {
         throw cancelError(context, 'Tenant ID is required!');
     }
+    assertTenantEntitled(context, creds);
     const key = tokenCacheKey(creds);
     const cached = tokenCache.get(key);
     if (!force && cached && cached.expiresAt - TOKEN_RENEW_MARGIN_MS > Date.now()) {
@@ -790,7 +862,10 @@ module.exports = {
     EMPLOYEE_MEDIA_TYPE,
     MAX_PAGE_SIZE,
     MAX_SCAN_PAGES,
+    MIN_CONNECTION_KEY_LENGTH,
     credentials,
+    parseTenantKeys,
+    assertTenantEntitled,
     getAccessToken,
     authHeaders,
     errorDetail,
