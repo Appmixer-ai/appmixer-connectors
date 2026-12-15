@@ -33,7 +33,14 @@ const SUPEROFFICE_STATE = { IsRunning: true, Api: 'https://online.superoffice.co
 
 // Service config of the components that validate it instead of taking any placeholder.
 const CONFIG = {
-    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' }
+    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' },
+    // Visma HR refuses an account whose tenant is not in tenantKeys with its connection key
+    // (lib.js assertTenantEntitled); the account side is in AUTH_OVERRIDES.vismahrm.
+    'src/appmixer/vismahrm/core/MakeApiCall/MakeApiCall.js': {
+        clientId: 'kv-test',
+        clientSecret: 'kv-test',
+        tenantKeys: JSON.stringify({ 'kv-test-tenant': 'kv-test-connection-key' })
+    }
 };
 
 // Account fields a connector validates before any request (it refuses to send the
@@ -64,7 +71,10 @@ const AUTH_OVERRIDES = {
     algolia: { applicationId: 'KVTEST1' },
     // Region is a select (us | eu | ap) that picks the Cloudinary data center; lib.js refuses any
     // other value so the API secret is never sent elsewhere.
-    cloudinary: { region: 'us' }
+    cloudinary: { region: 'us' },
+    // The account must hold the connection key of its tenant (at least 16 characters), as set in the
+    // tenantKeys of the service configuration (CONFIG above).
+    vismahrm: { tenantId: 'kv-test-tenant', connectionKey: 'kv-test-connection-key' }
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
