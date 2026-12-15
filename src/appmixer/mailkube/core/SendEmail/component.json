@@ -1,0 +1,270 @@
+{
+    "name": "appmixer.mailkube.core.SendEmail",
+    "label": "Send Email",
+    "description": "Send an email from raw content or a saved template, now or at a scheduled time, with optional attachments.",
+    "author": "Mailkube <hello@opensource.mailkube.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailkube"
+    },
+    "quota": {
+        "manager": "appmixer:mailkube",
+        "resources": "send",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "html": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "templateId": {
+                        "type": "string"
+                    },
+                    "templateVersion": {
+                        "type": "string"
+                    },
+                    "variables": {
+                        "type": "string"
+                    },
+                    "cc": {
+                        "type": "string"
+                    },
+                    "bcc": {
+                        "type": "string"
+                    },
+                    "replyTo": {
+                        "type": "string"
+                    },
+                    "headers": {
+                        "type": "string"
+                    },
+                    "tags": {
+                        "type": "string"
+                    },
+                    "topic": {
+                        "type": "string"
+                    },
+                    "attachments": {
+                        "type": "object"
+                    },
+                    "scheduledAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "batchId": {
+                        "type": "string"
+                    },
+                    "idempotencyKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "subject"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "from": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "From",
+                        "tooltip": "The sender, optionally with a name: <code>Acme &lt;hello@acme.com&gt;</code>. The domain must be the API key's verified sending domain."
+                    },
+                    "to": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "To",
+                        "tooltip": "Up to 50 recipients. Separate addresses with commas or new lines. <code>Jane Doe &lt;jane@example.com&gt;</code> keeps the name."
+                    },
+                    "subject": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Subject",
+                        "tooltip": "One line, up to 255 characters."
+                    },
+                    "html": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "HTML Body",
+                        "tooltip": "HTML content. HTML Body, Text Body or Template ID is required."
+                    },
+                    "text": {
+                        "type": "textarea",
+                        "index": 5,
+                        "label": "Text Body",
+                        "tooltip": "Plain-text content. With HTML only, the text part is derived from the HTML."
+                    },
+                    "templateId": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Template ID",
+                        "tooltip": "Send a saved Mailkube template instead of HTML Body and Text Body."
+                    },
+                    "templateVersion": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Template Version",
+                        "tooltip": "A version number, or <code>latest</code> (the default). Used with Template ID only."
+                    },
+                    "variables": {
+                        "type": "key-value",
+                        "index": 8,
+                        "keyLabel": "Name",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "label": "Template Variables",
+                        "tooltip": "Values for the template's <code>{{variable}}</code> placeholders."
+                    },
+                    "cc": {
+                        "type": "text",
+                        "index": 9,
+                        "label": "CC",
+                        "tooltip": "Separate addresses with commas or new lines. <code>Jane Doe &lt;jane@example.com&gt;</code> keeps the name."
+                    },
+                    "bcc": {
+                        "type": "text",
+                        "index": 10,
+                        "label": "BCC",
+                        "tooltip": "Separate addresses with commas or new lines. <code>Jane Doe &lt;jane@example.com&gt;</code> keeps the name."
+                    },
+                    "replyTo": {
+                        "type": "text",
+                        "index": 11,
+                        "label": "Reply To",
+                        "tooltip": "Separate addresses with commas or new lines. <code>Jane Doe &lt;jane@example.com&gt;</code> keeps the name."
+                    },
+                    "headers": {
+                        "type": "key-value",
+                        "index": 12,
+                        "keyLabel": "Name",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "label": "Custom Headers",
+                        "tooltip": "Up to 20 extra message headers. Names hold letters, digits and hyphens only."
+                    },
+                    "tags": {
+                        "type": "key-value",
+                        "index": 13,
+                        "keyLabel": "Name",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "label": "Tags",
+                        "tooltip": "Up to 20 labels for your own reporting. Names up to 16 and values up to 32 characters: letters, digits, underscore and hyphen. Never put personal data in a tag."
+                    },
+                    "topic": {
+                        "type": "text",
+                        "index": 14,
+                        "label": "Topic",
+                        "tooltip": "The slug of a Mailkube topic. An opt-out topic skips recipients who unsubscribed from it."
+                    },
+                    "attachments": {
+                        "type": "expression",
+                        "index": 15,
+                        "label": "Attachments",
+                        "levels": [
+                            "ADD"
+                        ],
+                        "tooltip": "Files to attach. The whole message, attachments included, counts against your plan's message size limit (25 MB at most).",
+                        "fields": {
+                            "fileId": {
+                                "type": "filepicker",
+                                "label": "File",
+                                "index": 1,
+                                "tooltip": "The file to attach."
+                            }
+                        }
+                    },
+                    "scheduledAt": {
+                        "type": "date-time",
+                        "index": 16,
+                        "label": "Schedule At",
+                        "tooltip": "When to send, at most 30 days ahead. Scheduled sending needs the Launch plan or above. Leave empty to send now."
+                    },
+                    "batchId": {
+                        "type": "text",
+                        "index": 17,
+                        "label": "Batch ID",
+                        "tooltip": "A label of up to 64 characters that groups scheduled sends, so Update or Cancel Scheduled Email Batch can act on them together. Needs Schedule At."
+                    },
+                    "idempotencyKey": {
+                        "type": "text",
+                        "index": 18,
+                        "label": "Idempotency Key",
+                        "tooltip": "A unique key for this send, such as an order ID. The engine retries a send that fails with a server error; with a key, Mailkube sends the email only once."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Email ID",
+                        "example": "8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6"
+                    },
+                    "message_id": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "<8f1d2c3b-4a5e-6f70-8910-a1b2c3d4e5f6@msg.mailkube.com>"
+                    },
+                    "object": {
+                        "type": "string",
+                        "title": "Object",
+                        "example": "scheduled_email"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "scheduled"
+                    },
+                    "scheduled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Scheduled At",
+                        "example": "2026-12-14T09:00:00Z"
+                    },
+                    "batch_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Batch ID",
+                        "example": "newsletter-2026-12"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PGNsaXBQYXRoIGlkPSJtay1ib2R5Ij48cGF0aCBkPSJNMjQ1Ljc4IDI1Ljc5IEEyMC40OCAyMC40OCAwIDAgMSAyNjYuMjUgMjUuNzkgTDQ1MC40MiAxMzIuMDIgQTIwLjQ4IDIwLjQ4IDAgMCAxIDQ2MC42NyAxNDkuNzYgTDQ2MC42NyAzNjIuMiBBMjAuNDggMjAuNDggMCAwIDEgNDUwLjQyIDM3OS45NCBMMjY2LjI1IDQ4Ni4xNyBBMjAuNDggMjAuNDggMCAwIDEgMjQ1Ljc4IDQ4Ni4xNyBMNjEuNiAzNzkuOTQgQTIwLjQ4IDIwLjQ4IDAgMCAxIDUxLjM1IDM2Mi4yIEw1MS4zNSAxNDkuNzYgQTIwLjQ4IDIwLjQ4IDAgMCAxIDYxLjYgMTMyLjAyIFoiLz48L2NsaXBQYXRoPjxtYXNrIGlkPSJtay1rbm9ja291dCIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iLTIwNC44IiB5PSItMjA0LjgiIHdpZHRoPSI5MjEuNiIgaGVpZ2h0PSI5MjEuNiI+PHJlY3QgeD0iLTIwNC44IiB5PSItMjA0LjgiIHdpZHRoPSI5MjEuNiIgaGVpZ2h0PSI5MjEuNiIgZmlsbD0iI2ZmZiIvPjxnIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBzdHJva2Utd2lkdGg9IjI2LjA5IiBkPSJNMTguNDQgMTE3LjA4IEw0MDEuMTcgMzU5LjkyIi8+PHBhdGggc3Ryb2tlLXdpZHRoPSIyNi4wNiIgZD0iTTQ3NS42NSAxMzAuNjQgTDI1My44MiAyNjYuNDMiLz48cGF0aCBzdHJva2Utd2lkdGg9IjI2LjEyIiBkPSJNNjQuOTggNDMzLjUyIEwyMzEuNCAzMjIuMDQiLz48L2c+PC9tYXNrPjwvZGVmcz48ZyBtYXNrPSJ1cmwoI21rLWtub2Nrb3V0KSI+PHBhdGggZmlsbD0iIzI1QThFMCIgZD0iTTI0NS43OCAyNS43OSBBMjAuNDggMjAuNDggMCAwIDEgMjY2LjI1IDI1Ljc5IEw0NTAuNDIgMTMyLjAyIEEyMC40OCAyMC40OCAwIDAgMSA0NjAuNjcgMTQ5Ljc2IEw0NjAuNjcgMzYyLjIgQTIwLjQ4IDIwLjQ4IDAgMCAxIDQ1MC40MiAzNzkuOTQgTDI2Ni4yNSA0ODYuMTcgQTIwLjQ4IDIwLjQ4IDAgMCAxIDI0NS43OCA0ODYuMTcgTDYxLjYgMzc5Ljk0IEEyMC40OCAyMC40OCAwIDAgMSA1MS4zNSAzNjIuMiBMNTEuMzUgMTQ5Ljc2IEEyMC40OCAyMC40OCAwIDAgMSA2MS42IDEzMi4wMiBaIi8+PHBhdGggZmlsbD0iIzE4MjM0OSIgY2xpcC1wYXRoPSJ1cmwoI21rLWJvZHkpIiBkPSJNMjU2LjAxIDE5Ljg5IEw0NjAuNjcgMTM3LjkzIEwyNTYuMDEgMjU1Ljk4IEw1MS4zNSAxMzcuOTMgWiIvPjwvZz48L3N2Zz4="
+}

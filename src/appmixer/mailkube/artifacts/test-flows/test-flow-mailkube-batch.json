@@ -1,0 +1,725 @@
+{
+    "name": "E2E Mailkube - batch",
+    "description": "Schedules two emails in one batch, lists the batch with Make API Call, reschedules the batch and cancels it.",
+    "flow": {
+        "13f8bc5a-ab86-4eb8-8c72-fa83af035733": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "742d6099-b3bc-40de-8995-8a668f782d9f": {
+            "type": "appmixer.mailkube.core.GetApiKey",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "13f8bc5a-ab86-4eb8-8c72-fa83af035733": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "13f8bc5a-ab86-4eb8-8c72-fa83af035733": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ad1f5c3b-93b3-4095-9697-81ed98ed6e21": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert API key",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "742d6099-b3bc-40de-8995-8a668f782d9f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "742d6099-b3bc-40de-8995-8a668f782d9f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "955e8204-e592-49e9-ad49-ad5f0d9c9739": {
+                                            "variable": "$.742d6099-b3bc-40de-8995-8a668f782d9f.out.domain.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{955e8204-e592-49e9-ad49-ad5f0d9c9739}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e9fc05be-e343-4c89-ba31-cdee7e40bdf3": {
+            "type": "appmixer.mailkube.core.SendEmail",
+            "label": "Send Email 1",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "742d6099-b3bc-40de-8995-8a668f782d9f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "742d6099-b3bc-40de-8995-8a668f782d9f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {
+                                        "4ccc5f54-4a42-447c-b838-0b462c79bd4d": {
+                                            "variable": "$.742d6099-b3bc-40de-8995-8a668f782d9f.out.domain.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "to": {
+                                        "3e21f33b-8c4c-4fec-8953-e88f182a5744": {
+                                            "variable": "$.742d6099-b3bc-40de-8995-8a668f782d9f.out.domain.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "subject": {},
+                                    "html": {},
+                                    "text": {},
+                                    "replyTo": {},
+                                    "headers": {},
+                                    "tags": {},
+                                    "scheduledAt": {
+                                        "f62d431f-497c-4efe-9f3b-86e31fd370a4": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 20160
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "batchId": {
+                                        "5860c799-8b0e-4f04-a407-6f6fa6452881": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "idempotencyKey": {
+                                        "dc849578-a0a1-40a5-a40a-4a6a58998db9": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "from": "Mailkube E2E <e2e@{{{4ccc5f54-4a42-447c-b838-0b462c79bd4d}}}>",
+                                    "to": "e2e@{{{3e21f33b-8c4c-4fec-8953-e88f182a5744}}}",
+                                    "subject": "Mailkube E2E scheduled email",
+                                    "html": "<p>Scheduled by an E2E flow and canceled before it is sent.</p>",
+                                    "text": "Scheduled by an E2E flow and canceled before it is sent.",
+                                    "replyTo": "e2e@{{{4ccc5f54-4a42-447c-b838-0b462c79bd4d}}}",
+                                    "headers": "{\"X-Entity-Ref-ID\":\"mailkube-e2e\"}",
+                                    "tags": "{\"source\":\"e2e\"}",
+                                    "scheduledAt": "{{{f62d431f-497c-4efe-9f3b-86e31fd370a4}}}",
+                                    "batchId": "e2e-{{{5860c799-8b0e-4f04-a407-6f6fa6452881}}}",
+                                    "idempotencyKey": "e2e-{{{dc849578-a0a1-40a5-a40a-4a6a58998db9}}}-Send Email 1"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "11620240-0c51-4a42-bb8c-34605a4b175b": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert first send",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e9fc05be-e343-4c89-ba31-cdee7e40bdf3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e9fc05be-e343-4c89-ba31-cdee7e40bdf3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3785214b-647d-404d-a0f4-444d3279f5d0": {
+                                            "variable": "$.e9fc05be-e343-4c89-ba31-cdee7e40bdf3.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3785214b-647d-404d-a0f4-444d3279f5d0}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4f747055-b517-483c-af63-0ba51906f1bc": {
+            "type": "appmixer.mailkube.core.SendEmail",
+            "label": "Send Email 2",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e9fc05be-e343-4c89-ba31-cdee7e40bdf3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e9fc05be-e343-4c89-ba31-cdee7e40bdf3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {
+                                        "daa35748-73be-4b35-b250-f60fec407e77": {
+                                            "variable": "$.742d6099-b3bc-40de-8995-8a668f782d9f.out.domain.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "to": {
+                                        "4cec9f2b-1c2e-48bb-a834-88c45f62c028": {
+                                            "variable": "$.742d6099-b3bc-40de-8995-8a668f782d9f.out.domain.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "subject": {},
+                                    "html": {},
+                                    "text": {},
+                                    "replyTo": {},
+                                    "headers": {},
+                                    "tags": {},
+                                    "scheduledAt": {
+                                        "3f1d4919-f337-42aa-b26c-1708285164ec": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 20160
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "batchId": {
+                                        "4d5bb083-6e0f-465e-afa3-aebbf35520e1": {
+                                            "variable": "$.e9fc05be-e343-4c89-ba31-cdee7e40bdf3.out.batch_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "idempotencyKey": {
+                                        "098ab036-41c2-43b0-b2f7-2b9c90e333ba": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "from": "Mailkube E2E <e2e@{{{daa35748-73be-4b35-b250-f60fec407e77}}}>",
+                                    "to": "e2e@{{{4cec9f2b-1c2e-48bb-a834-88c45f62c028}}}",
+                                    "subject": "Mailkube E2E scheduled email",
+                                    "html": "<p>Scheduled by an E2E flow and canceled before it is sent.</p>",
+                                    "text": "Scheduled by an E2E flow and canceled before it is sent.",
+                                    "replyTo": "e2e@{{{daa35748-73be-4b35-b250-f60fec407e77}}}",
+                                    "headers": "{\"X-Entity-Ref-ID\":\"mailkube-e2e\"}",
+                                    "tags": "{\"source\":\"e2e\"}",
+                                    "scheduledAt": "{{{3f1d4919-f337-42aa-b26c-1708285164ec}}}",
+                                    "batchId": "{{{4d5bb083-6e0f-465e-afa3-aebbf35520e1}}}",
+                                    "idempotencyKey": "e2e-{{{098ab036-41c2-43b0-b2f7-2b9c90e333ba}}}-Send Email 2"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2cb9061a-f3bb-4f12-b351-cf5fe58b9204": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert second send",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4f747055-b517-483c-af63-0ba51906f1bc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4f747055-b517-483c-af63-0ba51906f1bc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5d3123d5-d9ef-4357-aa2c-8cabb086729c": {
+                                            "variable": "$.4f747055-b517-483c-af63-0ba51906f1bc.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5d3123d5-d9ef-4357-aa2c-8cabb086729c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5e697c35-a943-45ba-ad81-821a2a40c7b4": {
+            "type": "appmixer.mailkube.core.MakeApiCall",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4f747055-b517-483c-af63-0ba51906f1bc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4f747055-b517-483c-af63-0ba51906f1bc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {
+                                        "321b188a-465e-4ca9-ae14-b3079512df69": {
+                                            "variable": "$.e9fc05be-e343-4c89-ba31-cdee7e40bdf3.out.batch_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/scheduled-emails",
+                                    "method": "GET",
+                                    "parameters": "{\"batch_id\":\"{{{321b188a-465e-4ca9-ae14-b3079512df69}}}\"}",
+                                    "headers": "{\"Accept\":\"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8456c873-8ff4-48ad-b8d6-f9370fd341ca": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert batch filter",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5e697c35-a943-45ba-ad81-821a2a40c7b4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5e697c35-a943-45ba-ad81-821a2a40c7b4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4c66bcd0-60a1-4e79-b462-32dd97da311e": {
+                                            "variable": "$.5e697c35-a943-45ba-ad81-821a2a40c7b4.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "bb0edaa6-3b72-461d-8314-60f41fe9c4ef": {
+                                            "variable": "$.5e697c35-a943-45ba-ad81-821a2a40c7b4.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.pagination.total_count"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4c66bcd0-60a1-4e79-b462-32dd97da311e}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{bb0edaa6-3b72-461d-8314-60f41fe9c4ef}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2705dbc6-1826-4bd1-8889-1c61fff84f85": {
+            "type": "appmixer.mailkube.core.UpdateScheduledEmailBatch",
+            "x": 1104,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5e697c35-a943-45ba-ad81-821a2a40c7b4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5e697c35-a943-45ba-ad81-821a2a40c7b4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "batchId": {
+                                        "ddff6d28-5b9d-4b6f-9d7b-4810f9efdf2d": {
+                                            "variable": "$.e9fc05be-e343-4c89-ba31-cdee7e40bdf3.out.batch_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "scheduledAt": {
+                                        "822e7c2a-ea53-4cf0-b1ae-fc3d76ffb35a": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 21600
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "batchId": "{{{ddff6d28-5b9d-4b6f-9d7b-4810f9efdf2d}}}",
+                                    "scheduledAt": "{{{822e7c2a-ea53-4cf0-b1ae-fc3d76ffb35a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ddabd68c-ec88-4c24-a39a-edcc721af4dc": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert rescheduled",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2705dbc6-1826-4bd1-8889-1c61fff84f85": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2705dbc6-1826-4bd1-8889-1c61fff84f85": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f08fe5ec-d9fd-40c7-9ffd-b27723459a11": {
+                                            "variable": "$.2705dbc6-1826-4bd1-8889-1c61fff84f85.out.rescheduled_count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f08fe5ec-d9fd-40c7-9ffd-b27723459a11}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "544451a0-7884-4530-8fe7-a48662d7e4dc": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ad1f5c3b-93b3-4095-9697-81ed98ed6e21": [
+                        "out"
+                    ],
+                    "11620240-0c51-4a42-bb8c-34605a4b175b": [
+                        "out"
+                    ],
+                    "2cb9061a-f3bb-4f12-b351-cf5fe58b9204": [
+                        "out"
+                    ],
+                    "8456c873-8ff4-48ad-b8d6-f9370fd341ca": [
+                        "out"
+                    ],
+                    "ddabd68c-ec88-4c24-a39a-edcc721af4dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ac992ff3-3bbb-459c-abe2-e22b0d94f88d": {
+            "type": "appmixer.mailkube.core.CancelScheduledEmailBatch",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "544451a0-7884-4530-8fe7-a48662d7e4dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "544451a0-7884-4530-8fe7-a48662d7e4dc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "batchId": {
+                                        "caa272d2-5505-4ee6-a730-edac4d53266a": {
+                                            "variable": "$.e9fc05be-e343-4c89-ba31-cdee7e40bdf3.out.batch_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "batchId": "{{{caa272d2-5505-4ee6-a730-edac4d53266a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9abdc845-7259-449e-ba91-4f25d32c2662": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ac992ff3-3bbb-459c-abe2-e22b0d94f88d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ac992ff3-3bbb-459c-abe2-e22b0d94f88d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "d3ed7f73-a4fe-4397-83fd-b61d9b42ccaa": {
+                                            "variable": "$.544451a0-7884-4530-8fe7-a48662d7e4dc.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Mailkube - batch",
+                                    "result": "{{{d3ed7f73-a4fe-4397-83fd-b61d9b42ccaa}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "f767f864-6724-4e07-8df1-f82e2157c9e2": {
+            "x": 64,
+            "y": 784,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\n- The Mailkube API key must belong to an organization whose plan includes scheduled sending (Launch or above). On the Free plan Send Email fails with `scheduling_not_included`.\n- The flow reads the key's sending domain with Get API Key and sends from and to `e2e@<that domain>`. It only schedules emails, 14 days ahead, and cancels them after AfterAll, so a passing run delivers nothing.\n- Mailkube charges a scheduled send to the quota when it is scheduled: this flow charges 2 recipients.\n- A run that stops before the cleanup leaves its emails scheduled. Cancel them with Cancel Scheduled Email Batch and the run's `e2e-<timestamp>` Batch ID (see `artifacts/test-flows/README.md`)."
+        }
+    }
+}
