@@ -30,7 +30,7 @@ const MAX_SCAN_PAGES = 50;
 
 // The client credentials are shared by every customer, and Visma issues a token for any tenant that
 // authorised the app. A tenant ID is an identifier, not a secret, so it alone must never bind an account:
-// the service configuration lists every tenant the Appmixer administrator connected, each with its own
+// the service configuration lists every tenant the administrator connected, each with its own
 // connection key (tenantKeys, a JSON object { "<tenant ID>": "<connection key>" }), and an account gets a
 // token only with the tenant's key. The administrator generates the key (e.g. openssl rand -hex 24) and
 // gives it only to that customer, together with the invitation code.
@@ -60,7 +60,7 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : value);
 
 /**
- * The client credentials of the Appmixer app (service configuration of appmixer:vismahrm, set in the
+ * The client credentials of the Visma Developer Portal app (service configuration of appmixer:vismahrm, set in the
  * Back Office) and the tenant and connection key of the connected account. Components read the account
  * from context.auth, the auth.js callbacks from the context itself.
  * @param {object} context
@@ -114,7 +114,7 @@ const parseTenantKeys = (config) => {
 };
 
 /**
- * Refuse the account unless the Appmixer administrator connected its tenant and the account holds that
+ * Refuse the account unless the administrator connected its tenant and the account holds that
  * tenant's connection key. Runs before every token request (validate and every component), so removing
  * a tenant from tenantKeys or changing its key stops its accounts at the next call. The message is the
  * same for an unknown tenant and a wrong key: it does not tell which tenants are connected.
@@ -135,7 +135,7 @@ const assertTenantEntitled = (context, creds) => {
     const match = crypto.timingSafeEqual(sha256(creds.connectionKey), sha256(expected === undefined ? '\u0000' + creds.connectionKey : expected));
     if (expected === undefined || !match) {
         throw cancelError(context, 'The tenant ID and connection key do not match a Visma tenant connected to this '
-            + 'Appmixer. Use the connection key you received from your Appmixer administrator for this tenant.');
+            + 'service. Use the connection key you received from your administrator for this tenant.');
     }
 };
 

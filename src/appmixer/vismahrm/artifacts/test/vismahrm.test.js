@@ -34,7 +34,7 @@ const httpError = (status, data, headers = {}) => {
 const KEY_A = 'key-a-0123456789abcdef';
 const KEY_B = 'key-b-0123456789abcdef';
 const TENANT_KEYS = JSON.stringify({ 'TENANT-A': KEY_A, 'tenant-b': KEY_B, 'tenant-weak': 'short' });
-const CONFIG = { clientId: 'isv_appmixer_test', clientSecret: 'secret-1', tenantKeys: TENANT_KEYS };
+const CONFIG = { clientId: 'isv_test_client', clientSecret: 'secret-1', tenantKeys: TENANT_KEYS };
 const KEYS = { 'tenant-a': KEY_A, 'tenant-b': KEY_B };
 
 // Responses are consumed in order; an Error makes httpRequest reject with it.
@@ -144,7 +144,7 @@ describe('vismahrm', () => {
             assert.strictEqual(body.get('grant_type'), 'client_credentials');
             assert.strictEqual(body.get('tenant_id'), 'tenant-a');
             assert.strictEqual(body.get('scope'), 'visma_net_employee:employees:read');
-            assert.strictEqual(body.get('client_id'), 'isv_appmixer_test');
+            assert.strictEqual(body.get('client_id'), 'isv_test_client');
             assert.strictEqual(contextA.requests[1].headers.Authorization, 'Bearer token-a');
 
             const contextB = createContext({ tenantId: 'tenant-b', responses: [tokenResponse('token-b'), page([])] });
