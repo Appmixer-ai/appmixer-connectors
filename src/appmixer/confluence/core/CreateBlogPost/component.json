@@ -1,0 +1,233 @@
+{
+    "name": "appmixer.confluence.core.CreateBlogPost",
+    "label": "Create Blog Post",
+    "description": "Create a blog post in a Confluence space.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:confluence",
+        "scope": [
+            "write:page:confluence"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:confluence",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "spaceId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "bodyFormat": {
+                        "type": "string",
+                        "enum": [
+                            "storage",
+                            "plain",
+                            "wiki",
+                            "atlas_doc_format"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "current",
+                            "draft"
+                        ]
+                    }
+                },
+                "required": [
+                    "spaceId",
+                    "title"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "spaceId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Space ID",
+                        "tooltip": "Pick a space, or type the numeric space ID.",
+                        "source": {
+                            "url": "/component/appmixer/confluence/core/ListSpaces?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSpaces#toSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Title",
+                        "tooltip": "Blog post title."
+                    },
+                    "body": {
+                        "type": "textarea",
+                        "index": 3,
+                        "label": "Body",
+                        "tooltip": "Blog post content in the Body Format chosen below."
+                    },
+                    "bodyFormat": {
+                        "type": "select",
+                        "index": 4,
+                        "label": "Body Format",
+                        "defaultValue": "storage",
+                        "tooltip": "How the Body is written. Storage format is Confluence XHTML (e.g. <code>&lt;p&gt;Hello&lt;/p&gt;</code>). Plain text is converted to paragraphs, one per line.",
+                        "options": [
+                            {
+                                "label": "Storage format (XHTML)",
+                                "value": "storage"
+                            },
+                            {
+                                "label": "Plain text",
+                                "value": "plain"
+                            },
+                            {
+                                "label": "Wiki markup",
+                                "value": "wiki"
+                            },
+                            {
+                                "label": "Atlassian Document Format (JSON)",
+                                "value": "atlas_doc_format"
+                            }
+                        ]
+                    },
+                    "status": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Status",
+                        "defaultValue": "current",
+                        "tooltip": "Publish the blog post, or save it as a draft.",
+                        "options": [
+                            {
+                                "label": "Published",
+                                "value": "current"
+                            },
+                            {
+                                "label": "Draft",
+                                "value": "draft"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "spaceId",
+                    "createdAt",
+                    "version"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Blog Post ID",
+                        "example": "622593"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "example": "Release notes for November"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "current"
+                    },
+                    "spaceId": {
+                        "type": "string",
+                        "title": "Space ID",
+                        "example": "98306"
+                    },
+                    "authorId": {
+                        "type": "string",
+                        "title": "Author ID",
+                        "example": "5b10ac8d82e05b22cc7d4ef5"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2026-11-27T10:15:30.000Z",
+                        "format": "date-time"
+                    },
+                    "version": {
+                        "type": "object",
+                        "title": "Version",
+                        "required": [
+                            "number",
+                            "createdAt"
+                        ],
+                        "properties": {
+                            "number": {
+                                "type": "integer",
+                                "title": "Version.Number",
+                                "example": 1
+                            },
+                            "createdAt": {
+                                "type": "string",
+                                "title": "Version.Created At",
+                                "example": "2026-11-27T10:15:30.000Z",
+                                "format": "date-time"
+                            },
+                            "message": {
+                                "type": "string",
+                                "title": "Version.Message",
+                                "example": "Initial draft"
+                            },
+                            "authorId": {
+                                "type": "string",
+                                "title": "Version.Author ID",
+                                "example": "5b10ac8d82e05b22cc7d4ef5"
+                            },
+                            "minorEdit": {
+                                "type": "boolean",
+                                "title": "Version.Minor Edit",
+                                "example": false
+                            }
+                        }
+                    },
+                    "body": {
+                        "type": "string",
+                        "title": "Body",
+                        "example": "<p>What shipped this month.</p>"
+                    },
+                    "bodyFormat": {
+                        "type": "string",
+                        "title": "Body Format",
+                        "example": "storage"
+                    },
+                    "webUrl": {
+                        "type": "string",
+                        "title": "Web URL",
+                        "example": "https://acme.atlassian.net/wiki/spaces/ENG/blog/2026/11/27/622593/Release+notes"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzE4NjhEQiIgZD0iTS44NyAxOC4yNTdjLS4yNDguMzgyLS41My44NzUtLjc2MyAxLjI0NWEuNzY0Ljc2NCAwIDAgMCAuMjU1IDEuMDRsNC45NjUgMy4wNTRhLjc2NC43NjQgMCAwIDAgMS4wNTgtLjI2Yy4xOTktLjMzMi40NTQtLjc2My43MzMtMS4yMjEgMS45NjctMy4yNDcgMy45NDUtMi44NTMgNy41MDgtMS4xNDZsNC45NTcgMi4zMzdhLjc2NC43NjQgMCAwIDAgMS4wMjgtLjM4MmwyLjM2NC01LjM0NmEuNzY0Ljc2NCAwIDAgMC0uMzgyLTEgNTk5Ljg1MSA1OTkuODUxIDAgMCAxLTQuOTY1LTIuMzYxQzEwLjkxMSAxMC45NyA1LjIyNCAxMS4xODUuODcgMTguMjU3ek0yMy4xMzEgNS43NDNjLjI0OS0uNDA1LjUzMS0uODc1Ljc2NC0xLjI1YS43NjQuNzY0IDAgMCAwLS4yNTYtMS4wMzRMMTguNjc1LjQwNGEuNzY0Ljc2NCAwIDAgMC0xLjA1OC4yNmMtLjE5NS4zMzUtLjQ1MS43NjMtLjczNCAxLjIyNS0xLjk2NiAzLjI0Ni0zLjk0NSAyLjg1LTcuNTA4IDEuMTQ2TDQuNDM3LjY5NGEuNzY0Ljc2NCAwIDAgMC0xLjAyNy4zODJMMS4wNDYgNi40MjJhLjc2NC43NjQgMCAwIDAgLjM4MiAxYzEuMDM5LjQ5IDMuMTA1IDEuNDY3IDQuOTY1IDIuMzYxIDYuNjk4IDMuMjQ2IDEyLjM5MiAzLjAyOSAxNi43MzgtNC4wNHoiLz48L3N2Zz4="
+}
