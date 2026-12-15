@@ -94,7 +94,10 @@ module.exports = {
         let lead = context.messages.lead.content;
         let leadObject = buildLead(lead);
 
-        return client.sobject('Lead').create(leadObject)
+        // Assignment rules run on create unless the 'Run assignment rules' toggle is turned off.
+        const headers = commons.assignmentRuleHeaders('Lead', lead.runAssignmentRules, true);
+
+        return client.sobject('Lead').create(leadObject, { headers })
             .then(result => {
                 return client.sobject('Lead').retrieve(result['id']);
             })
