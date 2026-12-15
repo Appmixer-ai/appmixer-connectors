@@ -2,7 +2,6 @@
 const { MongoClient, Timestamp } = require('mongodb');
 const fs = require('fs');
 const tmp = require('tmp');
-const { resolveSrvUri } = require('./srv');
 
 let MONGO_CONNECTOR_OPEN_CONNECTIONS;
 if (process.MONGO_CONNECTOR_OPEN_CONNECTIONS) {
@@ -68,8 +67,8 @@ module.exports = {
         }
 
         try {
-            // mongodb+srv:// is resolved here, not by the driver (GHSA-qmhq-mh7j-xr7c, see srv.js).
-            const client = new MongoClient(await resolveSrvUri(connectionUri), options);
+            // Create a new MongoDB client
+            const client = new MongoClient(connectionUri, options);
             // Connect to MongoDB
             await client.connect();
             MONGO_CONNECTOR_OPEN_CONNECTIONS[connectionId] = client;
@@ -112,7 +111,7 @@ module.exports = {
         if (resumeToken) {
             options.startAfter = { _data: resumeToken };
         } else if (startAtOperationTime) {
-            options.startAtOperationTime = new Timestamp(1, startAtOperationTime);
+            options.startAtOperationTime = new Timestamp({ t: startAtOperationTime, i: 1 });
         }
 
         return collection.watch([matchStage], options);
@@ -226,8 +225,7 @@ module.exports = {
         }
 
         try {
-            // mongodb+srv:// is resolved here, not by the driver (GHSA-qmhq-mh7j-xr7c, see srv.js).
-            const client = new MongoClient(await resolveSrvUri(connectionUri), options);
+            const client = new MongoClient(connectionUri, options);
             await client.connect();
             return client;  // Temporary client returned directly for auth
         } finally {
