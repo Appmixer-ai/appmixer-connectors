@@ -1,0 +1,210 @@
+{
+    "name": "E2E Contentful - make api call",
+    "description": "End-to-end test of Make API Call: list the locales of the master environment with a limit query parameter.",
+    "flow": {
+        "c46d3d2d-5aee-499c-9a61-45ade2ee5261": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "458b0d73-d28d-413b-b139-35f976dad9f1": {
+            "type": "appmixer.contentful.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c46d3d2d-5aee-499c-9a61-45ade2ee5261": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c46d3d2d-5aee-499c-9a61-45ade2ee5261": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/environments/master/locales",
+                                    "method": "GET",
+                                    "parameters": "{\"limit\": \"1\"}",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cbb6a2f3-2bf4-4479-bffd-79fc6fb03673": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "458b0d73-d28d-413b-b139-35f976dad9f1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "458b0d73-d28d-413b-b139-35f976dad9f1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "54b58ca1-fdec-4c0e-9917-44db07e7d42b": {
+                                            "variable": "$.458b0d73-d28d-413b-b139-35f976dad9f1.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "60cbba1b-2f72-4398-ba54-2c940e244051": {
+                                            "variable": "$.458b0d73-d28d-413b-b139-35f976dad9f1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.limit"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "41859906-0eb5-432a-a4aa-e1bdb9aa0de4": {
+                                            "variable": "$.458b0d73-d28d-413b-b139-35f976dad9f1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sys.type"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{54b58ca1-fdec-4c0e-9917-44db07e7d42b}}}",
+                                                "assertion": "equal",
+                                                "expected": 200
+                                            },
+                                            {
+                                                "field": "{{{60cbba1b-2f72-4398-ba54-2c940e244051}}}",
+                                                "assertion": "equal",
+                                                "expected": 1
+                                            },
+                                            {
+                                                "field": "{{{41859906-0eb5-432a-a4aa-e1bdb9aa0de4}}}",
+                                                "assertion": "equal",
+                                                "expected": "Array"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18ac27ff-7cd2-40ca-87ca-355e92db3528": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cbb6a2f3-2bf4-4479-bffd-79fc6fb03673": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b7606e6a-f7da-4f32-8b12-76bf86ecac0b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18ac27ff-7cd2-40ca-87ca-355e92db3528": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "18ac27ff-7cd2-40ca-87ca-355e92db3528": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "dfb57a20-e63a-4b43-a1d9-c5ed1d513fba": {
+                                            "variable": "$.18ac27ff-7cd2-40ca-87ca-355e92db3528.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Contentful - make api call",
+                                    "result": "{{{dfb57a20-e63a-4b43-a1d9-c5ed1d513fba}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

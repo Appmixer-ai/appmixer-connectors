@@ -1,0 +1,367 @@
+{
+    "name": "E2E Seam - lock event trigger",
+    "description": "Unlock a virtual August lock and wait for the Lock Event trigger, then lock it again.",
+    "flow": {
+        "c6eea800-3931-45c4-9bcb-2a7afd93f079": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c58ffaa3-50ef-4583-a052-9d190019ca2d": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c6eea800-3931-45c4-9bcb-2a7afd93f079": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c6eea800-3931-45c4-9bcb-2a7afd93f079": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "261abe29-7c73-4643-b416-74432268ba6c": {
+            "type": "appmixer.seam.core.FindDevices",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c58ffaa3-50ef-4583-a052-9d190019ca2d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c58ffaa3-50ef-4583-a052-9d190019ca2d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "manufacturer": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "manufacturer": "august",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "490ccf3d-2764-4d89-9b67-46090b0db5a5": {
+            "type": "appmixer.seam.core.UnlockDoor",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "261abe29-7c73-4643-b416-74432268ba6c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "261abe29-7c73-4643-b416-74432268ba6c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "deviceId": {
+                                        "107dc7d6-a964-46e9-aa3a-820ed9999d20": {
+                                            "functions": [],
+                                            "variable": "$.261abe29-7c73-4643-b416-74432268ba6c.out.device_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "deviceId": "{{{107dc7d6-a964-46e9-aa3a-820ed9999d20}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5deebfb0-c3d9-4cb0-b746-bdf5d24a8efc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "490ccf3d-2764-4d89-9b67-46090b0db5a5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "490ccf3d-2764-4d89-9b67-46090b0db5a5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "23d55356-1271-487a-98da-81b7556d8311": {
+                                            "variable": "$.490ccf3d-2764-4d89-9b67-46090b0db5a5.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{23d55356-1271-487a-98da-81b7556d8311}}}",
+                                                "assertion": "equal",
+                                                "expected": "success"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1": {
+            "type": "appmixer.seam.core.LockEvent",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "eventTypes": [
+                        "lock.unlocked"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "68d36422-9125-4073-9265-9a13f7a39e38": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "87dac2cb-790b-4a95-b9b7-abeb63de5430": {
+                                            "variable": "$.f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1.out.event_type",
+                                            "functions": []
+                                        },
+                                        "7f3c9222-c39b-4f16-af9f-a519032bfb2a": {
+                                            "variable": "$.f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1.out.connected_account_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{87dac2cb-790b-4a95-b9b7-abeb63de5430}}}",
+                                                "assertion": "equal",
+                                                "expected": "lock.unlocked"
+                                            },
+                                            {
+                                                "field": "{{{7f3c9222-c39b-4f16-af9f-a519032bfb2a}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "71edce9e-863e-4fa9-a740-a9735dd2b05f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5deebfb0-c3d9-4cb0-b746-bdf5d24a8efc": [
+                        "out"
+                    ],
+                    "68d36422-9125-4073-9265-9a13f7a39e38": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cd48ca9c-8a32-4a52-b769-5356ecd096bc": {
+            "type": "appmixer.seam.core.LockDoor",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "71edce9e-863e-4fa9-a740-a9735dd2b05f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "71edce9e-863e-4fa9-a740-a9735dd2b05f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "deviceId": {
+                                        "f497cd0c-a00a-4ef6-8200-38329adca012": {
+                                            "functions": [],
+                                            "variable": "$.f1dd7546-d6dd-49d1-b630-d77f0fc5e8f1.out.device_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "deviceId": "{{{f497cd0c-a00a-4ef6-8200-38329adca012}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7f319591-cf02-4fa6-b090-554e7b5d8f21": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cd48ca9c-8a32-4a52-b769-5356ecd096bc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "cd48ca9c-8a32-4a52-b769-5356ecd096bc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "16ff1097-9981-4832-8835-0456234949c4": {
+                                            "functions": [],
+                                            "variable": "$.71edce9e-863e-4fa9-a740-a9735dd2b05f.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - lock event trigger",
+                                    "result": "{{{16ff1097-9981-4832-8835-0456234949c4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "02ca5355-6e9b-4126-ab85-92dee75f3277": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nThe flow uses the first **virtual August lock** of the Seam sandbox workspace. In Seam Console open **Devices > Add Devices**, pick **August** and log in with jane@example.com / 1234 (2FA: Email, code 123456). The Wait lets the Seam webhook registration settle before the unlock. Cleanup locks the lock named in the event again."
+        }
+    }
+}

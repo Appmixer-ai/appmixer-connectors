@@ -1,0 +1,155 @@
+{
+    "name": "appmixer.channex.core.FindBookings",
+    "label": "Find Bookings",
+    "description": "Find bookings by arrival, departure or receive date, newest first. Returns at most 100 bookings (one page); narrow the dates if the booking you need is not among them. Channex has no property filter here: the result covers every property the API key can reach.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": [
+            "requests",
+            "bookings"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "arrivalFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "arrivalTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "departureFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "departureTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "receivedFrom": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "receivedTo": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "arrivalFrom": {
+                        "type": "date-time",
+                        "index": 1,
+                        "label": "Arrival From",
+                        "tooltip": "Only bookings arriving on or after this date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "arrivalTo": {
+                        "type": "date-time",
+                        "index": 2,
+                        "label": "Arrival To",
+                        "tooltip": "Only bookings arriving on or before this date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "departureFrom": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "Departure From",
+                        "tooltip": "Only bookings departing on or after this date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "departureTo": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Departure To",
+                        "tooltip": "Only bookings departing on or before this date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "receivedFrom": {
+                        "type": "date-time",
+                        "index": 5,
+                        "label": "Received From",
+                        "tooltip": "Only bookings Channex received at or after this time."
+                    },
+                    "receivedTo": {
+                        "type": "date-time",
+                        "index": 6,
+                        "label": "Received To",
+                        "tooltip": "Only bookings Channex received at or before this time."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 7,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the bookings as one complete list, the first item only, one item at a time, or stored in a CSV file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/channex/core/FindBookings?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

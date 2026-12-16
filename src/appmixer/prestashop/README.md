@@ -93,7 +93,7 @@ INSERT INTO ps_customer_thread (id_shop,id_lang,id_contact,id_customer,id_order,
 VALUES (1,1,1,2,1,NULL,'open','pub@prestashop.com','abcdef123456',NOW(),NOW());"
 ```
 
-The find-returns flow provokes its own data (it POSTs a `Refunded` history entry to order 1 via MakeApiCall); the abandoned-cart flow creates and deletes its own cart. Nothing else to seed.
+The find-returns flow provokes its own data (it POSTs a `Refunded` history entry to order 1 with Change Order Status); the abandoned-cart flow creates and deletes its own cart. Nothing else to seed.
 
 ### Teardown
 

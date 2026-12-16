@@ -148,6 +148,19 @@ describe('utils.converters xlsx-helpers', function() {
         ]);
     });
 
+    it('reads the first HTML table like node-html-parser did: entities, <br>, unclosed cells, upper-case tags', async function() {
+
+        const html = '<html><body><TABLE><THEAD><TR><TH>Name</TH><TH>Note</TH><TH>Qty</TH></TR></THEAD>'
+            + '<tbody><tr><td>A &amp; B<!-- hidden --></td><td><b>first</b><br>second</td><td>&nbsp;7 </td></tr>'
+            + '<tr><td>caf&eacute;<td>&lt;x&gt;<td>false</tbody></TABLE>'
+            + '<table><tr><td>ignored</td></tr></table></body></html>';
+        const json = await helpers.convertFile2JSON(context, context.put('edge.html', html), helpers.HTML2Workbook);
+        assert.deepStrictEqual(context.json(json.fileId), [
+            { Name: 'A & B', Note: 'first\nsecond', Qty: 7 },
+            { Name: 'café', Note: '<x>', Qty: false }
+        ]);
+    });
+
     it('handles an empty CSV file', async function() {
 
         const emptyId = context.put('empty.csv', '');

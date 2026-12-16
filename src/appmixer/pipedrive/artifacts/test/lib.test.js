@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { normalizeMultiselectInput } = require('../../lib');
+const { normalizeMultiselectInput, resolveApiUrl } = require('../../lib');
 
 // Mock context for testing
 const mockContext = {
@@ -12,6 +12,34 @@ const mockContext = {
 };
 
 describe('Pipedrive lib', () => {
+
+    describe('resolveApiUrl', () => {
+
+        it('resolves a relative path against https://api.pipedrive.com/v1', () => {
+            assert.strictEqual(resolveApiUrl(mockContext, '/deals'), 'https://api.pipedrive.com/v1/deals');
+            assert.strictEqual(resolveApiUrl(mockContext, 'deals?limit=1'), 'https://api.pipedrive.com/v1/deals?limit=1');
+        });
+
+        it('accepts a full URL on api.pipedrive.com', () => {
+            assert.strictEqual(
+                resolveApiUrl(mockContext, 'https://api.pipedrive.com/api/v2/deals'),
+                'https://api.pipedrive.com/api/v2/deals'
+            );
+        });
+
+        it('rejects other hosts, http, credentials and protocol-relative URLs', () => {
+            [
+                'https://evil.example/x',
+                'http://api.pipedrive.com/v1/deals',
+                'https://api.pipedrive.com.evil.example/v1/deals',
+                'https://user:pass@api.pipedrive.com/v1/deals',
+                '//evil.example/x',
+                'javascript:alert(1)'
+            ].forEach(url => {
+                assert.throws(() => resolveApiUrl(mockContext, url), { name: 'CancelError' }, url);
+            });
+        });
+    });
 
     describe('normalizeMultiselectInput', () => {
 

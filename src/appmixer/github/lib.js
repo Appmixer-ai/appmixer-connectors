@@ -131,6 +131,11 @@ module.exports = {
 
         if (data.errors) {
             const message = data.errors.map(error => error.message).filter(Boolean).join('; ');
+            // GitHub's own failure ("Something went wrong while executing your query"), not a
+            // problem of the query: a plain Error lets the engine retry the message.
+            if (/Something went wrong while executing your query/i.test(message)) {
+                throw new Error(message);
+            }
             throw new context.CancelError(message || JSON.stringify(data.errors));
         }
 

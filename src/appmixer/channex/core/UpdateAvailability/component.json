@@ -1,0 +1,194 @@
+{
+    "name": "appmixer.channex.core.UpdateAvailability",
+    "label": "Update Availability",
+    "description": "Set the availability of a room type for one date or a date range. Channex applies the change asynchronously and pushes it to the connected channels; the output carries the task ID. Limited by Channex to 10 updates a minute per property.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "roomTypeId": {
+                        "type": "string"
+                    },
+                    "dateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "days": {
+                        "type": [
+                            "array",
+                            "string"
+                        ]
+                    },
+                    "availability": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "roomTypeId",
+                    "dateFrom",
+                    "availability"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID. Required.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "roomTypeId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Room Type",
+                        "tooltip": "Pick a room type of the selected property, or type the room type ID.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRoomTypes?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRoomTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "dateFrom": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "Date From",
+                        "tooltip": "The date to update, or the first date of the range.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "dateTo": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Date To",
+                        "tooltip": "Last date of the range, included. Leave empty to update Date From only.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "days": {
+                        "type": "multiselect",
+                        "label": "Days Of Week",
+                        "tooltip": "Apply the change only to these days of the week within the date range. Leave empty for every day.",
+                        "options": [
+                            {
+                                "label": "Monday",
+                                "value": "mo"
+                            },
+                            {
+                                "label": "Tuesday",
+                                "value": "tu"
+                            },
+                            {
+                                "label": "Wednesday",
+                                "value": "we"
+                            },
+                            {
+                                "label": "Thursday",
+                                "value": "th"
+                            },
+                            {
+                                "label": "Friday",
+                                "value": "fr"
+                            },
+                            {
+                                "label": "Saturday",
+                                "value": "sa"
+                            },
+                            {
+                                "label": "Sunday",
+                                "value": "su"
+                            }
+                        ],
+                        "index": 5
+                    },
+                    "availability": {
+                        "type": "number",
+                        "index": 6,
+                        "label": "Availability",
+                        "tooltip": "Number of rooms available to sell."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "taskId"
+                ],
+                "properties": {
+                    "taskId": {
+                        "type": "string",
+                        "title": "Task ID",
+                        "example": "2a3f6b1c-9d7e-4c5b-8a1f-0e2d3c4b5a69"
+                    },
+                    "taskIds": {
+                        "type": "array",
+                        "title": "Task IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "2a3f6b1c-9d7e-4c5b-8a1f-0e2d3c4b5a69"
+                        ]
+                    },
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "example": "Success"
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": []
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

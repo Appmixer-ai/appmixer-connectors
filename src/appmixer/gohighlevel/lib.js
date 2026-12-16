@@ -5,39 +5,53 @@ const pathModule = require('path');
 
 const DEFAULT_PREFIX = 'gohighlevel-export';
 
-// HighLevel signs every marketplace webhook payload with this Ed25519 key and sends the
+// HighLevel signs every marketplace webhook payload with an Ed25519 key and sends the
 // base64 signature in the `X-GHL-Signature` header. The legacy RSA-SHA256 `X-WH-Signature`
 // header is deprecated as of September 1, 2026 and must not be relied on any more.
+// HighLevel rotates the signing key on December 21, 2026 at 07:30 UTC: before that webhooks
+// are signed with the current key, from then on only with the new one. A signature is valid
+// when it verifies against any key in this list.
+// TODO: remove the current (second) key after December 21, 2026, 07:30 UTC.
 // https://marketplace.gohighlevel.com/docs/webhook/WebhookIntegrationGuide
-const WEBHOOK_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+const WEBHOOK_PUBLIC_KEYS = Object.freeze([
+    // New key: used from December 21, 2026, 07:30 UTC.
+    `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAzhX2Zu2n99HuGVhwjXS13e9gkypdaI/p6YN8XLpFLOY=
+-----END PUBLIC KEY-----`,
+    // Current key: used until December 21, 2026, 07:30 UTC. Remove after the rotation.
+    `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAi2HR1srL4o18O8BRa7gVJY7G7bupbN3H9AwJrHCDiOg=
------END PUBLIC KEY-----`;
+-----END PUBLIC KEY-----`
+]);
 
 module.exports = {
 
     // Header name as it appears on the lower-cased request headers object.
     WEBHOOK_SIGNATURE_HEADER: 'x-ghl-signature',
 
+    WEBHOOK_PUBLIC_KEYS,
+
     /**
      * Verify the Ed25519 `X-GHL-Signature` header HighLevel sends with every webhook payload.
      * `rawBody` must be the untouched request body (Buffer or string), not a re-serialized
      * object, otherwise the signature will never match. Returns `true` only on a valid
-     * signature, so callers can reject the request on `false`.
+     * signature, so callers can reject the request on `false`. The signature is accepted when
+     * it verifies against any of `publicKeys` (defaults to HighLevel's published keys).
      */
-    verifyWebhookSignature({ rawBody, signature }) {
+    verifyWebhookSignature({ rawBody, signature, publicKeys = WEBHOOK_PUBLIC_KEYS }) {
 
         if (!rawBody || !signature || signature === 'N/A') return false;
 
-        try {
-            return crypto.verify(
-                null,
-                Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody, 'utf8'),
-                WEBHOOK_PUBLIC_KEY,
-                Buffer.from(signature, 'base64')
-            );
-        } catch (e) {
-            return false;
-        }
+        const body = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(rawBody, 'utf8');
+        const signatureBuffer = Buffer.from(signature, 'base64');
+
+        return publicKeys.some(publicKey => {
+            try {
+                return crypto.verify(null, body, publicKey, signatureBuffer);
+            } catch (e) {
+                return false;
+            }
+        });
     },
 
     async sendArrayOutput({

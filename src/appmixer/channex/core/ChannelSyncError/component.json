@@ -1,0 +1,122 @@
+{
+    "name": "appmixer.channex.core.ChannelSyncError",
+    "label": "Channel Sync Error",
+    "description": "Triggers when a connected channel (OTA) reports a sync error, and optionally a rate error or a sync warning. Useful to alert a support team.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "propertyId": {
+                    "type": "string"
+                },
+                "includeRateErrors": {
+                    "type": "boolean"
+                },
+                "includeSyncWarnings": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "propertyId": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Property",
+                    "tooltip": "Trigger only for this property. Leave empty to trigger for every property of the account (a global webhook).",
+                    "source": {
+                        "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListProperties#toSelectArray"
+                        }
+                    }
+                },
+                "includeRateErrors": {
+                    "type": "toggle",
+                    "index": 2,
+                    "label": "Include Rate Errors",
+                    "tooltip": "Trigger also for errors the channel returns about rate values (rate_error).",
+                    "defaultValue": false
+                },
+                "includeSyncWarnings": {
+                    "type": "toggle",
+                    "index": 3,
+                    "label": "Include Sync Warnings",
+                    "tooltip": "Trigger also for non-critical warnings the channel returns on sync (sync_warning).",
+                    "defaultValue": false
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "event",
+                    "property_id"
+                ],
+                "properties": {
+                    "event": {
+                        "type": "string",
+                        "title": "Event",
+                        "example": "sync_error"
+                    },
+                    "channel": {
+                        "type": "string",
+                        "title": "Channel",
+                        "example": "Agoda"
+                    },
+                    "channel_name": {
+                        "type": "string",
+                        "title": "Channel Name",
+                        "example": "Agoda"
+                    },
+                    "channel_id": {
+                        "type": "string",
+                        "title": "Channel ID",
+                        "example": "d691462b-45d1-4655-9076-072210f2ceca"
+                    },
+                    "channel_event_id": {
+                        "type": "string",
+                        "title": "Channel Event ID",
+                        "example": "e7883431-3df6-412f-8c07-0d5e1d983e0f"
+                    },
+                    "error_type": {
+                        "type": "string",
+                        "title": "Error Type",
+                        "example": "general_error"
+                    },
+                    "property_name": {
+                        "type": "string",
+                        "title": "Property Name",
+                        "example": "Demo Hotel"
+                    },
+                    "property_id": {
+                        "type": "string",
+                        "title": "Property ID",
+                        "example": "716305c4-561a-4561-a187-7f5b8aeb5920"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Timestamp",
+                        "example": "2026-11-30T17:45:00.000000Z"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

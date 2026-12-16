@@ -1,0 +1,548 @@
+{
+    "name": "E2E Seam - card encoding",
+    "description": "Create a plastic card Access Grant on the virtual Salto KS FRONT_DOOR entrance, encode its card on the first card encoder with Encode Access Method, then delete the grant and its guest.",
+    "flow": {
+        "70744423-1e91-4627-86ed-de374555d663": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03934222-e15c-4c6d-99c8-36d1fc9ae13a": {
+            "type": "appmixer.seam.core.FindEntrances",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "70744423-1e91-4627-86ed-de374555d663": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "70744423-1e91-4627-86ed-de374555d663": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "search": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "search": "FRONT_DOOR",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "34d2f8a5-2fd2-422e-ab70-960153e3e275": {
+            "type": "appmixer.seam.core.CreateAccessGrant",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "03934222-e15c-4c6d-99c8-36d1fc9ae13a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "03934222-e15c-4c6d-99c8-36d1fc9ae13a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guestFullName": {},
+                                    "guestKey": {
+                                        "174e7b33-b7a4-4141-910b-b27058a5f5fe": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "entranceIds": {
+                                        "2a7d99f8-73ed-4ac5-a4cc-59f22bab83a3": {
+                                            "functions": [],
+                                            "variable": "$.03934222-e15c-4c6d-99c8-36d1fc9ae13a.out.acs_entrance_id"
+                                        }
+                                    },
+                                    "startsAt": {
+                                        "0efbeee7-946b-4eb8-a5a7-d7c33d4f0f80": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endsAt": {
+                                        "0fdb973b-6c0b-4a6a-99c8-0973adcb63ce": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "accessModes": {},
+                                    "name": {
+                                        "d18bc12a-a78f-40ab-ba83-8fdfdf31f4af": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "waitMinutes": {}
+                                },
+                                "lambda": {
+                                    "guestFullName": "E2E Seam Card Guest",
+                                    "guestKey": "e2e-seam-card-guest-{{{174e7b33-b7a4-4141-910b-b27058a5f5fe}}}",
+                                    "entranceIds": "{{{2a7d99f8-73ed-4ac5-a4cc-59f22bab83a3}}}",
+                                    "startsAt": "{{{0efbeee7-946b-4eb8-a5a7-d7c33d4f0f80}}}",
+                                    "endsAt": "{{{0fdb973b-6c0b-4a6a-99c8-0973adcb63ce}}}",
+                                    "accessModes": "card",
+                                    "name": "E2E Seam Card Grant {{{d18bc12a-a78f-40ab-ba83-8fdfdf31f4af}}}",
+                                    "waitMinutes": 0
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "65492007-3597-49e8-8833-f7f6d86892ac": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "34d2f8a5-2fd2-422e-ab70-960153e3e275": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "34d2f8a5-2fd2-422e-ab70-960153e3e275": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9ccfb334-736b-4f46-b253-606748ced1db": {
+                                            "functions": [],
+                                            "variable": "$.34d2f8a5-2fd2-422e-ab70-960153e3e275.out.access_grant_id"
+                                        },
+                                        "a1bab311-ccbe-44d7-b091-29f3c3cae7d8": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.34d2f8a5-2fd2-422e-ab70-960153e3e275.out.access_method_ids"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9ccfb334-736b-4f46-b253-606748ced1db}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a1bab311-ccbe-44d7-b091-29f3c3cae7d8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c6a721b1-72ab-44eb-a6f3-eea977d8a6db": {
+            "type": "appmixer.seam.core.MakeApiCall",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "34d2f8a5-2fd2-422e-ab70-960153e3e275": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "34d2f8a5-2fd2-422e-ab70-960153e3e275": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "b7523ba4-d5d9-46cd-a803-9f2f9bbfd193": {
+                                            "functions": [],
+                                            "variable": "$.03934222-e15c-4c6d-99c8-36d1fc9ae13a.out.acs_system_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/acs/encoders/list",
+                                    "method": "POST",
+                                    "body": "{\"acs_system_id\": \"{{{b7523ba4-d5d9-46cd-a803-9f2f9bbfd193}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "614785b1-bf13-4e61-b09b-7423fd446894": {
+            "type": "appmixer.seam.core.EncodeAccessMethod",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c6a721b1-72ab-44eb-a6f3-eea977d8a6db": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c6a721b1-72ab-44eb-a6f3-eea977d8a6db": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessMethodId": {
+                                        "8e712db1-8239-42bc-b3c9-817ba81fcb53": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.34d2f8a5-2fd2-422e-ab70-960153e3e275.out.access_method_ids"
+                                        }
+                                    },
+                                    "encoderId": {
+                                        "0926126c-e448-4eea-a8c1-09acbcb14589": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.acs_encoders[0].acs_encoder_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.c6a721b1-72ab-44eb-a6f3-eea977d8a6db.out.body"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessMethodId": "{{{8e712db1-8239-42bc-b3c9-817ba81fcb53}}}",
+                                    "encoderId": "{{{0926126c-e448-4eea-a8c1-09acbcb14589}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4f4498bc-9ada-4b78-9a8f-df74617d869e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "614785b1-bf13-4e61-b09b-7423fd446894": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "614785b1-bf13-4e61-b09b-7423fd446894": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bce651e9-727b-4a95-bcc6-0354540a9325": {
+                                            "functions": [],
+                                            "variable": "$.614785b1-bf13-4e61-b09b-7423fd446894.out.status"
+                                        },
+                                        "986d38d6-853c-4f19-b92d-d51a3ae14093": {
+                                            "functions": [],
+                                            "variable": "$.614785b1-bf13-4e61-b09b-7423fd446894.out.card_number"
+                                        },
+                                        "9693701c-ac94-4bb5-895d-5ef351cb4d3b": {
+                                            "functions": [],
+                                            "variable": "$.614785b1-bf13-4e61-b09b-7423fd446894.out.acs_credential_id"
+                                        },
+                                        "94e26aaa-74b2-4d40-bacc-ed22cbf0797e": {
+                                            "functions": [],
+                                            "variable": "$.614785b1-bf13-4e61-b09b-7423fd446894.out.is_issued"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bce651e9-727b-4a95-bcc6-0354540a9325}}}",
+                                                "assertion": "equal",
+                                                "expected": "success"
+                                            },
+                                            {
+                                                "field": "{{{986d38d6-853c-4f19-b92d-d51a3ae14093}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{9693701c-ac94-4bb5-895d-5ef351cb4d3b}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{94e26aaa-74b2-4d40-bacc-ed22cbf0797e}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c535cd4f-d947-4a01-bf5d-8c189b3ad1fc": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "65492007-3597-49e8-8833-f7f6d86892ac": [
+                        "out"
+                    ],
+                    "4f4498bc-9ada-4b78-9a8f-df74617d869e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18b82201-1609-4f44-addf-66a910ae2fe9": {
+            "type": "appmixer.seam.core.DeleteAccessGrant",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c535cd4f-d947-4a01-bf5d-8c189b3ad1fc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c535cd4f-d947-4a01-bf5d-8c189b3ad1fc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "0f74c20d-5223-4d4f-ab0f-d30639f08583": {
+                                            "functions": [],
+                                            "variable": "$.34d2f8a5-2fd2-422e-ab70-960153e3e275.out.access_grant_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{0f74c20d-5223-4d4f-ab0f-d30639f08583}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47a9110e-13aa-4e8e-bed9-e40eef33ddb4": {
+            "type": "appmixer.seam.core.DeleteUserIdentity",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18b82201-1609-4f44-addf-66a910ae2fe9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18b82201-1609-4f44-addf-66a910ae2fe9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userIdentityId": {
+                                        "3a0935f2-fe89-4d91-85c6-bfb83bd12918": {
+                                            "functions": [],
+                                            "variable": "$.34d2f8a5-2fd2-422e-ab70-960153e3e275.out.user_identity_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userIdentityId": "{{{3a0935f2-fe89-4d91-85c6-bfb83bd12918}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cd1b15dc-9763-46aa-b5dd-cb8a06c1193f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "47a9110e-13aa-4e8e-bed9-e40eef33ddb4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "47a9110e-13aa-4e8e-bed9-e40eef33ddb4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5b9e1e7b-7f4d-4609-917b-41d56a44aac5": {
+                                            "functions": [],
+                                            "variable": "$.c535cd4f-d947-4a01-bf5d-8c189b3ad1fc.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - card encoding",
+                                    "result": "{{{5b9e1e7b-7f4d-4609-917b-41d56a44aac5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "7bad5ba3-d82d-4010-b3ad-afa3ee092480": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 288,
+            "content": "## ⚠️ Test data assumption\n\nThe flow needs a **virtual Salto KS** system in the Seam sandbox workspace: in Seam Console open **Devices > Add Devices**, pick **Salto KS**, log in with jane@example.com / 1234 and select **Main Site**. Salto KS brings virtual card encoders; Make API Call reads them from /acs/encoders/list and the flow uses the first one. In the sandbox the encoder encodes at once; Seam assigns a Salto KS tag and reports the card number."
+        }
+    }
+}

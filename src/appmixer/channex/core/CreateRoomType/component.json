@@ -1,0 +1,196 @@
+{
+    "name": "appmixer.channex.core.CreateRoomType",
+    "label": "Create Room Type",
+    "description": "Create a room type (a room, villa or dormitory bed) of a property. A rate plan cannot have a higher occupancy than its room type.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "countOfRooms": {
+                        "type": "integer"
+                    },
+                    "occAdults": {
+                        "type": "integer"
+                    },
+                    "occChildren": {
+                        "type": "integer"
+                    },
+                    "occInfants": {
+                        "type": "integer"
+                    },
+                    "defaultOccupancy": {
+                        "type": "integer"
+                    },
+                    "roomKind": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "propertyId",
+                    "title",
+                    "countOfRooms",
+                    "occAdults"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Title",
+                        "tooltip": "Name of the room type, e.g. Standard Double."
+                    },
+                    "countOfRooms": {
+                        "type": "number",
+                        "index": 3,
+                        "label": "Count Of Rooms",
+                        "tooltip": "How many rooms (or beds, for a dormitory) of this type the property has."
+                    },
+                    "occAdults": {
+                        "type": "number",
+                        "index": 4,
+                        "label": "Max Adults",
+                        "tooltip": "Maximum number of adults in one room."
+                    },
+                    "occChildren": {
+                        "type": "number",
+                        "index": 5,
+                        "label": "Max Children",
+                        "tooltip": "Maximum number of children in one room. 0 when empty.",
+                        "defaultValue": 0
+                    },
+                    "occInfants": {
+                        "type": "number",
+                        "index": 6,
+                        "label": "Max Infants",
+                        "tooltip": "Maximum number of infants in one room. 0 when empty.",
+                        "defaultValue": 0
+                    },
+                    "defaultOccupancy": {
+                        "type": "number",
+                        "index": 7,
+                        "label": "Default Occupancy",
+                        "tooltip": "Occupancy the channels sell by default. Max Adults when empty."
+                    },
+                    "roomKind": {
+                        "type": "select",
+                        "index": 8,
+                        "label": "Room Kind",
+                        "tooltip": "Room sells the whole unit; Dorm sells beds within a shared room.",
+                        "defaultValue": "room",
+                        "options": [
+                            {
+                                "label": "Room",
+                                "value": "room"
+                            },
+                            {
+                                "label": "Dorm",
+                                "value": "dorm"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Room Type ID",
+                        "example": "994d1375-dbbd-4072-8724-b2ab32ce781b"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "example": "Standard Double"
+                    },
+                    "property_id": {
+                        "type": "string",
+                        "title": "Property ID",
+                        "example": "716305c4-561a-4561-a187-7f5b8aeb5920"
+                    },
+                    "count_of_rooms": {
+                        "type": "integer",
+                        "title": "Count Of Rooms",
+                        "example": 10
+                    },
+                    "occ_adults": {
+                        "type": "integer",
+                        "title": "Max Adults",
+                        "example": 2
+                    },
+                    "occ_children": {
+                        "type": "integer",
+                        "title": "Max Children",
+                        "example": 1
+                    },
+                    "occ_infants": {
+                        "type": "integer",
+                        "title": "Max Infants",
+                        "example": 1
+                    },
+                    "default_occupancy": {
+                        "type": "integer",
+                        "title": "Default Occupancy",
+                        "example": 2
+                    },
+                    "room_kind": {
+                        "type": "string",
+                        "title": "Room Kind",
+                        "example": "room"
+                    },
+                    "position": {
+                        "type": "integer",
+                        "title": "Position",
+                        "example": 0
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

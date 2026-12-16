@@ -3,7 +3,8 @@
 const pathModule = require('path');
 
 const API_BASE_URL = 'https://api.cloro.dev';
-const REQUEST_TIMEOUT_MS = 120000;
+// cloro asks for a client timeout of at least 300 s on sync monitor requests.
+const REQUEST_TIMEOUT_MS = 300000;
 const DEFAULT_PREFIX = 'cloro-objects-export';
 // Bing AI Mode and Bing Search take the prompt or query in a query string and
 // accept at most 3,500 characters after URL encoding, with a space counted as "+".
@@ -61,7 +62,8 @@ module.exports = {
     /**
      * Call the cloro API with the bearer key and return the parsed body.
      * context.httpRequest throws on non-2xx responses. A cloro error body is
-     * {"success": false, "error": {"code", "message"}}; its message is put on the error.
+     * {"success": false, "error": {"code", "message", "details"?}}; its message, and the
+     * field messages in `details` (for example why a country is refused), are put on the error.
      * @param {object} args
      * @param {object} args.context Appmixer component context (needs `auth.apiKey`)
      * @param {string} [args.method] HTTP method (default POST)
@@ -93,7 +95,11 @@ module.exports = {
         } catch (err) {
             const error = err.response && err.response.data && err.response.data.error;
             if (error && error.message) {
-                err.message = `cloro: ${error.code ? error.code + ': ' : ''}${error.message}`;
+                const details = (Array.isArray(error.details) ? error.details : [])
+                    .filter(detail => detail && detail.message)
+                    .map(detail => (detail.field ? `${detail.field}: ` : '') + detail.message);
+                err.message = `cloro: ${error.code ? error.code + ': ' : ''}${error.message}` +
+                    (details.length ? ` (${details.join('; ')})` : '');
             }
             throw err;
         }

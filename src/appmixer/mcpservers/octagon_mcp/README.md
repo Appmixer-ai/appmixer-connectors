@@ -1,19 +1,18 @@
 Octagon MCP Server
 -------------------------------
 
-Real-Time Market Intelligence for AI. (octagon-mcp 1.0.18). Documentation: <a target=_blank href='https://github.com/OctagonAI/octagon-mcp-server'>https://github.com/OctagonAI/octagon-mcp-server</a>
+Real-time market intelligence for AI. Documentation: https://github.com/OctagonAI/octagon-mcp-server
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-octagon-mcp@1.0.18
+The connector calls the official remote MCP server hosted by Octagon over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.octagonagents.com/mcp
 
-appmixer octagon-mcp /tmp/mcpservers/src/appmixer/mcpservers/ --verbose --replace --label Octagon --desc Real-Time Market Intelligence for AI. --icon https://docs.octagonagents.com/logo.svg --env OCTAGON_API_KEY --docs https://github.com/OctagonAI/octagon-mcp-server
+No MCP server runs next to the engine. The tools (`octagon-agent`, `octagon-deep-research-agent`, `octagon-podcasts-agent`, `octagon-prediction-markets-agent`, `prediction_markets_history`) come from the remote server.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+`OCTAGON_API_KEY` - the Octagon API key. It is sent as `Authorization: Bearer <key>` to the MCP server only.

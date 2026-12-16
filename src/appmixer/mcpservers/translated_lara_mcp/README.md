@@ -1,19 +1,18 @@
 Lara Translate MCP Server
 -------------------------------
 
-Enabling powerful translation capabilities with support for language detection, context-aware translations and translation memories. (@translated/lara-mcp 2.1.3). Documentation: <a target=_blank href='https://github.com/translated/lara-mcp?tab=readme-ov-file'>https://github.com/translated/lara-mcp?tab=readme-ov-file</a>
+Translation with language detection, context-aware translations, translation memories and glossaries. Documentation: https://github.com/translated/lara-mcp
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-@translated/lara-mcp@2.1.3
+The connector calls the official remote MCP server hosted by Translated over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.laratranslate.com/v1
 
-appmixer @translated/lara-mcp /tmp/mcpservers/src/appmixer/mcpservers/ --verbose --replace --label Lara Translate --desc Enabling powerful translation capabilities with support for language detection, context-aware translations and translation memories. --icon https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTL5bsbKdqW_-WAnmp6FrdilTAqiZsj-D_7NQ&s --env LARA_ACCESS_KEY_ID,LARA_ACCESS_KEY_SECRET --docs https://github.com/translated/lara-mcp?tab=readme-ov-file
+No MCP server runs next to the engine. The 22 tools (`translate`, `detect_language`, `list_languages`, translation memories, glossaries) come from the remote server; they are the tools of `@translated/lara-mcp`.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+`LARA_ACCESS_KEY_ID` and `LARA_ACCESS_KEY_SECRET` - the Lara access key. They are sent as the `x-lara-access-key-id` and `x-lara-access-key-secret` headers to the MCP server only.

@@ -33,14 +33,26 @@ const SUPEROFFICE_STATE = { IsRunning: true, Api: 'https://online.superoffice.co
 
 // Service config of the components that validate it instead of taking any placeholder.
 const CONFIG = {
-    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' }
+    'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' },
+    // Visma HR refuses an account whose tenant is not in tenantKeys with its connection key
+    // (lib.js assertTenantEntitled); the account side is in AUTH_OVERRIDES.vismahrm.
+    'src/appmixer/vismahrm/core/MakeApiCall/MakeApiCall.js': {
+        clientId: 'kv-test',
+        clientSecret: 'kv-test',
+        tenantKeys: JSON.stringify({ 'kv-test-tenant': 'kv-test-connection-key' })
+    }
 };
 
 // Account fields a connector validates before any request (it refuses to send the
 // token anywhere else), keyed by the connector directory (src/appmixer/<connector>).
 const AUTH_OVERRIDES = {
+    // lib.js accepts only a Freshservice account name ("acme" for acme.freshservice.com).
+    freshservice: { domain: 'kv-test' },
     // lib.js accepts only a *.workday.com / *.myworkday.com hostname.
     workday: { host: 'kv-test.workday.com' },
+    // The site is the content URL of a Tableau site ("mysite"), not a host: lib.js accepts letters,
+    // digits, "-" and "_" only. Its name ends with "Url", so the host shapes would be put in it.
+    tableau: { siteContentUrl: 'kv-test' },
     // Qlik Sense accepts only a *.qlikcloud.com / *.qlikcloudgov.com tenant hostname.
     qliksense: { tenant: 'kv-test.eu.qlikcloud.com' },
     // lib.js accepts only a plain subdomain ("acme" for https://acme.gorgias.com); the placeholder
@@ -48,8 +60,34 @@ const AUTH_OVERRIDES = {
     gorgias: { subdomain: 'kv-test' },
     // lib.js accepts only an Okta org hostname (*.okta.com, *.oktapreview.com, …) and sends the
     // API token nowhere else.
-    okta: { domain: 'kv-test.okta.com' }
+    okta: { domain: 'kv-test.okta.com' },
+    // Environment is a select (production | staging); lib.js refuses any other value, so the
+    // token placeholder would never reach a request.
+    channex: { environment: 'production' },
+    // The Environment select picks one of Worldline's hosts (lib.js refuses anything else), so the
+    // placeholder token is not a valid value.
+    worldline: { environment: 'test' },
+    // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
+    contentful: { region: 'us' },
+    // The Application ID becomes the API host ({appId}.algolia.net); lib.js accepts letters and
+    // digits only, so the "kv-test" placeholder (with a dash) is refused before any request.
+    algolia: { applicationId: 'KVTEST1' },
+    // Region is a select (us | eu | ap) that picks the Cloudinary data center; lib.js refuses any
+    // other value so the API secret is never sent elsewhere.
+    cloudinary: { region: 'us' },
+    // The account must hold the connection key of its tenant (at least 16 characters), as set in the
+    // tenantKeys of the service configuration (CONFIG above).
+    vismahrm: { tenantId: 'kv-test-tenant', connectionKey: 'kv-test-connection-key' }
 };
+
+// Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
+const TABLEAU_SIGNIN = { status: 200, data: { credentials: { token: 'kv-test-token', site: { id: 'kv-test-site' }, user: { id: 'kv-test-user' } } } };
+
+// Personio exchanges the Client ID and Secret for an access token first (POST /v2/auth/token).
+const PERSONIO_TOKEN = { status: 200, data: { access_token: 'kv-test-token', token_type: 'Bearer', expires_in: 86400 } };
+
+// Visma HR exchanges the app's client credentials and the tenant for an access token first (Visma Connect).
+const VISMA_CONNECT_TOKEN = { status: 200, data: { access_token: 'kv-test-token', token_type: 'Bearer', expires_in: 3600 } };
 
 // What a *Url/*Uri/*Domain account field holds differs by connector: a full URL, a bare hostname
 // ("acme.example.com") or just the account name ("acme" for acme.freshservice.com). A connector
@@ -101,6 +139,15 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
         context.httpRequest
             .withArgs(sinon.match({ url: sinon.match(/\/api\/state\/Cust12345$/) }))
             .resolves({ status: 200, data: SUPEROFFICE_STATE });
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: sinon.match(/\/api\/[\d.]+\/auth\/signin$/) }))
+            .resolves(TABLEAU_SIGNIN);
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: 'https://api.personio.de/v2/auth/token' }))
+            .resolves(PERSONIO_TOKEN);
+        context.httpRequest
+            .withArgs(sinon.match({ method: 'POST', url: 'https://connect.visma.com/connect/token' }))
+            .resolves(VISMA_CONNECT_TOKEN);
         context.messages = {
             in: {
                 content: {

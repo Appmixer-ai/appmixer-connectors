@@ -58,16 +58,17 @@ module.exports = {
                 tmpFile = `${tmpDir.name}/key.crt`;
                 fs.writeFileSync(tmpFile, options.tlsCAFileContent);
                 options.tlsCAFile = tmpFile;
+                // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+                delete options.tlsCAFileContent;
             } catch (err) {
                 await context.service.stateUnset(connectionId);
                 throw new Error(`Failed to create TLS certificate: ${err.message}`);
             }
         }
 
-        // Create a new MongoDB client
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            // Create a new MongoDB client
+            const client = new MongoClient(connectionUri, options);
             // Connect to MongoDB
             await client.connect();
             MONGO_CONNECTOR_OPEN_CONNECTIONS[connectionId] = client;
@@ -110,7 +111,7 @@ module.exports = {
         if (resumeToken) {
             options.startAfter = { _data: resumeToken };
         } else if (startAtOperationTime) {
-            options.startAtOperationTime = new Timestamp(1, startAtOperationTime);
+            options.startAtOperationTime = new Timestamp({ t: startAtOperationTime, i: 1 });
         }
 
         return collection.watch([matchStage], options);
@@ -219,11 +220,12 @@ module.exports = {
             tmpFile = `${tmpDir.name}/key.crt`;
             fs.writeFileSync(tmpFile, options.tlsCAFileContent);
             options.tlsCAFile = tmpFile;
+            // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+            delete options.tlsCAFileContent;
         }
 
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            const client = new MongoClient(connectionUri, options);
             await client.connect();
             return client;  // Temporary client returned directly for auth
         } finally {

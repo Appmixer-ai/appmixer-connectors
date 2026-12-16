@@ -1,0 +1,215 @@
+{
+    "name": "E2E Visma HR - make api call",
+    "description": "Make API Call: GET /employees with page-size=1. The cursor of the next page proves the query parameter arrived (more than one employee exists).",
+    "flow": {
+        "fdb10ab4-d05a-4e63-bf66-3c5c7a1c9350": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e2ba7d4d-dc87-445d-b51d-af0d81237baa": {
+            "type": "appmixer.vismahrm.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "fdb10ab4-d05a-4e63-bf66-3c5c7a1c9350": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "fdb10ab4-d05a-4e63-bf66-3c5c7a1c9350": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/employees",
+                                    "method": "GET",
+                                    "parameters": "{\"page-size\":\"1\",\"onlyActive\":\"true\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6908c6a5-06a2-4d77-aa88-ba1976886304": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "e2ba7d4d-dc87-445d-b51d-af0d81237baa": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e2ba7d4d-dc87-445d-b51d-af0d81237baa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4eaeaacd-7795-491d-95da-632f4e183926": {
+                                            "variable": "$.e2ba7d4d-dc87-445d-b51d-af0d81237baa.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "a03af2d4-b0cb-4e2f-babc-1e70b1974ab3": {
+                                            "variable": "$.e2ba7d4d-dc87-445d-b51d-af0d81237baa.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "18e84adb-f6bb-414c-8260-b014a993e747": {
+                                            "variable": "$.e2ba7d4d-dc87-445d-b51d-af0d81237baa.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.cursor.nextToken"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4eaeaacd-7795-491d-95da-632f4e183926}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{a03af2d4-b0cb-4e2f-babc-1e70b1974ab3}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{18e84adb-f6bb-414c-8260-b014a993e747}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "149f4ecc-22c8-4c20-8efc-83db508322c6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "6908c6a5-06a2-4d77-aa88-ba1976886304": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02b50e66-3d27-40f7-a653-2b65b88972c1": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "149f4ecc-22c8-4c20-8efc-83db508322c6": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "149f4ecc-22c8-4c20-8efc-83db508322c6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "97d37436-b2b6-4a81-a902-ce937f6f0579": {
+                                            "variable": "$.149f4ecc-22c8-4c20-8efc-83db508322c6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Visma HR - make api call",
+                                    "result": "{{{97d37436-b2b6-4a81-a902-ce937f6f0579}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "869bda48-74e3-40bd-a115-5d837c9cb881": {
+            "x": 64,
+            "y": 144,
+            "width": 560,
+            "height": 192,
+            "content": "## ⚠️ Test data assumption\n\nThe tenant needs **at least two active employees**: with `page-size=1` the answer then carries `cursor.nextToken`, which is how the flow checks that the Designer's key-value query parameters reach Visma."
+        }
+    }
+}

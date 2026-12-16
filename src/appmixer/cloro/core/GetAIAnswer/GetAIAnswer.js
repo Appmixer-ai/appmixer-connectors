@@ -7,7 +7,8 @@ const ENDPOINTS = {
     aimode: '/v1/monitor/aimode',
     bing_aimode: '/v1/monitor/bing/aimode',
     chatgpt: '/v1/monitor/chatgpt',
-    gemini: '/v1/monitor/gemini'
+    gemini: '/v1/monitor/gemini',
+    meta_ai: '/v1/monitor/meta-ai'
 };
 
 module.exports = {
