@@ -1,0 +1,271 @@
+{
+    "name": "E2E utils.tasks - RequestApproval + GET /tasks/{taskId}",
+    "description": "RequestApproval creates a pending task, then utils.http.Get reads it back from the plugin route GET /plugins/appmixer/utils/tasks/tasks/{taskId} with the approver secret and no login. The route must answer 200 with the task and isApprover true (issue #1627: it answered 500, task is not defined). Needs no account.",
+    "notes": {
+        "0d143c6a-f755-4c51-af3b-571f16fdce89": {
+            "x": 64,
+            "y": 144,
+            "width": 1040,
+            "height": 208,
+            "content": "## Plugin route read back from the flow\n\n`Get` builds the plugin URL from its own webhook URL: `g_webhookUrl` = `<API URL>/flows/<flowId>/components/<getId>`, and a regex `g_replace` turns `/flows/…` into `/plugins/appmixer/utils/tasks/tasks/`. The task id and `?secret=<approverSecret>` come from the `created` port of RequestApproval. The secret replaces the login (public strategy), so the request carries no token.\n\nThe approver and requester are `example.com` addresses: the plugin sends no email. The task stays pending with `decisionBy` one day ahead; the RequestApproval webhook is removed when the flow stops."
+        }
+    },
+    "flow": {
+        "79f8a806-fa42-421b-9012-bd3a834d0ca6": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "2dca038a-6ea9-49ee-ba7e-419f2870c4e1": {
+            "type": "appmixer.utils.tasks.RequestApproval",
+            "label": "RequestApproval",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "task": {
+                    "79f8a806-fa42-421b-9012-bd3a834d0ca6": ["out"]
+                }
+            },
+            "config": {
+                "transform": {
+                    "task": {
+                        "79f8a806-fa42-421b-9012-bd3a834d0ca6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {},
+                                    "description": {},
+                                    "requester": {},
+                                    "approver": {},
+                                    "decisionBy": {
+                                        "6563d90c-081a-4b53-918b-ef2f1b6827c0": {
+                                            "functions": [
+                                                { "name": "g_now" },
+                                                { "name": "g_addTimeSpan", "hashParams": { "days": { "value": 1 } } }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "title": "E2E utils.tasks GET task",
+                                    "description": "Created by the utils.tasks E2E flow, read back through GET /tasks/{taskId}.",
+                                    "requester": "e2e-requester@example.com",
+                                    "approver": "e2e-approver@example.com",
+                                    "decisionBy": "{{{6563d90c-081a-4b53-918b-ef2f1b6827c0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "d00438ac-6bc3-4521-95f1-14c3de74b7ae": {
+            "type": "appmixer.utils.http.Get",
+            "label": "GET /tasks/{taskId} with the approver secret",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2dca038a-6ea9-49ee-ba7e-419f2870c4e1": ["created"]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2dca038a-6ea9-49ee-ba7e-419f2870c4e1": {
+                            "created": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "cfa2df9e-c7e1-4e21-98bb-3cb50bf8422b": {
+                                            "functions": [
+                                                { "name": "g_webhookUrl" },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [{ "value": "/flows/.*$" }, { "value": "/plugins/appmixer/utils/tasks/tasks/" }],
+                                                    "hashParams": { "regex": { "value": true } }
+                                                }
+                                            ]
+                                        },
+                                        "886af07b-4237-448d-a56d-d0be518afa0d": {
+                                            "variable": "$.2dca038a-6ea9-49ee-ba7e-419f2870c4e1.created.id",
+                                            "functions": []
+                                        },
+                                        "b4fc7451-88c4-4cc5-b39c-f7331a8f9e74": {
+                                            "variable": "$.2dca038a-6ea9-49ee-ba7e-419f2870c4e1.created.approverSecret",
+                                            "functions": []
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{cfa2df9e-c7e1-4e21-98bb-3cb50bf8422b}}}{{{886af07b-4237-448d-a56d-d0be518afa0d}}}?secret={{{b4fc7451-88c4-4cc5-b39c-f7331a8f9e74}}}",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "2012cafa-1484-46b3-a2a6-370f2296618c": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert GET /tasks/{taskId}",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d00438ac-6bc3-4521-95f1-14c3de74b7ae": ["response"]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d00438ac-6bc3-4521-95f1-14c3de74b7ae": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d8e12bb2-6a11-46f3-8821-7dfc44a03e2a": {
+                                            "variable": "$.d00438ac-6bc3-4521-95f1-14c3de74b7ae.response.statusCode",
+                                            "functions": []
+                                        },
+                                        "a9fea21d-fc48-4806-9ddf-de6c103da6e4": {
+                                            "variable": "$.d00438ac-6bc3-4521-95f1-14c3de74b7ae.response.body",
+                                            "functions": [
+                                                { "name": "g_jsonPath", "params": [{ "value": "$.taskId" }] },
+                                                { "name": "g_first" }
+                                            ]
+                                        },
+                                        "ca1953d9-c770-482a-979a-d62c44aad807": {
+                                            "variable": "$.2dca038a-6ea9-49ee-ba7e-419f2870c4e1.created.id",
+                                            "functions": []
+                                        },
+                                        "a71e666c-6dda-42fe-9c7a-4064767dfd53": {
+                                            "variable": "$.d00438ac-6bc3-4521-95f1-14c3de74b7ae.response.body",
+                                            "functions": [
+                                                { "name": "g_jsonPath", "params": [{ "value": "$.isApprover" }] },
+                                                { "name": "g_first" }
+                                            ]
+                                        },
+                                        "1c0a420c-239c-47ce-a2a4-e5a3843327ce": {
+                                            "variable": "$.d00438ac-6bc3-4521-95f1-14c3de74b7ae.response.body",
+                                            "functions": [
+                                                { "name": "g_jsonPath", "params": [{ "value": "$.status" }] },
+                                                { "name": "g_first" }
+                                            ]
+                                        },
+                                        "9ba3267b-3e76-41d5-9cf8-b6163f36f02b": {
+                                            "variable": "$.2dca038a-6ea9-49ee-ba7e-419f2870c4e1.created.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d8e12bb2-6a11-46f3-8821-7dfc44a03e2a}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{a9fea21d-fc48-4806-9ddf-de6c103da6e4}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{ca1953d9-c770-482a-979a-d62c44aad807}}}"
+                                            },
+                                            {
+                                                "field": "{{{a71e666c-6dda-42fe-9c7a-4064767dfd53}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            },
+                                            {
+                                                "field": "{{{1c0a420c-239c-47ce-a2a4-e5a3843327ce}}}",
+                                                "assertion": "equal",
+                                                "expected": "pending"
+                                            },
+                                            {
+                                                "field": "{{{9ba3267b-3e76-41d5-9cf8-b6163f36f02b}}}",
+                                                "assertion": "equal",
+                                                "expected": "pending"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "930bbf71-fff9-4635-a578-d659bab258c9": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2012cafa-1484-46b3-a2a6-370f2296618c": ["out"]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "e16333b8-7cc1-46b9-a15f-e990573c623f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "930bbf71-fff9-4635-a578-d659bab258c9": ["out"]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "930bbf71-fff9-4635-a578-d659bab258c9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5d9e3486-e980-483e-b47f-3b1c0c7f1492": {
+                                            "variable": "$.930bbf71-fff9-4635-a578-d659bab258c9.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E utils.tasks - RequestApproval + GET /tasks/{taskId}",
+                                    "result": "{{{5d9e3486-e980-483e-b47f-3b1c0c7f1492}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        }
+    }
+}

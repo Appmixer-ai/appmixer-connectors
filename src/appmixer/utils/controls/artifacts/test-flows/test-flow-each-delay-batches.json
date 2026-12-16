@@ -1,0 +1,219 @@
+{
+    "name": "E2E Utils Controls - Each delay without pauses between batches",
+    "description": "Regression flow for the pause between batches of a delayed Each: 170 items with a 1 s delay must complete in ~170 s. Before the fix every ~153 items were followed by a ~3 minute pause, so 'done' arrived after ~350 s and the AfterAll timeout (260 s) fails the run. The Assert also checks that 'done' reports all 170 items.",
+    "flow": {
+        "1ca95d70-9fb5-4dd5-918c-ba26ee124efc": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5bc56f91-443f-4146-b7a3-becde3c79d90": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 320,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1ca95d70-9fb5-4dd5-918c-ba26ee124efc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1ca95d70-9fb5-4dd5-918c-ba26ee124efc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "list",
+                                                "text": "[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169]"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "82a3ec5d-2743-4a37-8fde-5edc14ed9e52": {
+            "type": "appmixer.utils.controls.Each",
+            "label": "Each (delay 1 s, 170 items)",
+            "x": 576,
+            "y": 144,
+            "version": "1.6.0",
+            "source": {
+                "in": {
+                    "5bc56f91-443f-4146-b7a3-becde3c79d90": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5bc56f91-443f-4146-b7a3-becde3c79d90": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "list": {
+                                        "ff5659fe-7446-45cd-b212-7b53d0582eb2": {
+                                            "variable": "$.5bc56f91-443f-4146-b7a3-becde3c79d90.out.list",
+                                            "functions": []
+                                        }
+                                    },
+                                    "delay": {}
+                                },
+                                "lambda": {
+                                    "list": "{{{ff5659fe-7446-45cd-b212-7b53d0582eb2}}}",
+                                    "delay": 1000
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4cc0ea86-f751-406b-bdd5-93240172e45a": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert the loop finished (count = 170)",
+            "x": 832,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "82a3ec5d-2743-4a37-8fde-5edc14ed9e52": [
+                        "done"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "82a3ec5d-2743-4a37-8fde-5edc14ed9e52": {
+                            "done": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bb496710-6add-46db-8ad2-7d67a1bef78a": {
+                                            "variable": "$.82a3ec5d-2743-4a37-8fde-5edc14ed9e52.done.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bb496710-6add-46db-8ad2-7d67a1bef78a}}}",
+                                                "assertion": "equal",
+                                                "expected": "170"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "38a97960-63e1-4d65-9371-3756f25cdd7b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1088,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4cc0ea86-f751-406b-bdd5-93240172e45a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 260
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6d94d4c-c99b-4f4a-b6dd-c42b375994e4": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1344,
+            "y": 144,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "38a97960-63e1-4d65-9371-3756f25cdd7b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "38a97960-63e1-4d65-9371-3756f25cdd7b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "7ff5be4e-893b-4b0c-85b3-8b42fcc02063": {
+                                            "variable": "$.38a97960-63e1-4d65-9371-3756f25cdd7b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Utils Controls - Each delay without pauses between batches",
+                                    "result": "{{{7ff5be4e-893b-4b0c-85b3-8b42fcc02063}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

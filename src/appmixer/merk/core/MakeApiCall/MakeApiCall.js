@@ -25,6 +25,39 @@ function kvToObj(value) {
     return out;
 }
 
+const API_BASE_URL = 'https://api.merk.cz';
+
+/**
+ * Resolve the API Endpoint Path against the Merk API and refuse any other origin.
+ * A relative path ("/company/") and a full https://api.merk.cz URL are accepted;
+ * another host, plain http, a protocol-relative URL or embedded credentials are not.
+ * @param {object} context Appmixer component context (for CancelError)
+ * @param {string} url API Endpoint Path from the inspector
+ * @returns {string} absolute URL on https://api.merk.cz
+ */
+function resolveApiUrl(context, url) {
+
+    const candidate = /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//')
+        ? url
+        : `${url.startsWith('/') ? '' : '/'}${url}`;
+
+    let parsed;
+    try {
+        parsed = new URL(candidate, API_BASE_URL);
+    } catch (error) {
+        throw new context.CancelError(`API Endpoint Path is not a valid URL: ${url}`);
+    }
+
+    if (parsed.username || parsed.password) {
+        throw new context.CancelError('API Endpoint Path must not contain credentials.');
+    }
+
+    if (parsed.origin !== API_BASE_URL) {
+        throw new context.CancelError(`API Endpoint Path must target ${API_BASE_URL}, got ${parsed.origin}.`);
+    }
+
+    return parsed.toString();
+}
 
 module.exports = {
     async receive(context) {
@@ -41,10 +74,10 @@ module.exports = {
             throw new context.CancelError('HTTP Method is required!');
         }
 
-        const baseUrl = 'https://api.merk.cz';
-        const targetUrl = url.startsWith('http://') || url.startsWith('https://')
-            ? url
-            : `${baseUrl}${url}`;
+        // The account's API key is attached to the request below, so the target is
+        // pinned to the Merk API. Without this a full URL pointing at another host
+        // would send the key there.
+        const targetUrl = resolveApiUrl(context, url);
 
         const requestOptions = {
             method,

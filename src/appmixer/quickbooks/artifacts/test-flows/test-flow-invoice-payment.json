@@ -1,0 +1,708 @@
+{
+    "name": "E2E QuickBooks invoice payment (Get Invoice, Find Invoices, Create Payment)",
+    "type": "automation",
+    "notes": {
+        "5d3c6947-c876-4e64-bf81-c8bc04ab3f2f": {
+            "x": 64,
+            "y": 656,
+            "width": 672,
+            "height": 224,
+            "content": "## Test data\n\nThe flow creates its own customer and a 50.00 invoice, pays the invoice balance read by Get Invoice, and checks the balance drops to 0.\n\nCleanup: the payment is deleted with Make API Call (POST /payment?operation=delete) and the invoice is voided with Void Invoice. The customer stays (QuickBooks cannot delete customers)."
+        }
+    },
+    "flow": {
+        "c4168cc1-1faa-408d-b121-7dc0a498c381": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b9e25289-b948-49f0-ace7-f5e4062419c5": {
+            "type": "appmixer.quickbooks.accounting.CreateCustomer",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c4168cc1-1faa-408d-b121-7dc0a498c381": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c4168cc1-1faa-408d-b121-7dc0a498c381": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "displayName": {
+                                        "c096da76-e590-4b1d-95c7-6a9227b2c18b": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "givenName": {},
+                                    "familyName": {},
+                                    "companyName": {},
+                                    "primaryEmailAddrAddress": {}
+                                },
+                                "lambda": {
+                                    "displayName": "E2E QB Payment Customer {{{c096da76-e590-4b1d-95c7-6a9227b2c18b}}}",
+                                    "givenName": "E2E",
+                                    "familyName": "Tester",
+                                    "companyName": "E2E Test Co",
+                                    "primaryEmailAddrAddress": "e2e-customer@appmixer-test.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e574ca4b-b04e-4368-a7bb-571a0a90c1b4": {
+            "type": "appmixer.quickbooks.accounting.CreateInvoice",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.2",
+            "source": {
+                "in": {
+                    "b9e25289-b948-49f0-ace7-f5e4062419c5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b9e25289-b948-49f0-ace7-f5e4062419c5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "customerId": {
+                                        "9aeac3b1-1200-4f9e-9201-34be39f36c2e": {
+                                            "functions": [],
+                                            "variable": "$.b9e25289-b948-49f0-ace7-f5e4062419c5.out.Id"
+                                        }
+                                    },
+                                    "lineItemsJSON": {}
+                                },
+                                "lambda": {
+                                    "customerId": "{{{9aeac3b1-1200-4f9e-9201-34be39f36c2e}}}",
+                                    "lineItemsJSON": "[{ \"DetailType\": \"SalesItemLineDetail\", \"Amount\": 50, \"Description\": \"E2E payment invoice\", \"SalesItemLineDetail\": { \"Qty\": 1 } }]"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4d9c6dc9-26ca-46ad-8237-11e99f8a8235": {
+            "type": "appmixer.quickbooks.accounting.GetInvoice",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e574ca4b-b04e-4368-a7bb-571a0a90c1b4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e574ca4b-b04e-4368-a7bb-571a0a90c1b4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "invoiceId": {
+                                        "7dbd3e3f-9134-408e-aad5-ce772b49cc0f": {
+                                            "functions": [],
+                                            "variable": "$.e574ca4b-b04e-4368-a7bb-571a0a90c1b4.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "invoiceId": "{{{7dbd3e3f-9134-408e-aad5-ce772b49cc0f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "666ecebb-4b19-40e0-86b2-6c067d02ca29": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4d9c6dc9-26ca-46ad-8237-11e99f8a8235": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4d9c6dc9-26ca-46ad-8237-11e99f8a8235": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "eadc405d-773b-49f2-a741-1fb8add42bac": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Id"
+                                        },
+                                        "d133c0dc-2345-4f64-8e59-48f5215f144a": {
+                                            "functions": [],
+                                            "variable": "$.e574ca4b-b04e-4368-a7bb-571a0a90c1b4.out.Id"
+                                        },
+                                        "a4ee27c9-e4d8-48df-957a-4e2d95566b37": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.CustomerRef.value"
+                                        },
+                                        "17fd369c-4d40-4990-847b-991413cf8ecb": {
+                                            "functions": [],
+                                            "variable": "$.b9e25289-b948-49f0-ace7-f5e4062419c5.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{eadc405d-773b-49f2-a741-1fb8add42bac}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{d133c0dc-2345-4f64-8e59-48f5215f144a}}}"
+                                            },
+                                            {
+                                                "field": "{{{a4ee27c9-e4d8-48df-957a-4e2d95566b37}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{17fd369c-4d40-4990-847b-991413cf8ecb}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f0690746-d708-4023-b849-dc2a14f837c8": {
+            "type": "appmixer.quickbooks.accounting.FindInvoices",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4d9c6dc9-26ca-46ad-8237-11e99f8a8235": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4d9c6dc9-26ca-46ad-8237-11e99f8a8235": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "customerId": {
+                                        "1e53ca10-fc28-4234-906c-adef40bfa295": {
+                                            "functions": [],
+                                            "variable": "$.b9e25289-b948-49f0-ace7-f5e4062419c5.out.Id"
+                                        }
+                                    },
+                                    "status": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "customerId": "{{{1e53ca10-fc28-4234-906c-adef40bfa295}}}",
+                                    "status": "open",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7af114d8-e4df-4266-9cb2-c32f6ff96b7e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0690746-d708-4023-b849-dc2a14f837c8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0690746-d708-4023-b849-dc2a14f837c8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "89a667f5-0568-4f35-88be-f3b6c407ae19": {
+                                            "functions": [],
+                                            "variable": "$.f0690746-d708-4023-b849-dc2a14f837c8.out.Id"
+                                        },
+                                        "5ccf9f87-9a2e-432f-ae82-6b8377da97dd": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Id"
+                                        },
+                                        "c9717c9c-7d45-42a8-9897-0920045868ea": {
+                                            "functions": [],
+                                            "variable": "$.f0690746-d708-4023-b849-dc2a14f837c8.out.count"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{89a667f5-0568-4f35-88be-f3b6c407ae19}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{5ccf9f87-9a2e-432f-ae82-6b8377da97dd}}}"
+                                            },
+                                            {
+                                                "field": "{{{c9717c9c-7d45-42a8-9897-0920045868ea}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "29c917df-ac94-4494-942a-9df6ca5ae860": {
+            "type": "appmixer.quickbooks.accounting.CreatePayment",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0690746-d708-4023-b849-dc2a14f837c8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0690746-d708-4023-b849-dc2a14f837c8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "customerId": {
+                                        "1a35bf35-5dcc-430f-9d77-53036d3cc6c9": {
+                                            "functions": [],
+                                            "variable": "$.b9e25289-b948-49f0-ace7-f5e4062419c5.out.Id"
+                                        }
+                                    },
+                                    "totalAmount": {
+                                        "50f3e07f-eeca-4753-9fb2-322eb244818a": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Balance"
+                                        }
+                                    },
+                                    "invoices": {
+                                        "a228a1d4-4fd9-4abf-a2e9-baee594ba8ba": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Id"
+                                        },
+                                        "5e7cf798-863c-4736-a067-44e99f444c5c": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Balance"
+                                        }
+                                    },
+                                    "paymentRefNum": {},
+                                    "privateNote": {}
+                                },
+                                "lambda": {
+                                    "customerId": "{{{1a35bf35-5dcc-430f-9d77-53036d3cc6c9}}}",
+                                    "totalAmount": "{{{50f3e07f-eeca-4753-9fb2-322eb244818a}}}",
+                                    "invoices": {
+                                        "AND": [
+                                            {
+                                                "invoiceId": "{{{a228a1d4-4fd9-4abf-a2e9-baee594ba8ba}}}",
+                                                "amount": "{{{5e7cf798-863c-4736-a067-44e99f444c5c}}}"
+                                            }
+                                        ]
+                                    },
+                                    "paymentRefNum": "E2E-PAYMENT",
+                                    "privateNote": "E2E test payment"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d35bd1b7-cd3b-4799-b76f-f3017d332ee2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "29c917df-ac94-4494-942a-9df6ca5ae860": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "29c917df-ac94-4494-942a-9df6ca5ae860": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7784fdeb-d3f2-4bc1-966a-611b56549d4b": {
+                                            "functions": [],
+                                            "variable": "$.29c917df-ac94-4494-942a-9df6ca5ae860.out.Id"
+                                        },
+                                        "7e242f04-fcee-4a5c-b5c5-a43029982b6a": {
+                                            "functions": [],
+                                            "variable": "$.29c917df-ac94-4494-942a-9df6ca5ae860.out.CustomerRef.value"
+                                        },
+                                        "5c3ebfa8-bcd8-4fad-aea1-0c24d28e3230": {
+                                            "functions": [],
+                                            "variable": "$.b9e25289-b948-49f0-ace7-f5e4062419c5.out.Id"
+                                        },
+                                        "d0e97d6f-77de-4e51-b660-89bdb00ed725": {
+                                            "functions": [],
+                                            "variable": "$.29c917df-ac94-4494-942a-9df6ca5ae860.out.PaymentRefNum"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7784fdeb-d3f2-4bc1-966a-611b56549d4b}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{7e242f04-fcee-4a5c-b5c5-a43029982b6a}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{5c3ebfa8-bcd8-4fad-aea1-0c24d28e3230}}}"
+                                            },
+                                            {
+                                                "field": "{{{d0e97d6f-77de-4e51-b660-89bdb00ed725}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E-PAYMENT"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "229feb37-fbd3-4e06-bd37-f3232575d6a9": {
+            "type": "appmixer.quickbooks.accounting.GetInvoice",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "29c917df-ac94-4494-942a-9df6ca5ae860": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "29c917df-ac94-4494-942a-9df6ca5ae860": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "invoiceId": {
+                                        "2ae175aa-cdf3-4bce-ae36-b5295326bead": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "invoiceId": "{{{2ae175aa-cdf3-4bce-ae36-b5295326bead}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cb1e4a78-182b-4dca-8b7d-33038268e3e5": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "229feb37-fbd3-4e06-bd37-f3232575d6a9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "229feb37-fbd3-4e06-bd37-f3232575d6a9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bf5138e1-139f-43d2-830c-7fcc6abc2a25": {
+                                            "functions": [],
+                                            "variable": "$.229feb37-fbd3-4e06-bd37-f3232575d6a9.out.Balance"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bf5138e1-139f-43d2-830c-7fcc6abc2a25}}}",
+                                                "assertion": "equal",
+                                                "expected": "0"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c1d42873-3ce1-4a74-a4b8-543d004b5299": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "666ecebb-4b19-40e0-86b2-6c067d02ca29": [
+                        "out"
+                    ],
+                    "7af114d8-e4df-4266-9cb2-c32f6ff96b7e": [
+                        "out"
+                    ],
+                    "d35bd1b7-cd3b-4799-b76f-f3017d332ee2": [
+                        "out"
+                    ],
+                    "cb1e4a78-182b-4dca-8b7d-33038268e3e5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "82aa5fa0-6749-4fdb-b50e-3f3d96d6479e": {
+            "type": "appmixer.quickbooks.core.MakeApiCall",
+            "x": 2560,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c1d42873-3ce1-4a74-a4b8-543d004b5299": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c1d42873-3ce1-4a74-a4b8-543d004b5299": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {},
+                                    "body": {
+                                        "5aa765fd-813f-4f16-b20e-5b5dd6d9403f": {
+                                            "variable": "$.29c917df-ac94-4494-942a-9df6ca5ae860.out.Id",
+                                            "functions": []
+                                        },
+                                        "747637fb-f36e-4b78-a487-c3669e402d94": {
+                                            "variable": "$.29c917df-ac94-4494-942a-9df6ca5ae860.out.SyncToken",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/payment",
+                                    "method": "POST",
+                                    "parameters": "{\"operation\":\"delete\"}",
+                                    "body": "{\"Id\": \"{{{5aa765fd-813f-4f16-b20e-5b5dd6d9403f}}}\", \"SyncToken\": \"{{{747637fb-f36e-4b78-a487-c3669e402d94}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "33808385-9eaf-4327-a95b-dc8d6efee684": {
+            "type": "appmixer.quickbooks.accounting.VoidInvoice",
+            "x": 2768,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "82aa5fa0-6749-4fdb-b50e-3f3d96d6479e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "82aa5fa0-6749-4fdb-b50e-3f3d96d6479e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "invoiceId": {
+                                        "e11aff96-1e47-47f5-92f6-037834463937": {
+                                            "functions": [],
+                                            "variable": "$.4d9c6dc9-26ca-46ad-8237-11e99f8a8235.out.Id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "invoiceId": "{{{e11aff96-1e47-47f5-92f6-037834463937}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6cde6dc-00f6-46f0-952d-0020ab23d081": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2976,
+            "y": 528,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "33808385-9eaf-4327-a95b-dc8d6efee684": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "33808385-9eaf-4327-a95b-dc8d6efee684": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6721a65d-c15f-4a73-bbd7-79f064af83fc": {
+                                            "functions": [],
+                                            "variable": "$.c1d42873-3ce1-4a74-a4b8-543d004b5299.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E QuickBooks invoice payment (Get Invoice, Find Invoices, Create Payment)",
+                                    "result": "{{{6721a65d-c15f-4a73-bbd7-79f064af83fc}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

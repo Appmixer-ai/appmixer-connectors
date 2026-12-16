@@ -1,0 +1,284 @@
+{
+    "name": "appmixer.personio.core.GetEmployment",
+    "label": "Get Employment",
+    "description": "Get one employment of a person: position, status, dates, supervisor, org units, cost centers and termination.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:personio"
+    },
+    "quota": {
+        "manager": "appmixer:personio",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "personId": {
+                        "type": "string"
+                    },
+                    "employmentId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "personId",
+                    "employmentId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "personId": {
+                        "type": "text",
+                        "label": "Person ID",
+                        "tooltip": "The ID of the person (employee) in Personio, e.g. <code>3003</code>. Use the output of <b>Find Persons</b> or a trigger.",
+                        "index": 1
+                    },
+                    "employmentId": {
+                        "type": "text",
+                        "label": "Employment ID",
+                        "tooltip": "The ID of the employment. <b>Get Person</b> and <b>Find Employments</b> return it.",
+                        "index": 2
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Employment ID",
+                        "example": "c85d978e-1104-4762-be94-c868525eef45"
+                    },
+                    "person": {
+                        "type": "object",
+                        "title": "Person",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Person.ID",
+                                "example": "3003"
+                            }
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "ACTIVE"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Type",
+                        "example": "INTERNAL"
+                    },
+                    "position": {
+                        "type": "object",
+                        "title": "Position",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "title": "Position.Title",
+                                "example": "Software Engineer"
+                            }
+                        }
+                    },
+                    "employment_start_date": {
+                        "type": "string",
+                        "title": "Employment Start Date",
+                        "example": "2026-04-01"
+                    },
+                    "employment_end_date": {
+                        "type": "string",
+                        "title": "Employment End Date",
+                        "example": "2027-03-31"
+                    },
+                    "contract_end_date": {
+                        "type": "string",
+                        "title": "Contract End Date",
+                        "example": "2027-03-31"
+                    },
+                    "probation_end_date": {
+                        "type": "string",
+                        "title": "Probation End Date",
+                        "example": "2026-09-30"
+                    },
+                    "weekly_working_hours": {
+                        "type": "number",
+                        "title": "Weekly Working Hours",
+                        "example": 40
+                    },
+                    "full_time_weekly_working_hours": {
+                        "type": "number",
+                        "title": "Full Time Weekly Working Hours",
+                        "example": 40
+                    },
+                    "supervisor": {
+                        "type": "object",
+                        "title": "Supervisor",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Supervisor.ID",
+                                "example": "3010"
+                            }
+                        }
+                    },
+                    "office": {
+                        "type": "object",
+                        "title": "Office",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Office.ID",
+                                "example": "12"
+                            }
+                        }
+                    },
+                    "legal_entity": {
+                        "type": "object",
+                        "title": "Legal Entity",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Legal Entity.ID",
+                                "example": "1001"
+                            }
+                        }
+                    },
+                    "job": {
+                        "type": "object",
+                        "title": "Job",
+                        "required": [
+                            "id"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Job.ID",
+                                "example": "4e2d3b8a-56c1-4f0e-9f61-7d0a2b9c1e44"
+                            }
+                        }
+                    },
+                    "org_units": {
+                        "type": "array",
+                        "title": "Org Units",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "title": "ID",
+                                    "example": "42"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "title": "Type",
+                                    "example": "department"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": "42",
+                                "type": "department"
+                            }
+                        ]
+                    },
+                    "cost_centers": {
+                        "type": "array",
+                        "title": "Cost Centers",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "title": "ID",
+                                    "example": "123"
+                                },
+                                "weight": {
+                                    "type": "number",
+                                    "title": "Weight",
+                                    "example": 100
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": "123",
+                                "weight": 100
+                            }
+                        ]
+                    },
+                    "termination": {
+                        "type": "object",
+                        "title": "Termination",
+                        "properties": {
+                            "termination_date": {
+                                "type": "string",
+                                "title": "Termination.Termination Date",
+                                "example": "2027-03-31"
+                            },
+                            "last_working_day": {
+                                "type": "string",
+                                "title": "Termination.Last Working Day",
+                                "example": "2027-03-31"
+                            },
+                            "terminated_at": {
+                                "type": "string",
+                                "title": "Termination.Terminated At",
+                                "example": "2027-01-15"
+                            },
+                            "type": {
+                                "type": "string",
+                                "title": "Termination.Type",
+                                "example": "EMPLOYEE"
+                            },
+                            "reason": {
+                                "type": "string",
+                                "title": "Termination.Reason",
+                                "example": "Relocation"
+                            }
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2026-03-02T09:15:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "title": "Updated At",
+                        "example": "2026-03-05T14:20:00Z"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+UGVyc29uaW88L3RpdGxlPjxwYXRoIGQ9Ik0yMS42MDMgMjRIMi40N3YtMS41NjNoMTkuMTMzWm0tNi4xNjctNC4wNDRjLjU1Ny4xNDUgMS4xMzctLjI0NCAxLjMwMy0uODY3LjE2Ni0uNjI0LS4xNTctMS4yNS0uNzEzLTEuMzktLjU1Ni0uMTQyLTEuMTM3LjI0LTEuMzA0Ljg2NS0uMTY3LjYyNC4xNTYgMS4yNS43MTQgMS4zOXpNMjIuMzcuNjc2Yy0xLjczNy0xLjM0Ny01LjM4Ny0uNDMtOC4xNDUuNTc2QTQxLjcwNyA0MS43MDUgMCAwIDAgNS42NCA1LjYyNUMzLjYyNCA2Ljk4NSAxLjEzNSA4Ljk4Ny43NDggMTAuODE0YTEuNDMgMS40MyAwIDAgMCAuMjggMS4yNjNjLjUwNS41OSAxLjM1NC41NzYgMS41MTYuNTY4YS43ODEuNzgxIDAgMCAwIC41MS0xLjM2OC43ODMuNzgzIDAgMCAwLS41OC0uMTkzLjg3Ny44NzcgMCAwIDEtLjE4MS0uMDE2Yy41OC0yLjEzNiA2LjY5LTYuMjMyIDEyLjQ3LTguMzQyIDMuODU4LTEuNDA4IDUuOTY0LTEuMzQyIDYuNjQ5LS44MS4yODQuMjIuNDMzLjQ4Ny4yMyAxLjA2Mi0uNTQ1IDEuNTM1LTMuMiAzLjk2LTcuMTA4IDYuNDgtLjcyNS40NjctMS40MzQuODk4LTIuMTEgMS4yOS41NDQtMS45MiAxLjEtMy44OCAxLjU4Mi01LjU2MWEuNzgyLjc4MiAwIDAgMC0xLjUwNC0uNDMgMjA3MC43MiAyMDcwLjYzNCAwIDAgMC0yLjAwMiA3LjA1Yy0xLjU2NC44MTEtMi43NTQgMS4zLTMuMjIgMS4zNjZhLjc4My43ODMgMCAwIDAtMS4wMjUgMS4wOTVjLjEzNC4yMjYuNC40NzYuOTI5LjQ3Ni4wODggMCAuMTc3LS4wMDcuMjY0LS4wMi41NC0uMDczIDEuNDE3LS4zOTUgMi40ODUtLjg4NC0uNzU4IDIuNzAyLTEuMzczIDQuOTc1LTEuNDA3IDUuMjgyYS43ODEuNzgxIDAgMCAwIC42OS44NTguNjY4LjY2OCAwIDAgMCAuMDg3IDAgLjc4My43ODMgMCAwIDAgLjc3NS0uNjg1Yy4wNjItLjM4LjgyMi0zLjEzMyAxLjc0Ni02LjQyYTU4LjI0MSA1OC4yMzkgMCAwIDAgNC4wMS0yLjQwMWM1LjQzNS0zLjU4NyA3LjAwNy01LjkxNyA3LjM2Mi03LjI0MS4yNzctMS4wMi0uMDE3LTEuOTMtLjgyNS0yLjU1N3oiLz48L3N2Zz4="
+}

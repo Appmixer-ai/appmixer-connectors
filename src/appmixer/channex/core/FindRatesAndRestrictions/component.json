@@ -1,0 +1,226 @@
+{
+    "name": "appmixer.channex.core.FindRatesAndRestrictions",
+    "label": "Find Rates And Restrictions",
+    "description": "Read rates and restrictions of the rate plans of a property for a date range, one row per rate plan and date. Channex answers the whole date range in one response (one page, no paging); keep the range short (up to 31 days works well) and narrow it, or pick one rate plan, if the result is too large.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "ratePlanId": {
+                        "type": "string"
+                    },
+                    "dateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "restrictions": {
+                        "type": [
+                            "array",
+                            "string"
+                        ]
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "propertyId",
+                    "dateFrom",
+                    "dateTo",
+                    "restrictions"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "ratePlanId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Rate Plan",
+                        "tooltip": "Only rows of this rate plan. Optional.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRatePlans?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRatePlans#toSelectArray"
+                            }
+                        }
+                    },
+                    "dateFrom": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "Date From",
+                        "tooltip": "First date of the range.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "dateTo": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Date To",
+                        "tooltip": "Last date of the range, included.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "restrictions": {
+                        "type": "multiselect",
+                        "index": 5,
+                        "label": "Values",
+                        "tooltip": "Which values to read.",
+                        "defaultValue": [
+                            "rate",
+                            "availability",
+                            "min_stay_arrival",
+                            "max_stay",
+                            "closed_to_arrival",
+                            "closed_to_departure",
+                            "stop_sell"
+                        ],
+                        "options": [
+                            {
+                                "label": "Rate",
+                                "value": "rate"
+                            },
+                            {
+                                "label": "Availability",
+                                "value": "availability"
+                            },
+                            {
+                                "label": "Min Stay Arrival",
+                                "value": "min_stay_arrival"
+                            },
+                            {
+                                "label": "Min Stay Through",
+                                "value": "min_stay_through"
+                            },
+                            {
+                                "label": "Max Stay",
+                                "value": "max_stay"
+                            },
+                            {
+                                "label": "Closed To Arrival",
+                                "value": "closed_to_arrival"
+                            },
+                            {
+                                "label": "Closed To Departure",
+                                "value": "closed_to_departure"
+                            },
+                            {
+                                "label": "Stop Sell",
+                                "value": "stop_sell"
+                            },
+                            {
+                                "label": "Stop Sell Manual",
+                                "value": "stop_sell_manual"
+                            },
+                            {
+                                "label": "Availability Offset",
+                                "value": "availability_offset"
+                            },
+                            {
+                                "label": "Max Availability",
+                                "value": "max_availability"
+                            },
+                            {
+                                "label": "Max Sell",
+                                "value": "max_sell"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 6,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the rows as one complete list, the first item only, one item at a time, or stored in a CSV file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/channex/core/FindRatesAndRestrictions?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/propertyId": "dummy",
+                        "in/dateFrom": "2026-01-01",
+                        "in/dateTo": "2026-01-01",
+                        "in/restrictions": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

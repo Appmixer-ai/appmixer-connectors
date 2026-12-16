@@ -1,19 +1,18 @@
 Context7 MCP Server
 -------------------------------
 
-Up-to-date Code Docs For Any Prompt. (@upstash/context7-mcp 1.0.14). Documentation: <a target=_blank href='https://github.com/upstash/context7'>https://github.com/upstash/context7</a>
+Up-to-date code documentation for any prompt. Documentation: https://github.com/upstash/context7
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-@upstash/context7-mcp@1.0.14
+The connector calls the official remote MCP server hosted by Context7 over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.context7.com/mcp
 
-appmixer @upstash/context7-mcp /Users/daviddurman/Projects/appmixer/appmixer-connectors/src/appmixer/mcpservers/ --verbose --replace --label Context7 --desc Up-to-date Code Docs For Any Prompt. --icon https://avatars.githubusercontent.com/u/74989412?s=48&v=4 --docs https://github.com/upstash/context7
+No MCP server runs next to the engine. The tools (`resolve-library-id`, `query-docs`) come from the remote server.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+None. Context7 works without an API key (with lower rate limits).

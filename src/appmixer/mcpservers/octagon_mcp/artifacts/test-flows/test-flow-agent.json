@@ -1,0 +1,780 @@
+{
+    "name": "E2E Octagon MCP - Agent",
+    "description": "Octagon remote MCP server (https://mcp.octagonagents.com/mcp, API key as Bearer): ListTools offers octagon-agent; CallTool octagon-agent answers a question about Apple's fiscal 2023 revenue (383 billion USD); CallTool octagon-prediction-markets-agent gets cache typed as text (\"true\"), the way an inspector text field sends it, and returns the free cached list of bitcoin markets. Then MCP - Octagon is called the way an AI agent calls it, through its webhook: ?action=listTools offers octagon-agent and ?action=callTool returns the same answer, which also arrives on the component's out port. Tools is set to octagon-agent only, so ?action=callTool for octagon-deep-research-agent is refused without reaching Octagon. Read-only, nothing to clean up; every run spends Octagon credits (two octagon-agent calls).",
+    "flow": {
+        "9a2c7526-be91-580e-b811-ca7e01eaf643": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1d13df97-5b16-5e1f-9fb3-c9ca51613122": {
+            "type": "appmixer.mcpservers.octagon_mcp.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9a2c7526-be91-580e-b811-ca7e01eaf643": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9a2c7526-be91-580e-b811-ca7e01eaf643": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1d13df97-5b16-5e1f-9fb3-c9ca51613122": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1d13df97-5b16-5e1f-9fb3-c9ca51613122": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "416b84b4-7bb8-546e-a2b7-d85b2786b236": {
+                                            "variable": "$.1d13df97-5b16-5e1f-9fb3-c9ca51613122.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "88681a9b-04da-58a5-a469-cc41c89498f1": {
+                                            "variable": "$.1d13df97-5b16-5e1f-9fb3-c9ca51613122.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='octagon-agent')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{416b84b4-7bb8-546e-a2b7-d85b2786b236}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{88681a9b-04da-58a5-a469-cc41c89498f1}}}",
+                                                "assertion": "equal",
+                                                "expected": "octagon-agent"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "112354c0-c0e2-5d63-b5b8-e584dd219b9d": {
+            "type": "appmixer.mcpservers.octagon_mcp.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "prompt": {}
+                                },
+                                "lambda": {
+                                    "prompt": "What was Apple (AAPL) total revenue for fiscal year 2023? Answer in one sentence with the number."
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "octagon-agent"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "685ef49d-083a-5523-a5a3-d8d0210fd38d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "112354c0-c0e2-5d63-b5b8-e584dd219b9d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "112354c0-c0e2-5d63-b5b8-e584dd219b9d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "73491282-db9f-5182-9340-7ccd3424648b": {
+                                            "variable": "$.112354c0-c0e2-5d63-b5b8-e584dd219b9d.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{73491282-db9f-5182-9340-7ccd3424648b}}}",
+                                                "assertion": "regex",
+                                                "regex": "383"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d91d9197-536d-5d31-8be4-fd1fbb76a957": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "685ef49d-083a-5523-a5a3-d8d0210fd38d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "685ef49d-083a-5523-a5a3-d8d0210fd38d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "26097e55-ae77-55a6-972a-ad38add67f23": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/d91d9197-536d-5d31-8be4-fd1fbb76a957"
+                                                        },
+                                                        {
+                                                            "value": "/components/93b2d1e2-e556-5883-851d-21a61665c085"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{26097e55-ae77-55a6-972a-ad38add67f23}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e78a8793-52b7-5d7d-9da8-d54d8a2dd2f7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d91d9197-536d-5d31-8be4-fd1fbb76a957": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d91d9197-536d-5d31-8be4-fd1fbb76a957": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "873a55b2-32c6-5bbf-aa99-7fba9ef71310": {
+                                            "variable": "$.d91d9197-536d-5d31-8be4-fd1fbb76a957.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='octagon-agent')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{873a55b2-32c6-5bbf-aa99-7fba9ef71310}}}",
+                                                "assertion": "equal",
+                                                "expected": "octagon-agent"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1d80c37-8daf-51b5-b6c8-a618bd94b4c6": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e78a8793-52b7-5d7d-9da8-d54d8a2dd2f7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e78a8793-52b7-5d7d-9da8-d54d8a2dd2f7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "99ac957a-83b7-5b7d-8574-06380811b0ed": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/b1d80c37-8daf-51b5-b6c8-a618bd94b4c6"
+                                                        },
+                                                        {
+                                                            "value": "/components/93b2d1e2-e556-5883-851d-21a61665c085"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{99ac957a-83b7-5b7d-8574-06380811b0ed}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"octagon-agent\", \"arguments\": {\"prompt\": \"What was Apple (AAPL) total revenue for fiscal year 2023? Answer in one sentence with the number.\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b7ab504b-9995-5075-be3e-98d5d12872ea": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b1d80c37-8daf-51b5-b6c8-a618bd94b4c6": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1d80c37-8daf-51b5-b6c8-a618bd94b4c6": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "df9267f7-7a0b-51a3-81cd-f2c5b5bcb3f4": {
+                                            "variable": "$.b1d80c37-8daf-51b5-b6c8-a618bd94b4c6.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{df9267f7-7a0b-51a3-81cd-f2c5b5bcb3f4}}}",
+                                                "assertion": "regex",
+                                                "regex": "383"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "93b2d1e2-e556-5883-851d-21a61665c085": {
+            "type": "appmixer.mcpservers.octagon_mcp.MCPServer",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "octagon-agent"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "262bd719-1414-5885-9822-4ed2f666622b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "93b2d1e2-e556-5883-851d-21a61665c085": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "93b2d1e2-e556-5883-851d-21a61665c085": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "36afd0bf-f8f0-556b-b257-105ffc8a83b3": {
+                                            "variable": "$.93b2d1e2-e556-5883-851d-21a61665c085.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{36afd0bf-f8f0-556b-b257-105ffc8a83b3}}}",
+                                                "assertion": "regex",
+                                                "regex": "383|is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18627cac-273c-5b9a-be88-779df410c42b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": [
+                        "out"
+                    ],
+                    "685ef49d-083a-5523-a5a3-d8d0210fd38d": [
+                        "out"
+                    ],
+                    "e78a8793-52b7-5d7d-9da8-d54d8a2dd2f7": [
+                        "out"
+                    ],
+                    "b7ab504b-9995-5075-be3e-98d5d12872ea": [
+                        "out"
+                    ],
+                    "262bd719-1414-5885-9822-4ed2f666622b": [
+                        "out"
+                    ],
+                    "64d77da0-1351-4dca-b708-cbbc964e8b40": [
+                        "out"
+                    ],
+                    "fda5237d-e38f-457f-8725-e1af21cd0b99": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3a70cd8b-2571-5196-af20-d4c96ec24814": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18627cac-273c-5b9a-be88-779df410c42b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "18627cac-273c-5b9a-be88-779df410c42b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0b27a43b-7973-5fc5-8646-8402a086b307": {
+                                            "variable": "$.18627cac-273c-5b9a-be88-779df410c42b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Octagon MCP - Agent",
+                                    "result": "{{{0b27a43b-7973-5fc5-8646-8402a086b307}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b2e6e369-466b-4265-96fe-47d98f4bb87c": {
+            "type": "appmixer.mcpservers.octagon_mcp.CallTool",
+            "x": 688,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5a9b07bc-4159-5ccf-87e5-bc3d067dea07": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "prompt": {},
+                                    "cache": {}
+                                },
+                                "lambda": {
+                                    "prompt": "Which prediction markets are open about the bitcoin price?",
+                                    "cache": "true"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "octagon-prediction-markets-agent"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "CallTool prediction markets (cache as text)"
+        },
+        "64d77da0-1351-4dca-b708-cbbc964e8b40": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b2e6e369-466b-4265-96fe-47d98f4bb87c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b2e6e369-466b-4265-96fe-47d98f4bb87c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "850e89a5-82b2-4160-83a3-60ccfacfe17f": {
+                                            "variable": "$.b2e6e369-466b-4265-96fe-47d98f4bb87c.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{850e89a5-82b2-4160-83a3-60ccfacfe17f}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"kind\": \"discovery\""
+                                            },
+                                            {
+                                                "field": "{{{850e89a5-82b2-4160-83a3-60ccfacfe17f}}}",
+                                                "assertion": "regex",
+                                                "regex": "event_ticker"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Assert prediction markets"
+        },
+        "73651576-8e1b-492b-8f20-20e032433b03": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b7ab504b-9995-5075-be3e-98d5d12872ea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b7ab504b-9995-5075-be3e-98d5d12872ea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "fd3a32fb-b5e3-48e3-8923-9a8fe9835c8b": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/73651576-8e1b-492b-8f20-20e032433b03"
+                                                        },
+                                                        {
+                                                            "value": "/components/93b2d1e2-e556-5883-851d-21a61665c085"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{fd3a32fb-b5e3-48e3-8923-9a8fe9835c8b}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"octagon-deep-research-agent\", \"arguments\": {\"prompt\": \"This must not run.\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "POST callTool not enabled"
+        },
+        "fda5237d-e38f-457f-8725-e1af21cd0b99": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "73651576-8e1b-492b-8f20-20e032433b03": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "73651576-8e1b-492b-8f20-20e032433b03": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "be596b6d-772c-4531-a475-f1c01b2e3f12": {
+                                            "variable": "$.73651576-8e1b-492b-8f20-20e032433b03.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{be596b6d-772c-4531-a475-f1c01b2e3f12}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool octagon-deep-research-agent is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Assert tool not enabled"
+        }
+    }
+}

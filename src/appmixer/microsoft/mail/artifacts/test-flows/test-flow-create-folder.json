@@ -1,0 +1,325 @@
+{
+    "name": "E2E Microsoft Mail - Create Folder",
+    "description": "Creates a mail folder with a unique name, checks its fields, runs Find Emails (with Order By) on the new (empty) folder and expects the Not Found output, then deletes the folder through Make API Call.",
+    "flow": {
+        "51f342c6-4b47-4e27-8c8b-69a4152f6642": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0956fe48-0a13-488d-a0ea-fee89545f8f9": {
+            "type": "appmixer.microsoft.mail.CreateFolder",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "51f342c6-4b47-4e27-8c8b-69a4152f6642": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "51f342c6-4b47-4e27-8c8b-69a4152f6642": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "displayName": {
+                                        "130d070d-2953-4914-8653-27ba6299a1fb": {
+                                            "variable": "$.51f342c6-4b47-4e27-8c8b-69a4152f6642.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "isHidden": {}
+                                },
+                                "lambda": {
+                                    "displayName": "E2E Folder {{{130d070d-2953-4914-8653-27ba6299a1fb}}}",
+                                    "isHidden": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "28517570-ea37-481f-baf6-e4a3458b9ac1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0956fe48-0a13-488d-a0ea-fee89545f8f9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0956fe48-0a13-488d-a0ea-fee89545f8f9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2fc060eb-8ac1-4133-bf77-96661e9c2e41": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.id",
+                                            "functions": []
+                                        },
+                                        "d41ddce6-3c9d-4152-9596-fa4a78e093d2": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.displayName",
+                                            "functions": []
+                                        },
+                                        "f1f02c78-047a-4e91-928d-40ff41d5ff58": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.totalItemCount",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2fc060eb-8ac1-4133-bf77-96661e9c2e41}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{d41ddce6-3c9d-4152-9596-fa4a78e093d2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Folder "
+                                            },
+                                            {
+                                                "field": "{{{f1f02c78-047a-4e91-928d-40ff41d5ff58}}}",
+                                                "assertion": "equal",
+                                                "expected": "0"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ab30064c-e8b3-4422-8447-1667120ed4ae": {
+            "type": "appmixer.microsoft.mail.FindEmails",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0956fe48-0a13-488d-a0ea-fee89545f8f9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0956fe48-0a13-488d-a0ea-fee89545f8f9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "folderId": {
+                                        "b9cd83fa-6c92-4cbb-a656-9879f99869a2": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {},
+                                    "orderBy": {}
+                                },
+                                "lambda": {
+                                    "folderId": "{{{b9cd83fa-6c92-4cbb-a656-9879f99869a2}}}",
+                                    "outputType": "array",
+                                    "orderBy": "receivedDateTime desc"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "75cd4fb1-a064-4fa2-a9c9-e65a2de700d6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ab30064c-e8b3-4422-8447-1667120ed4ae": [
+                        "notFound"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ab30064c-e8b3-4422-8447-1667120ed4ae": {
+                            "notFound": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fd6d0f2c-3119-42d0-91c7-bd27e03d9af5": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fd6d0f2c-3119-42d0-91c7-bd27e03d9af5}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "08f177c7-7168-4828-bab9-485198d329f0": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "28517570-ea37-481f-baf6-e4a3458b9ac1": [
+                        "out"
+                    ],
+                    "75cd4fb1-a064-4fa2-a9c9-e65a2de700d6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "67fb012d-4d7f-4249-a54d-faf771a57138": {
+            "type": "appmixer.microsoft.mail.MakeApiCall",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "08f177c7-7168-4828-bab9-485198d329f0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "08f177c7-7168-4828-bab9-485198d329f0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "38af1ab5-785d-4db0-87ca-9fcbc1b62096": {
+                                            "variable": "$.0956fe48-0a13-488d-a0ea-fee89545f8f9.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/me/mailFolders/{{{38af1ab5-785d-4db0-87ca-9fcbc1b62096}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "26149cdb-8710-4c06-bd9f-4538689ac4a7": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "67fb012d-4d7f-4249-a54d-faf771a57138": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "67fb012d-4d7f-4249-a54d-faf771a57138": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "8a040263-97ff-4eec-a191-1372574a52d3": {
+                                            "variable": "$.08f177c7-7168-4828-bab9-485198d329f0.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Microsoft Mail - Create Folder",
+                                    "result": "{{{8a040263-97ff-4eec-a191-1372574a52d3}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

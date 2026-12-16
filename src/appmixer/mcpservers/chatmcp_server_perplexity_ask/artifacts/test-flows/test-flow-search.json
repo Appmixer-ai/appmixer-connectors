@@ -1,0 +1,784 @@
+{
+    "name": "E2E Perplexity MCP - Search",
+    "description": "Perplexity remote MCP server (https://api.perplexity.ai/mcp, API key as Bearer): ListTools offers perplexity_search; CallTool perplexity_search returns web results for \"capital of France\"; CallTool perplexity_ask gets messages, search_domain_filter and max_tokens as text, the way the inspector text fields send them, and answers \"Lima\". Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers the tool and ?action=callTool returns its answer, which also arrives on the component's out port. Tools is set to perplexity_search only, so ?action=callTool for perplexity_research is refused without reaching Perplexity. Read-only, nothing to clean up; every run is billed at the Perplexity API rates.",
+    "flow": {
+        "d083e0a8-40d4-57d0-ba63-8b7fe296a726": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a09ecf63-b218-5cd9-aad2-3b967d1168f3": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d083e0a8-40d4-57d0-ba63-8b7fe296a726": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d083e0a8-40d4-57d0-ba63-8b7fe296a726": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a09ecf63-b218-5cd9-aad2-3b967d1168f3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a09ecf63-b218-5cd9-aad2-3b967d1168f3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b74d0618-2322-547e-b8cc-d7d2c4bfb48e": {
+                                            "variable": "$.a09ecf63-b218-5cd9-aad2-3b967d1168f3.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "a488e660-ccc5-5bcc-acaa-087420b72405": {
+                                            "variable": "$.a09ecf63-b218-5cd9-aad2-3b967d1168f3.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='perplexity_search')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b74d0618-2322-547e-b8cc-d7d2c4bfb48e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a488e660-ccc5-5bcc-acaa-087420b72405}}}",
+                                                "assertion": "equal",
+                                                "expected": "perplexity_search"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c0356863-bcc6-51b6-8554-a794a7795608": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {},
+                                    "max_results": {}
+                                },
+                                "lambda": {
+                                    "query": "capital of France",
+                                    "max_results": 3
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "perplexity_search"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c0356863-bcc6-51b6-8554-a794a7795608": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c0356863-bcc6-51b6-8554-a794a7795608": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "52b4274f-5892-563e-9766-25c64e0b747e": {
+                                            "variable": "$.c0356863-bcc6-51b6-8554-a794a7795608.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{52b4274f-5892-563e-9766-25c64e0b747e}}}",
+                                                "assertion": "regex",
+                                                "regex": "URL: https?://"
+                                            },
+                                            {
+                                                "field": "{{{52b4274f-5892-563e-9766-25c64e0b747e}}}",
+                                                "assertion": "regex",
+                                                "regex": "France"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3d3ea7c9-b551-5afd-b508-d8d28e7b51b5": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "d3fdbd3a-8eee-5be6-b1f1-a4cb105e9206": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/3d3ea7c9-b551-5afd-b508-d8d28e7b51b5"
+                                                        },
+                                                        {
+                                                            "value": "/components/d6f3bfaf-e635-5cb6-9690-ec5325011cb1"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{d3fdbd3a-8eee-5be6-b1f1-a4cb105e9206}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ab594eca-76c1-5dfe-8f0a-81f57b807f87": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3d3ea7c9-b551-5afd-b508-d8d28e7b51b5": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d3ea7c9-b551-5afd-b508-d8d28e7b51b5": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5e39d649-f28c-5ee0-b38b-5be051c2fe01": {
+                                            "variable": "$.3d3ea7c9-b551-5afd-b508-d8d28e7b51b5.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='perplexity_search')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5e39d649-f28c-5ee0-b38b-5be051c2fe01}}}",
+                                                "assertion": "equal",
+                                                "expected": "perplexity_search"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d4f6b4fb-cb5a-537a-980b-1dcf9c143798": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ab594eca-76c1-5dfe-8f0a-81f57b807f87": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ab594eca-76c1-5dfe-8f0a-81f57b807f87": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "5216bff0-2db2-5e0e-ad2e-c8ec260b5a47": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/d4f6b4fb-cb5a-537a-980b-1dcf9c143798"
+                                                        },
+                                                        {
+                                                            "value": "/components/d6f3bfaf-e635-5cb6-9690-ec5325011cb1"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{5216bff0-2db2-5e0e-ad2e-c8ec260b5a47}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"perplexity_search\", \"arguments\": {\"query\": \"capital of France\", \"max_results\": 3}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3407e7f5-0089-5349-a6e9-7275cc05c920": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d4f6b4fb-cb5a-537a-980b-1dcf9c143798": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d4f6b4fb-cb5a-537a-980b-1dcf9c143798": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4a72121f-f8fc-529f-8cd8-fce97302636e": {
+                                            "variable": "$.d4f6b4fb-cb5a-537a-980b-1dcf9c143798.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4a72121f-f8fc-529f-8cd8-fce97302636e}}}",
+                                                "assertion": "regex",
+                                                "regex": "France"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d6f3bfaf-e635-5cb6-9690-ec5325011cb1": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.MCPServer",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "perplexity_search"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9a50d7f4-daa4-5959-ac1e-2c86b0562eca": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d6f3bfaf-e635-5cb6-9690-ec5325011cb1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d6f3bfaf-e635-5cb6-9690-ec5325011cb1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fe07d7d9-0d6f-5598-ab6a-1fee3fdac76a": {
+                                            "variable": "$.d6f3bfaf-e635-5cb6-9690-ec5325011cb1.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fe07d7d9-0d6f-5598-ab6a-1fee3fdac76a}}}",
+                                                "assertion": "regex",
+                                                "regex": "France|is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2f57ce94-ca3b-51f3-9166-fb0b13815053": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ],
+                    "d1b3df82-1cb2-52dd-8744-e5fb4731f03b": [
+                        "out"
+                    ],
+                    "ab594eca-76c1-5dfe-8f0a-81f57b807f87": [
+                        "out"
+                    ],
+                    "3407e7f5-0089-5349-a6e9-7275cc05c920": [
+                        "out"
+                    ],
+                    "9a50d7f4-daa4-5959-ac1e-2c86b0562eca": [
+                        "out"
+                    ],
+                    "1a7908af-1462-4686-98f3-a3fcbc80dd58": [
+                        "out"
+                    ],
+                    "26c5606c-1b06-493f-8ca9-a5a84c469eaf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85dbab88-3a25-5d3e-9071-0d65364a2ee4": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2f57ce94-ca3b-51f3-9166-fb0b13815053": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "2f57ce94-ca3b-51f3-9166-fb0b13815053": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c3da20ae-9b52-51a4-99ef-4e564581f42e": {
+                                            "variable": "$.2f57ce94-ca3b-51f3-9166-fb0b13815053.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Perplexity MCP - Search",
+                                    "result": "{{{c3da20ae-9b52-51a4-99ef-4e564581f42e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bf7923e3-451b-4a7b-a687-a8cc89011bd0": {
+            "type": "appmixer.mcpservers.chatmcp_server_perplexity_ask.CallTool",
+            "label": "CallTool ask (text inputs)",
+            "source": {
+                "in": {
+                    "545ab667-1635-5115-bba0-345f9c08c4cb": [
+                        "out"
+                    ]
+                }
+            },
+            "x": 688,
+            "y": -112,
+            "config": {
+                "transform": {
+                    "in": {
+                        "545ab667-1635-5115-bba0-345f9c08c4cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messages": {},
+                                    "search_domain_filter": {},
+                                    "max_tokens": {}
+                                },
+                                "lambda": {
+                                    "messages": "[{\"role\": \"user\", \"content\": \"What is the capital of Peru? Answer with the city name only.\"}]",
+                                    "search_domain_filter": "wikipedia.org, britannica.com",
+                                    "max_tokens": "100"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "perplexity_ask"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "version": "1.0.0"
+        },
+        "1a7908af-1462-4686-98f3-a3fcbc80dd58": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert ask",
+            "source": {
+                "in": {
+                    "bf7923e3-451b-4a7b-a687-a8cc89011bd0": [
+                        "out"
+                    ]
+                }
+            },
+            "x": 896,
+            "y": -112,
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf7923e3-451b-4a7b-a687-a8cc89011bd0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dc00cdd8-eb3f-4581-86e2-29324d0d52f3": {
+                                            "variable": "$.bf7923e3-451b-4a7b-a687-a8cc89011bd0.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{dc00cdd8-eb3f-4581-86e2-29324d0d52f3}}}",
+                                                "assertion": "regex",
+                                                "regex": "Lima"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "version": "1.0.0"
+        },
+        "58b2ab9a-6fa4-4271-a2d1-8a02ff24eae0": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST callTool not enabled",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3407e7f5-0089-5349-a6e9-7275cc05c920": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3407e7f5-0089-5349-a6e9-7275cc05c920": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "00641f36-737b-41cd-9897-93460c198ec4": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/58b2ab9a-6fa4-4271-a2d1-8a02ff24eae0"
+                                                        },
+                                                        {
+                                                            "value": "/components/d6f3bfaf-e635-5cb6-9690-ec5325011cb1"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{00641f36-737b-41cd-9897-93460c198ec4}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"perplexity_research\", \"arguments\": {\"messages\": [{\"role\": \"user\", \"content\": \"This must not run.\"}]}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "26c5606c-1b06-493f-8ca9-a5a84c469eaf": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert tool not enabled",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "58b2ab9a-6fa4-4271-a2d1-8a02ff24eae0": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "58b2ab9a-6fa4-4271-a2d1-8a02ff24eae0": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5b4a2aae-3f4e-43b1-bf7f-120436fafe9c": {
+                                            "variable": "$.58b2ab9a-6fa4-4271-a2d1-8a02ff24eae0.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5b4a2aae-3f4e-43b1-bf7f-120436fafe9c}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool perplexity_research is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

@@ -1,0 +1,156 @@
+{
+    "name": "appmixer.worldline.core.CancelPayment",
+    "label": "Cancel Payment",
+    "description": "Cancel (release) an authorization that has not been captured, e.g. an unused deposit pre-authorization at check-out. Leave the amount empty to cancel the whole remaining authorization.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:worldline"
+    },
+    "quota": {
+        "manager": "appmixer:worldline",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "paymentId": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "currencyCode": {
+                        "type": "string"
+                    },
+                    "isFinal": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "paymentId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "paymentId": {
+                        "type": "text",
+                        "label": "Payment ID",
+                        "tooltip": "The payment ID, e.g. from Get Hosted Checkout, Get Payment Link or a trigger. A payment ID taken from a payment link has no attempt suffix: append <code>_0</code> (e.g. <code>3254564310_0</code>).",
+                        "index": 1
+                    },
+                    "amount": {
+                        "type": "number",
+                        "label": "Amount",
+                        "tooltip": "Partial cancel in minor units (EUR 10.00 is 1000). Empty cancels the whole remaining authorization.",
+                        "index": 2
+                    },
+                    "currencyCode": {
+                        "type": "text",
+                        "label": "Currency",
+                        "tooltip": "Required with an amount. Three-letter ISO 4217 code, e.g. EUR.",
+                        "index": 3
+                    },
+                    "isFinal": {
+                        "type": "toggle",
+                        "label": "Final",
+                        "defaultValue": false,
+                        "tooltip": "No further operation follows on this authorization.",
+                        "index": 4
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Payment ID",
+                        "example": "3254564310_0"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "PENDING_CAPTURE"
+                    },
+                    "statusCategory": {
+                        "type": "string",
+                        "title": "Status Category",
+                        "example": "PENDING_MERCHANT"
+                    },
+                    "statusCode": {
+                        "type": "integer",
+                        "title": "Status Code",
+                        "example": 5
+                    },
+                    "isAuthorized": {
+                        "type": "boolean",
+                        "title": "Is Authorized",
+                        "example": true
+                    },
+                    "isCancellable": {
+                        "type": "boolean",
+                        "title": "Is Cancellable",
+                        "example": true
+                    },
+                    "isRefundable": {
+                        "type": "boolean",
+                        "title": "Is Refundable",
+                        "example": false
+                    },
+                    "amount": {
+                        "type": "integer",
+                        "title": "Amount",
+                        "example": 15000
+                    },
+                    "currencyCode": {
+                        "type": "string",
+                        "title": "Currency",
+                        "example": "EUR"
+                    },
+                    "amountPaid": {
+                        "type": "integer",
+                        "title": "Amount Paid",
+                        "example": 0
+                    },
+                    "merchantReference": {
+                        "type": "string",
+                        "title": "Merchant Reference",
+                        "example": "RES-2026-000123"
+                    },
+                    "paymentMethod": {
+                        "type": "string",
+                        "title": "Payment Method",
+                        "example": "card"
+                    },
+                    "paymentProductId": {
+                        "type": "integer",
+                        "title": "Payment Product ID",
+                        "example": 1
+                    },
+                    "hostedCheckoutId": {
+                        "type": "string",
+                        "title": "Hosted Checkout ID",
+                        "example": "4073543"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjczLjU3NCAzNi40MDUgMTkuNTk2IDE5LjU5NiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZyBmaWxsPSIjMzNiNmI0Ij48cGF0aCBkPSJtIDc3LjU5ODA2LDQzLjk1MjU3NyBjIC0wLjMxMzYxOSwwLjI3NTE2NyAtMC42MDc0ODMsMC41NzIyMDYgLTAuODc4NzY5LDAuODg5IDEuMzE1NTA4LDEuMzIxNTA2IDIuMjY0ODMzLDMuMzM4MzM2IDIuNTg0MDk3LDUuNjczNzI1IGggMS4yNjU0MTQgYyAtMC4yNTUwNTksLTIuMDU3NzUzIC0wLjk2MTMyLC0zLjk1ODE2NyAtMi4wNTE0MDMsLTUuNDczNyAtMC4yODc1MTQsLTAuMzk5Njk3IC0wLjU5NTEzNiwtMC43NjI3MDYgLTAuOTE5MzM5LC0xLjA4OTAyNSIvPjxwYXRoIGQ9Im0gNzYuMDU2MDY4LDQ1LjcyMzE2OSBjIC0wLjI0MzA2NCwwLjM2OTM1OCAtMC40NTg5NjQsMC43NTgxMTkgLTAuNjQ0ODc4LDEuMTYzODE0IDAuNzUzMTgxLDAuOTM5MDk0IDEuMzA3Mzk1LDIuMTk4MTU4IDEuNTU5OTg0LDMuNjI4MzE5IGggMS4yNyBjIC0wLjIzOTg4OSwtMS41MzY3IC0wLjc5MzM5OCwtMi45NTIwNDQgLTEuNjE5MjUsLTQuMDk3ODY2IC0wLjE3OTU2NCwtMC4yNDg3MDkgLTAuMzY4NjUzLC0wLjQ4MDEzMSAtMC41NjU4NTYsLTAuNjk0MjY3Ii8+PHBhdGggZD0ibSA3NC42MjM0MzcsNTAuNTE1MzAyIGggMS4yNzM4ODEgYyAtMC4xODM0NDUsLTAuODcxMDA4IC0wLjUwMzA2MiwtMS42ODE2OTIgLTAuOTQ0Mzg3LC0yLjM4MzM2NyAtMC4yMTQ0ODgsMC43NTc0MTQgLTAuMzI5NDk0LDEuNTU3MTYxIC0wLjMyOTQ5NCwyLjM4MzM2NyIvPjxwYXRoIGQ9Im0gODguNDQ4NDQ1LDQzLjQzNDM0NiBjIC0wLjE2NTEsLTAuMTE5MjM5IC0wLjMzNDQzMywtMC4yMzI0ODEgLTAuNTA4LC0wLjM0MDA3OCAtMC4wNzkwMiwwLjA4MjU1IC0wLjE1NzMzOSwwLjE2NTgwNiAtMC4yMzQyNDQsMC4yNTExNzggLTEuMDE0MjM3LDEuMTI2MDY3IC0yLjE2Mjg4MSwyLjg0OTczOSAtMi43NzE0MjMsNS4yNzQ3MzMgLTAuMTg2MjY2LC0wLjk3ODI1MyAtMC40NDgzOCwtMS45MjM2OTcgLTAuNzgxNzU1LC0yLjgyMjIyMiAwLjY2MDA0NywtMS40Nzc3ODYgMS40ODA2MDgsLTIuNjIwMDggMi4yMzYyNTgsLTMuNDY0Mjc4IC0wLjIwMzU1MywtMC4wNzU0OSAtMC40MTA2MzMsLTAuMTQzOTMzIC0wLjYyMTI0MSwtMC4yMDQ5NjQgLTAuNjQ4NzU5LDAuNzU0MjM5IC0xLjMzMTAzMSwxLjcxNjI2NCAtMS45MjAxNywyLjkwNTQ3OCAtMC40MjQ3NDQsLTAuOTg3MDcyIC0wLjkzOTgsLTEuOTA4NTI4IC0xLjUzOTUyMiwtMi43NDQ2MTEgLTAuMDk3NzIsLTAuMTM2NTI1IC0wLjE5NzU1NiwtMC4yNjg4MTcgLTAuMjk4NDUsLTAuMzk4OTkyIC0wLjQ2MzkwMywwLjA3MTYxIC0wLjkxNTQ1OCwwLjE3OTkxNyAtMS4zNTIxOTcsMC4zMjE3MzQgMS4wNDcwNDQsMS4yMTE3OTEgMS45MDExMTksMi43NDc3ODYgMi40ODYzNzcsNC40OTg5NzUgLTAuMjE1MTk0LDAuNjE4MDY2IC0wLjQwMTgxMywxLjI4MDkzNiAtMC41NDc4NjMsMS45OTM1NDcgLTAuNDEyMDQ1LC0xLjg3OTYgLTEuMTUzMjMxLC0zLjYwNDY4MyAtMi4xODMzNDIsLTUuMDM5NDMxIC0wLjI2MzUyNSwtMC4zNjY4ODggLTAuNTQxMTYxLC0wLjcwODM3NyAtMC44MzE0OTcsLTEuMDIzNDA4IC0wLjM4OTExNCwwLjE4NjYyIC0wLjc2MjM1MywwLjQwMTEwOCAtMS4xMTY4OTUsMC42NDA5OTcgMS42NTQ4ODEsMS42NzU2OTUgMi44Mjc1MTQsNC4yNTczMjIgMy4xNTkxMjUsNy4yMzIyOTcgaCAxLjMxMDU3IGMgMC4wOTc3MiwtMS4wMDgyMzggMC4yNzc2MzYsLTEuOTMyMTYzIDAuNTE2MTE0LC0yLjc3NDU5NyAwLjIzMTA2OSwwLjg4MzM1NiAwLjM5NjE2OSwxLjgxMjU3MiAwLjQ4NjgzMywyLjc3NDU5NyBoIDEuMjY2MTE5IGMgMC4zNzQyOTgsLTMuMjU0MDIyIDEuNzU5NjU2LC01LjQ0NDc3MiAyLjk1MDI4MSwtNi43NjY5ODMgMC4wOTc3MiwtMC4xMDg2NTUgMC4xOTYxNDQsLTAuMjEyNzI1IDAuMjk0OTIyLC0wLjMxMzk3MiIvPjxwYXRoIGQ9Im0gOTAuMDkyMzkxLDQ0Ljk3NzM5NiBjIC0wLjEyODc2NCwtMC4xNTY2MzMgLTAuMjYzMTcyLC0wLjMwODY4MSAtMC40MDI1MTksLTAuNDU2MTQyIC0xLjM0NDQzNywxLjM3NzU5OCAtMi40Njg3MzksMy4zNzYwODQgLTIuODE5NzUzLDUuOTkzNjk1IGggMC42MDgxODkgYyAwLjM1OTEyNywtMi41NDEwNTkgMS40NjI2MTYsLTQuMjY3NTUzIDIuNDE2MTc1LC01LjMyNTg4NiAwLjA2NTYyLC0wLjA3MjY3IDAuMTMxNTg2LC0wLjE0Mjg3NSAwLjE5NzkwOCwtMC4yMTE2NjciLz48cGF0aCBkPSJtIDg5LjE1NDAwMiw1MC41MTUzMDIgaCAwLjYxMTAxMSBjIDAuMjg3ODY3LC0xLjU3NTE1MyAwLjkzNTkyLC0yLjcyOTQ0MiAxLjU2NzAzOSwtMy41MjUzMDggLTAuMDg5NjEsLTAuMjAzMiAtMC4xODY5NzIsLTAuNDAyMTY3IC0wLjI5MTM5NCwtMC41OTY1NDcgLTAuODc1OTQ4LDEuMDIzNzYxIC0xLjU5MjA4NywyLjM5NzgzIC0xLjg4NjY1Niw0LjEyMTg1NSIvPjxwYXRoIGQ9Im0gOTEuOTk3MzkxLDQ5LjEwNDU0NCBjIC0wLjIyNDAxNCwwLjQyNTQ1IC0wLjQwODUxNywwLjg5NTcwMyAtMC41MzgzMzksMS40MTA3NTggaCAwLjY2MTEwNiBjIDAsLTAuNDgwNDgzIC0wLjA0MjY5LC0wLjk1MTQ0MSAtMC4xMjI3NjcsLTEuNDEwNzU4Ii8+PC9nPjwvc3ZnPg=="
+}

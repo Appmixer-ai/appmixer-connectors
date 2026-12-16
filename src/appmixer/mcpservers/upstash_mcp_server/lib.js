@@ -1,29 +1,180 @@
 'use strict';
 
 const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
-const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
-const pidusage = require('pidusage');
+const { StreamableHTTPClientTransport } = require('@modelcontextprotocol/sdk/client/streamableHttp.js');
 
-const SERVER_SCRIPT_PATH = __dirname + '/node_modules/@upstash/mcp-server/dist/index.js';
-const SERVER_SCRIPT_ARGS = '';
+// The official remote MCP server hosted by Upstash. A constant on purpose:
+// the URL is never taken from a component input, so the account's credentials
+// only ever go to this origin.
+const MCP_URL = 'https://mcp.upstash.com/mcp';
+
+// How long one MCP request may take. The SDK default is 60 s; 5 minutes leaves headroom for
+// slow tools (box_exec runs a command in a box, box_browser drives a browser).
+const REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
- * Copy of the stdio transport params that is safe for the flow log (DEBUG mode):
- * env values (the account's credentials) are masked and args are logged as the
- * unresolved {VAR} templates, so no secret ends up in the logs.
- * @param {object} params StdioClientTransport params
+ * HTTP headers sent with every request to the MCP server: the account's
+ * email and Upstash API key as a Bearer token (`<email>:<api key>`).
+ * @param {object} auth The account's fields (context.auth).
  * @returns {object}
  */
-const paramsForLog = (params) => ({
-    command: params.command,
-    args: [SERVER_SCRIPT_PATH].concat(SERVER_SCRIPT_ARGS ? SERVER_SCRIPT_ARGS.split(' ') : []),
-    env: Object.keys(params.env || {}).reduce((masked, key) => {
-        masked[key] = '***';
-        return masked;
-    }, {})
-});
+const getHeaders = auth => ({ Authorization: `Bearer ${auth.UPSTASH_EMAIL}:${auth.UPSTASH_API_KEY}` });
+
+/**
+ * Turn an error of the MCP client into one a user can act on.
+ * - The server refused the credentials (HTTP 401/403): CancelError, retrying cannot help.
+ * - Node's fetch could not connect ("fetch failed"): name the network cause, which fetch hides
+ *   in err.cause.
+ * Other errors (timeouts, HTTP 5xx, broken responses) pass unchanged and the engine retries them.
+ * @param {object} context
+ * @param {Error} err
+ * @returns {Error}
+ */
+const describeError = (context, err) => {
+
+    // StreamableHTTPError carries the HTTP status as `code` and says so in its message.
+    if ([401, 403].includes(err?.code) && /Streamable HTTP error/.test(err.message)) {
+        const CancelError = context.CancelError || Error;
+        return new CancelError(`Upstash rejected the email and API key (HTTP ${err.code}). Reconnect the account with a valid email and API key. ${err.message}`);
+    }
+    if (err?.message === 'fetch failed' && err.cause) {
+        return new Error(`Cannot reach the Upstash MCP server: ${err.cause.code || err.cause.message}`);
+    }
+    return err;
+};
+
+/**
+ * Connect to the remote MCP server, run `fn` and close the connection, also when connect() or
+ * `fn` fails. `fn` gets `call(method, args)`, so several requests (listTools, then callTool) share
+ * one connection.
+ * @param {object} context
+ * @param {object} auth The account's fields (context.auth).
+ * @param {function(function(string, Array): Promise<object>): Promise<*>} fn
+ * @returns {Promise<*>}
+ */
+const withClient = async (context, auth, fn) => {
+
+    const clientName = `mcp-client:${context.flowId}:${context.componentId}:${Math.random().toString(36).substring(7)}`;
+    const client = new Client({ name: clientName, version: '1.0.0' });
+    const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+        requestInit: { headers: getHeaders(auth) }
+    });
+    const debug = context.config?.DEBUG === 'true';
+
+    const call = async (method, args = []) => {
+        if (debug) {
+            // The headers hold the credentials, so they are never logged.
+            await context.log({ step: 'calling-mcp-client', url: MCP_URL, method, args, clientName });
+        }
+        // Request options are the last parameter: callTool(params, resultSchema, options),
+        // listTools(params, options).
+        const options = { timeout: REQUEST_TIMEOUT_MS };
+        const callArgs = method === 'callTool' ? [args[0], undefined, options] : [args[0], options];
+        const result = await client[method].apply(client, callArgs);
+        if (debug) {
+            await context.log({ step: 'called-mcp-client', result, clientName });
+        }
+        return result;
+    };
+
+    try {
+        await client.connect(transport);
+        return await fn(call);
+    } catch (err) {
+        throw describeError(context, err);
+    } finally {
+        // Also closes the transport when connect() itself failed. Closing aborts every request
+        // and stream still open, e.g. a call that timed out.
+        await client.close();
+    }
+};
 
 module.exports = {
+
+    MCP_URL,
+
+    REQUEST_TIMEOUT_MS,
+
+    getHeaders,
+
+    /**
+     * Convert Call Tool inputs to the types of the tool's input schema. The inspector
+     * offers a text field for array, object and number parameters, so their values
+     * arrive as strings, which the server rejects ("Expected array, received string").
+     * - array: a JSON array; for an array of strings also a comma- or newline-separated list
+     * - object: a JSON object
+     * - number, integer: a number; boolean: "true" or "false"
+     * An empty string for such a parameter means the field was left empty and is dropped.
+     * @param {object} args Call Tool inputs.
+     * @param {object} inputSchema The tool's input schema (from listTools).
+     * @param {object} context
+     * @returns {object}
+     */
+    coerceArguments(args, inputSchema, context) {
+
+        const properties = inputSchema?.properties || {};
+        const coerced = {};
+        Object.entries(args || {}).forEach(([name, value]) => {
+            const schema = properties[name] || {};
+            if (typeof value !== 'string' || !['array', 'object', 'number', 'integer', 'boolean'].includes(schema.type)) {
+                coerced[name] = value;
+                return;
+            }
+            const text = value.trim();
+            if (text === '') {
+                return;
+            }
+            if (schema.type === 'number' || schema.type === 'integer') {
+                const number = Number(text);
+                if (Number.isNaN(number)) {
+                    throw new context.CancelError(`${name} must be a number, got "${text}".`);
+                }
+                coerced[name] = number;
+                return;
+            }
+            if (schema.type === 'boolean') {
+                if (text !== 'true' && text !== 'false') {
+                    throw new context.CancelError(`${name} must be true or false, got "${text}".`);
+                }
+                coerced[name] = text === 'true';
+                return;
+            }
+            let parsed;
+            try {
+                parsed = JSON.parse(text);
+            } catch (err) {
+                parsed = undefined;
+            }
+            if (schema.type === 'array') {
+                if (Array.isArray(parsed)) {
+                    coerced[name] = parsed;
+                } else if ((schema.items?.type || 'string') === 'string') {
+                    coerced[name] = text.split(/[\n,]/).map(item => item.trim()).filter(item => item.length > 0);
+                } else {
+                    throw new context.CancelError(`${name} must be a JSON array, for example ${name === 'commands'
+                        ? '[["GET", "key"]]' : '[...]'}.`);
+                }
+                return;
+            }
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                throw new context.CancelError(`${name} must be a JSON object.`);
+            }
+            coerced[name] = parsed;
+        });
+        return coerced;
+    },
+
+    /**
+     * Whether a tool error is an Upstash rate limit (HTTP 429), which is worth retrying.
+     * The server reports a failed Upstash API request as a tool result with isError
+     * ("Upstash API request failed (429 ...)"), not as an HTTP error.
+     * @param {string} text The tool result text.
+     * @returns {boolean}
+     */
+    isRateLimited(text) {
+
+        return /\b429\b|rate limit/i.test(text || '');
+    },
 
     /**
      * Normalize multiselect input (array or string) to array format.
@@ -45,67 +196,17 @@ module.exports = {
         }
     },
 
-    mcpCall: async (context, env, method, args) => {
+    describeError,
 
-        const clientName = `mcp-client:${context.flowId}:${context.componentId}:${Math.random().toString(36).substring(7)}`;
+    withClient,
 
-        const processArgs = [SERVER_SCRIPT_PATH];
-        if (SERVER_SCRIPT_ARGS) {
-            SERVER_SCRIPT_ARGS.split(' ').forEach(argTemplate => {
-                // Replace potential {VAR} with values from env.
-                const arg = argTemplate.replace(/\{(\w+)\}/g, (match, key) => {
-                    return env.hasOwnProperty(key) ? env[key] : match;
-                });
-                processArgs.push(arg);
-            });
-        }
-
-        const client = new Client({ name: clientName, version: '1.0.0' });
-        const params = {
-            command: process.execPath,  // node
-            args: processArgs,
-            env
-        };
-
-        let startTime;
-        if (context.config.DEBUG === 'true') {
-            await context.log({ step: 'connecting-mcp-client', params: paramsForLog(params), clientName });
-            startTime = new Date;
-        }
-        const transport = new StdioClientTransport(params);
-        await client.connect(transport);
-
-        let result;
-        try {
-            if (context.config.DEBUG === 'true') {
-                /* eslint-disable no-underscore-dangle */
-                const childProcess = transport._process;
-                /* eslint-enable no-underscore-dangle */
-                const time = (new Date) - startTime;
-                const processUsage = JSON.stringify(await pidusage(childProcess.pid));
-                await context.log({ step: 'connected-mcp-client', params: paramsForLog(params), clientName, time, processUsage });
-                await context.log({ step: 'calling-mcp-client', method, args, clientName });
-            }
-
-            result = await client[method].apply(client, args);
-
-            if (context.config.DEBUG === 'true') {
-                await context.log({ step: 'called-mcp-client', result, clientName });
-                /* eslint-disable no-underscore-dangle */
-                const childProcess = transport._process;
-                /* eslint-enable no-underscore-dangle */
-                const processUsage = JSON.stringify(await pidusage(childProcess.pid));
-                await context.log({ step: 'closing-mcp-client', clientName, processUsage });
-                startTime = new Date;
-            }
-        } finally {
-            await client.close();
-        }
-
-        if (context.config.DEBUG === 'true') {
-            await context.log({ step: 'closed-mcp-client', clientName, time: (new Date) - startTime });
-        }
-
-        return result;
-    }
+    /**
+     * Call a method of the remote MCP server (listTools, callTool).
+     * @param {object} context
+     * @param {object} auth The account's fields (context.auth).
+     * @param {string} method MCP client method.
+     * @param {Array} args Arguments of the method.
+     * @returns {Promise<object>}
+     */
+    mcpCall: (context, auth, method, args) => withClient(context, auth, call => call(method, args))
 };

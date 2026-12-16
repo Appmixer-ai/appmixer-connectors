@@ -1,0 +1,542 @@
+{
+    "name": "E2E Google/spreadsheets - Update Row",
+    "description": "End-to-end test for UpdateRow. Appends a row with CreateRow, takes its row number from CountRows, updates only the Name column with UpdateRow, then finds the row by the new name with FindRow and checks that the Email column kept its value. The row is deleted at the end.",
+    "flow": {
+        "9a570749-8150-4364-a9ae-648df97a1b43": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48b90067-64bd-4a31-b6dd-476772a0e178": {
+            "type": "appmixer.google.spreadsheets.CreateRow",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9a570749-8150-4364-a9ae-648df97a1b43": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "sheetId": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8",
+                    "worksheetId": "0/Sheet1"
+                },
+                "transform": {
+                    "in": {
+                        "9a570749-8150-4364-a9ae-648df97a1b43": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "Name": {
+                                        "6a07eafc-6ec3-44a4-b263-c10447c56682": {
+                                            "variable": "$.9a570749-8150-4364-a9ae-648df97a1b43.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "Email": {}
+                                },
+                                "lambda": {
+                                    "Name": "E2E Update Source {{{6a07eafc-6ec3-44a4-b263-c10447c56682}}}",
+                                    "Email": "e2e-update@example.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4d0a26d8-5feb-4a59-8af2-b11c77743cee": {
+            "type": "appmixer.google.spreadsheets.CountRows",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "48b90067-64bd-4a31-b6dd-476772a0e178": [
+                        "createdRow"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "sheetId": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8"
+                },
+                "transform": {
+                    "in": {
+                        "48b90067-64bd-4a31-b6dd-476772a0e178": {
+                            "createdRow": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "worksheetId": {}
+                                },
+                                "lambda": {
+                                    "worksheetId": "0/Sheet1"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be527923-a720-4b45-9b29-5f27e4ccfa9e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "48b90067-64bd-4a31-b6dd-476772a0e178": [
+                        "createdRow"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "48b90067-64bd-4a31-b6dd-476772a0e178": {
+                            "createdRow": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "68f46682-df52-4b02-a77a-071f64a19788": {
+                                            "variable": "$.48b90067-64bd-4a31-b6dd-476772a0e178.createdRow.newRows",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{68f46682-df52-4b02-a77a-071f64a19788}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "da49b0e3-f120-4a94-b43e-c10a13c65cbe": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4d0a26d8-5feb-4a59-8af2-b11c77743cee": [
+                        "rowCount"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4d0a26d8-5feb-4a59-8af2-b11c77743cee": {
+                            "rowCount": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "87c12cde-ac66-403b-80af-1be3ae6d333e": {
+                                            "variable": "$.4d0a26d8-5feb-4a59-8af2-b11c77743cee.rowCount.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{87c12cde-ac66-403b-80af-1be3ae6d333e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^([2-9]|[1-9][0-9]+)$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "80cf9c5b-8a5a-4570-9e88-24dfda6b7744": {
+            "type": "appmixer.google.spreadsheets.UpdateRow",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4d0a26d8-5feb-4a59-8af2-b11c77743cee": [
+                        "rowCount"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "sheetId": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8",
+                    "worksheetId": "0/Sheet1"
+                },
+                "transform": {
+                    "in": {
+                        "4d0a26d8-5feb-4a59-8af2-b11c77743cee": {
+                            "rowCount": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "rowNumber": {
+                                        "d1ed4395-4b6d-42e1-8882-39a58979dc10": {
+                                            "variable": "$.4d0a26d8-5feb-4a59-8af2-b11c77743cee.rowCount.count",
+                                            "functions": []
+                                        }
+                                    },
+                                    "valueInputOption": {},
+                                    "Name": {
+                                        "ff9c4d59-bc11-4a00-aaa2-a4903072afcc": {
+                                            "variable": "$.9a570749-8150-4364-a9ae-648df97a1b43.out.started",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "rowNumber": "{{{d1ed4395-4b6d-42e1-8882-39a58979dc10}}}",
+                                    "valueInputOption": "RAW",
+                                    "Name": "E2E Updated {{{ff9c4d59-bc11-4a00-aaa2-a4903072afcc}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1ca56da4-44fe-4d6c-875f-8eb6eedd9d31": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "80cf9c5b-8a5a-4570-9e88-24dfda6b7744": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "80cf9c5b-8a5a-4570-9e88-24dfda6b7744": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b7a32187-98f9-434f-9940-4a92dbc48205": {
+                                            "variable": "$.80cf9c5b-8a5a-4570-9e88-24dfda6b7744.out.updatedRange",
+                                            "functions": []
+                                        },
+                                        "7ca65a33-8cd3-4dc5-8e9d-25ed767c3422": {
+                                            "variable": "$.80cf9c5b-8a5a-4570-9e88-24dfda6b7744.out.updatedCells",
+                                            "functions": []
+                                        },
+                                        "1f22e7da-6cd9-4765-ad9a-0fff050cbf7c": {
+                                            "variable": "$.80cf9c5b-8a5a-4570-9e88-24dfda6b7744.out.rowNumber",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b7a32187-98f9-434f-9940-4a92dbc48205}}}",
+                                                "assertion": "regex",
+                                                "regex": "^'?Sheet1'?!A[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{7ca65a33-8cd3-4dc5-8e9d-25ed767c3422}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{1f22e7da-6cd9-4765-ad9a-0fff050cbf7c}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f81776ba-65b5-4237-b1d9-4792ef13ffe7": {
+            "type": "appmixer.google.spreadsheets.FindRow",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "80cf9c5b-8a5a-4570-9e88-24dfda6b7744": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "sheetId": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8",
+                    "worksheetId": "0/Sheet1"
+                },
+                "transform": {
+                    "in": {
+                        "80cf9c5b-8a5a-4570-9e88-24dfda6b7744": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "column": {},
+                                    "value": {
+                                        "87f2fb2e-25cb-48f1-99c3-a0ed4056c385": {
+                                            "variable": "$.9a570749-8150-4364-a9ae-648df97a1b43.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "operator": {}
+                                },
+                                "lambda": {
+                                    "column": "Name",
+                                    "value": "E2E Updated {{{87f2fb2e-25cb-48f1-99c3-a0ed4056c385}}}",
+                                    "operator": "equalTo"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1f21465a-ae97-45bc-9a4a-c269bac4994d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f81776ba-65b5-4237-b1d9-4792ef13ffe7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f81776ba-65b5-4237-b1d9-4792ef13ffe7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "063dd5b9-3530-46e7-a565-fda8916a21a0": {
+                                            "variable": "$.f81776ba-65b5-4237-b1d9-4792ef13ffe7.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{063dd5b9-3530-46e7-a565-fda8916a21a0}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-update@example.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ebfa0c00-8f76-4895-ad08-c807b070c9f5": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "be527923-a720-4b45-9b29-5f27e4ccfa9e": [
+                        "out"
+                    ],
+                    "da49b0e3-f120-4a94-b43e-c10a13c65cbe": [
+                        "out"
+                    ],
+                    "1ca56da4-44fe-4d6c-875f-8eb6eedd9d31": [
+                        "out"
+                    ],
+                    "1f21465a-ae97-45bc-9a4a-c269bac4994d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dc820b79-287e-48cd-8129-44feaa5074c5": {
+            "type": "appmixer.google.spreadsheets.DeleteRows",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ebfa0c00-8f76-4895-ad08-c807b070c9f5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "sheetId": "1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8",
+                    "worksheetId": "0/Sheet1"
+                },
+                "transform": {
+                    "in": {
+                        "ebfa0c00-8f76-4895-ad08-c807b070c9f5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "rowStart": {
+                                        "306623e3-1539-4f76-a37d-5cc901a0c107": {
+                                            "variable": "$.4d0a26d8-5feb-4a59-8af2-b11c77743cee.rowCount.count",
+                                            "functions": []
+                                        }
+                                    },
+                                    "rowEnd": {
+                                        "7286c0b6-00fd-46e6-bcdd-cf0ca1e9ec44": {
+                                            "variable": "$.4d0a26d8-5feb-4a59-8af2-b11c77743cee.rowCount.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "rowStart": "{{{306623e3-1539-4f76-a37d-5cc901a0c107}}}",
+                                    "rowEnd": "{{{7286c0b6-00fd-46e6-bcdd-cf0ca1e9ec44}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9f81d8a7-9e6e-4e16-9ef8-e32600bb4a34": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dc820b79-287e-48cd-8129-44feaa5074c5": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64cb41824421780007381f86",
+                    "failedStoreId": "64cb41969751560007caf0bf"
+                },
+                "transform": {
+                    "in": {
+                        "dc820b79-287e-48cd-8129-44feaa5074c5": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "09cad669-3e4c-409b-9dc5-74d406ece204": {
+                                            "variable": "$.ebfa0c00-8f76-4895-ad08-c807b070c9f5.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.com",
+                                    "testCase": "E2E Google/spreadsheets - Update Row",
+                                    "result": "{{{09cad669-3e4c-409b-9dc5-74d406ece204}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "b1ac4d8e-bea8-40fb-8897-47ab86a7737a": {
+            "x": 64,
+            "y": 528,
+            "width": 672,
+            "height": 256,
+            "content": "## Test data assumption\n\nThe flow uses the shared E2E spreadsheet 1VUr70u3lmGaBwdNan7Cx9M0sUetUrqWfozF9wOupg-8, worksheet **Sheet1** (the same one as the other Google Sheets E2E flows). Its first row must be the header row with the columns **Name** and **Email**.\n\nThe row number of the new row is read with Count Rows right after Create Row, so nothing else may append to Sheet1 between those two steps. On a fresh tenant, create a spreadsheet with that header row and replace the spreadsheet ID in Create Row, Count Rows, Update Row, Find Row and Delete Rows."
+        }
+    }
+}

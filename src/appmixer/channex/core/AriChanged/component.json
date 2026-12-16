@@ -1,0 +1,137 @@
+{
+    "name": "appmixer.channex.core.AriChanged",
+    "label": "ARI Changed",
+    "description": "Triggers when availability, rates or restrictions of a property change in Channex. One message per Channex notification, with the list of changes.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "propertyId": {
+                    "type": "string"
+                },
+                "ignoreOwnChanges": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "propertyId": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Property",
+                    "tooltip": "Trigger only for this property. Leave empty to trigger for every property of the account (a global webhook).",
+                    "source": {
+                        "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListProperties#toSelectArray"
+                        }
+                    }
+                },
+                "ignoreOwnChanges": {
+                    "type": "toggle",
+                    "index": 2,
+                    "label": "Ignore Changes Of This Account",
+                    "tooltip": "Ignore changes made by the user of the connected API key, so that an Update Availability or Update Rates And Restrictions of your own flows does not trigger this flow again.",
+                    "defaultValue": true
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "property_id",
+                    "event",
+                    "changes"
+                ],
+                "properties": {
+                    "property_id": {
+                        "type": "string",
+                        "title": "Property ID",
+                        "example": "716305c4-561a-4561-a187-7f5b8aeb5920"
+                    },
+                    "user_id": {
+                        "type": "string",
+                        "title": "User ID",
+                        "example": "c9080091-6b9f-4868-a2ca-691036d29ed0"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Timestamp",
+                        "example": "2026-11-30T17:45:00.000000Z"
+                    },
+                    "event": {
+                        "type": "string",
+                        "title": "Event",
+                        "example": "ari"
+                    },
+                    "changes": {
+                        "type": "array",
+                        "title": "Changes",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "date": {
+                                    "type": "string",
+                                    "title": "Date",
+                                    "example": "2026-12-10"
+                                },
+                                "room_type_id": {
+                                    "type": "string",
+                                    "title": "Room Type ID",
+                                    "example": "994d1375-dbbd-4072-8724-b2ab32ce781b"
+                                },
+                                "rate_plan_id": {
+                                    "type": "string",
+                                    "title": "Rate Plan ID",
+                                    "example": "bab451e7-9ab1-4cc4-aa16-107bf7bbabb2"
+                                },
+                                "availability": {
+                                    "type": "integer",
+                                    "title": "Availability",
+                                    "example": 5
+                                },
+                                "booked": {
+                                    "type": "integer",
+                                    "title": "Booked",
+                                    "example": 7
+                                },
+                                "stop_sell": {
+                                    "type": "boolean",
+                                    "title": "Stop Sell",
+                                    "example": false
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "date": "2026-12-10",
+                                "room_type_id": "994d1375-dbbd-4072-8724-b2ab32ce781b",
+                                "rate_plan_id": "bab451e7-9ab1-4cc4-aa16-107bf7bbabb2",
+                                "availability": 5,
+                                "booked": 7,
+                                "stop_sell": false
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

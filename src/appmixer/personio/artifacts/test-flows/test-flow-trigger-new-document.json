@@ -1,0 +1,700 @@
+{
+    "name": "E2E Personio - New Document trigger",
+    "description": "Uploading a document to a throwaway person fires New Document.",
+    "flow": {
+        "ff77d626-12e4-4a66-ba08-19c7c5f1bc34": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "932d4e73-2451-4bca-807a-2bb3d9d2e604": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ff77d626-12e4-4a66-ba08-19c7c5f1bc34": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ff77d626-12e4-4a66-ba08-19c7c5f1bc34": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d3cd5845-a0b2-48b2-91a7-721c1d444e5b": {
+            "type": "appmixer.personio.core.CreatePerson",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "932d4e73-2451-4bca-807a-2bb3d9d2e604": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "932d4e73-2451-4bca-807a-2bb3d9d2e604": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {
+                                        "163abe8e-8165-4407-8578-55ca46bea3eb": {
+                                            "variable": "$.ff77d626-12e4-4a66-ba08-19c7c5f1bc34.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "35c8fe89-26b3-4986-bdc5-c746b113b677": {
+                                            "variable": "$.ff77d626-12e4-4a66-ba08-19c7c5f1bc34.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "positionTitle": {},
+                                    "employmentStartDate": {
+                                        "097534b5-7170-466f-a179-aba395b2d4aa": {
+                                            "variable": "$.ff77d626-12e4-4a66-ba08-19c7c5f1bc34.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "DocumentTrigger {{{163abe8e-8165-4407-8578-55ca46bea3eb}}}",
+                                    "email": "e2e.personio.documenttrigger.{{{35c8fe89-26b3-4986-bdc5-c746b113b677}}}@example.com",
+                                    "positionTitle": "E2E Tester",
+                                    "employmentStartDate": "{{{097534b5-7170-466f-a179-aba395b2d4aa}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1f62f683-5738-4d79-85c6-82834c065ce0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d3cd5845-a0b2-48b2-91a7-721c1d444e5b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d3cd5845-a0b2-48b2-91a7-721c1d444e5b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3b6eb373-3e74-4c7e-bb32-ee8edeb619ff": {
+                                            "variable": "$.d3cd5845-a0b2-48b2-91a7-721c1d444e5b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3b6eb373-3e74-4c7e-bb32-ee8edeb619ff}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d3a673d2-776e-48fe-a565-36f2aa9dda0a": {
+            "type": "appmixer.personio.core.MakeApiCall",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1f62f683-5738-4d79-85c6-82834c065ce0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1f62f683-5738-4d79-85c6-82834c065ce0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/v1/company/document-categories",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a0884a44-587e-49fc-bf66-73e76d32c391": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d3a673d2-776e-48fe-a565-36f2aa9dda0a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d3a673d2-776e-48fe-a565-36f2aa9dda0a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5ab7c391-4818-4292-af23-4abdc48b3eb5": {
+                                            "variable": "$.d3a673d2-776e-48fe-a565-36f2aa9dda0a.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5ab7c391-4818-4292-af23-4abdc48b3eb5}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ecdb5249-dcc7-40d6-8a98-78e13850bd24": {
+            "type": "appmixer.utils.files.SaveFile",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a0884a44-587e-49fc-bf66-73e76d32c391": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a0884a44-587e-49fc-bf66-73e76d32c391": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {
+                                        "e66d3784-f873-4589-adf0-d5a6def49f79": {
+                                            "variable": "$.ff77d626-12e4-4a66-ba08-19c7c5f1bc34.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-personio-doctrigger-{{{e66d3784-f873-4589-adf0-d5a6def49f79}}}.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Appmixer E2E fixture for Personio Upload Document.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cc68523d-0e33-445b-abc4-b8af6c320c85": {
+            "type": "appmixer.personio.core.UploadDocument",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ecdb5249-dcc7-40d6-8a98-78e13850bd24": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ecdb5249-dcc7-40d6-8a98-78e13850bd24": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "7f1ee555-2221-4342-8266-56760f646e97": {
+                                            "variable": "$.d3cd5845-a0b2-48b2-91a7-721c1d444e5b.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fileId": {
+                                        "dfae4d21-3ebd-4600-8081-314fc62df340": {
+                                            "variable": "$.ecdb5249-dcc7-40d6-8a98-78e13850bd24.file.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "categoryId": {
+                                        "6f223a0d-c1fe-45fe-92a2-250433408ab1": {
+                                            "variable": "$.d3a673d2-776e-48fe-a565-36f2aa9dda0a.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "title": {
+                                        "03c0f056-ab8a-478d-81e8-1e03b1a49442": {
+                                            "variable": "$.ff77d626-12e4-4a66-ba08-19c7c5f1bc34.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personId": "{{{7f1ee555-2221-4342-8266-56760f646e97}}}",
+                                    "fileId": "{{{dfae4d21-3ebd-4600-8081-314fc62df340}}}",
+                                    "categoryId": "{{{6f223a0d-c1fe-45fe-92a2-250433408ab1}}}",
+                                    "title": "DocumentTrigger {{{03c0f056-ab8a-478d-81e8-1e03b1a49442}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02c58f50-da77-4dea-bd94-1e4ff7a16556": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cc68523d-0e33-445b-abc4-b8af6c320c85": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cc68523d-0e33-445b-abc4-b8af6c320c85": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "81a27886-2606-4c93-8de5-f71f8e837a45": {
+                                            "variable": "$.cc68523d-0e33-445b-abc4-b8af6c320c85.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{81a27886-2606-4c93-8de5-f71f8e837a45}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9495bdc2-6679-42eb-b072-ec411305d873": {
+            "type": "appmixer.personio.core.NewDocument",
+            "x": 64,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e578fb1c-a001-4b86-9845-c516b2839ca9": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9495bdc2-6679-42eb-b072-ec411305d873": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9495bdc2-6679-42eb-b072-ec411305d873": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "faa08028-7c7f-41de-9e48-9bd1bbca4169": {
+                                            "variable": "$.9495bdc2-6679-42eb-b072-ec411305d873.out.owner.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{faa08028-7c7f-41de-9e48-9bd1bbca4169}}}",
+                                                        "operator": "notEmpty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9f30898e-2a40-4c26-9106-a9416552b1d2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e578fb1c-a001-4b86-9845-c516b2839ca9": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e578fb1c-a001-4b86-9845-c516b2839ca9": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bbed3995-5860-4b77-81cf-6673a0a0217c": {
+                                            "variable": "$.9495bdc2-6679-42eb-b072-ec411305d873.out.eventName",
+                                            "functions": []
+                                        },
+                                        "62041759-4d7b-45bd-9764-069a64286efc": {
+                                            "variable": "$.9495bdc2-6679-42eb-b072-ec411305d873.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bbed3995-5860-4b77-81cf-6673a0a0217c}}}",
+                                                "assertion": "equal",
+                                                "expected": "document.created"
+                                            },
+                                            {
+                                                "field": "{{{62041759-4d7b-45bd-9764-069a64286efc}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "14c2572f-729f-4574-9dae-e126589fde2b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1f62f683-5738-4d79-85c6-82834c065ce0": [
+                        "out"
+                    ],
+                    "a0884a44-587e-49fc-bf66-73e76d32c391": [
+                        "out"
+                    ],
+                    "02c58f50-da77-4dea-bd94-1e4ff7a16556": [
+                        "out"
+                    ],
+                    "9f30898e-2a40-4c26-9106-a9416552b1d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "688ffb71-0440-4d0c-be88-00c903fa3e8c": {
+            "type": "appmixer.personio.core.DeletePerson",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "14c2572f-729f-4574-9dae-e126589fde2b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "14c2572f-729f-4574-9dae-e126589fde2b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "cea09b3c-0534-4088-94be-eb03fc0a13b5": {
+                                            "variable": "$.d3cd5845-a0b2-48b2-91a7-721c1d444e5b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personId": "{{{cea09b3c-0534-4088-94be-eb03fc0a13b5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Delete Person (cleanup)"
+        },
+        "233677b9-bf13-4ed4-9b3c-e3bdc093ef1b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2768,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "688ffb71-0440-4d0c-be88-00c903fa3e8c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "688ffb71-0440-4d0c-be88-00c903fa3e8c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "1054dbb2-2cd3-4b0e-8f4f-ea183e92f4ee": {
+                                            "variable": "$.14c2572f-729f-4574-9dae-e126589fde2b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Personio - New Document trigger",
+                                    "result": "{{{1054dbb2-2cd3-4b0e-8f4f-ea183e92f4ee}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "3a650724-fcd4-4c59-9501-483db0229ae8": {
+            "x": 64,
+            "y": 1104,
+            "width": 672,
+            "height": 220,
+            "content": "## Test data assumption\n\nThe company has at least one document category. Deleting the throwaway person at the end also removes its documents."
+        }
+    }
+}

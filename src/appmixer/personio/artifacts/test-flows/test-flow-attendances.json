@@ -1,0 +1,844 @@
+{
+    "name": "E2E Personio - attendance periods",
+    "description": "Record worked time for a throwaway person, read, update and find it, then delete it and the person.",
+    "flow": {
+        "2b8787b6-b54a-4986-8791-b38b6d6bb8e8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e0386c3c-0798-4796-b745-b1a187943236": {
+            "type": "appmixer.personio.core.CreatePerson",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2b8787b6-b54a-4986-8791-b38b6d6bb8e8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2b8787b6-b54a-4986-8791-b38b6d6bb8e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "firstName": {},
+                                    "lastName": {
+                                        "34f450b2-75ab-4502-a83e-53f73e740765": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "7ee432db-7977-4183-83c4-79092ee22b5b": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "positionTitle": {},
+                                    "employmentStartDate": {
+                                        "84f9eadb-8bd9-401f-bf08-89dec4b00487": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "firstName": "E2E",
+                                    "lastName": "Attendances {{{34f450b2-75ab-4502-a83e-53f73e740765}}}",
+                                    "email": "e2e.personio.attendances.{{{7ee432db-7977-4183-83c4-79092ee22b5b}}}@example.com",
+                                    "positionTitle": "E2E Tester",
+                                    "employmentStartDate": "{{{84f9eadb-8bd9-401f-bf08-89dec4b00487}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "50adac09-68b9-4e50-949b-73c006e9cd8d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e0386c3c-0798-4796-b745-b1a187943236": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e0386c3c-0798-4796-b745-b1a187943236": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f865402f-820f-4490-8aa2-9f2f700bfe29": {
+                                            "variable": "$.e0386c3c-0798-4796-b745-b1a187943236.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f865402f-820f-4490-8aa2-9f2f700bfe29}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1f82dff0-bc50-4d22-9d49-3f627ea241d6": {
+            "type": "appmixer.personio.core.CreateAttendancePeriod",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "50adac09-68b9-4e50-949b-73c006e9cd8d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "50adac09-68b9-4e50-949b-73c006e9cd8d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "f9006f2a-1c65-4dd1-8ab0-4c60111e68e5": {
+                                            "variable": "$.e0386c3c-0798-4796-b745-b1a187943236.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "type": {},
+                                    "date": {
+                                        "2328971e-7bb9-4333-a359-abeea5d76065": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "startTime": {},
+                                    "endTime": {},
+                                    "comment": {
+                                        "6e490b0a-062c-4d00-89e3-dc719ec45ac8": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "skipApproval": {}
+                                },
+                                "lambda": {
+                                    "personId": "{{{f9006f2a-1c65-4dd1-8ab0-4c60111e68e5}}}",
+                                    "type": "WORK",
+                                    "date": "{{{2328971e-7bb9-4333-a359-abeea5d76065}}}",
+                                    "startTime": "09:00",
+                                    "endTime": "12:00",
+                                    "comment": "E2E attendance {{{6e490b0a-062c-4d00-89e3-dc719ec45ac8}}}",
+                                    "skipApproval": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ba265b0d-b99d-492c-8159-469f5cb91adf": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1f82dff0-bc50-4d22-9d49-3f627ea241d6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1f82dff0-bc50-4d22-9d49-3f627ea241d6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "06c74a6d-c209-43bd-9f68-fa5f0fadbf43": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        },
+                                        "23043b81-ba37-4f14-9dae-28112746b51f": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.start.date_time",
+                                            "functions": []
+                                        },
+                                        "3d8017bb-59e1-4e8a-872a-81c76dfe94e6": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.end.date_time",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{06c74a6d-c209-43bd-9f68-fa5f0fadbf43}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{23043b81-ba37-4f14-9dae-28112746b51f}}}",
+                                                "assertion": "regex",
+                                                "regex": "T09:00:00"
+                                            },
+                                            {
+                                                "field": "{{{3d8017bb-59e1-4e8a-872a-81c76dfe94e6}}}",
+                                                "assertion": "regex",
+                                                "regex": "T12:00:00"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "741818cb-f077-4296-b580-d2e458c32cc4": {
+            "type": "appmixer.personio.core.GetAttendancePeriod",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ba265b0d-b99d-492c-8159-469f5cb91adf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ba265b0d-b99d-492c-8159-469f5cb91adf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "attendancePeriodId": {
+                                        "4afbdb87-b7dc-48f8-bce5-9f26b93d1726": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "attendancePeriodId": "{{{4afbdb87-b7dc-48f8-bce5-9f26b93d1726}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d29cf912-fbf5-4b79-bbe5-0796e10fcbea": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "741818cb-f077-4296-b580-d2e458c32cc4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "741818cb-f077-4296-b580-d2e458c32cc4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "652cc3e7-edfb-4eb4-a57f-1338896f34e6": {
+                                            "variable": "$.741818cb-f077-4296-b580-d2e458c32cc4.out.comment",
+                                            "functions": []
+                                        },
+                                        "c8f249ae-67ed-46c6-b657-4fdf60d8de26": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{652cc3e7-edfb-4eb4-a57f-1338896f34e6}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E attendance {{{c8f249ae-67ed-46c6-b657-4fdf60d8de26}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a3abeab0-b584-4155-9662-076664a9a12d": {
+            "type": "appmixer.personio.core.UpdateAttendancePeriod",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d29cf912-fbf5-4b79-bbe5-0796e10fcbea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d29cf912-fbf5-4b79-bbe5-0796e10fcbea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "attendancePeriodId": {
+                                        "c49b625a-a110-4159-8f8b-83e0528c9515": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "date": {
+                                        "39d83e6c-6af2-4a97-854f-b4788a05d6e6": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endTime": {},
+                                    "comment": {
+                                        "e0c1b205-4385-42a6-9784-bd818de049cd": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "skipApproval": {}
+                                },
+                                "lambda": {
+                                    "attendancePeriodId": "{{{c49b625a-a110-4159-8f8b-83e0528c9515}}}",
+                                    "date": "{{{39d83e6c-6af2-4a97-854f-b4788a05d6e6}}}",
+                                    "endTime": "13:00",
+                                    "comment": "Updated attendance {{{e0c1b205-4385-42a6-9784-bd818de049cd}}}",
+                                    "skipApproval": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "41616ed7-1fb2-405a-96e2-9dc2286464e7": {
+            "type": "appmixer.personio.core.GetAttendancePeriod",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a3abeab0-b584-4155-9662-076664a9a12d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a3abeab0-b584-4155-9662-076664a9a12d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "attendancePeriodId": {
+                                        "9cbae1ef-496f-4509-94ef-f8de8d88c936": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "attendancePeriodId": "{{{9cbae1ef-496f-4509-94ef-f8de8d88c936}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "daa1db0b-beb8-4368-b8e8-dd7ba521bb94": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "41616ed7-1fb2-405a-96e2-9dc2286464e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "41616ed7-1fb2-405a-96e2-9dc2286464e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "eda692e5-c543-40ba-b9f2-247b4dc324d6": {
+                                            "variable": "$.41616ed7-1fb2-405a-96e2-9dc2286464e7.out.comment",
+                                            "functions": []
+                                        },
+                                        "583735da-3552-4d5c-9fab-3a7d6ff231d6": {
+                                            "variable": "$.2b8787b6-b54a-4986-8791-b38b6d6bb8e8.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "39f97489-7dcf-4ebf-9c86-d72190614d54": {
+                                            "variable": "$.41616ed7-1fb2-405a-96e2-9dc2286464e7.out.end.date_time",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{eda692e5-c543-40ba-b9f2-247b4dc324d6}}}",
+                                                "assertion": "equal",
+                                                "expected": "Updated attendance {{{583735da-3552-4d5c-9fab-3a7d6ff231d6}}}"
+                                            },
+                                            {
+                                                "field": "{{{39f97489-7dcf-4ebf-9c86-d72190614d54}}}",
+                                                "assertion": "regex",
+                                                "regex": "T13:00:00"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1aef1c16-123d-4757-9f18-c8adf24996e4": {
+            "type": "appmixer.personio.core.FindAttendancePeriods",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "daa1db0b-beb8-4368-b8e8-dd7ba521bb94": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "daa1db0b-beb8-4368-b8e8-dd7ba521bb94": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "97dabef9-f5f2-4540-9b9c-4167b6ed094f": {
+                                            "variable": "$.e0386c3c-0798-4796-b745-b1a187943236.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "personId": "{{{97dabef9-f5f2-4540-9b9c-4167b6ed094f}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bf36c4f1-b1ac-4a0c-9b49-47a425325826": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1aef1c16-123d-4757-9f18-c8adf24996e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1aef1c16-123d-4757-9f18-c8adf24996e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8b222f98-6df4-4391-b377-e747d4836623": {
+                                            "variable": "$.1aef1c16-123d-4757-9f18-c8adf24996e4.out.id",
+                                            "functions": []
+                                        },
+                                        "6fc2f92b-3ff2-4281-97b3-60266cc2cb21": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8b222f98-6df4-4391-b377-e747d4836623}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{6fc2f92b-3ff2-4281-97b3-60266cc2cb21}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5ade1db9-7043-413d-b669-c7cc38e5dfd9": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2768,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "50adac09-68b9-4e50-949b-73c006e9cd8d": [
+                        "out"
+                    ],
+                    "ba265b0d-b99d-492c-8159-469f5cb91adf": [
+                        "out"
+                    ],
+                    "d29cf912-fbf5-4b79-bbe5-0796e10fcbea": [
+                        "out"
+                    ],
+                    "daa1db0b-beb8-4368-b8e8-dd7ba521bb94": [
+                        "out"
+                    ],
+                    "bf36c4f1-b1ac-4a0c-9b49-47a425325826": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ea57df6d-f162-4831-8a6a-5897251b2ede": {
+            "type": "appmixer.personio.core.DeleteAttendancePeriod",
+            "x": 2976,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5ade1db9-7043-413d-b669-c7cc38e5dfd9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5ade1db9-7043-413d-b669-c7cc38e5dfd9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "attendancePeriodId": {
+                                        "0da142f6-80cb-4f32-98d1-73622b22e26e": {
+                                            "variable": "$.1f82dff0-bc50-4d22-9d49-3f627ea241d6.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "attendancePeriodId": "{{{0da142f6-80cb-4f32-98d1-73622b22e26e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Delete Attendance (cleanup)"
+        },
+        "8043d9ab-055e-46ba-9557-7d29937a8a7e": {
+            "type": "appmixer.personio.core.DeletePerson",
+            "x": 3184,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ea57df6d-f162-4831-8a6a-5897251b2ede": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ea57df6d-f162-4831-8a6a-5897251b2ede": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "13f12062-9e2d-40ae-9780-a1b076cbd76d": {
+                                            "variable": "$.e0386c3c-0798-4796-b745-b1a187943236.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personId": "{{{13f12062-9e2d-40ae-9780-a1b076cbd76d}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Delete Person (cleanup)"
+        },
+        "e2c64750-0733-416d-8ceb-43522ca6ea1f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3392,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8043d9ab-055e-46ba-9557-7d29937a8a7e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8043d9ab-055e-46ba-9557-7d29937a8a7e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "75fefc78-1d5d-4b28-9c67-3bedf4ec3fb6": {
+                                            "variable": "$.5ade1db9-7043-413d-b669-c7cc38e5dfd9.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Personio - attendance periods",
+                                    "result": "{{{75fefc78-1d5d-4b28-9c67-3bedf4ec3fb6}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "754c210b-1829-44bb-89c7-5f4c751d8317": {
+            "x": 64,
+            "y": 1100,
+            "width": 672,
+            "height": 200,
+            "content": "## Test data assumption\n\nAttendance tracking is enabled for new employees in the test company. The API credential needs the attendances read and write scopes."
+        }
+    }
+}
