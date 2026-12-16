@@ -34,7 +34,8 @@ describe('microsoft auth.js tenant', () => {
 
         it('pre() asks nothing, even with microsoftTenant enabled', () => {
             assert.strictEqual(definition.pre(makeContext({ config: { tenantId: TENANT_ID } })), undefined);
-            assert.strictEqual(definition.pre(makeContext({ config: { tenantId: TENANT_ID, microsoftTenant: true } })), undefined);
+            const context = makeContext({ config: { tenantId: TENANT_ID, microsoftTenant: true } });
+            assert.strictEqual(definition.pre(context), undefined);
         });
 
         it('authUrl uses the preset tenant', () => {
