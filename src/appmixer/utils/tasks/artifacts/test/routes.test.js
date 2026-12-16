@@ -57,7 +57,13 @@ describe('utils/tasks routes', () => {
                 generateSecret: async (email) => 'secret-' + email,
                 prepareTasksQuery: async () => ({ selector: {}, limit: 50, offset: 0 }),
                 triggerWebhooks: async () => {},
-                getTask: async (req) => memory.tasks[req.params.taskId],
+                getTask: async (req) => {
+                    const task = memory.tasks[req.params.taskId];
+                    if (!task) {
+                        throw context.http.HttpError.notFound('Task not found.');
+                    }
+                    return task;
+                },
                 verifyTaskPerm: async () => true
             })
         };
@@ -89,7 +95,10 @@ describe('utils/tasks routes', () => {
                             getApprover: () => entity.approver,
                             getApproverSecret: () => entity.approverSecret,
                             save: async () => entity,
-                            addIsApprover: () => ({ toJson: () => entity })
+                            addIsApprover: (user, secret) => {
+                                entity.isApprover = secret === entity.approverSecret;
+                                return { toJson: () => entity };
+                            }
                         };
                         return { save: async () => entity };
                     }
@@ -185,6 +194,24 @@ describe('utils/tasks routes', () => {
         const res = await reject({ params: { taskId: task.taskId }, pre: {} });
         assert.strictEqual(res.status, 'rejected');
         assert.ok(res.decisionMade instanceof Date);
+    });
+
+    it('GET /tasks/{taskId} returns the task with isApprover', async () => {
+        const create = context.getRouteHandler('POST', '/tasks');
+        const task = await create({ payload: { title: 'T', description: 'D', requester: 'r@e.com', approver: 'a@e.com', decisionBy: new Date().toISOString() } });
+        const get = context.getRouteHandler('GET', '/tasks/{taskId}');
+        const res = await get({ params: { taskId: task.taskId }, query: { secret: 'secret-a@e.com' }, pre: {} });
+        assert.strictEqual(res.taskId, task.taskId);
+        assert.strictEqual(res.title, 'T');
+        assert.strictEqual(res.isApprover, true);
+    });
+
+    it('GET /tasks/{taskId} keeps 404 for an unknown task', async () => {
+        const get = context.getRouteHandler('GET', '/tasks/{taskId}');
+        await assert.rejects(
+            get({ params: { taskId: 'unknown' }, query: {}, pre: {} }),
+            err => err.code === 404
+        );
     });
 
     it('GET /dashboard-url returns configured dashboard URL', async () => {

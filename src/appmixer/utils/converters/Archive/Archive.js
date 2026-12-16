@@ -1,7 +1,7 @@
 'use strict';
 const archiver = require('archiver');
 const { Parse } = require('unzipper');
-const tar = require('tar');
+const tarStream = require('tar-stream');
 const Stream = require('stream');
 const Promise = require('bluebird');
 
@@ -53,19 +53,22 @@ module.exports = {
                     }
                     archive.finalize();
                 } else if (outputFormat === 'tar') {
-                    const tarParser = new tar.Parser();
-                    const tarStream = readStream.pipe(tarParser);
-                    tarStream.on('entry', async (entry) => {
+                    const extract = tarStream.extract();
+                    extract.on('entry', (header, entry, next) => {
                         const passThrough = new Stream.PassThrough();
                         entry.pipe(passThrough);
                         archive.append(passThrough, {
-                            'name': entry.path
+                            'name': header.name
                         });
+                        entry.on('end', next);
                     });
-                    tarStream.on('end', () => {
-                        tarParser.end();
+                    extract.on('finish', () => {
                         archive.finalize();
                     });
+                    extract.on('error', (err) => {
+                        streamPassThrough.destroy(err);
+                    });
+                    readStream.pipe(extract);
                 }
 
                 savedFile = await context.replaceFileStream(archiveFileID, streamPassThrough);

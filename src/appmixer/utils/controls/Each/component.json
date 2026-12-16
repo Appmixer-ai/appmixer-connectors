@@ -1,8 +1,8 @@
 {
   "name": "appmixer.utils.controls.Each",
   "author": "David Durman <david@client.io>",
-  "description": "Loops over the incoming list and outputs a new message for each item. Turn on 'Sequential' and end the loop with the 'Continue Each' component to process the items strictly one at a time, in order, and to collect a 'Result' from every item for the 'done' branch.",
-  "version": "1.5.2",
+  "description": "Loops over the incoming list and outputs a new message for each item. In a loop created together with 'Continue Each' by the designer, the engine tracks every item: 'Continue Each' fires once after the last item has finished, with the collected 'Result'. Without that binding, turn on 'Sequential' and end the loop with 'Continue Each' to process the items strictly one at a time, in order, and to collect a 'Result' from every item for the 'done' branch.",
+  "version": "1.6.0",
   "private": false,
   "webhook": true,
   "inPorts": [
@@ -45,7 +45,7 @@
             "group": "transformation",
             "label": "Field",
             "index": 1,
-            "tooltip": "Select list you want to iterate."
+            "tooltip": "Select list you want to iterate. An empty value is an empty loop; any other value that is not a list (or a JSON array string) stops the flow with an error."
           },
           "delay": {
             "type": "number",
@@ -54,7 +54,7 @@
             "index": 2,
             "min": 0,
             "max": 60000,
-            "tooltip": "Delay between items in milliseconds. In sequential mode it is an extra pause before each next item."
+            "tooltip": "Delay between items in milliseconds (at most 60000). Without 'Sequential' it is the pause between two items sent; in sequential mode it is an extra pause between one item finishing and the next one being sent."
           },
           "sequential": {
             "type": "toggle",
@@ -62,7 +62,7 @@
             "label": "Sequential",
             "index": 3,
             "defaultValue": false,
-            "tooltip": "Send the next item only after the previous one has been fully processed. Use it when the order of the items matters and the steps after this component take a varying amount of time - otherwise faster items overtake slower ones. <b>Requires the 'Continue Each' component at the end of the loop</b>: connect it after the last step that has to finish before the next item starts, and map the 'Correlation ID' and 'Index' of this component to it. Values that 'Continue Each' adds to the result are available as 'Result' on the 'done' port once the loop is over."
+            "tooltip": "Send the next item only after the previous one has been fully processed. Use it when the order of the items matters and the steps after this component take a varying amount of time - otherwise faster items overtake slower ones. <b>Requires the 'Continue Each' component at the end of the loop.</b> In a loop the designer created together with 'Continue Each', the engine knows when an item has finished and nothing else is needed. Otherwise connect 'Continue Each' after the last step that has to finish before the next item starts, and map the 'Correlation ID' and 'Index' of this component to it; values that 'Continue Each' adds to the result are then available as 'Result' on the 'done' port once the loop is over."
           },
           "itemTimeout": {
             "type": "number",
@@ -76,7 +76,7 @@
                 "sequential": true
               }
             },
-            "tooltip": "How long to wait for 'Continue Each' to confirm an item. If the confirmation does not arrive in time (a step failed, or a Condition filtered the item out before 'Continue Each'), the loop moves on to the next item instead of stopping. Set it safely above the longest time one item can take. Minimum 60 seconds."
+            "tooltip": "How long to wait for 'Continue Each' to confirm an item. If the confirmation does not arrive in time (a step failed, or a Condition filtered the item out before 'Continue Each'), the loop moves on to the next item instead of stopping. Set it safely above the longest time one item can take. Minimum 60 seconds. Not used in a loop the designer created together with 'Continue Each': there the engine knows when an item has finished."
           }
         },
         "groups": {
@@ -128,7 +128,7 @@
           "value": "result",
           "schema": {
             "type": "array",
-            "description": "One entry per item of a sequential loop, in item order: the fields added by 'Continue Each' for that item, or null for an item skipped after 'Item Timeout'. Empty when 'Sequential' is off.",
+            "description": "One entry per item of a sequential loop, in item order: the fields added by 'Continue Each' for that item, or null for an item skipped after 'Item Timeout'. Empty when 'Sequential' is off. In a loop the designer created together with 'Continue Each', 'done' does not fire: use the output of 'Continue Each'.",
             "items": {
               "type": [
                 "object",

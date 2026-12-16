@@ -31,8 +31,6 @@ module.exports = {
 
         const storeId = await ensureStore(context, 'DeletedDoc-' + context.componentId);
         await processDocuments({ client, context, storeId });
-
-        await client.close();
     },
 
     async stop(context) {
@@ -109,7 +107,6 @@ module.exports = {
                 }
             }
         } finally {
-            await client.close();
             lock && await lock.unlock();
         }
     },
