@@ -16,6 +16,13 @@ const VIEWS = [
 ];
 const MAX_TITLE_LENGTH = 200;
 
+// The window itself is the dialog: the picker fills it, without Google's overlay and centering. The class
+// names are Google's and undocumented; if they change, the picker falls back to its centered dialog.
+const PAGE_STYLE = 'html,body{margin:0;height:100%;overflow:hidden}' +
+    '.picker-dialog-bg{display:none!important}' +
+    '.picker-dialog{top:0!important;left:0!important;border:0!important;box-shadow:none!important}' +
+    '.picker-dialog,.picker-dialog-content,.picker-dialog-content iframe{width:100vw!important;height:100vh!important}';
+
 // The script of the picker page. It builds the picker the way the SDK's googlepicker field did, and reports
 // the result to core with a form-encoded beacon (Chrome refuses sendBeacon with a JSON Blob).
 const pageScript = values => `(function() {
@@ -61,6 +68,7 @@ const pageScript = values => `(function() {
                 window.close();
             }
         });
+        builder.setSize(window.innerWidth, window.innerHeight);
         builder.build().setVisible(true);
     });
 })();`;
@@ -100,7 +108,8 @@ module.exports = async context => {
 
             // Escaping `<` keeps the values from closing the script element.
             const values = JSON.stringify({ accessToken, options, resultUrl, resultSecret }).replace(/</g, '\\u003c');
-            return '<!doctype html><html><head><meta charset="utf-8"><title>Google Drive</title></head><body>' +
+            return '<!doctype html><html><head><meta charset="utf-8"><title>Google Drive</title>' +
+                `<style>${PAGE_STYLE}</style></head><body>` +
                 `<script nonce="${nonce}" src="https://apis.google.com/js/api.js"></script>` +
                 `<script nonce="${nonce}">${pageScript(values)}</script>` +
                 '</body></html>';
