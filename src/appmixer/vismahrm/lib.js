@@ -57,11 +57,6 @@ const JOB_INLINE_WAITS_MS = [1000, 2000, 3000, 4000, 5000, 5000];
 const JOB_POLL_INTERVAL_MS = 60 * 1000;
 const JOB_TIMEOUT_MS = 15 * 60 * 1000;
 
-// Payroll Webhooks (Visma Developer Portal) sign each call: HMAC SHA-256 of the raw body with the
-// subscription's signature key, base64, in this header (https://docs.connect.visma.com/docs/using-a-webhook-secret).
-const WEBHOOK_SIGNATURE_HEADER = 'x-vwd-signature-v1';
-const EMPLOYEE_CHANGED_EVENT = 'EMPLOYEE_CHANGED';
-
 // Access tokens per worker process: key -> { token, expiresAt }. The key is a hash of the client
 // credentials and the tenant, so each tenant has its own token and a changed secret never reuses an
 // old one. Tokens are never logged.
@@ -1359,26 +1354,6 @@ const jobWarnings = (job) => (job ? jobMessages(job, 'warning') : []);
 
 // Triggers -------------------------------------------------------------------------------------
 
-/**
- * The listener event of a tenant: the plugin route fans EMPLOYEE_CHANGED out per tenant, so one
- * tenant's events never reach another tenant's flows.
- */
-const employeeChangedEvent = (tenantId) => EMPLOYEE_CHANGED_EVENT + ':' + normalizeTenantId(tenantId);
-
-/**
- * Is a Payroll Webhooks call signed with the subscription's signature key? HMAC SHA-256 over the raw
- * body, base64, compared in constant time. No key, no signature or no body: false (fail closed).
- */
-const isValidWebhookSignature = (secret, rawBody, signature) => {
-
-    if (isEmpty(secret) || isEmpty(signature) || rawBody === undefined || rawBody === null) {
-        return false;
-    }
-    const expected = crypto.createHmac('sha256', String(secret)).update(rawBody).digest();
-    const given = Buffer.from(String(signature).trim(), 'base64');
-    return given.length === expected.length && crypto.timingSafeEqual(given, expected);
-};
-
 const flag = (value) => value === true || value === 'true';
 
 /**
@@ -1388,7 +1363,7 @@ const wantsChange = (events, changeType) => isEmpty(events) || events === 'all' 
 
 /**
  * The IDs and last-change times of every employee (drafts only with includeDrafts), the baseline of
- * the Employee Changed triggers: an employee missing from it is new. Only id and lastChange are
+ * the Employee Changed (Polling) trigger: an employee missing from it is new. Only id and lastChange are
  * requested (fields=), no positions.
  * @returns {Promise<{employees: object[], truncated: boolean}>}
  */
@@ -1427,7 +1402,6 @@ module.exports = {
     JOB_INLINE_WAITS_MS,
     JOB_POLL_INTERVAL_MS,
     JOB_TIMEOUT_MS,
-    WEBHOOK_SIGNATURE_HEADER,
     EMPLOYEE_MEDIA_TYPE,
     MAX_PAGE_SIZE,
     MAX_SCAN_PAGES,
@@ -1489,8 +1463,6 @@ module.exports = {
     positionOutput,
     getPositionOutput,
     getEmployee,
-    employeeChangedEvent,
-    isValidWebhookSignature,
     flag,
     wantsChange,
     employeeBaseline,

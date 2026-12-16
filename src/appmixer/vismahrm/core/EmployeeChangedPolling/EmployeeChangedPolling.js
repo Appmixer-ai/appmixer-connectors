@@ -26,8 +26,7 @@ const baseline = async (context, includeDrafts, day) => {
  * One poll. GET /employees?fromLastChangedDate= is date-granular and strictly greater-than, so every tick
  * reads the changes since the day before its last successful tick (all pages; the API has no sort) and
  * reports an employee whose lastChange differs from the one it saw: the ID plus lastChange dedupe. The
- * Employee API returns no deleted employees, so deletions are not reported here (Employee Changed,
- * the webhook trigger, reports them).
+ * Employee API returns no deleted employees, so deletions are not reported.
  * @returns {Promise<{outputs: object[], state: object}|null>} null: keep the state (partial answer)
  */
 const poll = async (context, state, { events, includeDrafts }, day = lib.today()) => {

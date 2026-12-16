@@ -1,10 +1,8 @@
 'use strict';
 
 const assert = require('assert');
-const crypto = require('crypto');
 
 const lib = require('../../lib');
-const routes = require('../../routes');
 const CreateEmployee = require('../../core/CreateEmployee/CreateEmployee');
 const UpdateEmployee = require('../../core/UpdateEmployee/UpdateEmployee');
 const DeleteDraftEmployee = require('../../core/DeleteDraftEmployee/DeleteDraftEmployee');
@@ -12,7 +10,6 @@ const FindPositions = require('../../core/FindPositions/FindPositions');
 const CreatePosition = require('../../core/CreatePosition/CreatePosition');
 const UpdatePosition = require('../../core/UpdatePosition/UpdatePosition');
 const GetCompanySettings = require('../../core/GetCompanySettings/GetCompanySettings');
-const EmployeeChanged = require('../../core/EmployeeChanged/EmployeeChanged');
 const EmployeeChangedPolling = require('../../core/EmployeeChangedPolling/EmployeeChangedPolling');
 
 class CancelError extends Error {
@@ -443,108 +440,6 @@ describe('vismahrm writes, jobs and triggers', () => {
             assert.strictEqual(settings.normalHoursExHolidays, 1750);
             assert.deepStrictEqual(settings.features, { setOfAccount: false });
             assert(!JSON.stringify(settings).includes('25115394994'));
-        });
-    });
-
-    describe('webhook route', () => {
-
-        const SECRET = 'signature-key-from-the-portal';
-        const h = { response: () => ({ code: (statusCode) => ({ statusCode }) }) };
-        const sign = (body, secret = SECRET) => crypto.createHmac('sha256', secret).update(body).digest('base64');
-        const pluginContext = (config = { webhookSecret: SECRET }) => {
-            const context = { config, delivered: [], logs: [] };
-            context.log = (...args) => context.logs.push(args);
-            context.triggerListeners = async (event) => context.delivered.push(event);
-            return context;
-        };
-        const body = Buffer.from(JSON.stringify({
-            tenantId: 'TENANT-A',
-            employees: [{ id: 'emp-9', isDeleted: false, actionDate: '2026-12-16T08:19:59Z', extra: 'x' }]
-        }));
-
-        it('delivers a signed event to the listeners of its tenant only', async () => {
-
-            const context = pluginContext();
-            const res = await routes.webhookHandler(context, { payload: body, headers: { 'x-vwd-signature-v1': sign(body) } }, h);
-            assert.strictEqual(res.statusCode, 200);
-            assert.deepStrictEqual(context.delivered, [{
-                eventName: 'EMPLOYEE_CHANGED:tenant-a',
-                payload: { tenantId: 'TENANT-A', employees: [{ id: 'emp-9', isDeleted: false, actionDate: '2026-12-16T08:19:59Z' }] }
-            }]);
-            assert.strictEqual(lib.employeeChangedEvent('tenant-a'), context.delivered[0].eventName);
-        });
-
-        it('refuses a wrong or missing signature, and everything without a configured key', async () => {
-
-            for (const [context, headers] of [
-                [pluginContext(), { 'x-vwd-signature-v1': sign(body, 'another-key') }],
-                [pluginContext(), {}],
-                [pluginContext({}), { 'x-vwd-signature-v1': sign(body) }]
-            ]) {
-                const res = await routes.webhookHandler(context, { payload: body, headers }, h);
-                assert.strictEqual(res.statusCode, 401);
-                assert.strictEqual(context.delivered.length, 0);
-            }
-        });
-
-        it('delivers nothing for an event without a tenant', async () => {
-
-            const noTenant = Buffer.from(JSON.stringify({ employees: [{ id: 'emp-9' }] }));
-            const context = pluginContext();
-            const res = await routes.webhookHandler(context, { payload: noTenant, headers: { 'X-VWD-Signature-V1': sign(noTenant) } }, h);
-            assert.strictEqual(res.statusCode, 200);
-            assert.strictEqual(context.delivered.length, 0);
-        });
-    });
-
-    describe('Employee Changed (webhook)', () => {
-
-        it('registers the listener of the account tenant after reading the baseline', async () => {
-
-            const context = createContext({ responses: [token(), { data: { data: [{ id: 'emp-1' }, { id: 'emp-2' }] } }] });
-            await EmployeeChanged.start(context);
-            assert.deepStrictEqual(context.state, { known: ['emp-1', 'emp-2'] });
-            assert.deepStrictEqual(context.listeners, [{ name: 'EMPLOYEE_CHANGED:tenant-a', params: {} }]);
-            const params = apiRequests(context)[0].params;
-            assert.strictEqual(params.fields, '(id,lastChange)');
-            assert.strictEqual(params.embed, undefined);
-        });
-
-        it('reports new, updated and deleted employees once each', async () => {
-
-            const payload = { tenantId: 'tenant-a', employees: [
-                { id: 'emp-1', isDeleted: false, actionDate: '2026-12-16T08:00:00Z' },
-                { id: 'emp-new', isDeleted: false, actionDate: '2026-12-16T08:01:00Z' },
-                { id: 'emp-2', isDeleted: true, actionDate: '2026-12-16T08:02:00Z' },
-                { id: 'emp-1', isDeleted: false, actionDate: '2026-12-16T08:00:00Z' }
-            ] };
-            const context = createContext({
-                messages: { webhook: { content: { data: payload } } },
-                state: { known: ['emp-1', 'emp-2'] },
-                responses: [token(), { data: employee({ id: 'emp-1', isDraft: false }) }, { data: employee({ id: 'emp-new', isDraft: false }) }]
-            });
-            await EmployeeChanged.receive(context);
-            assert.deepStrictEqual(context.sent.map(item => [item.payload.id, item.payload.changeType]),
-                [['emp-1', 'updated'], ['emp-new', 'created'], ['emp-2', 'deleted']]);
-            assert.deepStrictEqual(context.state.known.sort(), ['emp-1', 'emp-new']);
-            assert.strictEqual(context.responded, true);
-            assert(!JSON.stringify(context.sent).includes('64097297175'));
-        });
-
-        it('honours the Events property and skips drafts', async () => {
-
-            const payload = { tenantId: 'tenant-a', employees: [
-                { id: 'emp-1', actionDate: 'a' }, { id: 'emp-draft', actionDate: 'b' }, { id: 'emp-2', isDeleted: true, actionDate: 'c' }
-            ] };
-            const context = createContext({
-                messages: { webhook: { content: { data: payload } } },
-                properties: { events: 'created' },
-                state: { known: [] },
-                responses: [token(), { data: employee({ id: 'emp-1', isDraft: false }) }, { data: employee({ id: 'emp-draft' }) }]
-            });
-            await EmployeeChanged.receive(context);
-            assert.deepStrictEqual(context.sent.map(item => item.payload.id), ['emp-1']);
-            assert.deepStrictEqual(context.state.known, ['emp-1']);
         });
     });
 
