@@ -14,6 +14,9 @@ const API_BASE_URL = API_ORIGIN + API_BASE_PATH;
 // https://docs.connect.visma.com/docs/service-applications
 const TOKEN_URL = 'https://connect.visma.com/connect/token';
 const READ_SCOPE = 'visma_net_employee:employees:read';
+// Write components (Create/Update/Delete) request a token with the write scope as well. Reads keep the
+// read scope only, so a tenant whose app has no write approval keeps working for the read components.
+const WRITE_SCOPE = 'visma_net_employee:employees:write';
 
 // The custom media type of Employee API v2. GET answers in it; POST and PUT require it as Content-Type.
 const EMPLOYEE_MEDIA_TYPE = 'application/vnd.no.payroll.employee.V2.1+json';
@@ -44,6 +47,20 @@ const MAX_RETRIES = 2;
 const MAX_RETRY_WAIT_MS = 10 * 1000;
 
 const DEFAULT_PREFIX = 'vismahrm-objects-export';
+
+// POST and PUT answer 202 with a job (Location header) that Visma processes in the background
+// (https://github.com/visma-net/employee-public-api-docs/blob/main/FAQ.md#working-with-status-code-202-and-jobs).
+// A write component first looks at the job a few times inline (about 20 s: jobs usually finish in
+// seconds), then continues with context.setTimeout every JOB_POLL_INTERVAL_MS (the engine floor is one
+// minute) until JOB_TIMEOUT_MS, and then fails with the job ID.
+const JOB_INLINE_WAITS_MS = [1000, 2000, 3000, 4000, 5000, 5000];
+const JOB_POLL_INTERVAL_MS = 60 * 1000;
+const JOB_TIMEOUT_MS = 15 * 60 * 1000;
+
+// Payroll Webhooks (Visma Developer Portal) sign each call: HMAC SHA-256 of the raw body with the
+// subscription's signature key, base64, in this header (https://docs.connect.visma.com/docs/using-a-webhook-secret).
+const WEBHOOK_SIGNATURE_HEADER = 'x-vwd-signature-v1';
+const EMPLOYEE_CHANGED_EVENT = 'EMPLOYEE_CHANGED';
 
 // Access tokens per worker process: key -> { token, expiresAt }. The key is a hash of the client
 // credentials and the tenant, so each tenant has its own token and a changed secret never reuses an
@@ -139,8 +156,21 @@ const assertTenantEntitled = (context, creds) => {
     }
 };
 
-const tokenCacheKey = ({ clientId, clientSecret, tenantId }) => crypto.createHash('sha256')
-    .update([clientId, clientSecret, tenantId].map(String).join('\n')).digest('hex');
+const tokenCacheKey = ({ clientId, clientSecret, tenantId }, scope = '') => crypto.createHash('sha256')
+    .update([clientId, clientSecret, tenantId, scope].map(String).join('\n')).digest('hex');
+
+/**
+ * The scope of a token: the read scope (service configuration `scope` overrides it), or for write
+ * components read and write (`writeScope` overrides it).
+ */
+const tokenScope = (context, write) => {
+
+    const config = context.config || {};
+    if (write) {
+        return trimmed(config.writeScope) || (READ_SCOPE + ' ' + WRITE_SCOPE);
+    }
+    return trimmed(config.scope) || READ_SCOPE;
+};
 
 const parseBody = (body) => {
 
@@ -221,10 +251,10 @@ const retryDelay = (err, attempt, now = Date.now()) => {
  * the tenant's connection key (assertTenantEntitled). Cached per tenant in memory until shortly before it
  * expires.
  * @param {object} context
- * @param {object} [options] { force: true } skips the cache
+ * @param {object} [options] { force: true } skips the cache, { write: true } asks for the write scope too
  * @returns {Promise<string>}
  */
-const getAccessToken = async (context, { force = false } = {}) => {
+const getAccessToken = async (context, { force = false, write = false } = {}) => {
 
     const creds = credentials(context);
     if (!creds.clientId || !creds.clientSecret) {
@@ -235,7 +265,8 @@ const getAccessToken = async (context, { force = false } = {}) => {
         throw cancelError(context, 'Tenant ID is required!');
     }
     assertTenantEntitled(context, creds);
-    const key = tokenCacheKey(creds);
+    const scope = tokenScope(context, write);
+    const key = tokenCacheKey(creds, scope);
     const cached = tokenCache.get(key);
     if (!force && cached && cached.expiresAt - TOKEN_RENEW_MARGIN_MS > Date.now()) {
         return cached.token;
@@ -254,7 +285,7 @@ const getAccessToken = async (context, { force = false } = {}) => {
                 grant_type: 'client_credentials',
                 client_id: creds.clientId,
                 client_secret: creds.clientSecret,
-                scope: (context.config && context.config.scope) || READ_SCOPE,
+                scope,
                 tenant_id: creds.tenantId
             }).toString()
         });
@@ -263,7 +294,8 @@ const getAccessToken = async (context, { force = false } = {}) => {
         const detail = errorDetail(err) || err.message;
         const hint = /invalid_scope|pending|unauthorized_client|invalid_grant|tenant/i.test(detail || '')
             ? ' Check that the tenant ID is right, that the tenant\'s Integration Administrator has authorised the app'
-                + ' (apps.visma.com), and that Visma approved the visma_net_employee scope.'
+                + ' (apps.visma.com), and that Visma approved the visma_net_employee scope'
+                + (write ? ' with write access (' + WRITE_SCOPE + ').' : '.')
             : '';
         const message = 'Visma Connect token request failed' + (status ? ' (' + status + ')' : '') + ': ' + detail + hint;
         const retryable = !status || status >= 500 || status === 429;
@@ -286,9 +318,9 @@ const getAccessToken = async (context, { force = false } = {}) => {
 /**
  * The one place that turns the connected account into request headers.
  */
-const authHeaders = async (context, { forceToken = false } = {}) => {
+const authHeaders = async (context, { forceToken = false, write = false } = {}) => {
 
-    const token = await getAccessToken(context, { force: forceToken });
+    const token = await getAccessToken(context, { force: forceToken, write });
     return { 'Authorization': 'Bearer ' + token };
 };
 
@@ -297,13 +329,18 @@ const authHeaders = async (context, { forceToken = false } = {}) => {
  * - 401 renews the token once and repeats the request.
  * - 429 and 5xx are tried again (MAX_RETRIES), honouring Retry-After.
  * - Other 4xx are not retried: a CancelError with the API's problem title and detail.
+ * - write: true (POST, PUT, DELETE) uses a token with the write scope, sends the employee media type as
+ *   Content-Type, and never repeats the request on 5xx or a network error: Visma may have accepted the
+ *   change already, so it fails with a CancelError (no engine retry either). 429 is still retried, it
+ *   means the request was refused.
  * @param {object} context
- * @param {object} options { method, path, url, params, data, headers }
+ * @param {object} options { method, path, url, params, data, headers, write }
  * @returns {Promise<object>} the response ({ data, status, headers })
  */
-const request = async (context, { method = 'GET', path, url, params, data, headers = {} } = {}) => {
+const request = async (context, { method = 'GET', path, url, params, data, headers = {}, write = false } = {}) => {
 
-    const baseHeaders = { 'Accept': ACCEPT, ...headers };
+    const contentType = data !== undefined ? { 'Content-Type': EMPLOYEE_MEDIA_TYPE } : {};
+    const baseHeaders = { 'Accept': ACCEPT, ...contentType, ...headers };
     const options = { method, url: url || (API_BASE_URL + path) };
     if (params && Object.keys(params).length) {
         options.params = params;
@@ -314,7 +351,7 @@ const request = async (context, { method = 'GET', path, url, params, data, heade
 
     let renewed = false;
     for (let attempt = 0; ; attempt++) {
-        options.headers = { ...baseHeaders, ...(await authHeaders(context)) };
+        options.headers = { ...baseHeaders, ...(await authHeaders(context, { write })) };
         try {
             return await context.httpRequest(options);
         } catch (err) {
@@ -325,24 +362,24 @@ const request = async (context, { method = 'GET', path, url, params, data, heade
             if (status === 401 && !renewed) {
                 // The cached token was revoked or expired early: a new one, once.
                 renewed = true;
-                options.headers = { ...baseHeaders, ...(await authHeaders(context, { forceToken: true })) };
+                options.headers = { ...baseHeaders, ...(await authHeaders(context, { forceToken: true, write })) };
                 try {
                     return await context.httpRequest(options);
                 } catch (retryErr) {
-                    throw toApiError(context, retryErr);
+                    throw toApiError(context, retryErr, { write });
                 }
             }
-            const retryable = status === 429 || (status >= 500 && status < 600);
+            const retryable = status === 429 || (!write && status >= 500 && status < 600);
             if (retryable && attempt < MAX_RETRIES) {
                 await module.exports.sleep(retryDelay(err, attempt));
                 continue;
             }
-            throw toApiError(context, err);
+            throw toApiError(context, err, { write });
         }
     }
 };
 
-const toApiError = (context, err) => {
+const toApiError = (context, err, { write = false } = {}) => {
 
     if (err && err.vismaAuth) {
         return err;
@@ -352,9 +389,11 @@ const toApiError = (context, err) => {
     const hint = status === 403
         ? ' Check that Visma granted the visma_net_employee scope to the app for this tenant.'
         : '';
+    const uncertain = write && (!status || status >= 500);
     const message = 'Visma HR API error' + (status ? ' (' + status + ')' : '') + ': '
-        + (detail || (err && err.message) || 'unknown error') + hint;
-    const retryable = !status || status >= 500 || status === 429 || status === 408;
+        + (detail || (err && err.message) || 'unknown error') + hint
+        + (uncertain ? ' Visma may have accepted the change anyway: check the record before running the step again.' : '');
+    const retryable = !uncertain && (!status || status >= 500 || status === 429 || status === 408);
     const error = retryable ? new Error(message) : cancelError(context, message);
     error.status = status;
     return error;
@@ -854,11 +893,541 @@ const parseJsonInput = (context, value, label) => {
     }
 };
 
+// Writes and jobs ---------------------------------------------------------------------------
+
+const headerValue = (headers, name) => {
+
+    if (!headers || typeof headers !== 'object') {
+        return undefined;
+    }
+    const key = Object.keys(headers).find(item => item.toLowerCase() === name.toLowerCase());
+    return key ? headers[key] : undefined;
+};
+
+const isCancel = (context, err) => Boolean(context && context.CancelError && err instanceof context.CancelError);
+
+/**
+ * The job of a 202 answer: its URL (the Location header, pinned to the API origin) and its ID.
+ * @returns {{url: string, id: string}|null} null without a Location header
+ */
+const jobLocation = (context, response) => {
+
+    const location = headerValue(response && response.headers, 'location');
+    if (isEmpty(location)) {
+        return null;
+    }
+    const url = resolveApiUrl(context, location);
+    const id = decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() || '');
+    return { url, id };
+};
+
+/**
+ * 'succeeded', 'failed' or 'running'. Visma renamed the success status from Done to Succeeded (2021);
+ * both are accepted.
+ */
+const jobStatus = (job) => {
+
+    const status = String((job && job.status) || '').toLowerCase();
+    if (status === 'succeeded' || status === 'done') {
+        return 'succeeded';
+    }
+    if (status === 'failed' || status === 'partiallyfailed' || status === 'tobedeleted') {
+        return 'failed';
+    }
+    return 'running';
+};
+
+const jobArtifacts = (job) => [job, ...(job && Array.isArray(job.artifacts) ? job.artifacts : [])].filter(Boolean);
+
+/**
+ * The validation messages of a job with the given severity ('error', 'warning'), with the JSON path of
+ * the field. The rejected value (validationResults[].value) is never included: it can be a national ID
+ * or a bank account.
+ * @returns {string[]}
+ */
+const jobMessages = (job, severity) => {
+
+    const messages = [];
+    for (const artifact of jobArtifacts(job)) {
+        for (const result of Array.isArray(artifact.validationResults) ? artifact.validationResults : []) {
+            if (!result || String(result.severity || '').toLowerCase() !== severity || isEmpty(result.message)) {
+                continue;
+            }
+            const text = result.jsonPath ? result.message + ' (' + result.jsonPath + ')' : String(result.message);
+            if (!messages.includes(text)) {
+                messages.push(text);
+            }
+        }
+    }
+    return messages;
+};
+
+/**
+ * The ID of the employee or position a finished job created or changed.
+ */
+const jobArtifactId = (job) => {
+
+    const artifact = jobArtifacts(job).find(item => !isEmpty(item.artifactId));
+    return artifact ? artifact.artifactId : undefined;
+};
+
+const jobFailedError = (context, job, jobId) => {
+
+    const errors = jobMessages(job, 'error');
+    if (!errors.length && !isEmpty(job.message)) {
+        errors.push(String(job.message));
+    }
+    return cancelError(context, 'Visma rejected the change (job ' + jobId + ', status ' + job.status + ')'
+        + (errors.length ? ': ' + errors.join('; ') : '.'));
+};
+
+/**
+ * One look at a job: the finished job, or null while it still runs. A failed job throws. Right after the
+ * 202 the job may not be readable yet (404), and a transient error must not fail a change Visma
+ * accepted: both count as "still running".
+ */
+const checkJob = async (context, job) => {
+
+    let body;
+    try {
+        const response = await request(context, { url: job.url });
+        body = parseBody(response && response.data) || {};
+    } catch (err) {
+        if (isCancel(context, err) && err.status !== 404) {
+            throw err;
+        }
+        return null;
+    }
+    const status = jobStatus(body);
+    if (status === 'succeeded') {
+        return body;
+    }
+    if (status === 'failed') {
+        throw jobFailedError(context, body, job.id);
+    }
+    return null;
+};
+
+const scheduleJobCheck = (context, job, echo) => {
+
+    return context.setTimeout({ vismaJob: { ...job, echo } }, JOB_POLL_INTERVAL_MS);
+};
+
+/**
+ * Run a write that Visma processes as a job, and deliver its result into the branch that started it.
+ *
+ * submit() sends the change and returns { response, echo, optional }: the 202 response, the values
+ * finish() needs later (kept in the continuation), and optional: true when an answer without a job
+ * (no Location header) means done. finish(job, echo) reads the result and sends the output.
+ *
+ * Once Visma accepted the change, nothing may make the engine run the component again with the same
+ * input (it would submit the change twice): errors after the 202 become CancelErrors.
+ */
+const runWrite = async (context, { submit, finish }) => {
+
+    const timeout = context.messages && context.messages.timeout && context.messages.timeout.content;
+    if (timeout && timeout.vismaJob) {
+        const { echo = {}, ...saved } = timeout.vismaJob;
+        const job = { ...saved, url: resolveApiUrl(context, saved.url) };
+        const done = await checkJob(context, job);
+        if (done) {
+            return finish(done, echo);
+        }
+        if (Date.now() >= Number(job.deadline)) {
+            throw cancelError(context, 'Visma did not finish job ' + job.id + ' within ' + (JOB_TIMEOUT_MS / 60000)
+                + ' minutes. The change may still be applied: check the job with Make API Call (GET '
+                + new URL(job.url).pathname.replace(API_BASE_PATH, '') + ') before running the step again.');
+        }
+        return scheduleJobCheck(context, job, echo);
+    }
+
+    const { response, echo = {}, optional = false } = await submit();
+    const location = jobLocation(context, response);
+    if (!location) {
+        if (optional) {
+            return finish(null, echo);
+        }
+        throw cancelError(context, 'Visma accepted the change but returned no job to follow (no Location header), '
+            + 'so its result is unknown. Check the record before running the step again.');
+    }
+    const job = { ...location, deadline: Date.now() + JOB_TIMEOUT_MS };
+    try {
+        for (const wait of JOB_INLINE_WAITS_MS) {
+            await module.exports.sleep(wait);
+            const done = await checkJob(context, job);
+            if (done) {
+                return await finish(done, echo);
+            }
+        }
+        return await scheduleJobCheck(context, job, echo);
+    } catch (err) {
+        if (isCancel(context, err)) {
+            throw err;
+        }
+        throw cancelError(context, 'Visma accepted the change (job ' + job.id + '), but following it failed: '
+            + err.message + ' Check the record before running the step again.');
+    }
+};
+
+/**
+ * GET a single employee or position with its ETag (needed in If-Match by PUT and DELETE).
+ */
+const readWithEtag = async (context, path, params) => {
+
+    const response = await request(context, { path, params });
+    return { body: parseBody(response && response.data) || {}, etag: headerValue(response && response.headers, 'etag') };
+};
+
+/**
+ * PUT replaces the whole record: read it with its ETag, merge(body) changes only what the user set, and
+ * the PUT carries If-Match. 412 means the record changed between the read and the write: read and merge
+ * once more, once. A second 412 fails.
+ * @returns {Promise<object>} the 202 response of the PUT
+ */
+const replaceWithEtag = async (context, path, merge) => {
+
+    for (let attempt = 0; ; attempt++) {
+        const { body, etag } = await readWithEtag(context, path);
+        if (isEmpty(etag)) {
+            throw cancelError(context, 'Visma returned no ETag for ' + path + ', so it cannot be updated safely.');
+        }
+        try {
+            return await request(context, { method: 'PUT', path, data: merge(body), headers: { 'If-Match': etag }, write: true });
+        } catch (err) {
+            if (err.status === 412 && attempt === 0) {
+                continue;
+            }
+            throw err;
+        }
+    }
+};
+
+// Read-only properties of the spec, left out of a PUT body that is built from a GET.
+const EMPLOYEE_READ_ONLY = ['id', 'tenantId', 'gender', 'externalIds', 'lastChange', '_embedded'];
+const POSITION_READ_ONLY = ['id', 'tenantId', 'employeeId', 'shipRegister', 'vesselType', 'shippingArea', 'externalIds'];
+
+const withoutKeys = (obj, keys) => {
+
+    const copy = { ...(obj || {}) };
+    keys.forEach(key => delete copy[key]);
+    return copy;
+};
+
+// Inputs ---------------------------------------------------------------------------------------
+
+/**
+ * Normalize multiselect input (array or string) to an array.
+ * Strings are treated as single values or comma-separated lists.
+ * @param {string|string[]} input
+ * @param {object} context
+ * @param {string} fieldName human readable name for the error message
+ * @returns {string[]}
+ */
+const normalizeMultiselectInput = (input, context, fieldName) => {
+
+    if (Array.isArray(input)) {
+        return input.map(item => String(item).trim()).filter(item => item.length > 0);
+    } else if (typeof input === 'string') {
+        return input.split(',').map(item => item.trim()).filter(item => item.length > 0);
+    } else {
+        throw new context.CancelError(fieldName + ' must be a string or an array');
+    }
+};
+
+const toNumber = (context, value, label) => {
+
+    if (isEmpty(value)) {
+        return undefined;
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) {
+        throw new context.CancelError(label + ' must be a number: ' + value);
+    }
+    return number;
+};
+
+const textInput = (value) => (isEmpty(value) ? undefined : String(value).trim() || undefined);
+
+/**
+ * A boolean select input ('', 'true', 'false'): undefined leaves the value unchanged.
+ */
+const booleanInput = (value) => {
+
+    if (value === true || value === 'true') return true;
+    if (value === false || value === 'false') return false;
+    return undefined;
+};
+
+const addDays = (date, days) => {
+
+    const value = new Date(date + 'T00:00:00Z');
+    value.setUTCDate(value.getUTCDate() + days);
+    return value.toISOString().slice(0, 10);
+};
+
+// Positions ------------------------------------------------------------------------------------
+
+const SALARY_FIELDS = { Hourly: 'hourlySalary', Monthly: 'monthlySalary', Yearly: 'yearlySalary' };
+
+const timeline = (value) => (isEmpty(value) ? undefined : [{ value }]);
+
+/**
+ * A new position from the inspector inputs (Create Employee, Create Position). Timeline fields get one
+ * open entry: the value applies for the whole position. Salary is sent as Visma documents it
+ * (contractSalaryType and the matching amount field) and never output.
+ */
+const buildPosition = (context, input) => {
+
+    const {
+        positionStart, positionEnd, positionEndReason, typeOfPosition, employmentForm, typeOfWork,
+        workTimeAgreementId, partTimeFactor, salaryType, contractSalaryType, salaryAmount, taxUnitId, managerId, tagIds
+    } = input;
+
+    let salaryInformation;
+    const amount = toNumber(context, salaryAmount, 'Salary');
+    if (amount !== undefined) {
+        const contract = textInput(contractSalaryType) || 'Monthly';
+        if (!SALARY_FIELDS[contract]) {
+            throw new context.CancelError('Contract Salary Type must be Hourly, Monthly or Yearly.');
+        }
+        salaryInformation = [{
+            salaryType: textInput(salaryType) || (contract === 'Hourly' ? 'Hourly' : 'Period'),
+            contractSalaryType: contract,
+            [SALARY_FIELDS[contract]]: String(amount)
+        }];
+    }
+    const tags = isEmpty(tagIds) ? [] : normalizeMultiselectInput(tagIds, context, 'Tag IDs');
+    const factor = toNumber(context, partTimeFactor, 'Part-Time Factor');
+
+    return compact({
+        activeStart: toDate(context, positionStart, 'Position Start'),
+        activeEnd: toDate(context, positionEnd, 'Position End'),
+        positionEndReason: textInput(positionEndReason),
+        typeOfPosition: textInput(typeOfPosition),
+        employmentForm: timeline(textInput(employmentForm)),
+        typeOfWork: timeline(textInput(typeOfWork)),
+        workTimeAgreement: timeline(textInput(workTimeAgreementId)),
+        partTimeFactors: factor === undefined ? undefined : [{ value: factor }],
+        salaryInformation,
+        taxUnitIds: timeline(textInput(taxUnitId)),
+        manager: textInput(managerId),
+        tags: tags.length ? tags : undefined
+    });
+};
+
+/**
+ * Set a timeline value. Without a change date the value active on the day is corrected in place (or an
+ * open entry is added). With a change date the value applies from that date: the entry active then ends
+ * the day before, entries starting on or after it are replaced.
+ * @returns {object[]} a new timeline
+ */
+const setTimelineValue = (entries, value, { changeDate, day = today() } = {}) => {
+
+    const list = Array.isArray(entries) ? entries.map(entry => ({ ...entry })) : [];
+    if (!changeDate) {
+        const entry = activeEntry(list, day) || list[list.length - 1];
+        if (entry) {
+            entry.value = value;
+        } else {
+            list.push({ value });
+        }
+        return list;
+    }
+    const kept = list.filter(entry => !(dateOnly(entry.activeStart) && dateOnly(entry.activeStart) >= changeDate));
+    for (const entry of kept) {
+        if (isActiveOn(entry, changeDate)) {
+            entry.activeEnd = addDays(changeDate, -1);
+        }
+    }
+    kept.push({ value, activeStart: changeDate });
+    return kept;
+};
+
+/**
+ * The day whose timeline values describe a position: today for an active position, its start for a
+ * future one, its end for an ended one.
+ */
+const positionDay = (position, day) => {
+
+    if (isActiveOn(position, day)) {
+        return day;
+    }
+    const start = dateOnly(position.activeStart);
+    if (start && start > day) {
+        return start;
+    }
+    return dateOnly(position.activeEnd) || day;
+};
+
+/**
+ * The output fields of a position. Salary is never output.
+ */
+const toPositionRecord = (position, day = today()) => {
+
+    const at = positionDay(position, day);
+    const factorValue = activeValue(position.partTimeFactors, at);
+    const factor = isEmpty(factorValue) ? NaN : Number(factorValue);
+    return compact({
+        id: position.id,
+        employeeId: position.employeeId,
+        activeStart: dateOnly(position.activeStart) || undefined,
+        activeEnd: dateOnly(position.activeEnd) || undefined,
+        isActive: isActiveOn(position, day),
+        typeOfPosition: position.typeOfPosition,
+        employmentForm: activeValue(position.employmentForm, at),
+        typeOfWork: activeValue(position.typeOfWork, at),
+        workTimeAgreementId: activeValue(position.workTimeAgreement, at),
+        partTimeFactor: Number.isFinite(factor) ? factor : undefined,
+        taxUnitId: activeValue(position.taxUnitIds, at),
+        positionEndReason: position.positionEndReason,
+        managerId: isEmpty(position.manager) ? undefined : position.manager,
+        accountingDimensions: currentDimensions(position, at),
+        tagIds: Array.isArray(position.tags) ? position.tags.map(String) : []
+    });
+};
+
+/**
+ * GET one employee with the positions embedded, or null when it does not exist (404).
+ */
+const getEmployee = async (context, employeeId) => {
+
+    try {
+        const { data } = await request(context, {
+            path: '/employees/' + encodeURIComponent(String(employeeId).trim()),
+            params: { embed: '(positions)' }
+        });
+        return parseBody(data);
+    } catch (err) {
+        if (err.status === 404) {
+            return null;
+        }
+        throw err;
+    }
+};
+
+/**
+ * Every position of an employee (GET /employees/{id}/positions, one page of up to 200: an employee has a
+ * handful). The spec answers an array; an object with data is accepted as well.
+ */
+const getPositions = async (context, employeeId) => {
+
+    const { data } = await request(context, {
+        path: '/employees/' + encodeURIComponent(String(employeeId).trim()) + '/positions',
+        params: { 'page-size': MAX_PAGE_SIZE }
+    });
+    const body = parseBody(data);
+    if (Array.isArray(body)) {
+        return body;
+    }
+    return body && Array.isArray(body.data) ? body.data : [];
+};
+
+/**
+ * One position as output, marked isCurrent when it is the position the employee fields come from
+ * (lib.currentPosition: active today, otherwise the latest).
+ */
+const positionOutput = (position, positions, day = today()) => {
+
+    const current = currentPosition(positions, day);
+    return { ...toPositionRecord(position, day), isCurrent: Boolean(current && current.id === position.id) };
+};
+
+/**
+ * GET one position with the employee's positions (for isCurrent) as output.
+ */
+const getPositionOutput = async (context, employeeId, positionId) => {
+
+    const path = '/employees/' + encodeURIComponent(String(employeeId).trim())
+        + '/positions/' + encodeURIComponent(String(positionId).trim());
+    let position;
+    try {
+        position = parseBody((await request(context, { path })).data);
+    } catch (err) {
+        if (err.status === 404) {
+            throw cancelError(context, 'Position ' + positionId + ' of employee ' + employeeId + ' not found.');
+        }
+        throw err;
+    }
+    const positions = await getPositions(context, employeeId);
+    return positionOutput(position || {}, positions.length ? positions : [position]);
+};
+
+/**
+ * The job warnings of a write as plain messages (e.g. "Salary update was not performed").
+ */
+const jobWarnings = (job) => (job ? jobMessages(job, 'warning') : []);
+
+// Triggers -------------------------------------------------------------------------------------
+
+/**
+ * The listener event of a tenant: the plugin route fans EMPLOYEE_CHANGED out per tenant, so one
+ * tenant's events never reach another tenant's flows.
+ */
+const employeeChangedEvent = (tenantId) => EMPLOYEE_CHANGED_EVENT + ':' + normalizeTenantId(tenantId);
+
+/**
+ * Is a Payroll Webhooks call signed with the subscription's signature key? HMAC SHA-256 over the raw
+ * body, base64, compared in constant time. No key, no signature or no body: false (fail closed).
+ */
+const isValidWebhookSignature = (secret, rawBody, signature) => {
+
+    if (isEmpty(secret) || isEmpty(signature) || rawBody === undefined || rawBody === null) {
+        return false;
+    }
+    const expected = crypto.createHmac('sha256', String(secret)).update(rawBody).digest();
+    const given = Buffer.from(String(signature).trim(), 'base64');
+    return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+};
+
+const flag = (value) => value === true || value === 'true';
+
+/**
+ * Should a change of this type be emitted for the trigger's Events property ('all' or one type)?
+ */
+const wantsChange = (events, changeType) => isEmpty(events) || events === 'all' || events === changeType;
+
+/**
+ * The IDs and last-change times of every employee (drafts only with includeDrafts), the baseline of
+ * the Employee Changed triggers: an employee missing from it is new. Only id and lastChange are
+ * requested (fields=), no positions.
+ * @returns {Promise<{employees: object[], truncated: boolean}>}
+ */
+const employeeBaseline = async (context, { includeDrafts = false } = {}) => {
+
+    return getAllEmployees(context, {
+        fields: '(id,lastChange)',
+        embed: undefined,
+        includeDrafts: includeDrafts ? true : undefined
+    });
+};
+
+/**
+ * The most recently changed employee of the last 30 days as a trigger output, for the trigger test()
+ * methods (read-only, one record).
+ * @returns {Promise<object|null>}
+ */
+const latestChangedEmployee = async (context, { includeDrafts = false } = {}) => {
+
+    const day = today();
+    const { employees } = await getAllEmployees(context, {
+        fromLastChangedDate: addDays(day, -30),
+        includeDrafts: includeDrafts ? true : undefined
+    });
+    const latest = employees.slice()
+        .sort((a, b) => String(b.lastChange || '').localeCompare(String(a.lastChange || '')))[0];
+    return latest ? toEmployeeRecord(latest, day) : null;
+};
+
 module.exports = {
     API_ORIGIN,
     API_BASE_URL,
     TOKEN_URL,
     READ_SCOPE,
+    WRITE_SCOPE,
+    JOB_INLINE_WAITS_MS,
+    JOB_POLL_INTERVAL_MS,
+    JOB_TIMEOUT_MS,
+    WEBHOOK_SIGNATURE_HEADER,
     EMPLOYEE_MEDIA_TYPE,
     MAX_PAGE_SIZE,
     MAX_SCAN_PAGES,
@@ -895,6 +1464,37 @@ module.exports = {
     resolveApiUrl,
     kvToObject,
     parseJsonInput,
+    parseBody,
+    headerValue,
+    isCancel,
+    jobLocation,
+    jobStatus,
+    jobArtifactId,
+    jobWarnings,
+    runWrite,
+    readWithEtag,
+    replaceWithEtag,
+    EMPLOYEE_READ_ONLY,
+    POSITION_READ_ONLY,
+    withoutKeys,
+    normalizeMultiselectInput,
+    toNumber,
+    textInput,
+    booleanInput,
+    addDays,
+    buildPosition,
+    setTimelineValue,
+    toPositionRecord,
+    getPositions,
+    positionOutput,
+    getPositionOutput,
+    getEmployee,
+    employeeChangedEvent,
+    isValidWebhookSignature,
+    flag,
+    wantsChange,
+    employeeBaseline,
+    latestChangedEmployee,
     // for unit tests
     clearTokenCache: () => tokenCache.clear()
 };

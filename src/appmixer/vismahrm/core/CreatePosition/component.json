@@ -1,0 +1,403 @@
+{
+    "name": "appmixer.vismahrm.core.CreatePosition",
+    "label": "Create Position",
+    "description": "Add a position (employment) to an employee, e.g. a rehire. Positions of an employee cannot overlap. Visma processes the change as a job; the step waits for it (up to 15 minutes) and outputs the new position. Needs the write scope for the tenant. Salary is sent, never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "positionStart": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "typeOfPosition": {
+                        "type": "string",
+                        "default": "Ordinary"
+                    },
+                    "employmentForm": {
+                        "type": "string"
+                    },
+                    "typeOfWork": {
+                        "type": "string"
+                    },
+                    "workTimeAgreementId": {
+                        "type": "string"
+                    },
+                    "partTimeFactor": {
+                        "type": "number"
+                    },
+                    "salaryType": {
+                        "type": "string"
+                    },
+                    "contractSalaryType": {
+                        "type": "string"
+                    },
+                    "salaryAmount": {
+                        "type": "number"
+                    },
+                    "taxUnitId": {
+                        "type": "string"
+                    },
+                    "managerId": {
+                        "type": "string"
+                    },
+                    "tagIds": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "employeeId",
+                    "positionStart"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Pick an employee, or type the employee ID (e.g. from Find Employees).",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "positionStart": {
+                        "type": "date-time",
+                        "label": "Position Start",
+                        "tooltip": "Start date of the position.",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 2
+                    },
+                    "typeOfPosition": {
+                        "type": "select",
+                        "label": "Type Of Position",
+                        "defaultValue": "Ordinary",
+                        "options": [
+                            {
+                                "label": "Ordinary",
+                                "value": "Ordinary"
+                            },
+                            {
+                                "label": "Maritime employment",
+                                "value": "maritimtArbeidsforhold"
+                            },
+                            {
+                                "label": "Freelancer / contractor / honorarium only",
+                                "value": "Freelancer"
+                            },
+                            {
+                                "label": "Pension and other remuneration without employment",
+                                "value": "Pension"
+                            },
+                            {
+                                "label": "Benefit without employment (VTA) / permanent adapted work",
+                                "value": "Pension2"
+                            }
+                        ],
+                        "tooltip": "The kind of contract (typeOfPosition).",
+                        "index": 3
+                    },
+                    "employmentForm": {
+                        "type": "select",
+                        "label": "Employment Form",
+                        "options": [
+                            {
+                                "label": "Permanent",
+                                "value": "fast"
+                            },
+                            {
+                                "label": "Temporary",
+                                "value": "midlertidig"
+                            },
+                            {
+                                "label": "Permanent and hired out",
+                                "value": "fastAnsattUtleid"
+                            },
+                            {
+                                "label": "Temporary and hired out",
+                                "value": "midlertidigAnsattUtleid"
+                            },
+                            {
+                                "label": "Temporary as on-call cover staff",
+                                "value": "midlertidigAnsattSomTilkallingsvikar"
+                            }
+                        ],
+                        "tooltip": "Permanent or temporary employment (employmentForm).",
+                        "index": 4
+                    },
+                    "typeOfWork": {
+                        "type": "text",
+                        "label": "Type Of Work Code",
+                        "tooltip": "The seven-digit occupational code (STYRK-08) reported to the Norwegian authorities, e.g. 2511101. See https://www.ssb.no/klass/klassifikasjoner/145/.",
+                        "index": 5
+                    },
+                    "workTimeAgreementId": {
+                        "type": "text",
+                        "label": "Work Time Agreement",
+                        "tooltip": "Pick a work time agreement (e.g. Normalarbeidstid 37,5 t/u), or type its ID.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListWorkTimeAgreements?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListWorkTimeAgreements#toSelectArray"
+                            }
+                        },
+                        "index": 6
+                    },
+                    "partTimeFactor": {
+                        "type": "number",
+                        "label": "Part-Time Factor",
+                        "tooltip": "How much of a full position the employee works, in percent (100 = full time).",
+                        "index": 7
+                    },
+                    "salaryType": {
+                        "type": "select",
+                        "label": "Salary Type",
+                        "options": [
+                            {
+                                "label": "Fixed (Period)",
+                                "value": "Period"
+                            },
+                            {
+                                "label": "Variable (Hourly)",
+                                "value": "Hourly"
+                            }
+                        ],
+                        "tooltip": "Fixed or variable salary, for reporting. Defaults to Hourly for an hourly contract salary, otherwise Period.",
+                        "index": 8
+                    },
+                    "contractSalaryType": {
+                        "type": "select",
+                        "label": "Contract Salary Type",
+                        "options": [
+                            {
+                                "label": "Monthly",
+                                "value": "Monthly"
+                            },
+                            {
+                                "label": "Hourly",
+                                "value": "Hourly"
+                            },
+                            {
+                                "label": "Yearly",
+                                "value": "Yearly"
+                            }
+                        ],
+                        "tooltip": "How the Salary amount is given. Defaults to Monthly.",
+                        "index": 9
+                    },
+                    "salaryAmount": {
+                        "type": "number",
+                        "label": "Salary",
+                        "tooltip": "The salary amount per Contract Salary Type (NOK). Sent to Visma only; salary is never output.",
+                        "index": 10
+                    },
+                    "taxUnitId": {
+                        "type": "text",
+                        "label": "Tax Unit",
+                        "tooltip": "Pick a tax unit, or type its ID. When empty, Visma uses the company settings.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListTaxUnits?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTaxUnits#toSelectArray"
+                            }
+                        },
+                        "index": 11
+                    },
+                    "managerId": {
+                        "type": "text",
+                        "label": "Manager",
+                        "tooltip": "The line manager: pick an employee, or type the employee ID. Only employees with a Visma user can be managers.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 12
+                    },
+                    "tagIds": {
+                        "type": "text",
+                        "label": "Tag IDs",
+                        "tooltip": "Pick a tag, or type one or more tag IDs separated by commas.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListGroups?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true,
+                                    "groupType": "tag"
+                                },
+                                "transform": "./ListGroups#toSelectArray"
+                            }
+                        },
+                        "index": 13
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "isActive",
+                    "isCurrent"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Position ID",
+                        "example": "608ef0b3-b4c3-4eed-8885-b81c68c16434"
+                    },
+                    "employeeId": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "08fbc0c8-6913-4d9e-8850-22ba8bd85406"
+                    },
+                    "isCurrent": {
+                        "type": "boolean",
+                        "title": "Is Current",
+                        "example": true
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "title": "Is Active",
+                        "example": true
+                    },
+                    "activeStart": {
+                        "type": "string",
+                        "title": "Start Date",
+                        "example": "2021-03-01"
+                    },
+                    "activeEnd": {
+                        "type": "string",
+                        "title": "End Date",
+                        "example": "2026-12-31"
+                    },
+                    "typeOfPosition": {
+                        "type": "string",
+                        "title": "Type Of Position",
+                        "example": "Ordinary"
+                    },
+                    "employmentForm": {
+                        "type": "string",
+                        "title": "Employment Form",
+                        "example": "fast"
+                    },
+                    "typeOfWork": {
+                        "type": "string",
+                        "title": "Type Of Work Code",
+                        "example": "2511101"
+                    },
+                    "workTimeAgreementId": {
+                        "type": "string",
+                        "title": "Work Time Agreement ID",
+                        "example": "0387f476-2471-4816-8b94-cdabb8fe4c21"
+                    },
+                    "partTimeFactor": {
+                        "type": "number",
+                        "title": "Part-Time Factor",
+                        "example": 100
+                    },
+                    "taxUnitId": {
+                        "type": "string",
+                        "title": "Tax Unit ID",
+                        "example": "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                    },
+                    "positionEndReason": {
+                        "type": "string",
+                        "title": "Position End Reason",
+                        "example": "arbeidstakerHarSagtOppSelv"
+                    },
+                    "managerId": {
+                        "type": "string",
+                        "title": "Manager ID",
+                        "example": "5d2f8a3e-1c4b-4f6a-9e7d-2b3c4d5e6f70"
+                    },
+                    "accountingDimensions": {
+                        "type": "array",
+                        "title": "Accounting Dimensions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "dimension": {
+                                    "type": "string",
+                                    "title": "Dimension",
+                                    "example": "Avdeling"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "200"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "dimension": "Avdeling",
+                                "value": "200"
+                            }
+                        ]
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "title": "Tag IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                        ]
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "contractSalaryType has not been provided. Salary update was not performed."
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}

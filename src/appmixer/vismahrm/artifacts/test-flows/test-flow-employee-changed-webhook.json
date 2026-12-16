@@ -1,0 +1,372 @@
+{
+    "name": "E2E Visma HR - Employee Changed (Webhook)",
+    "customFields": {
+        "manual": "Needs a one-time Payroll Webhooks (EMPLOYEE_CHANGED) subscription of the app to this instance on the Visma Developer Portal and its signature key as webhookSecret; the subscription is set up in the portal, not through the Employee API."
+    },
+    "description": "Employee Changed (webhook) with Events = New employees and Include Drafts: OnStart waits a minute and creates a draft employee, Visma sends EMPLOYEE_CHANGED to the plugin route, and the trigger must report the draft as created. Cleanup deletes the draft the trigger reported.",
+    "flow": {
+        "bf651c18-94f1-47ba-8a1f-98dbc7f5ee12": {
+            "type": "appmixer.vismahrm.core.EmployeeChanged",
+            "x": 64,
+            "y": 144,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "events": "created",
+                    "includeDrafts": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "15a74a1d-a0fb-4266-8a88-cc32d4f68d17": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7aef5996-32ba-441a-addd-3d408ee6a29f": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "15a74a1d-a0fb-4266-8a88-cc32d4f68d17": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "15a74a1d-a0fb-4266-8a88-cc32d4f68d17": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8c80d676-9d9b-4ea2-996e-db1b4026484c": {
+            "type": "appmixer.vismahrm.core.CreateEmployee",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "7aef5996-32ba-441a-addd-3d408ee6a29f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7aef5996-32ba-441a-addd-3d408ee6a29f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "number": {
+                                        "3303b0ac-c720-4ac7-8ce8-507e3326c116": {
+                                            "variable": "$.15a74a1d-a0fb-4266-8a88-cc32d4f68d17.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "MMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {
+                                        "d3e0088c-1288-42e7-8c6c-6fa6ac8a85b7": {
+                                            "variable": "$.15a74a1d-a0fb-4266-8a88-cc32d4f68d17.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "MMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "isDraft": {},
+                                    "countryCode": {}
+                                },
+                                "lambda": {
+                                    "number": "W{{{3303b0ac-c720-4ac7-8ce8-507e3326c116}}}",
+                                    "firstName": "Appmixer",
+                                    "lastName": "E2E Webhook {{{d3e0088c-1288-42e7-8c6c-6fa6ac8a85b7}}}",
+                                    "isDraft": true,
+                                    "countryCode": "NO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0e0a5cd5-bb62-4ae4-b58d-a47b83ce925f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "8c80d676-9d9b-4ea2-996e-db1b4026484c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "8c80d676-9d9b-4ea2-996e-db1b4026484c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b15ec28e-8428-43e1-a7e4-85fa5c730e9c": {
+                                            "variable": "$.8c80d676-9d9b-4ea2-996e-db1b4026484c.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b15ec28e-8428-43e1-a7e4-85fa5c730e9c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e1a8d8e4-8708-4099-b5ab-506d4344a2db": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "source": {
+                "in": {
+                    "bf651c18-94f1-47ba-8a1f-98dbc7f5ee12": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf651c18-94f1-47ba-8a1f-98dbc7f5ee12": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9ea360be-2099-4e06-9bfe-a23e19bd8243": {
+                                            "variable": "$.bf651c18-94f1-47ba-8a1f-98dbc7f5ee12.out.id",
+                                            "functions": []
+                                        },
+                                        "a55a6d3c-4ed9-4f41-8d09-9ade671af46f": {
+                                            "variable": "$.bf651c18-94f1-47ba-8a1f-98dbc7f5ee12.out.changeType",
+                                            "functions": []
+                                        },
+                                        "b7116e48-9731-4f1d-bd70-5f2ed162a4a9": {
+                                            "variable": "$.bf651c18-94f1-47ba-8a1f-98dbc7f5ee12.out.lastName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9ea360be-2099-4e06-9bfe-a23e19bd8243}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a55a6d3c-4ed9-4f41-8d09-9ade671af46f}}}",
+                                                "assertion": "equal",
+                                                "expected": "created"
+                                            },
+                                            {
+                                                "field": "{{{b7116e48-9731-4f1d-bd70-5f2ed162a4a9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Webhook "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e089a7a9-b37e-4941-a9c2-f02bd2953e43": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "0e0a5cd5-bb62-4ae4-b58d-a47b83ce925f": [
+                        "out"
+                    ],
+                    "e1a8d8e4-8708-4099-b5ab-506d4344a2db": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cf4b2a97-f860-4196-a24a-589c1791d5ad": {
+            "type": "appmixer.vismahrm.core.DeleteDraftEmployee",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "e089a7a9-b37e-4941-a9c2-f02bd2953e43": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e089a7a9-b37e-4941-a9c2-f02bd2953e43": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "cb81ef35-075f-49f2-b275-dac57aeb53d2": {
+                                            "variable": "$.bf651c18-94f1-47ba-8a1f-98dbc7f5ee12.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{cb81ef35-075f-49f2-b275-dac57aeb53d2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9d3bd745-77be-481a-897b-0b94462ea733": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "cf4b2a97-f860-4196-a24a-589c1791d5ad": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "cf4b2a97-f860-4196-a24a-589c1791d5ad": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c14e818c-e94e-4ae3-9503-a5adc5882409": {
+                                            "variable": "$.e089a7a9-b37e-4941-a9c2-f02bd2953e43.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Visma HR - Employee Changed (Webhook)",
+                                    "result": "{{{c14e818c-e94e-4ae3-9503-a5adc5882409}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "952be7a2-e781-4219-a52c-9f37703fed31": {
+            "x": 64,
+            "y": -288,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Manual setup (once per instance)\n\n1. Visma Developer Portal → My applications → the app → Webhooks: subscribe to **Payroll Webhooks → EMPLOYEE_CHANGED** with the callback URL **<Appmixer API URL>/plugins/appmixer/vismahrm/webhooks**.\n2. Copy the subscription's signature key into the service configuration of appmixer:vismahrm as **webhookSecret**.\n3. The test tenant must be authorised for the subscription.\n\nThen run the flow: Visma may take minutes to deliver, so AfterAll waits up to 10 minutes."
+        }
+    }
+}
