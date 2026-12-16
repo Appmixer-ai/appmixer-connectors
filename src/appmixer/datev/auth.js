@@ -108,13 +108,13 @@ module.exports = {
             consultantNumber: {
                 type: 'text',
                 name: 'Consultant Number (Beraternummer)',
-                tooltip: 'The consultant number of the tax advisor that keeps the client dataset, 4 to 7 digits (for example <b>455148</b> in the DATEV sandbox).',
+                tooltip: 'The consultant number of the tax advisor that keeps the client dataset, 4 to 7 digits (for example 455148 in the DATEV sandbox).',
                 required: true
             },
             clientNumber: {
                 type: 'text',
                 name: 'Client Number (Mandantennummer)',
-                tooltip: 'The number of the client dataset (Mandant), 1 to 5 digits (for example <b>1</b> in the DATEV sandbox). One account connects one client dataset; connect another account for another client.',
+                tooltip: 'The number of the client dataset (Mandant), 1 to 5 digits (for example 1 in the DATEV sandbox). One account connects one client dataset; connect another account for another client.',
                 required: true
             }
         },
