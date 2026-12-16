@@ -1,0 +1,554 @@
+{
+    "name": "E2E Coda - docs and pages",
+    "description": "Creates a doc, adds a page, checks the mutation status, resolves the doc link with Make API Call and deletes the doc.",
+    "flow": {
+        "e6290fb2-1d99-44f8-b875-38bafe9845a1": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f329be7e-563c-4f76-9172-963325394f41": {
+            "type": "appmixer.coda.core.CreateDoc",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6290fb2-1d99-44f8-b875-38bafe9845a1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6290fb2-1d99-44f8-b875-38bafe9845a1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {
+                                        "b6841c40-221d-4bf5-8e95-86e7cb2e6d56": {
+                                            "variable": "$.e6290fb2-1d99-44f8-b875-38bafe9845a1.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "timezone": {},
+                                    "waitForCompletion": {}
+                                },
+                                "lambda": {
+                                    "title": "E2E Coda Doc {{{b6841c40-221d-4bf5-8e95-86e7cb2e6d56}}}",
+                                    "timezone": "Europe/Prague",
+                                    "waitForCompletion": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ba8dd332-e380-45b4-aac3-34132543d91d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f329be7e-563c-4f76-9172-963325394f41": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f329be7e-563c-4f76-9172-963325394f41": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "12ca5f3b-6616-4d67-bf59-1a5146e4a269": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.id",
+                                            "functions": []
+                                        },
+                                        "663b93ab-48f4-4b4e-a7b6-3405b7dbb9a7": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.name",
+                                            "functions": []
+                                        },
+                                        "0ac721ff-97ab-4d82-b19c-f4b89348bf86": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.completed",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{12ca5f3b-6616-4d67-bf59-1a5146e4a269}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{663b93ab-48f4-4b4e-a7b6-3405b7dbb9a7}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Coda Doc "
+                                            },
+                                            {
+                                                "field": "{{{0ac721ff-97ab-4d82-b19c-f4b89348bf86}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4f826c03-e1d7-4bf8-a780-f7cd614e5688": {
+            "type": "appmixer.coda.core.CreatePage",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f329be7e-563c-4f76-9172-963325394f41": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f329be7e-563c-4f76-9172-963325394f41": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "5fae182c-3f87-46cc-8013-4cfd7bcd97d5": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {},
+                                    "subtitle": {},
+                                    "contentFormat": {},
+                                    "content": {},
+                                    "waitForCompletion": {}
+                                },
+                                "lambda": {
+                                    "docId": "{{{5fae182c-3f87-46cc-8013-4cfd7bcd97d5}}}",
+                                    "name": "E2E Page",
+                                    "subtitle": "Created by an Appmixer E2E flow",
+                                    "contentFormat": "markdown",
+                                    "content": "# Hello from Appmixer\n\nThis page was created by an E2E flow.",
+                                    "waitForCompletion": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e3f6c40-20d0-419f-bc79-865f2173587d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4f826c03-e1d7-4bf8-a780-f7cd614e5688": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4f826c03-e1d7-4bf8-a780-f7cd614e5688": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1cf26423-6255-476e-8f8f-9f215c2d8b8c": {
+                                            "variable": "$.4f826c03-e1d7-4bf8-a780-f7cd614e5688.out.id",
+                                            "functions": []
+                                        },
+                                        "89c1c596-5d0b-447e-9930-c49e2095aecc": {
+                                            "variable": "$.4f826c03-e1d7-4bf8-a780-f7cd614e5688.out.completed",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1cf26423-6255-476e-8f8f-9f215c2d8b8c}}}",
+                                                "assertion": "regex",
+                                                "regex": "^canvas-"
+                                            },
+                                            {
+                                                "field": "{{{89c1c596-5d0b-447e-9930-c49e2095aecc}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0ced68dd-9ce0-4555-94e1-6dd711083e06": {
+            "type": "appmixer.coda.core.GetMutationStatus",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4f826c03-e1d7-4bf8-a780-f7cd614e5688": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4f826c03-e1d7-4bf8-a780-f7cd614e5688": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "requestId": {
+                                        "ec8de6d0-3742-4c75-9663-e2eccc696a93": {
+                                            "variable": "$.4f826c03-e1d7-4bf8-a780-f7cd614e5688.out.requestId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "requestId": "{{{ec8de6d0-3742-4c75-9663-e2eccc696a93}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d6dbab80-65c9-427c-8a6a-1a316a769045": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0ced68dd-9ce0-4555-94e1-6dd711083e06": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0ced68dd-9ce0-4555-94e1-6dd711083e06": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "562dc98c-7ee3-4acc-86a9-2e359eb78799": {
+                                            "variable": "$.0ced68dd-9ce0-4555-94e1-6dd711083e06.out.completed",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{562dc98c-7ee3-4acc-86a9-2e359eb78799}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "145b29d0-78b4-4f45-8979-bdf1b6f97685": {
+            "type": "appmixer.coda.core.MakeApiCall",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0ced68dd-9ce0-4555-94e1-6dd711083e06": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0ced68dd-9ce0-4555-94e1-6dd711083e06": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {
+                                        "397c9335-bc5d-4b0f-bbaf-2027f8cb18ad": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.browserLink",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/resolveBrowserLink",
+                                    "method": "GET",
+                                    "parameters": "{\"url\": \"{{{397c9335-bc5d-4b0f-bbaf-2027f8cb18ad}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "348e85e1-7024-4bbc-bbc9-d199a910e68f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "145b29d0-78b4-4f45-8979-bdf1b6f97685": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "145b29d0-78b4-4f45-8979-bdf1b6f97685": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e0b5f95a-269e-4132-b6d2-cb7398eec4fb": {
+                                            "variable": "$.145b29d0-78b4-4f45-8979-bdf1b6f97685.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "b9b87642-9d9a-4e09-b4f1-1872f1b401ae": {
+                                            "variable": "$.145b29d0-78b4-4f45-8979-bdf1b6f97685.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.resource.type"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e0b5f95a-269e-4132-b6d2-cb7398eec4fb}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{b9b87642-9d9a-4e09-b4f1-1872f1b401ae}}}",
+                                                "assertion": "equal",
+                                                "expected": "doc"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d1b4b149-3000-4153-bbf3-bdf67a4fa058": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ba8dd332-e380-45b4-aac3-34132543d91d": [
+                        "out"
+                    ],
+                    "8e3f6c40-20d0-419f-bc79-865f2173587d": [
+                        "out"
+                    ],
+                    "d6dbab80-65c9-427c-8a6a-1a316a769045": [
+                        "out"
+                    ],
+                    "348e85e1-7024-4bbc-bbc9-d199a910e68f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 240
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f2090e1b-af76-4a47-b358-0fd1febf0741": {
+            "type": "appmixer.coda.core.DeleteDoc",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d1b4b149-3000-4153-bbf3-bdf67a4fa058": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d1b4b149-3000-4153-bbf3-bdf67a4fa058": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "docId": {
+                                        "62f577d1-5f81-43ec-a012-a8a642c83a73": {
+                                            "variable": "$.f329be7e-563c-4f76-9172-963325394f41.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "docId": "{{{62f577d1-5f81-43ec-a012-a8a642c83a73}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "40d353b2-1959-414b-ab9e-ca052b450698": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f2090e1b-af76-4a47-b358-0fd1febf0741": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "f2090e1b-af76-4a47-b358-0fd1febf0741": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0f5c9229-2a75-49de-a3fa-8eb7ab180844": {
+                                            "variable": "$.d1b4b149-3000-4153-bbf3-bdf67a4fa058.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Coda - docs and pages",
+                                    "result": "{{{0f5c9229-2a75-49de-a3fa-8eb7ab180844}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "0ce5cdee-3635-4186-a636-844c2a475654": {
+            "x": 64,
+            "y": 560,
+            "width": 672,
+            "height": 200,
+            "content": "## ⚠️ Test account\n\nCreate Doc needs a Doc Maker or Admin role in the workspace of the API token (on a Free plan the owner of the workspace has it). The doc is deleted at the end of the flow."
+        }
+    }
+}

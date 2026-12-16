@@ -1,0 +1,218 @@
+{
+    "name": "appmixer.coda.core.FindRows",
+    "label": "Find Rows",
+    "description": "Find rows of a table, optionally the rows whose column equals a value. Returns at most 100 rows (one page); narrow the filter if the row you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:coda"
+    },
+    "quota": {
+        "manager": "appmixer:coda",
+        "resources": "reads",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "docId": {
+                        "type": "string"
+                    },
+                    "tableId": {
+                        "type": "string"
+                    },
+                    "column": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "sortBy": {
+                        "type": "string"
+                    },
+                    "visibleOnly": {
+                        "type": "boolean"
+                    },
+                    "valueFormat": {
+                        "type": "string"
+                    },
+                    "useColumnNames": {
+                        "type": "boolean"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "docId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Doc",
+                        "tooltip": "Pick a doc, or type its doc ID (the part after <code>_d</code> in the doc URL, e.g. <code>AbCDeFGH</code>).",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListDocs?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDocs#toSelectArray"
+                            }
+                        }
+                    },
+                    "tableId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Table",
+                        "tooltip": "Pick a table, or type its ID (e.g. <code>grid-pqRst-U</code>) or exact name. Writes work on base tables only, not on views.",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListTables?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/docId": "inputs/in/docId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTables#toSelectArray"
+                            }
+                        }
+                    },
+                    "column": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Column",
+                        "tooltip": "Return only rows whose value in this column equals Value. Pick a column, or type its ID (<code>c-tuVwxYz</code>) or name.",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListColumns?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/docId": "inputs/in/docId",
+                                    "in/tableId": "inputs/in/tableId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListColumns#toSelectArray"
+                            }
+                        }
+                    },
+                    "value": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Value",
+                        "tooltip": "The value to match in Column. Numbers and <code>true</code>/<code>false</code> are matched as such; wrap a value in double quotes (<code>\"123\"</code>) to match it as text."
+                    },
+                    "sortBy": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Sort By",
+                        "defaultValue": "createdAt",
+                        "tooltip": "Created and Updated return the oldest rows first. Table order returns the rows as they appear in the table and only visible rows.",
+                        "options": [
+                            {
+                                "label": "Created",
+                                "value": "createdAt"
+                            },
+                            {
+                                "label": "Updated",
+                                "value": "updatedAt"
+                            },
+                            {
+                                "label": "Table order",
+                                "value": "natural"
+                            }
+                        ]
+                    },
+                    "visibleOnly": {
+                        "type": "toggle",
+                        "index": 6,
+                        "label": "Visible Only",
+                        "defaultValue": false,
+                        "tooltip": "Return only visible rows and columns."
+                    },
+                    "valueFormat": {
+                        "type": "select",
+                        "index": 7,
+                        "label": "Value Format",
+                        "defaultValue": "simple",
+                        "tooltip": "How cell values are returned: simple values, simple values with arrays for multi-value cells, or rich values (structured objects).",
+                        "options": [
+                            {
+                                "label": "Simple",
+                                "value": "simple"
+                            },
+                            {
+                                "label": "Simple with arrays",
+                                "value": "simpleWithArrays"
+                            },
+                            {
+                                "label": "Rich",
+                                "value": "rich"
+                            }
+                        ]
+                    },
+                    "useColumnNames": {
+                        "type": "toggle",
+                        "index": 8,
+                        "label": "Use Column Names",
+                        "defaultValue": false,
+                        "tooltip": "Key the cell values by column name instead of column ID. Column IDs keep working when a column is renamed; names do not."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 9,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/coda/core/FindRows?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0Y0NkE1NCIgZD0iTTIxLjE5NCAwSDIuODA2QTIuMDEgMi4wMSAwIDAgMCAuOCAydjIwYzAgMS4xLjkwMyAyIDIuMDA2IDJoMTguMzg4YTIuMDEgMi4wMSAwIDAgMCAyLjAwNi0ydi0uOTMzYy0uMDMzLTEuMi0uMDY3LTMuNy0uMDY3LTQuODM0IDAtLjYzMy0uNDY4LTEuMTY2LTEuMDctMS4xNjYtLjY2OCAwLTEuMTAzLjQtMS40MzcuNzMzLTEuMDAzLjktMi41MDggMS4wNjctMy44MTIuODMzLS42MDEtLjEzMy0xLjE3LS4zLTEuNjM4LS42LTEuNDM4LS44MzMtMi4zNzQtMi40LTIuMzc0LTQuMDY2IDAtMS42NjcuOTM2LTMuMiAyLjM3NC00LjA2Ny41MDItLjMgMS4wNy0uNDY3IDEuNjM4LS42IDEuMjctLjIzMyAyLjgwOS0uMDY3IDMuODEyLjgzMy4zNjcuMzM0LjgwMi43MzQgMS40MzcuNzM0LjYwMiAwIDEuMDctLjUzNCAxLjA3LTEuMTY3IDAtMS4xLjAzNC0zLjYzMy4wNjctNC44MzNWMmMwLTEuMS0uOTAzLTItMi4wMDYtMloiLz48L3N2Zz4="
+}
