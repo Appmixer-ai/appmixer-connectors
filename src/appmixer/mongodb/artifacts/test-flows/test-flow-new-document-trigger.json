@@ -1,0 +1,185 @@
+{
+    "name": "E2E MongoDB - NewDocument trigger",
+    "description": "NewDocument (change stream on a replica set) fires when the flow inserts a document into e2e_trigger_new.",
+    "flow": {
+        "0aa9d713-ed25-4750-91ce-feeefa599c08": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "3e18b3f3-63cd-4350-867f-48430e825060": {
+            "type": "appmixer.mongodb.db.CreateDocument",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": { "0aa9d713-ed25-4750-91ce-feeefa599c08": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0aa9d713-ed25-4750-91ce-feeefa599c08": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "collection": {},
+                                    "document": {
+                                        "5fea9c93-f36a-4511-9942-99cc56840b37": {
+                                            "variable": "$.0aa9d713-ed25-4750-91ce-feeefa599c08.out.started",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "collection": "e2e_trigger_new",
+                                    "document": "{\"name\": \"E2E MongoDB new document\", \"run\": \"{{{5fea9c93-f36a-4511-9942-99cc56840b37}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "dec23bfc-be2c-4ffd-8595-8e7c1e9258cb": {
+            "type": "appmixer.mongodb.db.NewDocument",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": { "collection": "e2e_trigger_new" }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "3aa6ee92-e3a5-4e30-9814-02df46626a6e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "dec23bfc-be2c-4ffd-8595-8e7c1e9258cb": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dec23bfc-be2c-4ffd-8595-8e7c1e9258cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1a65cf5e-8b96-48ff-bcea-289d6ef193b4": {
+                                            "variable": "$.dec23bfc-be2c-4ffd-8595-8e7c1e9258cb.out.document",
+                                            "functions": [{ "name": "g_jsonPath", "params": [{ "value": "$.name" }] }]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            { "field": "{{{1a65cf5e-8b96-48ff-bcea-289d6ef193b4}}}", "assertion": "equal", "expected": "E2E MongoDB new document" }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "5dd40943-b34e-40fa-a374-7069a12ecc74": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "3aa6ee92-e3a5-4e30-9814-02df46626a6e": ["out"] }
+            },
+            "config": {
+                "properties": { "timeout": 300 }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "51110952-34f7-4115-b29e-fe3ba9ecc3cc": {
+            "type": "appmixer.mongodb.db.DeleteDocument",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "5dd40943-b34e-40fa-a374-7069a12ecc74": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5dd40943-b34e-40fa-a374-7069a12ecc74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "collection": {},
+                                    "id": {
+                                        "184ee0c9-6ae6-47c5-a081-8f7583d89053": {
+                                            "variable": "$.dec23bfc-be2c-4ffd-8595-8e7c1e9258cb.out.document",
+                                            "functions": [{ "name": "g_jsonPath", "params": [{ "value": "$._id" }] }]
+                                        }
+                                    },
+                                    "quantity": {}
+                                },
+                                "lambda": {
+                                    "collection": "e2e_trigger_new",
+                                    "id": "{{{184ee0c9-6ae6-47c5-a081-8f7583d89053}}}",
+                                    "quantity": "One"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "ca938681-ea3d-4df0-8842-23d4bb293f34": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "51110952-34f7-4115-b29e-fe3ba9ecc3cc": ["out"] }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "51110952-34f7-4115-b29e-fe3ba9ecc3cc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5ec0408e-738d-40c7-baaf-cf4d196cc7bf": {
+                                            "variable": "$.5dd40943-b34e-40fa-a374-7069a12ecc74.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E MongoDB - NewDocument trigger",
+                                    "result": "{{{5ec0408e-738d-40c7-baaf-cf4d196cc7bf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        }
+    }
+}
