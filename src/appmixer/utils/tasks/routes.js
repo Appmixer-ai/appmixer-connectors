@@ -68,6 +68,8 @@ module.exports = (context, options) => {
         method: 'GET',
         path: '/tasks',
         options: {
+            // A weak ETag and 304 to a matching If-None-Match (appmixer-core Issue #5484).
+            plugins: { appmixer: { etag: true } },
             handler: async req => {
 
                 const user = await context.http.auth.getUser(req);
@@ -89,6 +91,8 @@ module.exports = (context, options) => {
         method: 'GET',
         path: '/tasks-count',
         options: {
+            // A weak ETag and 304 to a matching If-None-Match (appmixer-core Issue #5484).
+            plugins: { appmixer: { etag: true } },
             handler: async (req, h) => {
                 const user = await context.http.auth.getUser(req);
                 const { selector } = await utils.prepareTasksQuery(user, req.query);
@@ -104,6 +108,8 @@ module.exports = (context, options) => {
         method: 'GET',
         path: '/tasks/{taskId}',
         options: {
+            // A weak ETag and 304 to a matching If-None-Match (appmixer-core Issue #5484).
+            plugins: { appmixer: { etag: true } },
             handler: async req => {
                 req.pre.user = await context.http.auth.getUser(req);
                 req.pre.task = await utils.getTask(req);
