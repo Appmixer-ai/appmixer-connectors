@@ -1,0 +1,517 @@
+{
+    "name": "E2E utils.chat - ChatTrigger (JWT) + ChatSendMessage",
+    "description": "utils.http.Post calls the ChatTrigger webhook with action=send-message and a JWT signed for the trigger public key; ChatTrigger verifies it (jsonwebtoken), stores the message and emits it. ChatSendMessage then posts an agent reply into the same thread. Needs no account.",
+    "notes": {
+        "f0cf9801-dd66-4dc1-b296-7369896859c4": {
+            "x": 64,
+            "y": 432,
+            "width": 1040,
+            "height": 240,
+            "content": "## Chat webhook provoked from the flow\n\nThe Post component builds the ChatTrigger webhook URL from its own: g_webhookUrl = <API URL>/flows/<flowId>/components/<postId>, and a regex g_replace swaps the component id for the ChatTrigger id. ChatTrigger.start() registers the agent before OnStart fires, so no Wait is needed.\n\nThe ChatTrigger publicKey is a throwaway RSA test key; the x-appmixer-chat-token header carries a JWT signed with its (discarded) private key, without expiry (sub e2e-chat-user). If you replace the key, sign a new token. The thread id e2e-chat-thread does not need to exist: the plugin stores messages per thread id; the agent is deleted when the flow stops."
+        }
+    },
+    "flow": {
+        "ef8cb5dc-458c-4eff-881f-d96d5fc58fcf": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "55649735-847e-426a-b36f-90e86efdfcb9": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST send-message to the ChatTrigger webhook",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ef8cb5dc-458c-4eff-881f-d96d5fc58fcf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ef8cb5dc-458c-4eff-881f-d96d5fc58fcf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "11f66612-58a8-4653-a000-92746a56843e": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/.*$"
+                                                        },
+                                                        {
+                                                            "value": "/components/8749defc-d456-4d24-ab97-899493c77813"
+                                                        }
+                                                    ],
+                                                    "hashParams": {
+                                                        "regex": {
+                                                            "value": true
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{11f66612-58a8-4653-a000-92746a56843e}}}?action=send-message&session_id=e2e-chat-session",
+                                    "headers": "{\"Content-Type\":\"application/json\",\"x-appmixer-chat-token\":\"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlMmUtY2hhdC11c2VyIiwic2Vzc2lvbl9pZCI6ImUyZS1jaGF0LXNlc3Npb24iLCJpYXQiOjE3OTc0MDgwMDB9.I2nkEUBJtDA4nvoLmFU_6hrl34qhgJZdc02J-6NhlkRWKMOkmlYrvWOFy0eWRvYq2YW4hV45Ikpfbf8SQF8Wsi1E5XaIXssSNQsXfqIbRoJNsahdDtpdOztjtGvBcb1gSZJHr47V2bgWd893pLZOfSOvA0iv_wVaI-SwFiffN90j7UunK7WT7wdmHjSGXgFQkyLauDYe5aMVrUEzYzuDVxy2o7OLzuMdZnHdF2F1HKcXdw-8pHH4GgnUy-JGB7gBaZ2_ZOnqvt63PLr2rFQhF9ArGFaAdHOyiukrP2sLFaUQWCjQi_8nPQedgFT6grIDRkdkqY0MauQFJKnmZ6Q56Q\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"threadId\":\"e2e-chat-thread\",\"content\":\"Hello from the utils.chat E2E flow\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "04e17215-8317-4243-8709-403ed49f1088": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "55649735-847e-426a-b36f-90e86efdfcb9": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "55649735-847e-426a-b36f-90e86efdfcb9": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b4d033b0-a7f0-4f6b-acf8-b15f84ebebfb": {
+                                            "variable": "$.55649735-847e-426a-b36f-90e86efdfcb9.response.statusCode",
+                                            "functions": []
+                                        },
+                                        "d35a1ea2-c37d-4adc-a8c1-5217fd50ffb6": {
+                                            "variable": "$.55649735-847e-426a-b36f-90e86efdfcb9.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.content"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        },
+                                        "902259ba-b462-47d2-8b15-869fb27fcdb7": {
+                                            "variable": "$.55649735-847e-426a-b36f-90e86efdfcb9.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.role"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b4d033b0-a7f0-4f6b-acf8-b15f84ebebfb}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{d35a1ea2-c37d-4adc-a8c1-5217fd50ffb6}}}",
+                                                "assertion": "equal",
+                                                "expected": "Hello from the utils.chat E2E flow"
+                                            },
+                                            {
+                                                "field": "{{{902259ba-b462-47d2-8b15-869fb27fcdb7}}}",
+                                                "assertion": "equal",
+                                                "expected": "user"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Assert webhook response"
+        },
+        "8749defc-d456-4d24-ab97-899493c77813": {
+            "type": "appmixer.utils.chat.ChatTrigger",
+            "label": "ChatTrigger",
+            "x": 272,
+            "y": 144,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "agentName": "E2E Chat Agent",
+                    "agentIntro": "E2E intro",
+                    "agentDescription": "Agent used by the utils.chat E2E flow.",
+                    "agentPromptPlaceholder": "Ask the E2E agent...",
+                    "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArqJqgxr6oTelpcpBqhpN\nuB2y83NpdZ1O56o1da/LMuhqkyUfn105fbJNQZSQODZOykoxKUshmbgiWRooddh8\nlNsrEh2HJbpcGw5v4H4lewilwOvd/weKmBZgydFQgKZ7VOngv1CnxkrBJZOyBE+7\ntMjv76dH75NwJctnmACh5xIgeSXcNYQ07v0IC9OtC3POmgqMtv2z5N50+6wWF9L6\ntEtPq290sHDL+5Gvw92FWbsg5EeD/P8l9l//wNLDIYZbElXK5kvEEGJqKa/VoK6x\ngtztfU545SUzZWtspxmMDjf9LIQSDUupeJJ0fv6FnqK5nSAbvHeS6t2C7NgwJEhX\ntQIDAQAB\n-----END PUBLIC KEY-----"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1558b8eb-6093-4755-b127-e5a00956f9da": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8749defc-d456-4d24-ab97-899493c77813": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8749defc-d456-4d24-ab97-899493c77813": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "42c0981d-9e49-4949-afea-41d759d0d238": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.content",
+                                            "functions": []
+                                        },
+                                        "aa53a699-d00e-49cc-970a-a9f259304b6e": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.threadId",
+                                            "functions": []
+                                        },
+                                        "de502565-5f36-43c7-8bc3-bb8031239bf7": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.sessionId",
+                                            "functions": []
+                                        },
+                                        "ffe564dc-907e-4fa7-8ca1-83cd1d03cb6f": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.id",
+                                            "functions": []
+                                        },
+                                        "01a7d7fe-c8d3-4116-872d-068745fc5d15": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.jwtPayload",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sub"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{42c0981d-9e49-4949-afea-41d759d0d238}}}",
+                                                "assertion": "equal",
+                                                "expected": "Hello from the utils.chat E2E flow"
+                                            },
+                                            {
+                                                "field": "{{{aa53a699-d00e-49cc-970a-a9f259304b6e}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-chat-thread"
+                                            },
+                                            {
+                                                "field": "{{{de502565-5f36-43c7-8bc3-bb8031239bf7}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-chat-session"
+                                            },
+                                            {
+                                                "field": "{{{ffe564dc-907e-4fa7-8ca1-83cd1d03cb6f}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{01a7d7fe-c8d3-4116-872d-068745fc5d15}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-chat-user"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Assert ChatTrigger message (JWT verified)"
+        },
+        "260fce8a-3137-4db4-84a8-879aef46fa5d": {
+            "type": "appmixer.utils.chat.ChatSendMessage",
+            "label": "ChatSendMessage",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1558b8eb-6093-4755-b127-e5a00956f9da": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1558b8eb-6093-4755-b127-e5a00956f9da": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "threadId": {
+                                        "abec55c6-8fc9-4b75-af0b-e0bf09936d19": {
+                                            "variable": "$.8749defc-d456-4d24-ab97-899493c77813.out.threadId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "content": {}
+                                },
+                                "lambda": {
+                                    "threadId": "{{{abec55c6-8fc9-4b75-af0b-e0bf09936d19}}}",
+                                    "content": "Reply from the utils.chat E2E agent"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03e7b5f3-5068-4edb-8284-5a1f9b8b9bfc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "260fce8a-3137-4db4-84a8-879aef46fa5d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "260fce8a-3137-4db4-84a8-879aef46fa5d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7b6ccac4-7b08-4289-b4c4-eb7ae491a943": {
+                                            "variable": "$.260fce8a-3137-4db4-84a8-879aef46fa5d.out",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.content"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        },
+                                        "15937292-29c8-4340-a7d4-c90e22589301": {
+                                            "variable": "$.260fce8a-3137-4db4-84a8-879aef46fa5d.out",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.role"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        },
+                                        "4f15aac6-87c8-4554-8248-7f26d2a8c642": {
+                                            "variable": "$.260fce8a-3137-4db4-84a8-879aef46fa5d.out",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.threadId"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7b6ccac4-7b08-4289-b4c4-eb7ae491a943}}}",
+                                                "assertion": "equal",
+                                                "expected": "Reply from the utils.chat E2E agent"
+                                            },
+                                            {
+                                                "field": "{{{15937292-29c8-4340-a7d4-c90e22589301}}}",
+                                                "assertion": "equal",
+                                                "expected": "agent"
+                                            },
+                                            {
+                                                "field": "{{{4f15aac6-87c8-4554-8248-7f26d2a8c642}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-chat-thread"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Assert ChatSendMessage"
+        },
+        "f20ade7b-cf46-4ed8-8dd6-637983c74c6e": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "04e17215-8317-4243-8709-403ed49f1088": [
+                        "out"
+                    ],
+                    "1558b8eb-6093-4755-b127-e5a00956f9da": [
+                        "out"
+                    ],
+                    "03e7b5f3-5068-4edb-8284-5a1f9b8b9bfc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "db34d371-2063-4537-8510-67242e353805": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f20ade7b-cf46-4ed8-8dd6-637983c74c6e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "f20ade7b-cf46-4ed8-8dd6-637983c74c6e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "28ae92a2-7579-450d-bf63-892af4083b88": {
+                                            "variable": "$.f20ade7b-cf46-4ed8-8dd6-637983c74c6e.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E utils.chat - ChatTrigger (JWT) + ChatSendMessage",
+                                    "result": "{{{28ae92a2-7579-450d-bf63-892af4083b88}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
