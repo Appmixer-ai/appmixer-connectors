@@ -66,6 +66,8 @@ const AUTH_OVERRIDES = {
     worldline: { environment: 'test' },
     // lib.js accepts only the region keys 'us' (api.contentful.com) and 'eu' (api.eu.contentful.com).
     contentful: { region: 'us' },
+    // The Region select picks one of Clockify's fixed hosts (lib.js refuses any other key).
+    clockify: { region: 'global' },
     // The Application ID becomes the API host ({appId}.algolia.net); lib.js accepts letters and
     // digits only, so the "kv-test" placeholder (with a dash) is refused before any request.
     algolia: { applicationId: 'KVTEST1' },
