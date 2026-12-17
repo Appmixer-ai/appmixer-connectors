@@ -1,0 +1,370 @@
+{
+    "name": "appmixer.microsoft.planner.CreateTask",
+    "label": "Create Task",
+    "description": "Create a task in a plan, optionally in a bucket, with assignees, priority, dates and a description.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:microsoft",
+        "scope": [
+            "Tasks.ReadWrite"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:microsoft:planner",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "planId": {
+                        "type": "string"
+                    },
+                    "bucketId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "assigneeIds": {
+                        "type": "string"
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": [
+                            "urgent",
+                            "important",
+                            "medium",
+                            "low"
+                        ]
+                    },
+                    "startDateTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "dueDateTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "title"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "planId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Plan",
+                        "tooltip": "The plan to add the task to. Pick a plan or enter its ID.",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/planner/ListPlans?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "variableFetch": true
+                                },
+                                "transform": "./ListPlans#plansToSelectArray"
+                            }
+                        }
+                    },
+                    "bucketId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Bucket",
+                        "tooltip": "The bucket to put the task in. Leave empty for the plan's default.",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/planner/ListBuckets?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/planId": "inputs/in/planId"
+                                },
+                                "properties": {
+                                    "variableFetch": true
+                                },
+                                "transform": "./ListBuckets#bucketsToSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Title",
+                        "tooltip": "The title of the task."
+                    },
+                    "description": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Description",
+                        "tooltip": "The description (notes) of the task."
+                    },
+                    "assigneeIds": {
+                        "type": "textarea",
+                        "index": 5,
+                        "label": "Assignee User IDs",
+                        "tooltip": "Microsoft Entra user IDs of the people to assign, separated by commas or new lines. They must be members of the plan's group."
+                    },
+                    "priority": {
+                        "type": "select",
+                        "index": 6,
+                        "label": "Priority",
+                        "tooltip": "Planner stores Urgent as 1, Important as 3, Medium as 5 and Low as 9.",
+                        "options": [
+                            {
+                                "label": "Urgent",
+                                "value": "urgent"
+                            },
+                            {
+                                "label": "Important",
+                                "value": "important"
+                            },
+                            {
+                                "label": "Medium",
+                                "value": "medium"
+                            },
+                            {
+                                "label": "Low",
+                                "value": "low"
+                            }
+                        ]
+                    },
+                    "startDateTime": {
+                        "type": "date-time",
+                        "index": 7,
+                        "label": "Start Date",
+                        "tooltip": "When the work on the task starts."
+                    },
+                    "dueDateTime": {
+                        "type": "date-time",
+                        "index": 8,
+                        "label": "Due Date",
+                        "tooltip": "When the task is due."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "title",
+                    "planId",
+                    "bucketId",
+                    "percentComplete",
+                    "priority",
+                    "createdDateTime",
+                    "hasDescription",
+                    "previewType",
+                    "orderHint",
+                    "checklistItemCount",
+                    "activeChecklistItemCount",
+                    "referenceCount",
+                    "assignments",
+                    "appliedCategories",
+                    "assigneeIds",
+                    "etag"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Task ID",
+                        "example": "01gzSlKkIUSUl6DF_EilrmQAKDhh"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "example": "Update client list"
+                    },
+                    "planId": {
+                        "type": "string",
+                        "title": "Plan ID",
+                        "example": "xqQg5FS2LkCp935s-FIFm2QAFkHM"
+                    },
+                    "bucketId": {
+                        "type": "string",
+                        "title": "Bucket ID",
+                        "example": "hsOf2dhOJkqyYYZEtdzDe2QAIUCR"
+                    },
+                    "percentComplete": {
+                        "type": "integer",
+                        "title": "Percent Complete",
+                        "example": 50
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "title": "Priority",
+                        "example": 5
+                    },
+                    "startDateTime": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Start Date",
+                        "example": "2026-12-07T08:00:00Z"
+                    },
+                    "dueDateTime": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Due Date",
+                        "example": "2026-12-14T17:00:00Z"
+                    },
+                    "completedDateTime": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Completed Date",
+                        "example": "2026-12-12T15:20:00Z"
+                    },
+                    "createdDateTime": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created Date",
+                        "example": "2026-12-05T10:30:00Z"
+                    },
+                    "hasDescription": {
+                        "type": "boolean",
+                        "title": "Has Description",
+                        "example": true
+                    },
+                    "previewType": {
+                        "type": "string",
+                        "title": "Preview Type",
+                        "example": "automatic"
+                    },
+                    "orderHint": {
+                        "type": "string",
+                        "title": "Order Hint",
+                        "example": "8585269241124340000"
+                    },
+                    "assigneePriority": {
+                        "type": "string",
+                        "title": "Assignee Priority",
+                        "example": "8585269241124340000"
+                    },
+                    "conversationThreadId": {
+                        "type": "string",
+                        "title": "Conversation Thread ID",
+                        "example": "AAQkAGNmMjRmNDYzLWUyNDUtNGU2Ny1iZDE5LWE4ZDI2YjVhNjAwNAAQAGM1m8nJ9ZtBhD_dM6Lhs7I="
+                    },
+                    "checklistItemCount": {
+                        "type": "integer",
+                        "title": "Checklist Item Count",
+                        "example": 2
+                    },
+                    "activeChecklistItemCount": {
+                        "type": "integer",
+                        "title": "Active Checklist Item Count",
+                        "example": 1
+                    },
+                    "referenceCount": {
+                        "type": "integer",
+                        "title": "Reference Count",
+                        "example": 1
+                    },
+                    "assigneeIds": {
+                        "type": "array",
+                        "title": "Assignee IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "fbab97d0-4932-4511-b675-204639209557"
+                        ]
+                    },
+                    "assignments": {
+                        "type": "object",
+                        "title": "Assignments",
+                        "properties": {},
+                        "example": {
+                            "fbab97d0-4932-4511-b675-204639209557": {
+                                "@odata.type": "#microsoft.graph.plannerAssignment",
+                                "assignedBy": {
+                                    "user": {
+                                        "id": "6463a5ce-2119-4198-9f2a-628761df4a62"
+                                    }
+                                },
+                                "assignedDateTime": "2026-12-05T10:30:00Z",
+                                "orderHint": "RWk1"
+                            }
+                        }
+                    },
+                    "appliedCategories": {
+                        "type": "object",
+                        "title": "Applied Categories",
+                        "properties": {},
+                        "example": {
+                            "category1": true
+                        }
+                    },
+                    "createdBy": {
+                        "type": "object",
+                        "title": "Created By",
+                        "properties": {
+                            "user": {
+                                "type": "object",
+                                "title": "Created By.User",
+                                "required": [
+                                    "id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "title": "Created By.User.ID",
+                                        "example": "6463a5ce-2119-4198-9f2a-628761df4a62"
+                                    },
+                                    "displayName": {
+                                        "type": "string",
+                                        "title": "Created By.User.Display Name",
+                                        "example": "Adele Vance"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "completedBy": {
+                        "type": "object",
+                        "title": "Completed By",
+                        "properties": {
+                            "user": {
+                                "type": "object",
+                                "title": "Completed By.User",
+                                "required": [
+                                    "id"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "title": "Completed By.User.ID",
+                                        "example": "fbab97d0-4932-4511-b675-204639209557"
+                                    },
+                                    "displayName": {
+                                        "type": "string",
+                                        "title": "Completed By.User.Display Name",
+                                        "example": "Megan Bowen"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "etag": {
+                        "type": "string",
+                        "title": "ETag",
+                        "example": "W/\"JzEtVGFzayAgQEBAQEBAQEBAQEBAQEBAWCc=\""
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkgNyA0NSA1MCI+PHBhdGggZmlsbD0iIzE4NWMzNyIgZD0iTTIxLjc0NCw1N0gxMS4yNTZBMi4yNTYsMi4yNTYsMCwwLDEsOSw1NC43NDRWMzEuMjVsNy45MTY2Ny0yLjMzMzMzTDI0LDMxLjI1VjU0Ljc0NEEyLjI1NiwyLjI1NiwwLDAsMSwyMS43NDQsNTdaIi8+PHBhdGggZmlsbD0iIzMzYzQ4MSIgZD0iTTM4LDdINTEuNjdBMi4zMywyLjMzLDAsMCwxLDU0LDkuMzNWMzYuNjdBMi4zMywyLjMzLDAsMCwxLDUxLjY3LDM5SDM4TDM1LjMzMzMzLDIxLjkxNjY3WiIvPjxwYXRoIGZpbGw9IiMxMDdjNDEiIGQ9Ik05LDkuMzNWMzJIMjRWNDhIMzYuNjdBMi4zMywyLjMzLDAsMCwwLDM5LDQ1LjY3VjdIMTEuMzNBMi4zMywyLjMzLDAsMCwwLDksOS4zM1oiLz48cGF0aCBmaWxsPSIjMjFhMzY2IiBkPSJNMjQgN0gzOVYyNEgyNHoiLz48L3N2Zz4="
+}
