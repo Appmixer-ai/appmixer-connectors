@@ -1,0 +1,1246 @@
+{
+    "name": "E2E Hunter - sequence email triggers",
+    "description": "Start a one-email Hunter sequence to a Gmail address, open the email and reply to it; Sequence Email Opened Or Clicked and Sequence Email Replied must fire.",
+    "notes": {
+        "c429d14a-ac04-483f-b014-a1c3dab3c7f1": {
+            "x": 64,
+            "y": 720,
+            "width": 760,
+            "height": 300,
+            "content": "## ⚠️ Test data assumptions\n\n- The Hunter account has a connected **sending mailbox** (Sequences → Email accounts); the flow uses the first one from GET /v2/email-accounts. Each run sends one email (daily limit 15).\n- The Gmail account bound to this flow is **vladimir.talas@appmixer.ai**: the recipient is `vladimir.talas+hunter-<timestamp>@appmixer.ai`, so it lands there (often in Spam, hence `in:anywhere`).\n- Open = the flow requests Hunter's tracking pixel from the Appmixer server. Hunter ignores opens from the IP of a logged-in team member, so a pixel request from your own browser does not count.\n- Clicks are not tested: link tracking is a paid Hunter feature.\n- Cleanup archives the sequence (started sequences cannot be deleted) and deletes the lead."
+        }
+    },
+    "flow": {
+        "0425a58b-04f3-485c-91ec-25e5f493a670": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1b0b0356-b430-406b-8e1d-793949291089": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "0425a58b-04f3-485c-91ec-25e5f493a670": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "0425a58b-04f3-485c-91ec-25e5f493a670": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/email-accounts",
+                                    "method": "GET",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "89736af5-2b9b-4e4d-9c35-feee8d41aae1": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "1b0b0356-b430-406b-8e1d-793949291089": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "1b0b0356-b430-406b-8e1d-793949291089": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "headers": {},
+                                    "body": {
+                                        "fd2a8031-de47-4d11-b7c7-3c8999b734ec": {
+                                            "variable": "$.0425a58b-04f3-485c-91ec-25e5f493a670.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "aae31f6f-1de6-4803-8b99-7df5fd6087ea": {
+                                            "variable": "$.1b0b0356-b430-406b-8e1d-793949291089.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/sequences",
+                                    "method": "POST",
+                                    "headers": "{\"Accept\": \"application/json\"}",
+                                    "body": "{\"name\": \"E2E Appmixer triggers {{{fd2a8031-de47-4d11-b7c7-3c8999b734ec}}}\", \"email_account_ids\": [{{{aae31f6f-1de6-4803-8b99-7df5fd6087ea}}}], \"tracked\": true, \"schedule_days\": [0, 1, 2, 3, 4, 5, 6], \"schedule_time_start\": 0, \"schedule_time_end\": 86340}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9b83c336-a103-4e7a-8537-54ed4ffef612": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 160,
+            "source": {
+                "in": {
+                    "89736af5-2b9b-4e4d-9c35-feee8d41aae1": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "89736af5-2b9b-4e4d-9c35-feee8d41aae1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d796981b-947d-414a-a761-5f1433191a28": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "2b16fb67-feef-4177-873d-a7a0e6d08522": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.email_account_ids[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d796981b-947d-414a-a761-5f1433191a28}}}",
+                                                "assertion": "equal",
+                                                "expected": "201"
+                                            },
+                                            {
+                                                "field": "{{{2b16fb67-feef-4177-873d-a7a0e6d08522}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "91dd5e1b-0eb8-45aa-9ba9-a6910d64abf7": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "89736af5-2b9b-4e4d-9c35-feee8d41aae1": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "89736af5-2b9b-4e4d-9c35-feee8d41aae1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "06d4db28-c1e0-4fbc-a9b5-1452f208057f": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/sequences/{{{06d4db28-c1e0-4fbc-a9b5-1452f208057f}}}/follow-ups",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "22277089-8aa4-475a-9012-0b0cfaeb3d19": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "91dd5e1b-0eb8-45aa-9ba9-a6910d64abf7": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "91dd5e1b-0eb8-45aa-9ba9-a6910d64abf7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "04b5046b-643f-4d13-90e6-b8f9498b9905": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "15f91375-689a-431c-a1ec-65a9bf482b18": {
+                                            "variable": "$.91dd5e1b-0eb8-45aa-9ba9-a6910d64abf7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.follow_ups[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {},
+                                    "body": {
+                                        "bd3ac7d6-a73a-4a08-8037-d9cefcd9c234": {
+                                            "variable": "$.0425a58b-04f3-485c-91ec-25e5f493a670.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/sequences/{{{04b5046b-643f-4d13-90e6-b8f9498b9905}}}/follow-ups/{{{15f91375-689a-431c-a1ec-65a9bf482b18}}}",
+                                    "method": "PUT",
+                                    "body": "{\"subject\": \"E2E Hunter triggers {{{bd3ac7d6-a73a-4a08-8037-d9cefcd9c234}}}\", \"message_format\": \"html\", \"body\": \"<p>Hello,</p><p>this is an automated Appmixer E2E test of the Hunter sequence email triggers.</p>\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "35af9e19-86ca-4b8e-8485-230bff97a01b": {
+            "type": "appmixer.hunter.core.CreateLead",
+            "x": 1104,
+            "y": 16,
+            "source": {
+                "in": {
+                    "22277089-8aa4-475a-9012-0b0cfaeb3d19": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "22277089-8aa4-475a-9012-0b0cfaeb3d19": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "d384babd-e6b7-4a68-81fc-cd88e40b68b3": {
+                                            "variable": "$.0425a58b-04f3-485c-91ec-25e5f493a670.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {},
+                                    "source": {}
+                                },
+                                "lambda": {
+                                    "email": "vladimir.talas+hunter-{{{d384babd-e6b7-4a68-81fc-cd88e40b68b3}}}@appmixer.ai",
+                                    "firstName": "E2E",
+                                    "lastName": "Recipient",
+                                    "source": "Appmixer E2E"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73c0f861-8ad2-48d4-88de-075097737de8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 160,
+            "source": {
+                "in": {
+                    "35af9e19-86ca-4b8e-8485-230bff97a01b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "35af9e19-86ca-4b8e-8485-230bff97a01b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "55625919-2b0e-4d8d-87fe-89b6be3e9c63": {
+                                            "variable": "$.35af9e19-86ca-4b8e-8485-230bff97a01b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{55625919-2b0e-4d8d-87fe-89b6be3e9c63}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6c30f9c7-45c0-4c67-8288-868347d5e208": {
+            "type": "appmixer.hunter.core.AddRecipientsToSequence",
+            "x": 1312,
+            "y": 16,
+            "source": {
+                "in": {
+                    "35af9e19-86ca-4b8e-8485-230bff97a01b": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "35af9e19-86ca-4b8e-8485-230bff97a01b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "sequenceId": {
+                                        "393894d1-9da1-4b73-9568-490cd72d06ac": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "leadIds": {
+                                        "8040d167-b8fb-45ee-abd9-70fb2dfd059c": {
+                                            "variable": "$.35af9e19-86ca-4b8e-8485-230bff97a01b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "sequenceId": "{{{393894d1-9da1-4b73-9568-490cd72d06ac}}}",
+                                    "leadIds": "{{{8040d167-b8fb-45ee-abd9-70fb2dfd059c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3ba0ea6e-0a57-4cd6-b93a-121e09705566": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 160,
+            "source": {
+                "in": {
+                    "6c30f9c7-45c0-4c67-8288-868347d5e208": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "6c30f9c7-45c0-4c67-8288-868347d5e208": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a8a58bfb-71f3-4073-b8fb-ac3715c9d442": {
+                                            "variable": "$.6c30f9c7-45c0-4c67-8288-868347d5e208.out.recipients_added",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a8a58bfb-71f3-4073-b8fb-ac3715c9d442}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "36cecad1-ec8f-42d3-ab9f-62db5adac452": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 1520,
+            "y": 16,
+            "source": {
+                "in": {
+                    "6c30f9c7-45c0-4c67-8288-868347d5e208": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "6c30f9c7-45c0-4c67-8288-868347d5e208": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "cac2a27d-4264-4631-bbbb-2b49287f7eda": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/sequences/{{{cac2a27d-4264-4631-bbbb-2b49287f7eda}}}/start",
+                                    "method": "POST"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e71d3e79-cd97-4b2c-abf1-156df4e387d0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 160,
+            "source": {
+                "in": {
+                    "36cecad1-ec8f-42d3-ab9f-62db5adac452": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "36cecad1-ec8f-42d3-ab9f-62db5adac452": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ee2b9782-9c54-4c0f-aec7-22d5e87cda63": {
+                                            "variable": "$.36cecad1-ec8f-42d3-ab9f-62db5adac452.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ee2b9782-9c54-4c0f-aec7-22d5e87cda63}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e948fccf-f0a7-4626-b254-12743fceab69": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1728,
+            "y": 16,
+            "source": {
+                "in": {
+                    "36cecad1-ec8f-42d3-ab9f-62db5adac452": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "36cecad1-ec8f-42d3-ab9f-62db5adac452": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "69b06dad-22e7-484e-8c8f-ea0daccffa88": {
+            "type": "appmixer.google.gmail.FindEmails",
+            "x": 1936,
+            "y": 16,
+            "source": {
+                "in": {
+                    "e948fccf-f0a7-4626-b254-12743fceab69": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e948fccf-f0a7-4626-b254-12743fceab69": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "query": {
+                                        "b2c5305c-08af-4986-9578-e406e561036f": {
+                                            "variable": "$.0425a58b-04f3-485c-91ec-25e5f493a670.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "query": "in:anywhere to:vladimir.talas+hunter-{{{b2c5305c-08af-4986-9578-e406e561036f}}}@appmixer.ai",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1f67d7d8-e8b7-4ea0-9c8b-8456b02d8241": {
+            "type": "appmixer.google.gmail.GetEmail",
+            "x": 2144,
+            "y": 16,
+            "source": {
+                "in": {
+                    "69b06dad-22e7-484e-8c8f-ea0daccffa88": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "69b06dad-22e7-484e-8c8f-ea0daccffa88": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "emailId": {
+                                        "170da8c2-aeda-435e-bff7-ec6877acf41a": {
+                                            "variable": "$.69b06dad-22e7-484e-8c8f-ea0daccffa88.out.email.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "emailId": "{{{170da8c2-aeda-435e-bff7-ec6877acf41a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4639bd26-a87f-4cb1-9a85-261ebcf68303": {
+            "type": "appmixer.utils.http.Get",
+            "x": 2352,
+            "y": 16,
+            "source": {
+                "in": {
+                    "1f67d7d8-e8b7-4ea0-9c8b-8456b02d8241": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "1f67d7d8-e8b7-4ea0-9c8b-8456b02d8241": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "4f76ed7c-dcaf-42be-82f5-068707c7dd08": {
+                                            "variable": "$.1f67d7d8-e8b7-4ea0-9c8b-8456b02d8241.out.payload.html",
+                                            "functions": [
+                                                {
+                                                    "name": "g_regex",
+                                                    "params": [
+                                                        {
+                                                            "value": "https://[^\"\\s]+/pixel/[^\"\\s]+"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{4f76ed7c-dcaf-42be-82f5-068707c7dd08}}}",
+                                    "headers": "{\"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2e98762a-51e4-4b53-885b-8a6b064e47fd": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 2560,
+            "y": 16,
+            "source": {
+                "in": {
+                    "4639bd26-a87f-4cb1-9a85-261ebcf68303": [
+                        "response"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4639bd26-a87f-4cb1-9a85-261ebcf68303": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1f2ae84-03e3-41bc-a044-85ac3304b71d": {
+            "type": "appmixer.google.gmail.ReplyToEmail",
+            "x": 2768,
+            "y": 16,
+            "source": {
+                "in": {
+                    "2e98762a-51e4-4b53-885b-8a6b064e47fd": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "2e98762a-51e4-4b53-885b-8a6b064e47fd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "c5a5cfcc-ee47-4566-95e3-8091a5094438": {
+                                            "variable": "$.69b06dad-22e7-484e-8c8f-ea0daccffa88.out.email.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "to": {
+                                        "975042ce-cad6-42e7-bc46-8ca0f7f24e27": {
+                                            "variable": "$.1b0b0356-b430-406b-8e1d-793949291089.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].email"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "text": {}
+                                },
+                                "lambda": {
+                                    "email": "{{{c5a5cfcc-ee47-4566-95e3-8091a5094438}}}",
+                                    "to": "{{{975042ce-cad6-42e7-bc46-8ca0f7f24e27}}}",
+                                    "text": "Thanks, this is an automated Appmixer E2E reply."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9eb2ccbc-39f4-4a5f-9831-5aeb80e07174": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 2976,
+            "y": 16,
+            "source": {
+                "in": {
+                    "b1f2ae84-03e3-41bc-a044-85ac3304b71d": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1f2ae84-03e3-41bc-a044-85ac3304b71d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f2c9e9d7-bd4c-49a1-9a66-dbe873bb01c9": {
+            "type": "appmixer.hunter.core.MakeApiCall",
+            "x": 3184,
+            "y": 16,
+            "source": {
+                "in": {
+                    "9eb2ccbc-39f4-4a5f-9831-5aeb80e07174": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9eb2ccbc-39f4-4a5f-9831-5aeb80e07174": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "d3ec7268-6391-4438-869d-0adff27d064b": {
+                                            "variable": "$.89736af5-2b9b-4e4d-9c35-feee8d41aae1.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/sequences/{{{d3ec7268-6391-4438-869d-0adff27d064b}}}/archive",
+                                    "method": "POST"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2340c485-049e-4834-b9bf-8a74dfcbd174": {
+            "type": "appmixer.hunter.core.DeleteLead",
+            "x": 3392,
+            "y": 16,
+            "source": {
+                "in": {
+                    "f2c9e9d7-bd4c-49a1-9a66-dbe873bb01c9": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "f2c9e9d7-bd4c-49a1-9a66-dbe873bb01c9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "leadId": {
+                                        "da151091-ae8b-4b91-ba25-b2b7c613c1fe": {
+                                            "variable": "$.35af9e19-86ca-4b8e-8485-230bff97a01b.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "leadId": "{{{da151091-ae8b-4b91-ba25-b2b7c613c1fe}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d5d917af-c531-4156-bf3f-85963231fbb4": {
+            "type": "appmixer.hunter.core.SequenceEmailOpenedOrClicked",
+            "x": 64,
+            "y": 400,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "events": [
+                        "message.read",
+                        "message.clicked"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8d73fd88-a042-447c-a568-3273b8eb6d7c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 400,
+            "source": {
+                "in": {
+                    "d5d917af-c531-4156-bf3f-85963231fbb4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d5d917af-c531-4156-bf3f-85963231fbb4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d707e5d8-fd35-41c2-a751-cac2838e50b6": {
+                                            "variable": "$.d5d917af-c531-4156-bf3f-85963231fbb4.out.event",
+                                            "functions": []
+                                        },
+                                        "5a471586-3f11-4513-bc2f-01de580eb64a": {
+                                            "variable": "$.d5d917af-c531-4156-bf3f-85963231fbb4.out.to",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d707e5d8-fd35-41c2-a751-cac2838e50b6}}}",
+                                                "assertion": "equal",
+                                                "expected": "message.read"
+                                            },
+                                            {
+                                                "field": "{{{5a471586-3f11-4513-bc2f-01de580eb64a}}}",
+                                                "assertion": "regex",
+                                                "regex": "^vladimir\\.talas\\+hunter-\\d+@appmixer\\.ai$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6481cbf3-bae4-4896-9c33-ec57e7e5ae8a": {
+            "type": "appmixer.hunter.core.SequenceEmailReplied",
+            "x": 64,
+            "y": 560,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "99728845-f61f-4842-b359-1750324efeec": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 560,
+            "source": {
+                "in": {
+                    "6481cbf3-bae4-4896-9c33-ec57e7e5ae8a": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "6481cbf3-bae4-4896-9c33-ec57e7e5ae8a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "17539ce1-04cd-4397-89f9-1b59c04c87b3": {
+                                            "variable": "$.6481cbf3-bae4-4896-9c33-ec57e7e5ae8a.out.event",
+                                            "functions": []
+                                        },
+                                        "9d871026-753d-48f3-b258-68e368ab342e": {
+                                            "variable": "$.6481cbf3-bae4-4896-9c33-ec57e7e5ae8a.out.to",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{17539ce1-04cd-4397-89f9-1b59c04c87b3}}}",
+                                                "assertion": "equal",
+                                                "expected": "message.replied"
+                                            },
+                                            {
+                                                "field": "{{{9d871026-753d-48f3-b258-68e368ab342e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^vladimir\\.talas\\+hunter-\\d+@appmixer\\.ai$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "921f1d7b-2896-47d5-9e8a-8ac7a1351322": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 3600,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9b83c336-a103-4e7a-8537-54ed4ffef612": [
+                        "out"
+                    ],
+                    "73c0f861-8ad2-48d4-88de-075097737de8": [
+                        "out"
+                    ],
+                    "3ba0ea6e-0a57-4cd6-b93a-121e09705566": [
+                        "out"
+                    ],
+                    "e71d3e79-cd97-4b2c-abf1-156df4e387d0": [
+                        "out"
+                    ],
+                    "2340c485-049e-4834-b9bf-8a74dfcbd174": [
+                        "out"
+                    ],
+                    "8d73fd88-a042-447c-a568-3273b8eb6d7c": [
+                        "out"
+                    ],
+                    "99728845-f61f-4842-b359-1750324efeec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03b0a435-60a3-4a47-bae4-8160a8244b5b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3808,
+            "y": 400,
+            "source": {
+                "in": {
+                    "921f1d7b-2896-47d5-9e8a-8ac7a1351322": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "921f1d7b-2896-47d5-9e8a-8ac7a1351322": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "48e3752e-ef10-4666-967e-8448694f7bd8": {
+                                            "variable": "$.921f1d7b-2896-47d5-9e8a-8ac7a1351322.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Hunter - sequence email triggers",
+                                    "result": "{{{48e3752e-ef10-4666-967e-8448694f7bd8}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
