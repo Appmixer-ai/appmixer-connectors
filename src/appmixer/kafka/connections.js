@@ -271,12 +271,24 @@ const addProducer = async (context, flowId, componentId, auth, connId) => {
     return connectionId;
 };
 
-const sendMessage = async (context, flowId, componentId, connectionId, payload) => {
+const sendMessage = async (context, flowId, componentId, connectionId, payload, auth) => {
 
     let producer = KAFKA_CONNECTOR_OPEN_CONNECTIONS[connectionId];
     if (!producer) {
+        // The producer is not open on this node. Recreate it from the cluster state, or from what SendMessage sent
+        // when the state is gone (the sync job removes it when its flowId does not match a running flow).
         const connection = await context.service.stateGet(connectionId);
-        await addProducer(context, flowId, componentId, connection.auth, connectionId);
+        const producerAuth = connection?.auth || auth;
+        if (!producerAuth) {
+            throw new Error(`Kafka producer connection ${connectionId} not found. Restart the flow.`);
+        }
+        await addProducer(
+            context,
+            flowId || connection?.flowId,
+            componentId || connection?.componentId,
+            producerAuth,
+            connectionId
+        );
         producer = KAFKA_CONNECTOR_OPEN_CONNECTIONS[connectionId];
     }
 
