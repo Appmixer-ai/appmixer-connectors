@@ -1,0 +1,322 @@
+{
+    "name": "E2E lemlist - contact unsubscribed trigger",
+    "description": "Contact Unsubscribed: creates a contact, unsubscribes it and deletes it.",
+    "flow": {
+        "63671b7b-0a68-4f19-8765-8fd9badad656": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f0c711d0-b81a-4f62-85dc-510087ffc90f": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "63671b7b-0a68-4f19-8765-8fd9badad656": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "63671b7b-0a68-4f19-8765-8fd9badad656": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "46938a66-490c-412b-b04c-865851c9618f": {
+            "type": "appmixer.lemlist.core.UpsertContact",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "f0c711d0-b81a-4f62-85dc-510087ffc90f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0c711d0-b81a-4f62-85dc-510087ffc90f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "24b75804-e9b9-44c7-a74e-1b48221ae4b6": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e-lemlist-unsub-{{{24b75804-e9b9-44c7-a74e-1b48221ae4b6}}}@appmixer-test.com",
+                                    "firstName": "E2E",
+                                    "lastName": "Unsubscribe"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "42c27752-a769-4b0c-b0bf-dc3575f966e2": {
+            "type": "appmixer.lemlist.core.UnsubscribeContact",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "46938a66-490c-412b-b04c-865851c9618f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "46938a66-490c-412b-b04c-865851c9618f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "f5a3a1a6-dc8e-4b94-a0af-6513bbfe6f70": {
+                                            "variable": "$.46938a66-490c-412b-b04c-865851c9618f.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contactId": "{{{f5a3a1a6-dc8e-4b94-a0af-6513bbfe6f70}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4052fb60-76e9-4568-9ab3-86c6c69d9fff": {
+            "type": "appmixer.lemlist.core.ContactUnsubscribed",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6774c18-9f3d-4ee5-84b1-0266b36fbbb6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "4052fb60-76e9-4568-9ab3-86c6c69d9fff": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4052fb60-76e9-4568-9ab3-86c6c69d9fff": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "556317ed-9151-4491-8c58-bad6852c9f77": {
+                                            "variable": "$.4052fb60-76e9-4568-9ab3-86c6c69d9fff.out.type",
+                                            "functions": []
+                                        },
+                                        "a72d4991-eba2-4521-8a05-c58836d62010": {
+                                            "variable": "$.4052fb60-76e9-4568-9ab3-86c6c69d9fff.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{556317ed-9151-4491-8c58-bad6852c9f77}}}",
+                                                "assertion": "regex",
+                                                "regex": "Unsubscribed$"
+                                            },
+                                            {
+                                                "field": "{{{a72d4991-eba2-4521-8a05-c58836d62010}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48158808-b353-4137-83e9-459713813caf": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "e6774c18-9f3d-4ee5-84b1-0266b36fbbb6": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60f71c5a-7a3f-4a84-bc01-b5a34b7ff956": {
+            "type": "appmixer.lemlist.core.DeleteContact",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "48158808-b353-4137-83e9-459713813caf": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "48158808-b353-4137-83e9-459713813caf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "e80c5cbf-47f3-4f53-b998-f7ccb28b1727": {
+                                            "variable": "$.4052fb60-76e9-4568-9ab3-86c6c69d9fff.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{e80c5cbf-47f3-4f53-b998-f7ccb28b1727}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "75924cb0-e883-43ed-bc11-3eca471011cc": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "60f71c5a-7a3f-4a84-bc01-b5a34b7ff956": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "60f71c5a-7a3f-4a84-bc01-b5a34b7ff956": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "9449acc3-25fe-446d-8656-e62bc569081e": {
+                                            "variable": "$.48158808-b353-4137-83e9-459713813caf.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - contact unsubscribed trigger",
+                                    "result": "{{{9449acc3-25fe-446d-8656-e62bc569081e}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "8708f9e1-fb48-4bd7-847e-4f344ab9b029": {
+            "x": 64,
+            "y": 528,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Timing\n\nKeep the **Wait 1m**: the webhooks are registered when the flow starts and need a moment before the contact is unsubscribed. The cleanup deletes the contact the trigger reported."
+        }
+    }
+}

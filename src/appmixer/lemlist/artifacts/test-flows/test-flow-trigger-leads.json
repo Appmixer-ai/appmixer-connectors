@@ -1,0 +1,703 @@
+{
+    "name": "E2E lemlist - lead triggers",
+    "description": "Lead Added, Lead Interested and New Activity: creates a draft campaign, waits for the webhooks and the first poll, adds a lead and marks it interested.",
+    "flow": {
+        "ef600408-b56c-48d1-96b3-43996e1b40b3": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8f70f6a3-3260-4e23-a084-b9cbcde2af0c": {
+            "type": "appmixer.lemlist.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "ef600408-b56c-48d1-96b3-43996e1b40b3": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ef600408-b56c-48d1-96b3-43996e1b40b3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "bc8de3d2-455c-48de-a4e3-1740449898b6": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/campaigns",
+                                    "method": "POST",
+                                    "body": "{\"name\": \"E2E lemlist triggers {{{bc8de3d2-455c-48de-a4e3-1740449898b6}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9fd622de-d23f-4c57-ae37-ca2fbcb948d8": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "8f70f6a3-3260-4e23-a084-b9cbcde2af0c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "8f70f6a3-3260-4e23-a084-b9cbcde2af0c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c1630120-e068-4de2-aa10-4bda9fdcc7bc": {
+            "type": "appmixer.lemlist.core.CreateLeadInCampaign",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "9fd622de-d23f-4c57-ae37-ca2fbcb948d8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9fd622de-d23f-4c57-ae37-ca2fbcb948d8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "38dbc5ca-5287-4cb6-93e4-ca1be9c1f44e": {
+                                            "variable": "$.8f70f6a3-3260-4e23-a084-b9cbcde2af0c.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "a1705815-5842-466d-9787-211f80636c78": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{38dbc5ca-5287-4cb6-93e4-ca1be9c1f44e}}}",
+                                    "email": "e2e-lemlist-trigger-{{{a1705815-5842-466d-9787-211f80636c78}}}@appmixer-test.com",
+                                    "firstName": "E2E",
+                                    "lastName": "Trigger"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7001c440-8409-40bc-9552-0a78edd9acf4": {
+            "type": "appmixer.lemlist.core.MarkLeadInterested",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "c1630120-e068-4de2-aa10-4bda9fdcc7bc": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "c1630120-e068-4de2-aa10-4bda9fdcc7bc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "lead": {
+                                        "d8d48412-28f2-4a53-9e85-b5865de0381c": {
+                                            "variable": "$.c1630120-e068-4de2-aa10-4bda9fdcc7bc.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "campaignId": {
+                                        "a368c378-8914-4e96-aed3-2d2d37dafb3a": {
+                                            "variable": "$.8f70f6a3-3260-4e23-a084-b9cbcde2af0c.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "lead": "{{{d8d48412-28f2-4a53-9e85-b5865de0381c}}}",
+                                    "campaignId": "{{{a368c378-8914-4e96-aed3-2d2d37dafb3a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3f9a2c71-5b84-4e0d-9c1a-7e26d4b8f051": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 16,
+            "source": {
+                "in": {
+                    "7001c440-8409-40bc-9552-0a78edd9acf4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7001c440-8409-40bc-9552-0a78edd9acf4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6b2e9d14-8c3f-4a57-b1e0-2d94c7f8a613": {
+                                            "variable": "$.7001c440-8409-40bc-9552-0a78edd9acf4.out.leads",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6b2e9d14-8c3f-4a57-b1e0-2d94c7f8a613}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "211797dd-77dd-4cac-bcd1-b6bed7ef556f": {
+            "type": "appmixer.lemlist.core.LeadAdded",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "46bf6591-bf2d-4538-9e38-773add005d5c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "211797dd-77dd-4cac-bcd1-b6bed7ef556f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "211797dd-77dd-4cac-bcd1-b6bed7ef556f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5cfd90cf-4ce0-4763-b722-13fb61ea2871": {
+                                            "variable": "$.211797dd-77dd-4cac-bcd1-b6bed7ef556f.out.type",
+                                            "functions": []
+                                        },
+                                        "2c746972-ee5e-4872-9a1e-524f4eaa5cb1": {
+                                            "variable": "$.211797dd-77dd-4cac-bcd1-b6bed7ef556f.out.leadEmail",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5cfd90cf-4ce0-4763-b722-13fb61ea2871}}}",
+                                                "assertion": "equal",
+                                                "expected": "leadAdded"
+                                            },
+                                            {
+                                                "field": "{{{2c746972-ee5e-4872-9a1e-524f4eaa5cb1}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-lemlist-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5edf2736-0001-456e-a837-3191182108d2": {
+            "type": "appmixer.lemlist.core.LeadInterested",
+            "x": 64,
+            "y": 400,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1d37b590-b3ae-4195-a6f1-675bf4565e55": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 400,
+            "source": {
+                "in": {
+                    "5edf2736-0001-456e-a837-3191182108d2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "5edf2736-0001-456e-a837-3191182108d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "980bd167-2169-4df6-97a3-00deb910d0aa": {
+                                            "variable": "$.5edf2736-0001-456e-a837-3191182108d2.out.type",
+                                            "functions": []
+                                        },
+                                        "676acf0f-e8c6-4e69-b47e-2168d78ebb53": {
+                                            "variable": "$.5edf2736-0001-456e-a837-3191182108d2.out.leadId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{980bd167-2169-4df6-97a3-00deb910d0aa}}}",
+                                                "assertion": "regex",
+                                                "regex": "Interested$"
+                                            },
+                                            {
+                                                "field": "{{{676acf0f-e8c6-4e69-b47e-2168d78ebb53}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b8a70b9b-d5bc-4553-9ecb-52242e7b59ef": {
+            "type": "appmixer.lemlist.core.NewActivity",
+            "x": 64,
+            "y": 528,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "type": "manualInterested"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8bd1c77a-14ca-4441-9c1b-0c923aecf382": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "source": {
+                "in": {
+                    "b8a70b9b-d5bc-4553-9ecb-52242e7b59ef": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b8a70b9b-d5bc-4553-9ecb-52242e7b59ef": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1f3fe7a7-de90-48d6-8dba-e13ebfd9423a": {
+                                            "variable": "$.b8a70b9b-d5bc-4553-9ecb-52242e7b59ef.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1f3fe7a7-de90-48d6-8dba-e13ebfd9423a}}}",
+                                                "assertion": "equal",
+                                                "expected": "manualInterested"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e554c3ce-fd36-4886-812f-21513a552430": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 528,
+            "source": {
+                "in": {
+                    "46bf6591-bf2d-4538-9e38-773add005d5c": [
+                        "out"
+                    ],
+                    "1d37b590-b3ae-4195-a6f1-675bf4565e55": [
+                        "out"
+                    ],
+                    "8bd1c77a-14ca-4441-9c1b-0c923aecf382": [
+                        "out"
+                    ],
+                    "3f9a2c71-5b84-4e0d-9c1a-7e26d4b8f051": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ac99f389-6461-44b4-bb90-0f12e2113fe8": {
+            "type": "appmixer.lemlist.core.DeleteLeadFromCampaign",
+            "x": 1520,
+            "y": 528,
+            "source": {
+                "in": {
+                    "e554c3ce-fd36-4886-812f-21513a552430": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e554c3ce-fd36-4886-812f-21513a552430": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "4376b368-7d29-4f7d-9daa-510484de1fa4": {
+                                            "variable": "$.8f70f6a3-3260-4e23-a084-b9cbcde2af0c.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "leadId": {
+                                        "c0b63685-5d3e-4292-816e-da66721dacb4": {
+                                            "variable": "$.c1630120-e068-4de2-aa10-4bda9fdcc7bc.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "mode": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{4376b368-7d29-4f7d-9daa-510484de1fa4}}}",
+                                    "leadId": "{{{c0b63685-5d3e-4292-816e-da66721dacb4}}}",
+                                    "mode": "remove"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "106d45bb-738a-49fe-b4c7-49534f86e0f4": {
+            "type": "appmixer.lemlist.core.DeleteContact",
+            "x": 1728,
+            "y": 528,
+            "source": {
+                "in": {
+                    "ac99f389-6461-44b4-bb90-0f12e2113fe8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ac99f389-6461-44b4-bb90-0f12e2113fe8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "47c62996-86e9-4c10-8657-8939f58b7a0b": {
+                                            "variable": "$.c1630120-e068-4de2-aa10-4bda9fdcc7bc.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{47c62996-86e9-4c10-8657-8939f58b7a0b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21c1be1e-2688-4664-9d87-89314f3bf2d8": {
+            "type": "appmixer.lemlist.core.MakeApiCall",
+            "x": 1936,
+            "y": 528,
+            "source": {
+                "in": {
+                    "106d45bb-738a-49fe-b4c7-49534f86e0f4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "106d45bb-738a-49fe-b4c7-49534f86e0f4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "d4fcb12c-76ba-4091-a333-a490a4e9c9bb": {
+                                            "variable": "$.8f70f6a3-3260-4e23-a084-b9cbcde2af0c.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/campaigns/{{{d4fcb12c-76ba-4091-a333-a490a4e9c9bb}}}/archive",
+                                    "method": "POST"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "07c95352-df31-4f21-8518-277a61aa8560": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 528,
+            "source": {
+                "in": {
+                    "21c1be1e-2688-4664-9d87-89314f3bf2d8": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "21c1be1e-2688-4664-9d87-89314f3bf2d8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "ca2cee12-a087-4c4e-b372-66c8ae91f310": {
+                                            "variable": "$.e554c3ce-fd36-4886-812f-21513a552430.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - lead triggers",
+                                    "result": "{{{ca2cee12-a087-4c4e-b372-66c8ae91f310}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "2357dcec-e669-456b-bc62-660facdb2ee0": {
+            "x": 64,
+            "y": 784,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Timing\n\nKeep the **Wait 1m**: the webhooks are registered when the flow starts and New Activity records its starting point on its first poll, so the lead must be added and marked interested after both. The flow creates a draft campaign \"E2E lemlist triggers <timestamp>\" and archives it at the end (lemlist cannot delete campaigns). Lead Added and Lead Interested listen to every campaign, so another flow adding e2e leads at the same time can fire them too."
+        }
+    }
+}

@@ -1,0 +1,348 @@
+{
+    "name": "appmixer.vismahrm.core.UpdateEmployee",
+    "label": "Update Employee",
+    "description": "Change the fields you set on an employee; empty fields stay as they are. The record is read with its ETag, merged and written back with If-Match (PUT replaces the whole record), once more if it changed meanwhile. Visma processes the change as a job; the step waits for it and outputs the employee. Names can be changed only while the employee is a draft or has no Visma user. Needs the write scope for the tenant. National IDs, bank accounts, tax and salary data are never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "dateOfBirth": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "streetName": {
+                        "type": "string"
+                    },
+                    "zipCode": {
+                        "type": "string"
+                    },
+                    "cityName": {
+                        "type": "string"
+                    },
+                    "countryCode": {
+                        "type": "string"
+                    },
+                    "payslipInEnglish": {
+                        "type": "string"
+                    },
+                    "printPayslip": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "employeeId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Pick an employee, or type the employee ID (e.g. from Find Employees).",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "number": {
+                        "type": "text",
+                        "label": "Employee Number",
+                        "index": 2
+                    },
+                    "firstName": {
+                        "type": "text",
+                        "label": "First Name",
+                        "tooltip": "Corrects the first name in effect today.",
+                        "index": 3
+                    },
+                    "lastName": {
+                        "type": "text",
+                        "label": "Last Name",
+                        "tooltip": "Corrects the last name in effect today.",
+                        "index": 4
+                    },
+                    "dateOfBirth": {
+                        "type": "date-time",
+                        "label": "Date Of Birth",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 5
+                    },
+                    "email": {
+                        "type": "text",
+                        "label": "Email",
+                        "tooltip": "Business email address (replaces the current business email, or adds one).",
+                        "index": 6
+                    },
+                    "phone": {
+                        "type": "text",
+                        "label": "Phone",
+                        "tooltip": "Business phone number (replaces the current business phone, or adds one).",
+                        "index": 7
+                    },
+                    "streetName": {
+                        "type": "text",
+                        "label": "Street",
+                        "index": 8
+                    },
+                    "zipCode": {
+                        "type": "text",
+                        "label": "Zip Code",
+                        "index": 9
+                    },
+                    "cityName": {
+                        "type": "text",
+                        "label": "City",
+                        "index": 10
+                    },
+                    "countryCode": {
+                        "type": "text",
+                        "label": "Country Code",
+                        "tooltip": "ISO 3166-1 alpha-2, e.g. NO.",
+                        "index": 11
+                    },
+                    "payslipInEnglish": {
+                        "type": "select",
+                        "label": "Payslip In English",
+                        "tooltip": "Leave empty to keep the current setting.",
+                        "options": [
+                            {
+                                "label": "Yes",
+                                "value": "true"
+                            },
+                            {
+                                "label": "No",
+                                "value": "false"
+                            }
+                        ],
+                        "index": 12
+                    },
+                    "printPayslip": {
+                        "type": "select",
+                        "label": "Print Payslip",
+                        "tooltip": "No = electronic payslip only. Leave empty to keep the current setting.",
+                        "options": [
+                            {
+                                "label": "Yes",
+                                "value": "true"
+                            },
+                            {
+                                "label": "No",
+                                "value": "false"
+                            }
+                        ],
+                        "index": 13
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "08fbc0c8-6913-4d9e-8850-22ba8bd85406"
+                    },
+                    "number": {
+                        "type": "string",
+                        "title": "Employee Number",
+                        "example": "001"
+                    },
+                    "isDraft": {
+                        "type": "boolean",
+                        "title": "Is Draft",
+                        "example": false
+                    },
+                    "firstName": {
+                        "type": "string",
+                        "title": "First Name",
+                        "example": "Kari"
+                    },
+                    "lastName": {
+                        "type": "string",
+                        "title": "Last Name",
+                        "example": "Nordmann"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email",
+                        "example": "kari.nordmann@example.no"
+                    },
+                    "positionId": {
+                        "type": "string",
+                        "title": "Position ID",
+                        "example": "608ef0b3-b4c3-4eed-8885-b81c68c16434"
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "title": "Is Active",
+                        "example": true
+                    },
+                    "employmentStart": {
+                        "type": "string",
+                        "title": "Employment Start",
+                        "example": "2021-03-01"
+                    },
+                    "employmentEnd": {
+                        "type": "string",
+                        "title": "Employment End",
+                        "example": "2026-12-31"
+                    },
+                    "typeOfWork": {
+                        "type": "string",
+                        "title": "Type Of Work Code",
+                        "example": "2511101"
+                    },
+                    "taxUnitId": {
+                        "type": "string",
+                        "title": "Tax Unit ID",
+                        "example": "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                    },
+                    "managerId": {
+                        "type": "string",
+                        "title": "Manager ID",
+                        "example": "5d2f8a3e-1c4b-4f6a-9e7d-2b3c4d5e6f70"
+                    },
+                    "accountingDimensions": {
+                        "type": "array",
+                        "title": "Accounting Dimensions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "dimension": {
+                                    "type": "string",
+                                    "title": "Dimension",
+                                    "example": "Avdeling"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "200"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "dimension": "Avdeling",
+                                "value": "200"
+                            }
+                        ]
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "title": "Tag IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                        ]
+                    },
+                    "city": {
+                        "type": "string",
+                        "title": "City",
+                        "example": "Oslo"
+                    },
+                    "countryCode": {
+                        "type": "string",
+                        "title": "Country Code",
+                        "example": "NO"
+                    },
+                    "payslipInEnglish": {
+                        "type": "boolean",
+                        "title": "Payslip In English",
+                        "example": false
+                    },
+                    "externalIds": {
+                        "type": "array",
+                        "title": "External IDs",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string",
+                                    "title": "Key",
+                                    "example": "LegacyEmployeeId"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "E-1001"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "key": "LegacyEmployeeId",
+                                "value": "E-1001"
+                            }
+                        ]
+                    },
+                    "lastChange": {
+                        "type": "string",
+                        "title": "Last Change",
+                        "example": "2026-12-01T08:30:00Z"
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "contractSalaryType has not been provided. Salary update was not performed."
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}

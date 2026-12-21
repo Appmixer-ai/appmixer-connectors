@@ -1,0 +1,327 @@
+{
+    "name": "appmixer.lemlist.core.UpsertContact",
+    "label": "Create or Update Contact",
+    "description": "Create a contact in the lemlist CRM, or update the contact with the same email, LinkedIn URL or ID. A contact is not added to any campaign; use Create Lead in Campaign for that.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:lemlist"
+    },
+    "quota": {
+        "manager": "appmixer:lemlist",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "linkedinUrl": {
+                        "type": "string"
+                    },
+                    "contactId": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "jobTitle": {
+                        "type": "string"
+                    },
+                    "companyDomain": {
+                        "type": "string"
+                    },
+                    "industry": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "contactOwner": {
+                        "type": "string"
+                    },
+                    "customFields": {
+                        "type": "string"
+                    },
+                    "updateStrategy": {
+                        "type": "string",
+                        "enum": [
+                            "overwrite",
+                            "overwriteIgnoreEmpty",
+                            "fillEmptyOnly"
+                        ]
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "email": {
+                        "type": "text",
+                        "label": "Email",
+                        "tooltip": "Email address. Email, LinkedIn URL or Contact ID is required; an existing contact with this email is updated.",
+                        "index": 1
+                    },
+                    "linkedinUrl": {
+                        "type": "text",
+                        "label": "LinkedIn URL",
+                        "tooltip": "LinkedIn profile URL; an existing contact with this URL is updated.",
+                        "index": 2
+                    },
+                    "contactId": {
+                        "type": "text",
+                        "label": "Contact ID",
+                        "tooltip": "Update this contact (ctc_...) directly instead of matching by email or LinkedIn URL. It cannot create a contact.",
+                        "index": 3
+                    },
+                    "firstName": {
+                        "type": "text",
+                        "label": "First Name",
+                        "tooltip": "First name.",
+                        "index": 4
+                    },
+                    "lastName": {
+                        "type": "text",
+                        "label": "Last Name",
+                        "tooltip": "Last name.",
+                        "index": 5
+                    },
+                    "phone": {
+                        "type": "text",
+                        "label": "Phone",
+                        "tooltip": "Phone number.",
+                        "index": 6
+                    },
+                    "jobTitle": {
+                        "type": "text",
+                        "label": "Job Title",
+                        "tooltip": "Job title.",
+                        "index": 7
+                    },
+                    "companyDomain": {
+                        "type": "text",
+                        "label": "Company Domain",
+                        "tooltip": "Link the contact to the lemlist company with this domain, e.g. acme.com. The company must exist in lemlist.",
+                        "index": 8
+                    },
+                    "industry": {
+                        "type": "text",
+                        "label": "Industry",
+                        "tooltip": "Industry.",
+                        "index": 9
+                    },
+                    "location": {
+                        "type": "text",
+                        "label": "Location",
+                        "tooltip": "Location, e.g. Paris, France.",
+                        "index": 10
+                    },
+                    "timezone": {
+                        "type": "text",
+                        "label": "Timezone",
+                        "tooltip": "Timezone, e.g. Europe/Paris.",
+                        "index": 11
+                    },
+                    "contactOwner": {
+                        "type": "text",
+                        "label": "Contact Owner",
+                        "tooltip": "Owner of the contact: a user ID (usr_...) or the email of a team member.",
+                        "index": 12
+                    },
+                    "customFields": {
+                        "type": "textarea",
+                        "label": "Custom Fields",
+                        "tooltip": "Custom fields as a JSON object, e.g. {\"leadScore\": \"80\"}. The fields must exist in the lemlist field registry.",
+                        "index": 13
+                    },
+                    "updateStrategy": {
+                        "type": "select",
+                        "index": 14,
+                        "label": "Update Strategy",
+                        "tooltip": "What an existing contact keeps.",
+                        "defaultValue": "overwriteIgnoreEmpty",
+                        "options": [
+                            {
+                                "label": "Overwrite (an empty value clears the field)",
+                                "value": "overwrite"
+                            },
+                            {
+                                "label": "Overwrite, ignore empty values",
+                                "value": "overwriteIgnoreEmpty"
+                            },
+                            {
+                                "label": "Fill empty fields only",
+                                "value": "fillEmptyOnly"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "_id"
+                ],
+                "properties": {
+                    "_id": {
+                        "type": "string",
+                        "title": "Contact ID",
+                        "example": "ctc_xW8Ou6C03Csv8vatp"
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email",
+                        "example": "jane.smith@example.com"
+                    },
+                    "emails": {
+                        "type": "array",
+                        "title": "Emails",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "type": "string",
+                                    "title": "Email",
+                                    "example": "jane.smith@example.com"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "value": "jane.smith@example.com"
+                            }
+                        ]
+                    },
+                    "linkedinUrl": {
+                        "type": "string",
+                        "title": "LinkedIn URL",
+                        "example": "https://www.linkedin.com/in/janesmith"
+                    },
+                    "fields": {
+                        "type": "object",
+                        "title": "Fields",
+                        "properties": {
+                            "firstName": {
+                                "type": "string",
+                                "title": "Fields.First Name",
+                                "example": "Jane"
+                            },
+                            "lastName": {
+                                "type": "string",
+                                "title": "Fields.Last Name",
+                                "example": "Smith"
+                            },
+                            "jobTitle": {
+                                "type": "string",
+                                "title": "Fields.Job Title",
+                                "example": "Product Manager"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "title": "Fields.Phone",
+                                "example": "+33 123456789"
+                            }
+                        }
+                    },
+                    "ownerId": {
+                        "type": "string",
+                        "title": "Owner ID",
+                        "example": "usr_ahfFktBBHUIxbVG5P"
+                    },
+                    "companyId": {
+                        "type": "string",
+                        "title": "Company ID",
+                        "example": "cpn_gG7PsmZFpEAnpMCHO"
+                    },
+                    "teamId": {
+                        "type": "string",
+                        "title": "Team ID",
+                        "example": "tea_8QvkOiBfPdb2ZRhHi"
+                    },
+                    "source": {
+                        "type": "string",
+                        "title": "Source",
+                        "example": "api"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2025-10-28T00:40:37.917Z"
+                    },
+                    "createdBy": {
+                        "type": "string",
+                        "title": "Created By",
+                        "example": "usr_ahfFktBBHUIxbVG5P"
+                    },
+                    "unsubscribed": {
+                        "type": "boolean",
+                        "title": "Unsubscribed",
+                        "example": false
+                    },
+                    "created": {
+                        "type": "boolean",
+                        "title": "Created",
+                        "example": true
+                    },
+                    "updated": {
+                        "type": "boolean",
+                        "title": "Updated",
+                        "example": false
+                    },
+                    "companyLinked": {
+                        "type": "boolean",
+                        "title": "Company Linked",
+                        "example": true
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "title": "Code",
+                                    "example": "OWNER_NOT_FOUND"
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "title": "Message",
+                                    "example": "Contact owner not found"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "code": "OWNER_NOT_FOUND",
+                                "message": "Contact owner not found"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAxIiBoZWlnaHQ9IjEwMSIgdmlld0JveD0iMCAwIDEwMSAxMDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTguNzQ4OCAwLjgyODEyNUg4My4xMzVDOTIuOTY5NSAwLjgyODEyNSAxMDAuOTQyIDguODAwNTUgMTAwLjk0MiAxOC42MzVWODMuMDIxMkMxMDAuOTQyIDkyLjg1NTcgOTIuOTY5NSAxMDAuODI4IDgzLjEzNSAxMDAuODI4SDE4Ljc0ODhDOC45MTQzMSAxMDAuODI4IDAuOTQxODk1IDkyLjg1NTcgMC45NDE4OTUgODMuMDIxMlYxOC42MzVDMC45NDE4OTUgOC44MDA1NSA4LjkxNDMxIDAuODI4MTI1IDE4Ljc0ODggMC44MjgxMjVaIiBmaWxsPSIjMzE2QkZGIi8+CjxwYXRoIGQ9Ik00OC45MDg4IDI3LjcwNThINzEuNTE2OUM3Mi45NjY2IDI3LjcwNTggNzQuMTQxOCAyOC44ODA5IDc0LjE0MTggMzAuMzMwNlYzNC40MDE1Qzc0LjE0MTggMzUuODUxMiA3Mi45NjY2IDM3LjAyNjQgNzEuNTE2OSAzNy4wMjY0SDQ4LjkwODhDNDcuNDU5MSAzNy4wMjY0IDQ2LjI4NCAzNS44NTEyIDQ2LjI4NCAzNC40MDE1VjMwLjMzMDZDNDYuMjg0IDI4Ljg4MDkgNDcuNDU5MSAyNy43MDU4IDQ4LjkwODggMjcuNzA1OFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00OC45MzA0IDQ2LjI3MDZINjYuODc2OEM2OC4zMjY1IDQ2LjI3MDYgNjkuNTAxNyA0Ny40NDU4IDY5LjUwMTcgNDguODk1NVY1Mi45NDgxQzY5LjUwMTcgNTQuMzk3OCA2OC4zMjY1IDU1LjU3MjkgNjYuODc2OCA1NS41NzI5SDQ4LjkzMDRDNDcuNDgwNyA1NS41NzI5IDQ2LjMwNTUgNTQuMzk3OCA0Ni4zMDU1IDUyLjk0ODFWNDguODk1NUM0Ni4zMDU1IDQ3LjQ0NTggNDcuNDgwNyA0Ni4yNzA2IDQ4LjkzMDQgNDYuMjcwNloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik03NC4xNTYgNjcuNDQ2NlY3MS41MDQ1Qzc0LjE1NiA3Mi45NTM0IDcyLjk4IDc0LjEyOTMgNzEuNTMxMSA3NC4xMjkzSDM4LjAwODhDMzIuNDkwMyA3My43NzY1IDI4LjA4MDYgNjkuMzY2OCAyNy43Mjc4IDYzLjg0ODNWMzAuMTUxN0MyNy43Mjc4IDI4LjcwMjggMjguOTAzOCAyNy41MjY5IDMwLjM1MjcgMjcuNTI2OUgzNC4zNzI5QzM1LjgyMTkgMjcuNTI2OSAzNi45OTc4IDI4LjcwMjggMzYuOTk3OCAzMC4xNTE3VjU4LjA5NDhDMzYuOTk3OCA2MS44NjYyIDM5LjcwOTcgNjQuODIxNyA0My40ODExIDY0LjgyMTdINzEuNTMxMUM3Mi45OCA2NC44MjE3IDc0LjE1NiA2NS45OTc2IDc0LjE1NiA2Ny40NDY2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg=="
+}

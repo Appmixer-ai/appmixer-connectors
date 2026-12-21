@@ -108,7 +108,7 @@ module.exports = (context, options) => {
                 req.pre.user = await context.http.auth.getUser(req);
                 req.pre.task = await utils.getTask(req);
                 await utils.verifyTaskPerm(req);
-                return task.addIsApprover(req.pre.user, req.query.secret).toJson();
+                return req.pre.task.addIsApprover(req.pre.user, req.query.secret).toJson();
             },
             auth: {
                 strategies: ['jwt-strategy', 'public']

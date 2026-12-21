@@ -1,0 +1,93 @@
+{
+    "name": "appmixer.okta.core.UnassignUserFromApp",
+    "label": "Unassign User from Application",
+    "description": "Remove the assignment of a user to an application. A user assigned through a group stays assigned until removed from the group.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:okta"
+    },
+    "quota": {
+        "manager": "appmixer:okta",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "appId": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "string"
+                    },
+                    "sendEmail": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "appId",
+                    "userId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "appId": {
+                        "type": "text",
+                        "label": "Application",
+                        "tooltip": "Pick an active application, or type the application ID (e.g. 0oafxqCAJWWGELFTYASJ) or map it from Find Applications.",
+                        "source": {
+                            "url": "/component/appmixer/okta/core/ListApplications?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListApplications#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "userId": {
+                        "type": "text",
+                        "label": "User ID",
+                        "tooltip": "The ID of the user (e.g. 00ub0oNGTSWTBKOLGLNR), from Create User or Find Users.",
+                        "index": 2
+                    },
+                    "sendEmail": {
+                        "type": "toggle",
+                        "label": "Send Email to Admin",
+                        "defaultValue": false,
+                        "tooltip": "Send Okta's deactivation email to the admins.",
+                        "index": 3
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "appId": {
+                        "type": "string",
+                        "title": "Application ID",
+                        "example": "0oafxqCAJWWGELFTYASJ"
+                    },
+                    "userId": {
+                        "type": "string",
+                        "title": "User ID",
+                        "example": "00ub0oNGTSWTBKOLGLNR"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwN0RDMSIgZD0iTTEyIDBDNS4zODkgMCAwIDUuMzUgMCAxMnM1LjM1IDEyIDEyIDEyIDEyLTUuMzUgMTItMTJTMTguNjExIDAgMTIgMHptMCAxOGMtMy4zMjUgMC02LTIuNjc1LTYtNnMyLjY3NS02IDYtNiA2IDIuNjc1IDYgNi0yLjY3NSA2LTYgNnoiLz48L3N2Zz4="
+}

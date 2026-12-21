@@ -1,0 +1,184 @@
+{
+    "name": "appmixer.datev.core.CreateDocument",
+    "label": "Create Document",
+    "description": "Upload a receipt or an invoice to Belege online in DATEV Unternehmen online (Belegbilderservice), as one document with one file. DATEV has no endpoint to read, change or delete a document afterwards. Pass a stable Document ID (for example the GUID of the invoice in your system) to make retries safe: DATEV refuses a second upload with the same ID.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:datev",
+        "scope": [
+            "accounting:documents",
+            "accounting:clients:read"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:datev",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "fileId": {
+                        "type": "string"
+                    },
+                    "documentId": {
+                        "type": "string"
+                    },
+                    "documentType": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "category": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "folder": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "register": {
+                        "type": "string",
+                        "maxLength": 30
+                    }
+                },
+                "required": [
+                    "fileId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "fileId": {
+                        "type": "filepicker",
+                        "index": 1,
+                        "label": "File",
+                        "tooltip": "The receipt or invoice, one file of at most 20 MB, for example a PDF or an image. ZIP files are not accepted. The file name and its type are sent to DATEV."
+                    },
+                    "documentId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Document ID",
+                        "tooltip": "Optional GUID of the document (RFC 4122, for example <code>07b94406-666b-4b3a-acdc-c8e783dcd7cd</code>). Leave empty to generate one. Pass the stable ID of the invoice in your system to make retries safe: DATEV refuses a second upload with an ID it already has (409), so a document is never transferred twice."
+                    },
+                    "documentType": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Document Type",
+                        "tooltip": "The document type (Belegtyp) of the client, for example <code>Rechnungseingang</code>. Pick one, or type its name. Leave empty for \"ohne Belegtyp\" (no document type).",
+                        "source": {
+                            "url": "/component/appmixer/datev/core/ListDocumentTypes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDocumentTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "note": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Note",
+                        "tooltip": "A note for the tax advisor, at most 255 characters."
+                    },
+                    "category": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Category",
+                        "tooltip": "Optional, at most 30 characters; give Category, Folder and Register together or none of them. Uploads for the Buchungsdatenservice workflow use them to file the document; for the Belegbilderservice DATEV asks to leave them empty."
+                    },
+                    "folder": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Folder",
+                        "tooltip": "Optional, at most 30 characters; give Category, Folder and Register together or none of them."
+                    },
+                    "register": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Register",
+                        "tooltip": "Optional, at most 30 characters, for example <code>2026/11</code>; give Category, Folder and Register together or none of them."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Document ID",
+                        "example": "07b94406-666b-4b3a-acdc-c8e783dcd7cd"
+                    },
+                    "document_type": {
+                        "type": "string",
+                        "title": "Document Type",
+                        "example": "Rechnungseingang"
+                    },
+                    "note": {
+                        "type": "string",
+                        "title": "Note",
+                        "example": "Invoice 2026-1001"
+                    },
+                    "files": {
+                        "type": "array",
+                        "title": "Files",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "title": "ID",
+                                    "example": "BF00CD5C-0FE9-D106-5EC7-BA4FCF4A3951"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "title": "Name",
+                                    "example": "invoice-2026-1001.pdf"
+                                },
+                                "size": {
+                                    "type": "integer",
+                                    "title": "Size",
+                                    "example": 48213
+                                },
+                                "upload_date": {
+                                    "type": "string",
+                                    "title": "Upload Date",
+                                    "example": "2026-11-30T09:24:12+01:00"
+                                },
+                                "media_type": {
+                                    "type": "string",
+                                    "title": "Media Type",
+                                    "example": "application/pdf"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": "BF00CD5C-0FE9-D106-5EC7-BA4FCF4A3951",
+                                "name": "invoice-2026-1001.pdf",
+                                "size": 48213,
+                                "upload_date": "2026-11-30T09:24:12+01:00",
+                                "media_type": "application/pdf"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQVRFViI+PHBhdGggZmlsbD0iIzlCRDU0NyIgZD0iTTAgLjE2NXYxNi45MTc0aDIzLjkxNDdWLjE2NTFabS4wMTcgMTguMTg0MnY1LjQ4NTdoMS45ODA5YzEuNDc1NCAwIDIuNzQyOS0xLjE4MzIgMi43NDI5LTIuNzAwNS0uMDQyLTEuNjg2LTEuMDk4Mi0yLjc4NTItMi41NzM2LTIuNzg1MnptNi42MiAwLTIuMTA3OSA1LjQ4NTdINS43MDZsMS42NDIyLTQuMzQyOCAxLjM1NDYgMy40NTRoLTEuNTI0di44ODg4aDMuMDM5MmwtMi4xNTAyLTUuNDg1N1ptMi42NDk4IDB2LjkzMTJoMS43Nzc4djQuNTU0NWgxLjIxOXYtNC41NTQ1aDEuNzI3di0uOTMxMnptNS4xODk0IDB2NS40ODU3aDMuNzkyNnYtLjg4ODloLTIuNjE1OXYtMS41MTUzaDIuMzE5NnYtLjkzMTNoLTIuMzE5NnYtMS4yMTloMi40ODg5di0uOTMxMnptMy45NjIgMCAyLjE1MDIgNS40ODU3aDEuMzAzN0wyNCAxOC4zNDkyaC0yLjkwMzd2LjkzMTJoMS4zODg0bC0xLjI2OTkgMy4zMjctMS41NTc3LTQuMjU4MnptLTE3LjI4NjkuOTMxMmguOTMxM2MuOTI3MSAwIDEuNTU3Ni42NzM1IDEuNTE1MyAxLjgxMTctLjA0MiAxLjE4MDQtLjg0MjUgMS44MTE2LTEuODExNiAxLjgxMTZoLS42MzVaIi8+PC9zdmc+"
+}
