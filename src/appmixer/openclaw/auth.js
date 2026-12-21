@@ -2,9 +2,10 @@
 
 const lib = require('./lib');
 
-// OpenClaw gateway HTTP hooks authenticate with the hook token (hooks.token in the gateway
-// config) sent as `Authorization: Bearer <token>`. It is a dedicated token, not the gateway's
-// operator token: it can start hook runs, nothing else.
+// The connector talks to the Flow Bridge plugin for OpenClaw (openclaw-flow-bridge), installed on the
+// gateway. The plugin checks its own secret (plugins.entries.flow-bridge.config.secret), sent as
+// `Authorization: Bearer <secret>`. It is not the gateway operator token and not the hook token:
+// it can start only the agents and tasks the gateway owner listed in the plugin config.
 module.exports = {
 
     name: 'appmixer:openclaw',
@@ -20,17 +21,11 @@ module.exports = {
                 // eslint-disable-next-line max-len
                 tooltip: 'The https address your OpenClaw gateway (or the reverse proxy in front of it) is reachable at, for example <i>https://openclaw.example.com</i>.'
             },
-            hooksPath: {
-                type: 'text',
-                name: 'Hooks Path',
-                // eslint-disable-next-line max-len
-                tooltip: 'The <code>hooks.path</code> of the gateway config. Leave empty for the default <code>/hooks</code>.'
-            },
-            token: {
+            secret: {
                 type: 'password',
-                name: 'Hook Token',
+                name: 'Plugin Secret',
                 // eslint-disable-next-line max-len
-                tooltip: 'The <code>hooks.token</code> of the gateway config (hooks must be enabled: <code>hooks.enabled: true</code>). Use the dedicated hook token, never the gateway operator token.'
+                tooltip: 'The <code>secret</code> of the Flow Bridge plugin in the gateway config (<code>plugins.entries.flow-bridge.config.secret</code>). Install the plugin first: <code>openclaw plugins install openclaw-flow-bridge</code>.'
             }
         },
 
@@ -38,52 +33,42 @@ module.exports = {
 
         requestProfileInfo: context => {
 
-            // The hooks API has no profile endpoint: the account is named after the gateway
-            // host and the masked token. Pure, so a valid account is never blocked here.
+            // The plugin has no user to name the account after: the gateway host and the masked
+            // secret. Pure, so a valid account is never blocked here.
             let host = 'OpenClaw gateway';
             try {
                 host = new URL(lib.gatewayOrigin(context.gatewayUrl)).host;
             } catch (error) {
                 // validate() reports a bad URL; the name falls back
             }
-            const token = context.token || '';
-            const masked = token.length > 8 ? `${token.slice(0, 4)}...${token.slice(-4)}` : '****';
+            const secret = context.secret || '';
+            const masked = secret.length > 8 ? `${secret.slice(0, 4)}...${secret.slice(-4)}` : '****';
             return { name: `${host} (${masked})` };
         },
 
         validate: async context => {
 
-            // An agent hook with no message: the gateway checks the token first (401), then the
-            // payload (400 "message required"), so a 400 proves the token without starting a run.
-            const url = lib.hooksBaseUrl(context) + '/agent';
+            const url = lib.gatewayOrigin(context.gatewayUrl) + lib.PLUGIN_PATH + '/info';
+            let response;
             try {
-                await context.httpRequest({
-                    method: 'POST',
-                    url,
-                    headers: lib.authHeaders(context),
-                    data: {}
-                });
+                response = await context.httpRequest({ method: 'GET', url, headers: lib.authHeaders(context) });
             } catch (error) {
                 const status = error.response && error.response.status;
-                if (status === 400) {
-                    return true;
-                }
                 if (status === 401) {
-                    throw new Error('The gateway rejected the hook token.');
+                    throw new Error('The Flow Bridge plugin on the gateway rejected the secret.');
                 }
-                if (status === 403 || status === 404) {
-                    // 404 from the gateway (hooks disabled, wrong path); 403 usually from a proxy
-                    // that forwards only listed paths
+                if (status === 403 || status === 404 || status === 503) {
+                    // 404/503 from a gateway without the plugin (503 while plugins start);
+                    // 403 usually from a proxy that forwards only listed paths
                     // eslint-disable-next-line max-len
-                    throw new Error(`No hooks endpoint at ${url} (HTTP ${status}). Check that hooks are enabled on the gateway, the Hooks Path, and that a reverse proxy forwards ${url}.`);
-                }
-                if (status === 429) {
-                    throw new Error('The gateway throttles failed hook logins (HTTP 429). Wait a minute and check the token.');
+                    throw new Error(`No Flow Bridge plugin at ${url} (HTTP ${status}). Install and enable the openclaw-flow-bridge plugin, restart the gateway, and check that a reverse proxy forwards ${lib.PLUGIN_PATH}/.`);
                 }
                 throw error;
             }
-            // A 2xx means something ran a hook without a message: not an OpenClaw gateway
-            throw new Error(`${url} accepted an empty agent request, so it is not an OpenClaw hooks endpoint.`);
+            if (!response.data || response.data.plugin !== 'flow-bridge') {
+                throw new Error(`${url} did not answer as the Flow Bridge plugin for OpenClaw.`);
+            }
+            return true;
         }
     }
 };

@@ -1,9 +1,9 @@
 {
-    "name": "appmixer.openclaw.core.CallHook",
-    "label": "Call Hook",
-    "description": "Send a payload to a mapped hook of your OpenClaw gateway (POST <hooks path>/<hook>) and wait for the result the gateway side sends back. The component adds a callbackUrl field to the payload; whatever the hook's transform or the run it starts POSTs to that URL comes out on Done, or on Progress when the JSON body has \"final\": false. \"Out\" fires as soon as the gateway accepts the request. A hook that never calls back leaves Done silent: there is no timeout.",
+    "name": "appmixer.openclaw.core.RunTask",
+    "label": "Run Task",
+    "description": "Start a task the gateway owner defined in the Flow Bridge plugin config: a fixed instruction for one agent, with parameters the plugin checks before the agent sees them. Out fires as soon as the task starts, Progress when it reports along the way, Done with the result (or status error / timeout).",
     "author": "Appmixer <info@appmixer.com>",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "webhook": true,
     "auth": {
         "service": "appmixer:openclaw"
@@ -21,10 +21,10 @@
             "schema": {
                 "type": "object",
                 "properties": {
-                    "hook": {
+                    "task": {
                         "type": "string"
                     },
-                    "payload": {
+                    "parameters": {
                         "type": "string"
                     },
                     "correlationId": {
@@ -35,22 +35,31 @@
                     }
                 },
                 "required": [
-                    "hook"
+                    "task"
                 ]
             },
             "inspector": {
                 "inputs": {
-                    "hook": {
+                    "task": {
                         "type": "text",
                         "index": 1,
-                        "label": "Hook",
-                        "tooltip": "The name of a mapped hook (<code>hooks.mappings</code> in the gateway config), the last part of its URL. For <code>https://openclaw.example.com/hooks/github-issue</code> type <code>github-issue</code>."
+                        "label": "Task",
+                        "tooltip": "A task from the plugin config (<code>tasks</code>). Pick one or type its name.",
+                        "source": {
+                            "url": "/component/appmixer/openclaw/core/ListTasks?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTasks#toSelectArray"
+                            }
+                        }
                     },
-                    "payload": {
-                        "type": "textarea",
+                    "parameters": {
+                        "type": "key-value",
                         "index": 2,
-                        "label": "Payload",
-                        "tooltip": "A JSON object for the hook's mapping or transform, for example <code>{\"issue\": 42}</code>. Call Hook adds a <code>callbackUrl</code> field: the gateway side POSTs the result there. Empty sends <code>{}</code>."
+                        "label": "Parameters",
+                        "tooltip": "The task's parameters, name and value. Each value must match the pattern the task sets for it; the task list in the plugin config shows the names."
                     },
                     "correlationId": {
                         "type": "text",
@@ -62,7 +71,7 @@
                         "type": "text",
                         "index": 4,
                         "label": "Idempotency Key",
-                        "tooltip": "Optional. A retried request with the same key and payload replays the run the gateway already admitted instead of starting another one."
+                        "tooltip": "Optional. A repeated request with the same key returns the job the plugin already started instead of starting another one (keys are kept for 24 hours)."
                     }
                 }
             }
@@ -77,22 +86,27 @@
                     "jobId": {
                         "type": "string",
                         "title": "Job ID",
-                        "example": "6f1c2a9e-3b7d-4c51-9e2f-0a8b4d7c1e35"
+                        "example": "b3f1c2a9-6e4d-4f7a-9c21-0d8e5a7b4c13"
                     },
-                    "hook": {
+                    "runId": {
                         "type": "string",
-                        "title": "Hook",
-                        "example": "github-issue"
+                        "title": "Run ID",
+                        "example": "run_01JFQ8Z4V7M3K2N5P6R8S9T0VW"
+                    },
+                    "sessionKey": {
+                        "type": "string",
+                        "title": "Session Key",
+                        "example": "agent:main:appmixer:crm-42"
+                    },
+                    "task": {
+                        "type": "string",
+                        "title": "Task",
+                        "example": "summarize-ticket"
                     },
                     "correlationId": {
                         "type": "string",
                         "title": "Correlation ID",
                         "example": "order-1042"
-                    },
-                    "runId": {
-                        "type": "string",
-                        "title": "Run ID",
-                        "example": "hook-req-01JCQ8Z4V7M3K2N5P6R8S9T0VW"
                     }
                 }
             }
@@ -105,26 +119,29 @@
                     "jobId": {
                         "type": "string",
                         "title": "Job ID",
-                        "example": "6f1c2a9e-3b7d-4c51-9e2f-0a8b4d7c1e35"
+                        "example": "b3f1c2a9-6e4d-4f7a-9c21-0d8e5a7b4c13"
                     },
-                    "hook": {
+                    "task": {
                         "type": "string",
-                        "title": "Hook",
-                        "example": "github-issue"
+                        "title": "Task",
+                        "example": "summarize-ticket"
                     },
                     "correlationId": {
                         "type": "string",
                         "title": "Correlation ID",
                         "example": "order-1042"
                     },
-                    "result": {
+                    "message": {
+                        "type": "string",
+                        "title": "Message",
+                        "example": "Read 12 of 40 records"
+                    },
+                    "data": {
                         "type": "object",
-                        "title": "Result",
-                        "properties": {},
+                        "title": "Data",
                         "example": {
-                            "final": true,
-                            "status": "passed",
-                            "summary": "All 5 flows passed."
+                            "done": 12,
+                            "total": 40
                         }
                     }
                 }
@@ -138,27 +155,50 @@
                     "jobId": {
                         "type": "string",
                         "title": "Job ID",
-                        "example": "6f1c2a9e-3b7d-4c51-9e2f-0a8b4d7c1e35"
+                        "example": "b3f1c2a9-6e4d-4f7a-9c21-0d8e5a7b4c13"
                     },
-                    "hook": {
+                    "runId": {
                         "type": "string",
-                        "title": "Hook",
-                        "example": "github-issue"
+                        "title": "Run ID",
+                        "example": "run_01JFQ8Z4V7M3K2N5P6R8S9T0VW"
+                    },
+                    "task": {
+                        "type": "string",
+                        "title": "Task",
+                        "example": "summarize-ticket"
                     },
                     "correlationId": {
                         "type": "string",
                         "title": "Correlation ID",
                         "example": "order-1042"
                     },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "enum": [
+                            "ok",
+                            "error",
+                            "timeout"
+                        ],
+                        "example": "ok"
+                    },
+                    "output": {
+                        "type": "string",
+                        "title": "Output",
+                        "example": "The customer asked for a refund of order 1042. I created ticket #881."
+                    },
                     "result": {
                         "type": "object",
                         "title": "Result",
-                        "properties": {},
                         "example": {
-                            "final": true,
-                            "status": "passed",
-                            "summary": "All 5 flows passed."
+                            "ticket": 881,
+                            "action": "refund"
                         }
+                    },
+                    "error": {
+                        "type": "string",
+                        "title": "Error",
+                        "example": ""
                     }
                 }
             }

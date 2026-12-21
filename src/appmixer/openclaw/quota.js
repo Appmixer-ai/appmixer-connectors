@@ -1,8 +1,8 @@
 'use strict';
 
-// OpenClaw documents no request rate limit for its hooks; it only throttles failed
-// authentication (429 after 20 failures a minute). Every call here starts work on the
-// gateway owner's agents, so this caps how fast one user can hand runs over.
+// The plugin documents no rate limit of its own. Every call here starts work on the gateway
+// owner's agents, so this caps how fast one user hands runs over. Run Agent and Run Task return
+// once the job starts, so the window bounds how fast jobs start, not how many run at once.
 module.exports = {
     rules: [
         {
