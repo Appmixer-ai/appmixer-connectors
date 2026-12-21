@@ -18,11 +18,24 @@ async function* fetchErrorsGenerator(context, lock, limit, logId = null, lastGri
             qs.searchAfter = [logId, lastGridTimestamp];
         }
 
-        const result = await context.callAppmixer({
-            endPoint: '/logs',
-            method: 'GET',
-            qs
-        });
+        let result;
+        try {
+            result = await context.callAppmixer({
+                endPoint: '/logs',
+                method: 'GET',
+                qs
+            });
+        } catch (err) {
+            // A failing /logs call is not an error of the flow this trigger watches: do not
+            // throw it (it would show up as an error of this component). Stop this tick; the
+            // saved position stays, so the next tick continues from there.
+            await context.log({
+                step: 'logs-request-failed',
+                message: 'Reading the flow logs failed, retrying on the next tick.',
+                error: err?.message
+            });
+            break;
+        }
 
         if (result?.hits?.length > 0) {
 
