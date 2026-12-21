@@ -46,7 +46,7 @@ export async function postCallback(url, body, options = {}) {
         } catch (error) {
             last = error && error.message ? error.message : String(error);
         }
-        if (logger) logger.warn(`appmixer: callback attempt ${attempt + 1} failed (${last})`);
+        if (logger) logger.warn(`flow-bridge: callback attempt ${attempt + 1} failed (${last})`);
     }
     return { ok: false, attempts: delays.length + 1, error: last };
 }

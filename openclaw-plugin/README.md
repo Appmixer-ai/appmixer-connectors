@@ -19,17 +19,15 @@ Requires OpenClaw 2026.12.4 or later.
 
 ## Install
 
-```bash
-openclaw plugins install npm:openclaw-flow-bridge     # or: openclaw plugins install --link ./openclaw-plugin
-```
-
-Configure the plugin (below), then enable it:
+Add the plugin config first (below, with `enabled: true`), then install the plugin from this folder:
 
 ```bash
-openclaw plugins enable flow-bridge
+cd openclaw-plugin
+openclaw plugins install "npm-pack:$(pwd)/$(npm pack --silent)" --accept-capabilities
 ```
 
-If the config is missing, the plugin installs but stays disabled.
+The gateway loads the plugin without a restart. To update it, run the same command with `--force`.
+The plugin is not published to npm.
 
 ## Configure
 

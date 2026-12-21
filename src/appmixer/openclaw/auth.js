@@ -25,7 +25,7 @@ module.exports = {
                 type: 'password',
                 name: 'Plugin Secret',
                 // eslint-disable-next-line max-len
-                tooltip: 'The <code>secret</code> of the Flow Bridge plugin in the gateway config (<code>plugins.entries.flow-bridge.config.secret</code>). Install the plugin first: <code>openclaw plugins install openclaw-flow-bridge</code>.'
+                tooltip: 'The <code>secret</code> of the Flow Bridge plugin in the gateway config (<code>plugins.entries.flow-bridge.config.secret</code>). Install the plugin on the gateway first, as the connector documentation describes.'
             }
         },
 
