@@ -14,6 +14,10 @@ function toolText(result) {
     return { content: [{ type: 'text', text: JSON.stringify(result) }], details: result };
 }
 
+function message(error) {
+    return error && error.message ? error.message : String(error);
+}
+
 export default {
     id: 'flow-bridge',
     name: 'Flow Bridge',
@@ -25,16 +29,60 @@ export default {
         const store = new JobStore({ logger });
         const service = new FlowBridge({ config, runtime: createRuntime(api), store, logger, version: VERSION });
 
-        api.registerHttpRoute({ path: BASE_PATH, auth: 'plugin', match: 'prefix', handler: createHandler(service, logger) });
+        // Jobs from before a restart live in the plugin's state store. It is opened on first use,
+        // not in register(): register() also runs in a preparation worker whose runtime is gone
+        // by the time an async open completes.
+        let loading = null;
+        const ensureLoaded = () => {
+            if (!loading) {
+                loading = openStateBackend(api).then(async backend => {
+                    if (!backend) {
+                        logger.warn('flow-bridge: no plugin state store; jobs do not survive a gateway restart');
+                        return;
+                    }
+                    const known = new Set(store.jobs.keys());
+                    store.load((await backend.all()).filter(job => job && !known.has(job.jobId)));
+                    store.backend = backend;
+                    // Jobs started before the store opened are written now
+                    for (const id of known) store.update(id, {});
+                    service.resume();
+                }).catch(error => {
+                    loading = null; // try again on the next request
+                    logger.error(`flow-bridge: opening the job store failed: ${message(error)}`);
+                });
+            }
+            return loading;
+        };
 
-        // Tools exist only in runs this plugin started: the factory returns nothing for any
-        // other session, so other agents never see them.
+        const handler = createHandler(service, logger);
+        api.registerHttpRoute({
+            path: BASE_PATH,
+            auth: 'plugin',
+            match: 'prefix',
+            handler: async (req, res) => {
+                await ensureLoaded();
+                return handler(req, res);
+            }
+        });
+
+        if (typeof api.on === 'function') {
+            api.on('gateway_start', () => ensureLoaded());
+            api.on('gateway_stop', () => service.close());
+        }
+        if (api.lifecycle && typeof api.lifecycle.onDispose === 'function') {
+            api.lifecycle.onDispose(() => service.close());
+        }
+
+        // The tools exist only in runs this plugin started: the factory returns nothing for any
+        // other session, so other agents never see them. direct-only keeps them out of the Tool
+        // Search catalog, so the model sees them without searching.
         api.registerTool(ctx => {
             if (!ctx || !service.store.bySessionKey(ctx.sessionKey)) return null;
             return [
                 {
                     name: TOOL_PROGRESS,
                     description: 'Report progress of the current job to the automation flow that started it.',
+                    catalogMode: 'direct-only',
                     parameters: {
                         type: 'object',
                         properties: {
@@ -50,6 +98,7 @@ export default {
                 {
                     name: TOOL_RESULT,
                     description: 'Set the structured result of the current job (a JSON object). It goes to the flow with your final reply.',
+                    catalogMode: 'direct-only',
                     parameters: {
                         type: 'object',
                         properties: { result: { type: 'object', description: 'The result as a JSON object.' } },
@@ -61,25 +110,6 @@ export default {
                 }
             ];
         }, { names: [TOOL_PROGRESS, TOOL_RESULT] });
-
-        // Jobs from before a restart: load them, then follow or report each unfinished one
-        const ready = openStateBackend(api)
-            .then(async backend => {
-                if (!backend) {
-                    logger.warn('flow-bridge: no plugin state store; jobs do not survive a gateway restart');
-                    return;
-                }
-                store.load(await backend.all());
-                store.backend = backend;
-                service.resume();
-            })
-            .catch(error => logger.error(`flow-bridge: loading jobs failed: ${error && error.message ? error.message : error}`));
-        if (api.lifecycle && typeof api.lifecycle.runInBackgroundContext === 'function') {
-            api.lifecycle.runInBackgroundContext(() => ready);
-        }
-        if (api.lifecycle && typeof api.lifecycle.onDispose === 'function') {
-            api.lifecycle.onDispose(() => service.close());
-        }
 
         logger.info(`flow-bridge ${VERSION}: ${config.agents.length} agent(s), ${Object.keys(config.tasks).length} task(s) on ${BASE_PATH}`);
     }
