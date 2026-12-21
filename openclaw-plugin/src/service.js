@@ -13,6 +13,8 @@ export const PLUGIN_ID = 'flow-bridge';
 const WAIT_SLICE_MS = 60 * 1000;
 const SESSION_KEY = /^[A-Za-z0-9_.:-]{1,100}$/;
 const OUTPUT_MAX = 100 * 1000;
+// /report answers after this even when the callback is still being retried (up to ~15 minutes)
+export const REPORT_REPLY_MS = 10 * 1000;
 
 function hmac(secret, value) {
     return createHmac('sha256', secret).update(value).digest('hex');
@@ -43,8 +45,9 @@ export class FlowBridge {
      * @param {Function} [deps.postCallback]
      * @param {Function} [deps.now]
      * @param {string} [deps.version]
+     * @param {number} [deps.replyMs] - how long /report waits for its callback before it answers
      */
-    constructor({ config, runtime, store, logger, postCallback, now, version }) {
+    constructor({ config, runtime, store, logger, postCallback, now, version, replyMs }) {
         this.config = config;
         this.runtime = runtime;
         this.store = store;
@@ -52,6 +55,7 @@ export class FlowBridge {
         this.post = postCallback || ((url, body) => defaultPostCallback(url, body, { logger: this.logger }));
         this.now = now || Date.now;
         this.version = version || '';
+        this.replyMs = replyMs === undefined ? REPORT_REPLY_MS : replyMs;
         this.timers = new Map();
         this.following = new Set();
         this.closed = false;
@@ -177,6 +181,9 @@ export class FlowBridge {
         if (!task) return { error: reply(404, { ok: false, error: `no task ${name} in the plugin config` }) };
         const rendered = renderTask(task, input.params, { jobId, reportToken: this.reportToken(jobId) });
         if (rendered.error) return { error: reply(400, { ok: false, error: rendered.error }) };
+        if (rendered.sessionKey && !SESSION_KEY.test(rendered.sessionKey)) {
+            return { error: reply(400, { ok: false, error: `the session key of task ${name} must match ${SESSION_KEY.source}` }) };
+        }
         return {
             agent: task.agent,
             task: name,
@@ -184,7 +191,7 @@ export class FlowBridge {
             message: rendered.message,
             model: task.model,
             timeoutSeconds: task.timeoutSeconds || this.config.defaultTimeoutSeconds,
-            sessionScope: `job:${jobId}`
+            sessionScope: rendered.sessionKey ? `s:${rendered.sessionKey}` : `job:${jobId}`
         };
     }
 
@@ -304,12 +311,13 @@ export class FlowBridge {
         if (!job) return reply(404, { ok: false, error: 'no such job' });
         if (job.finishedAt) return reply(409, { ok: false, error: 'the job already finished' });
         if (input.final === false) {
-            const delivered = await this.progress(job, input.message, input.data);
-            return reply(200, { ok: true, delivered });
+            const delivered = await this.settled(this.progress(job, input.message, input.data));
+            return reply(200, { ok: true, delivered: delivered === undefined ? 'sending' : delivered });
         }
         const status = ['ok', 'error', 'timeout'].includes(input.status) ? input.status : 'ok';
-        // Reported, so no later run outcome or timeout may overwrite it
-        await this.finish(jobId, { status, output: input.output, result: input.result, error: input.error });
+        // Reported, so no later run outcome or timeout may overwrite it. finish() marks the job
+        // finished before it posts, so a slow callback cannot let a second report through.
+        await this.settled(this.finish(jobId, { status, output: input.output, result: input.result, error: input.error }));
         const finished = this.store.get(jobId);
         return reply(200, { ok: true, callback: finished.callback });
     }
@@ -337,6 +345,24 @@ export class FlowBridge {
             } else {
                 this.follow(job.jobId);
             }
+        }
+    }
+
+    /**
+     * The value of a delivery that settles within replyMs, else undefined: the delivery goes on
+     * (its retries take up to ~15 minutes), but the script that reported gets its answer now.
+     */
+    async settled(promise) {
+        let timer;
+        const late = new Promise(resolve => {
+            timer = setTimeout(resolve, this.replyMs);
+            if (timer.unref) timer.unref();
+        });
+        promise.catch(error => this.logger.warn(`flow-bridge: delivery failed: ${errorMessage(error)}`));
+        try {
+            return await Promise.race([promise, late]);
+        } finally {
+            clearTimeout(timer);
         }
     }
 

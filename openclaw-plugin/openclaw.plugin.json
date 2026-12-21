@@ -1,122 +1,127 @@
 {
-    "id": "flow-bridge",
-    "name": "Flow Bridge",
-    "description": "Run agents and named tasks from automation flows and post the results back by callback.",
-    "categories": [
-        "other"
-    ],
-    "activation": {
-        "onStartup": true
-    },
-    "contracts": {
-        "tools": [
-            "flow_bridge_progress",
-            "flow_bridge_result"
-        ]
-    },
-    "configContracts": {
-        "secretInputs": {
-            "paths": [
-                {
-                    "path": "secret",
-                    "expected": "string"
-                }
-            ]
+  "id": "flow-bridge",
+  "name": "Flow Bridge",
+  "description": "Run agents and named tasks from automation flows and post the results back by callback.",
+  "categories": [
+    "other"
+  ],
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": [
+      "flow_bridge_progress",
+      "flow_bridge_result"
+    ]
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "secret",
+          "expected": "string"
         }
-    },
-    "configSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-            "secret"
-        ],
-        "properties": {
-            "secret": {
-                "description": "Bearer secret the flow's account sends (at least 24 characters). A SecretRef is resolved."
-            },
-            "agents": {
-                "type": "array",
-                "items": {
-                    "type": "string"
-                },
-                "description": "Agents that take free messages from flows. Empty: only tasks."
-            },
-            "tasks": {
-                "type": "object",
-                "description": "Named tasks: { <name>: { agent, message, params?, result?, model?, timeoutSeconds?, description? } }.",
-                "additionalProperties": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                        "agent",
-                        "message"
-                    ],
-                    "properties": {
-                        "agent": {
-                            "type": "string"
-                        },
-                        "message": {
-                            "type": "string"
-                        },
-                        "description": {
-                            "type": "string"
-                        },
-                        "params": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "object",
-                                "additionalProperties": false,
-                                "properties": {
-                                    "pattern": {
-                                        "type": "string"
-                                    },
-                                    "required": {
-                                        "type": "boolean"
-                                    },
-                                    "description": {
-                                        "type": "string"
-                                    }
-                                }
-                            }
-                        },
-                        "result": {
-                            "type": "string",
-                            "enum": [
-                                "reply",
-                                "report"
-                            ]
-                        },
-                        "model": {
-                            "type": "string"
-                        },
-                        "timeoutSeconds": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 86400
-                        }
-                    }
-                }
-            },
-            "callbackOrigins": {
-                "type": "array",
-                "items": {
-                    "type": "string"
-                },
-                "description": "Where results may be posted. Default: https://*.appmixer.cloud, https://*.appmixer.ai."
-            },
-            "defaultTimeoutSeconds": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 86400
-            },
-            "messageMaxLength": {
-                "type": "integer",
-                "minimum": 1
-            },
-            "allowModelOverride": {
-                "type": "boolean",
-                "description": "Let a flow choose the model. Also set plugins.entries.flow-bridge.subagent.allowModelOverride."
-            }
-        }
+      ]
     }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "secret"
+    ],
+    "properties": {
+      "secret": {
+        "description": "Bearer secret the flow's account sends (at least 24 characters). A SecretRef is resolved."
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Agents that take free messages from flows. Empty: only tasks."
+      },
+      "tasks": {
+        "type": "object",
+        "description": "Named tasks: { <name>: { agent, message, params?, result?, model?, timeoutSeconds?, description? } }.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent",
+            "message"
+          ],
+          "properties": {
+            "agent": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "pattern": {
+                    "type": "string"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "result": {
+              "type": "string",
+              "enum": [
+                "reply",
+                "report"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            },
+            "sessionKey": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Optional. One agent session per value, e.g. \"issue:{{issue}}\": runs of the same value continue one conversation. Only task parameters may be used; the result must match [A-Za-z0-9_.:-]{1,100}. Empty: a fresh session per job."
+            }
+          }
+        }
+      },
+      "callbackOrigins": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Where results may be posted. Default: https://*.appmixer.cloud, https://*.appmixer.ai."
+      },
+      "defaultTimeoutSeconds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "messageMaxLength": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "allowModelOverride": {
+        "type": "boolean",
+        "description": "Let a flow choose the model. Also set plugins.entries.flow-bridge.subagent.allowModelOverride."
+      }
+    }
+  }
 }

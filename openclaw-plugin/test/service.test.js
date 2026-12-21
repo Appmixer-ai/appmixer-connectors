@@ -10,7 +10,7 @@ const SECRET = 's'.repeat(32);
 const CALLBACK = 'https://api.acme.appmixer.cloud/flows/f1/components/c1?echo=%7B%7D&sig=abc';
 const quiet = { info() {}, warn() {}, error() {} };
 
-function setup({ waits = [], finalText = 'the answer', startError, config = {} } = {}) {
+function setup({ waits = [], finalText = 'the answer', startError, config = {}, post, replyMs } = {}) {
     const calls = { start: [], posts: [] };
     const runtime = {
         sessionKeyFor: (agent, scope) => `agent:${agent}:flow-bridge:${scope}`,
@@ -48,9 +48,10 @@ function setup({ waits = [], finalText = 'the answer', startError, config = {} }
         store,
         logger: quiet,
         version: '0.1.0',
+        replyMs,
         postCallback: async (url, body) => {
             calls.posts.push({ url, body });
-            return { ok: true, status: 200, attempts: 1 };
+            return post ? post(url, body) : { ok: true, status: 200, attempts: 1 };
         }
     });
     return { service, calls, store, saved };
@@ -158,6 +159,57 @@ test('a report task waits for /report, with the per-job token from the template'
     // the plugin secret works for any job
     assert.equal((await service.report({ jobId: 'nope' }, SECRET)).status, 404);
     service.close();
+});
+
+test('a task session key template keeps one session per value', async () => {
+    const tasks = {
+        build: {
+            agent: 'vero',
+            message: 'Build issue {{issue}} of {{repo}}',
+            sessionKey: 'gh:{{repo}}:issue:{{issue}}',
+            params: { repo: { pattern: '[A-Za-z0-9_.-]{1,100}' }, issue: { pattern: '\\d{1,7}' } },
+            result: 'report'
+        },
+        loose: { agent: 'vero', message: 'Note {{text}}', sessionKey: 'note:{{text}}', params: { text: {} } }
+    };
+    const { service, calls } = setup({ config: { tasks }, waits: [{ status: 'ok' }, { status: 'ok' }] });
+    const first = await service.run({ task: 'build', params: { repo: 'appmixer-components', issue: '3251' }, callbackUrl: CALLBACK });
+    const second = await service.run({ task: 'build', params: { repo: 'appmixer-components', issue: '3251' }, callbackUrl: CALLBACK });
+    assert.equal(first.status, 202);
+    assert.equal(first.body.sessionKey, 'agent:vero:flow-bridge:s:gh:appmixer-components:issue:3251');
+    assert.equal(second.body.sessionKey, first.body.sessionKey);
+    assert.notEqual(second.body.jobId, first.body.jobId);
+    // A value the key cannot hold is refused before the agent runs
+    const bad = await service.run({ task: 'loose', params: { text: 'two words' }, callbackUrl: CALLBACK });
+    assert.equal(bad.status, 400);
+    assert.match(bad.body.error, /session key/);
+    assert.equal(calls.start.length, 2);
+    // A template may use only the task's parameters
+    const jobKey = { t: { agent: 'vero', message: 'x', sessionKey: 'k:{{jobId}}' } };
+    assert.throws(() => normalizeConfig({ secret: SECRET, tasks: jobKey }), /sessionKey uses \{\{jobId\}\}/);
+});
+
+test('/report answers before a slow callback has been delivered', async () => {
+    let release;
+    const slow = new Promise(resolve => { release = resolve; });
+    const { service, calls, store } = setup({ waits: [{ status: 'ok' }], post: () => slow, replyMs: 30 });
+    const started = await service.run({ task: 'testing', params: { pr: '7' }, callbackUrl: CALLBACK });
+    const jobId = started.body.jobId;
+    const token = calls.start[0].message.split(' with ')[1];
+    await settle(); // the run ended: the job waits for its report
+    const progress = await service.report({ jobId, token, final: false, message: 'half' });
+    assert.equal(progress.status, 200);
+    assert.equal(progress.body.delivered, 'sending');
+    const done = await service.report({ jobId, token, status: 'ok', result: { stage: 'Testing' } });
+    assert.equal(done.status, 200);
+    assert.equal(done.body.callback, 'sending');
+    // Finished before its callback went out: a second report cannot overwrite it
+    assert.equal((await service.report({ jobId, token, status: 'error' })).status, 409);
+    release({ ok: true, status: 200, attempts: 1 });
+    await settle();
+    await store.flush();
+    assert.equal(store.get(jobId).callback, 'delivered');
+    assert.deepEqual(calls.posts.at(-1).body.result, { stage: 'Testing' });
 });
 
 test('tools report progress and set the structured result of their own job only', async () => {

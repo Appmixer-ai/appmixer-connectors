@@ -1,5 +1,5 @@
-// Plugin configuration: plugins.entries.appmixer.config in the gateway config.
-// Everything an Appmixer flow may make the gateway do is decided here, by the gateway owner:
+// Plugin configuration: plugins.entries.flow-bridge.config in the gateway config.
+// Everything a flow may make the gateway do is decided here, by the gateway owner:
 // which agents take free messages, which named tasks exist, and where results may be posted.
 
 const AGENT_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
@@ -15,7 +15,7 @@ export const MAX_TIMEOUT_SECONDS = 24 * 60 * 60;
 export const DEFAULT_MESSAGE_MAX_LENGTH = 20000;
 
 function fail(message) {
-    throw new Error(`appmixer plugin config: ${message}`);
+    throw new Error(`flow-bridge plugin config: ${message}`);
 }
 
 function timeout(value, where) {
@@ -74,6 +74,11 @@ function normalizeTask(id, raw) {
     for (const [, name] of raw.message.matchAll(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g)) {
         if (!params[name] && !BUILTIN_PARAMS.includes(name)) fail(`${where}.message uses {{${name}}}, which is not in ${where}.params`);
     }
+    // One session per value, e.g. "issue:{{issue}}": runs of the same issue continue one conversation
+    const sessionKey = raw.sessionKey === undefined ? '' : String(raw.sessionKey);
+    for (const [, name] of sessionKey.matchAll(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g)) {
+        if (!params[name]) fail(`${where}.sessionKey uses {{${name}}}, which is not in ${where}.params`);
+    }
     const result = raw.result === undefined ? 'reply' : raw.result;
     if (result !== 'reply' && result !== 'report') fail(`${where}.result must be "reply" or "report"`);
     return {
@@ -84,6 +89,7 @@ function normalizeTask(id, raw) {
         params,
         model: raw.model ? String(raw.model) : undefined,
         timeoutSeconds: timeout(raw.timeoutSeconds, where),
+        sessionKey,
         result
     };
 }
@@ -165,7 +171,8 @@ export function renderTask(task, values, builtins) {
         checked[name] = value;
     }
     const all = { ...checked, ...builtins };
-    return { message: task.message.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_, name) => all[name] ?? '') };
+    const fill = (template, values) => template.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_, name) => values[name] ?? '');
+    return { message: fill(task.message, all), sessionKey: task.sessionKey ? fill(task.sessionKey, checked) : '' };
 }
 
 /**

@@ -89,6 +89,12 @@ Put the plugin config in `plugins.entries.flow-bridge.config` in `openclaw.json`
   - `"reply"` (the default): the agent's final reply is the result.
   - `"report"`: the job waits for `POST /plugins/flow-bridge/report` until its timeout.
 - `model` (optional): the model for this task.
+- `sessionKey` (optional): a template such as `"issue:{{issue}}"`. Runs with the same value share one
+  agent session and remember earlier runs. Only task parameters may be used, and the result must
+  match `[A-Za-z0-9_.:-]{1,100}`. Without it, every job gets a fresh session.
+- `timeoutSeconds` is the job's deadline. The plugin cannot stop an agent turn, so the turn itself
+  runs until the agent's own timeout (`agents.defaults.timeoutSeconds`, or the agent's
+  `timeoutSeconds`). Set that for agents that run long tasks.
 
 ### Model choice from a flow
 
@@ -147,6 +153,8 @@ The body is `{ jobId, token, final?, status?, output?, result?, error?, message?
 - `token` is the job's `{{reportToken}}`. The plugin secret in the `Authorization` header works too.
 - `final: false` posts progress.
 - Anything else finishes the job. A job that already finished returns `409`.
+- The answer comes within about 10 seconds. If the callback is still being retried then, the answer
+  says `"callback": "sending"` (or `"delivered": "sending"` for progress) and delivery goes on.
 
 **`GET /plugins/flow-bridge/jobs/<jobId>`**
 

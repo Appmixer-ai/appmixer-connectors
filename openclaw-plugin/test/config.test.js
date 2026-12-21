@@ -57,7 +57,7 @@ test('tasks: template rendering with checked parameters', () => {
     const config = normalizeConfig({ secret: SECRET, tasks: TASKS });
     const task = config.tasks['vero-testing'];
     const builtins = { jobId: 'J1', reportToken: 'T1' };
-    assert.deepEqual(renderTask(task, { pr: '42', item: 'PVTI_abcdef' }, builtins), { message: 'Run ./start.sh 42 PVTI_abcdef J1 T1' });
+    assert.deepEqual(renderTask(task, { pr: '42', item: 'PVTI_abcdef' }, builtins), { message: 'Run ./start.sh 42 PVTI_abcdef J1 T1', sessionKey: '' });
     assert.match(renderTask(task, { pr: '42; rm -rf /', item: 'PVTI_abcdef' }, builtins).error, /pr does not match/);
     // anchored even though the owner wrote no ^ $
     assert.match(renderTask(task, { pr: '1\n2', item: 'PVTI_abcdef' }, builtins).error, /pr does not match/);
