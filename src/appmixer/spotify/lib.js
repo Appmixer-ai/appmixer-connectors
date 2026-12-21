@@ -66,6 +66,17 @@ const TRACK_URI_PATTERN = /^spotify:(?:track|episode):[A-Za-z0-9]+$/;
 const TRACK_URL_PATTERN = /^https?:\/\/open\.spotify\.com\/(?:[a-z-]+\/)?(track|episode)\/([A-Za-z0-9]+)/i;
 const PLAYLIST_URI_PATTERN = /^spotify:playlist:([A-Za-z0-9]+)$/;
 const PLAYLIST_URL_PATTERN = /^https?:\/\/open\.spotify\.com\/(?:[a-z-]+\/)?playlist\/([A-Za-z0-9]+)/i;
+// `PUT /v1/me/library` takes at most 40 URIs per call. Artists and users would need the
+// extra `user-follow-modify` scope, so SaveToLibrary accepts only these types.
+const MAX_LIBRARY_URIS = 40;
+const LIBRARY_TYPES = ['track', 'album', 'episode', 'show', 'audiobook', 'playlist'];
+const LIBRARY_URI_PATTERN = new RegExp(`^spotify:(${LIBRARY_TYPES.join('|')}):([A-Za-z0-9]+)$`);
+const LIBRARY_URL_PATTERN = new RegExp(
+    `^https?:\\/\\/open\\.spotify\\.com\\/(?:[a-z-]+\\/)?(${LIBRARY_TYPES.join('|')})\\/([A-Za-z0-9]+)`, 'i'
+);
+// `GET /v1/me/tracks` pages at 50. A polling tick walks at most this many pages to reach
+// the previous high-water mark; more saves than that between two ticks are not emitted.
+const MAX_SAVED_TRACK_PAGES = 4;
 
 // NFD splits "é" into "e" + U+0301; dropping the combining block leaves the base letter.
 const COMBINING_MARKS = new RegExp('[\\u0300-\\u036f]', 'g');
@@ -191,6 +202,8 @@ module.exports = {
     MAX_SEARCH_RESULTS,
     MAX_ITEMS_PER_REQUEST,
     MAX_PAGE_SIZE,
+    MAX_LIBRARY_URIS,
+    MAX_SAVED_TRACK_PAGES,
 
     normalize,
     compact,
@@ -638,6 +651,197 @@ module.exports = {
 
                 throw new context.CancelError(`Not a valid Spotify track URI, ID or URL: ${entry}`);
             });
+    },
+
+    /**
+     * Turn the SaveToLibrary `uris` input into Spotify URIs `PUT /v1/me/library` takes:
+     * tracks, albums, episodes, shows, audiobooks and playlists, as URIs or open.spotify.com
+     * links. A bare 22-character id is read as a track (the same as the playlist
+     * components), and FindTracks records may be forwarded whole.
+     * @param {object} context
+     * @param {string|Array} value
+     * @returns {Array<string>}
+     */
+    parseLibraryUris(context, value) {
+
+        let list = [];
+
+        if (Array.isArray(value)) {
+            list = value;
+        } else if (typeof value === 'string') {
+            const trimmed = value.trim();
+            if (trimmed.startsWith('[')) {
+                try {
+                    list = JSON.parse(trimmed);
+                } catch (error) {
+                    list = trimmed.split(/[\n,]+/);
+                }
+            } else {
+                list = trimmed.split(/[\n,]+/);
+            }
+        } else if (value) {
+            list = [value];
+        }
+
+        if (!Array.isArray(list)) {
+            list = [list];
+        }
+
+        return list
+            .map((entry) => {
+                if (!entry || typeof entry !== 'object') {
+                    return entry;
+                }
+                const reference = String(entry.uri || entry.id || '').trim();
+                if (!reference) {
+                    throw new context.CancelError(`Not a valid Spotify URI, ID or URL: ${JSON.stringify(entry)}`);
+                }
+                return reference;
+            })
+            .map((entry) => String(entry === null || entry === undefined ? '' : entry).trim())
+            .filter(Boolean)
+            .map((entry) => {
+
+                if (LIBRARY_URI_PATTERN.test(entry)) {
+                    return entry;
+                }
+
+                const urlMatch = entry.match(LIBRARY_URL_PATTERN);
+                if (urlMatch) {
+                    return `spotify:${urlMatch[1].toLowerCase()}:${urlMatch[2]}`;
+                }
+
+                if (TRACK_ID_PATTERN.test(entry)) {
+                    return `spotify:track:${entry}`;
+                }
+
+                throw new context.CancelError(
+                    `Not a valid Spotify URI, ID or URL: ${entry}. Supported types: ${LIBRARY_TYPES.join(', ')}.`
+                );
+            });
+    },
+
+    /**
+     * Pick the entries a polling trigger has not emitted yet, by their `added_at`.
+     *
+     * `added_at` has a precision of one second, so entries added in the same second as
+     * the stored high-water mark are told apart by a key (`<added_at>|<uri>`) kept for
+     * that second. The mark only moves forward: an empty or shrunken answer (a cleared
+     * playlist, a removed track) keeps it, so it can never re-emit older entries.
+     * Entries without `added_at` (Spotify returns null for very old playlist entries)
+     * are never emitted.
+     *
+     * The first call (`initialized` not set) only records the baseline and emits nothing.
+     * After that, a missing mark means the list was empty so far: every entry is new.
+     *
+     * Pure function - the part of both triggers that is unit tested.
+     * @param {Array<object>} entries - raw entries carrying `added_at` and `item` or `track`
+     * @param {object} state - { initialized, highWater, atHighWater }
+     * @returns {{ fresh: Array<object>, initialized: true, highWater: string|null, atHighWater: Array<string> }}
+     *   fresh entries oldest first, and the new state
+     */
+    selectNewEntries(entries = [], { initialized = false, highWater = null, atHighWater = [] } = {}) {
+
+        const keyOf = (entry) => `${entry.added_at}|${((entry.item || entry.track) || {}).uri || ''}`;
+        const time = (value) => Date.parse(value);
+        const dated = entries.filter((entry) => entry && entry.added_at && Number.isFinite(time(entry.added_at)));
+        const knownAtMark = new Set(atHighWater || []);
+        const mark = highWater ? time(highWater) : null;
+
+        const fresh = !initialized
+            ? []
+            : dated
+                .filter((entry) => {
+                    const at = time(entry.added_at);
+                    return mark === null || at > mark || (at === mark && !knownAtMark.has(keyOf(entry)));
+                })
+                .sort((a, b) => time(a.added_at) - time(b.added_at));
+
+        let newMark = mark;
+        for (const entry of dated) {
+            const at = time(entry.added_at);
+            if (newMark === null || at > newMark) {
+                newMark = at;
+            }
+        }
+
+        if (newMark === null) {
+            return { fresh, initialized: true, highWater: null, atHighWater: [] };
+        }
+
+        const keys = dated.filter((entry) => time(entry.added_at) === newMark).map(keyOf);
+        // When the mark did not move, keep the keys seen before: the entries of that
+        // second may have been removed meanwhile and must still count as emitted.
+        const merged = newMark === mark ? [...new Set([...knownAtMark, ...keys])] : keys;
+
+        return { fresh, initialized: true, highWater: new Date(newMark).toISOString(), atHighWater: merged };
+    },
+
+    /**
+     * Read a playlist's current `snapshot_id` - one small request that tells a polling
+     * trigger whether the playlist changed at all since the previous tick.
+     * @param {object} context
+     * @param {string} playlistId - bare id
+     * @returns {Promise<string|null>}
+     */
+    async getPlaylistSnapshotId(context, playlistId) {
+
+        const { data } = await this.apiRequest(context, {
+            method: 'GET',
+            path: `/playlists/${playlistId}`,
+            params: { fields: 'snapshot_id' }
+        });
+
+        return (data && data.snapshot_id) || null;
+    },
+
+    /**
+     * All entries of a playlist, raw. Shared by ListPlaylistItems-style reads and by the
+     * NewPlaylistItem trigger (tick and test), so both see the same entries.
+     * @param {object} context
+     * @param {string} playlistId - bare id
+     * @returns {Promise<Array<object>>}
+     */
+    async fetchPlaylistEntries(context, playlistId) {
+
+        return this.fetchAll(context, { path: `/playlists/${playlistId}/items` });
+    },
+
+    /**
+     * One page of the user's saved tracks, newest first. `GET /v1/me/tracks` has no sort
+     * parameter; it returns the library in the order the tracks were saved, most recent
+     * first, which is what the NewSavedTrack trigger relies on.
+     * @param {object} context
+     * @param {object} options - { limit, offset, url }
+     * @returns {Promise<{ entries: Array<object>, next: string|null }>}
+     */
+    async fetchSavedTracksPage(context, { limit = MAX_PAGE_SIZE, offset = 0, url } = {}) {
+
+        const request = url
+            ? { method: 'GET', url }
+            : { method: 'GET', path: '/me/tracks', params: { limit, offset } };
+
+        const { data } = await this.apiRequest(context, request);
+
+        return {
+            entries: ((data && data.items) || []).filter(Boolean),
+            next: (data && data.next) || null
+        };
+    },
+
+    /**
+     * Flatten one entry of `GET /v1/me/tracks`: when it was saved, plus the track.
+     * @param {object} entry
+     * @returns {object}
+     */
+    mapSavedTrack(entry) {
+
+        const source = entry || {};
+
+        return {
+            addedAt: source.added_at,
+            ...this.mapTrack(source.track || source.item)
+        };
     },
 
     /**
