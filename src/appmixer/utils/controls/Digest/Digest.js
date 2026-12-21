@@ -1,6 +1,6 @@
 'use strict';
 const uuid = require('uuid').v4;
-const parser = require('cron-parser');
+const { CronExpressionParser } = require('cron-parser');
 const moment = require('moment-timezone');
 
 // The engine rejects `context.setTimeout` delays above its maximum message delay
@@ -166,7 +166,7 @@ module.exports = {
             }
             let interval;
             try {
-                interval = parser.parseExpression(expression, options);
+                interval = CronExpressionParser.parse(expression, options);
             } catch (err) {
                 throw new context.CancelError(`Invalid schedule: ${err.message}`);
             }
