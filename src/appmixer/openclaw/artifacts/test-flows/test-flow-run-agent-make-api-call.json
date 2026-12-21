@@ -1,0 +1,408 @@
+{
+    "name": "E2E OpenClaw - Run Agent and Make API Call",
+    "description": "Run Agent on appmixer-demo with a fixed answer: asserts Out, Done (status ok, the answer) and the job state read with Make API Call.",
+    "flow": {
+        "78ed4530-c969-4ae2-bce3-c4b8e2776d16": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "251ba3dc-797e-4d04-96c8-002f6e7f36bb": {
+            "type": "appmixer.openclaw.core.RunAgent",
+            "x": 272,
+            "y": 16,
+            "version": "2.0.0",
+            "source": {
+                "in": {
+                    "78ed4530-c969-4ae2-bce3-c4b8e2776d16": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "78ed4530-c969-4ae2-bce3-c4b8e2776d16": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "agent": {},
+                                    "message": {},
+                                    "sessionKey": {},
+                                    "timeoutSeconds": {},
+                                    "correlationId": {}
+                                },
+                                "lambda": {
+                                    "agent": "appmixer-demo",
+                                    "message": "Reply with exactly this text and nothing else: PONG",
+                                    "sessionKey": "e2e-openclaw-ping",
+                                    "timeoutSeconds": 300,
+                                    "correlationId": "e2e-openclaw-agent"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1afac04-5cc7-4b66-a77d-e5332ff62ddb": {
+            "type": "appmixer.openclaw.core.MakeApiCall",
+            "x": 480,
+            "y": 144,
+            "version": "2.0.0",
+            "source": {
+                "in": {
+                    "251ba3dc-797e-4d04-96c8-002f6e7f36bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "251ba3dc-797e-4d04-96c8-002f6e7f36bb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "30bb872a-208f-42f7-b6d4-2c2fbf63a63d": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.out.jobId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {},
+                                    "parameters": {},
+                                    "body": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/plugins/flow-bridge/jobs/{{{30bb872a-208f-42f7-b6d4-2c2fbf63a63d}}}",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "51c93145-e8a1-4912-95f0-703482cbe599": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "251ba3dc-797e-4d04-96c8-002f6e7f36bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "251ba3dc-797e-4d04-96c8-002f6e7f36bb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0b84dcc6-8d31-450e-a99f-73e1330d8b06": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.out.jobId",
+                                            "functions": []
+                                        },
+                                        "6ccf249d-c66b-4a8b-b978-969ada7eab59": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.out.agent",
+                                            "functions": []
+                                        },
+                                        "b11bb7a9-0da8-4f83-a87d-02c129534c1a": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.out.sessionKey",
+                                            "functions": []
+                                        },
+                                        "3084a651-8d2d-4c1d-8e0e-ecb947b0e3f6": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.out.correlationId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0b84dcc6-8d31-450e-a99f-73e1330d8b06}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{6ccf249d-c66b-4a8b-b978-969ada7eab59}}}",
+                                                "assertion": "equal",
+                                                "expected": "appmixer-demo"
+                                            },
+                                            {
+                                                "field": "{{{b11bb7a9-0da8-4f83-a87d-02c129534c1a}}}",
+                                                "assertion": "equal",
+                                                "expected": "agent:appmixer-demo:flow-bridge:s:e2e-openclaw-ping"
+                                            },
+                                            {
+                                                "field": "{{{3084a651-8d2d-4c1d-8e0e-ecb947b0e3f6}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-openclaw-agent"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4e2e6b46-a71e-4251-bcf8-68fa8b912c86": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b1afac04-5cc7-4b66-a77d-e5332ff62ddb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1afac04-5cc7-4b66-a77d-e5332ff62ddb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "662bfc66-c6ce-46f0-ab8a-3972f36d801d": {
+                                            "variable": "$.b1afac04-5cc7-4b66-a77d-e5332ff62ddb.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "8df69051-7295-4f8e-959e-e6819448dc93": {
+                                            "variable": "$.b1afac04-5cc7-4b66-a77d-e5332ff62ddb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.job.agent"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "0b6dbaad-c95e-4193-9197-30aa588ba65d": {
+                                            "variable": "$.b1afac04-5cc7-4b66-a77d-e5332ff62ddb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.job.jobId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{662bfc66-c6ce-46f0-ab8a-3972f36d801d}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{8df69051-7295-4f8e-959e-e6819448dc93}}}",
+                                                "assertion": "equal",
+                                                "expected": "appmixer-demo"
+                                            },
+                                            {
+                                                "field": "{{{0b6dbaad-c95e-4193-9197-30aa588ba65d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ede1e1ea-c385-4721-bf26-529eeb21e43e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "251ba3dc-797e-4d04-96c8-002f6e7f36bb": [
+                        "done"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "251ba3dc-797e-4d04-96c8-002f6e7f36bb": {
+                            "done": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "416cb2cd-525f-484c-a26b-17fdc6136817": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.done.status",
+                                            "functions": []
+                                        },
+                                        "5ea00500-d115-47e5-9975-a6f8ceafe359": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.done.output",
+                                            "functions": []
+                                        },
+                                        "ac8332e2-a8f6-40d5-ac17-471a13d83f78": {
+                                            "variable": "$.251ba3dc-797e-4d04-96c8-002f6e7f36bb.done.correlationId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{416cb2cd-525f-484c-a26b-17fdc6136817}}}",
+                                                "assertion": "equal",
+                                                "expected": "ok"
+                                            },
+                                            {
+                                                "field": "{{{5ea00500-d115-47e5-9975-a6f8ceafe359}}}",
+                                                "assertion": "regex",
+                                                "regex": "PONG"
+                                            },
+                                            {
+                                                "field": "{{{ac8332e2-a8f6-40d5-ac17-471a13d83f78}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-openclaw-agent"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4d8c421e-0818-4f7b-8986-319b03c8d374": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "51c93145-e8a1-4912-95f0-703482cbe599": [
+                        "out"
+                    ],
+                    "4e2e6b46-a71e-4251-bcf8-68fa8b912c86": [
+                        "out"
+                    ],
+                    "ede1e1ea-c385-4721-bf26-529eeb21e43e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 360
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2274e49e-3c27-4a28-905f-ed346f68b5c5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4d8c421e-0818-4f7b-8986-319b03c8d374": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "4d8c421e-0818-4f7b-8986-319b03c8d374": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "cbef811b-9c67-4558-92fe-0682630932bf": {
+                                            "variable": "$.4d8c421e-0818-4f7b-8986-319b03c8d374.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E OpenClaw - Run Agent and Make API Call",
+                                    "result": "{{{cbef811b-9c67-4558-92fe-0682630932bf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "de428f5e-4ebf-46ec-a8f4-6614ba7c6615": {
+            "x": 64,
+            "y": 448,
+            "width": 672,
+            "height": 200,
+            "content": "## Gateway setup\n\nNeeds the Flow Bridge plugin (`openclaw-plugin/` of this repository) on the OpenClaw gateway of the account, with the agent `appmixer-demo` in `agents` and the task `e2e-echo` (agent appmixer-demo, parameter `word` = `[a-z0-9-]{1,40}`, message \"Reply with exactly this text and nothing else: ECHO {{word}}\"). Our gateway: `.github/openclaw/host/openclaw-flow-bridge.json` of Appmixer-ai/appmixer-components."
+        }
+    }
+}
