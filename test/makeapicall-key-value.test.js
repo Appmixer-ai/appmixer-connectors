@@ -34,6 +34,8 @@ const SUPEROFFICE_STATE = { IsRunning: true, Api: 'https://online.superoffice.co
 // Service config of the components that validate it instead of taking any placeholder.
 const CONFIG = {
     'src/appmixer/superoffice/core/MakeApiCall/MakeApiCall.js': { environment: 'online' },
+    // DATEV refuses any environment other than "sandbox" or "production".
+    'src/appmixer/datev/core/MakeApiCall/MakeApiCall.js': { environment: 'sandbox' },
     // Visma HR refuses an account whose tenant is not in tenantKeys with its connection key
     // (lib.js assertTenantEntitled); the account side is in AUTH_OVERRIDES.vismahrm.
     'src/appmixer/vismahrm/core/MakeApiCall/MakeApiCall.js': {
@@ -80,6 +82,13 @@ const AUTH_OVERRIDES = {
     // The account must hold the connection key of its tenant (at least 16 characters), as set in the
     // tenantKeys of the service configuration (CONFIG above).
     vismahrm: { tenantId: 'kv-test-tenant', connectionKey: 'kv-test-connection-key' }
+};
+
+// API Endpoint Path of the connectors that accept only a path on their own APIs, keyed by the
+// connector directory. DATEV pins the path to an API name (/accounting-clients/...) because it sends
+// the token to <api name>.api.datev.de.
+const URL_OVERRIDES = {
+    datev: '/accounting-clients/v2/kv-test'
 };
 
 // Tableau signs in first (POST /auth/signin) and sends the session token, not the account fields.
@@ -154,7 +163,7 @@ describe('MakeApiCall: Request Headers and Query Parameters from the Designer', 
             in: {
                 content: {
                     ...EXTRA_INPUTS,
-                    url: '/kv-test',
+                    url: URL_OVERRIDES[connector] || '/kv-test',
                     method: 'GET',
                     headers: JSON.stringify({ 'X-Kv-Test': 'header-value' }),
                     parameters: JSON.stringify({ kvtest: 'param-value' })

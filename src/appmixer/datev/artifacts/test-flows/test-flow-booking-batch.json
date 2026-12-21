@@ -1,0 +1,549 @@
+{
+    "name": "E2E DATEV - booking batch import",
+    "description": "Builds a DATEV-Format booking batch for the newest fiscal year, imports it through the Buchungsdatenservice, waits for the job result and lists the imports.",
+    "flow": {
+        "bdfa25c5-21b2-44a9-b61d-a28aa49cf7a8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "199447da-8e0d-4a15-9f29-104f802cbb6e": {
+            "type": "appmixer.datev.core.FindFiscalYears",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bdfa25c5-21b2-44a9-b61d-a28aa49cf7a8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bdfa25c5-21b2-44a9-b61d-a28aa49cf7a8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be72ef08-a1b5-4df0-87b7-4ad935c9a64c": {
+            "type": "appmixer.datev.core.GetFiscalYear",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "199447da-8e0d-4a15-9f29-104f802cbb6e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "199447da-8e0d-4a15-9f29-104f802cbb6e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fiscalYearId": {
+                                        "66af2675-f2b4-4074-96aa-4fc8c348dba5": {
+                                            "variable": "$.199447da-8e0d-4a15-9f29-104f802cbb6e.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fiscalYearId": "{{{66af2675-f2b4-4074-96aa-4fc8c348dba5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "faa4a647-965e-4527-b807-39689ee2b755": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "be72ef08-a1b5-4df0-87b7-4ad935c9a64c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "be72ef08-a1b5-4df0-87b7-4ad935c9a64c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "08c81077-dd33-4af8-982d-e1fa8f3ea0a4": {
+                                            "variable": "$.be72ef08-a1b5-4df0-87b7-4ad935c9a64c.out.accountLength",
+                                            "functions": []
+                                        },
+                                        "9b35bfda-07d7-4571-ba7e-d8930d4464bb": {
+                                            "variable": "$.be72ef08-a1b5-4df0-87b7-4ad935c9a64c.out.yearBegin",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{08c81077-dd33-4af8-982d-e1fa8f3ea0a4}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{9b35bfda-07d7-4571-ba7e-d8930d4464bb}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5edfd527-9e36-47c3-a043-5d21a7efa7b7": {
+            "type": "appmixer.datev.core.CreateBookingBatchFile",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "be72ef08-a1b5-4df0-87b7-4ad935c9a64c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "be72ef08-a1b5-4df0-87b7-4ad935c9a64c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "bookings": {
+                                        "587e0b51-97bd-4571-9296-d6b78becfea5": {
+                                            "variable": "$.be72ef08-a1b5-4df0-87b7-4ad935c9a64c.out.yearBegin",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fiscalYearStart": {
+                                        "1f6c7d6b-2211-4b73-9231-3b2335fb7475": {
+                                            "variable": "$.be72ef08-a1b5-4df0-87b7-4ad935c9a64c.out.yearBegin",
+                                            "functions": []
+                                        }
+                                    },
+                                    "accountLength": {
+                                        "bdbd1cbc-4699-438c-a042-6dc3a8e65a99": {
+                                            "variable": "$.be72ef08-a1b5-4df0-87b7-4ad935c9a64c.out.accountLength",
+                                            "functions": []
+                                        }
+                                    },
+                                    "label": {},
+                                    "currency": {},
+                                    "fileName": {}
+                                },
+                                "lambda": {
+                                    "bookings": "[{\"amount\": 119, \"debitCredit\": \"S\", \"account\": \"1200\", \"contraAccount\": \"8400\", \"documentDate\": \"{{{587e0b51-97bd-4571-9296-d6b78becfea5}}}\", \"documentNumber\": \"E2E-1\", \"postingText\": \"Appmixer E2E test booking\"}]",
+                                    "fiscalYearStart": "{{{1f6c7d6b-2211-4b73-9231-3b2335fb7475}}}",
+                                    "accountLength": "{{{bdbd1cbc-4699-438c-a042-6dc3a8e65a99}}}",
+                                    "label": "Appmixer E2E",
+                                    "currency": "EUR",
+                                    "fileName": "Appmixer_E2E"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "99a57fc0-0ce2-4d57-b532-481c089866e0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5edfd527-9e36-47c3-a043-5d21a7efa7b7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5edfd527-9e36-47c3-a043-5d21a7efa7b7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2f48ec3d-d269-4d44-aea9-b1978e640bba": {
+                                            "variable": "$.5edfd527-9e36-47c3-a043-5d21a7efa7b7.out.fileName",
+                                            "functions": []
+                                        },
+                                        "bbcfcdee-1569-4e65-be83-5718ed145ab1": {
+                                            "variable": "$.5edfd527-9e36-47c3-a043-5d21a7efa7b7.out.numberOfRecords",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2f48ec3d-d269-4d44-aea9-b1978e640bba}}}",
+                                                "assertion": "equal",
+                                                "expected": "EXTF_Appmixer_E2E.csv"
+                                            },
+                                            {
+                                                "field": "{{{bbcfcdee-1569-4e65-be83-5718ed145ab1}}}",
+                                                "assertion": "regex",
+                                                "regex": "^1$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "44046087-fc38-4878-9ce8-1ce046ba0826": {
+            "type": "appmixer.datev.core.ImportBookingFile",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5edfd527-9e36-47c3-a043-5d21a7efa7b7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5edfd527-9e36-47c3-a043-5d21a7efa7b7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "76f4f20b-3714-4907-810b-7ac43afd5882": {
+                                            "variable": "$.5edfd527-9e36-47c3-a043-5d21a7efa7b7.out.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "referenceId": {},
+                                    "timeoutMinutes": {}
+                                },
+                                "lambda": {
+                                    "fileId": "{{{76f4f20b-3714-4907-810b-7ac43afd5882}}}",
+                                    "referenceId": "appmixer-e2e",
+                                    "timeoutMinutes": 30
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "38d33f41-fdc8-4d9f-b8ac-ec4856e36f37": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "44046087-fc38-4878-9ce8-1ce046ba0826": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "44046087-fc38-4878-9ce8-1ce046ba0826": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "26825c8d-d8a5-4e82-b5f7-aaaa1a19797a": {
+                                            "variable": "$.44046087-fc38-4878-9ce8-1ce046ba0826.out.result",
+                                            "functions": []
+                                        },
+                                        "1268b3e5-2dbd-416b-a459-c6c6aa988501": {
+                                            "variable": "$.44046087-fc38-4878-9ce8-1ce046ba0826.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{26825c8d-d8a5-4e82-b5f7-aaaa1a19797a}}}",
+                                                "assertion": "regex",
+                                                "regex": "^succe"
+                                            },
+                                            {
+                                                "field": "{{{1268b3e5-2dbd-416b-a459-c6c6aa988501}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5a9008bb-7eea-4c40-89c9-7efdac2ba52d": {
+            "type": "appmixer.datev.core.FindBookingFileImports",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "44046087-fc38-4878-9ce8-1ce046ba0826": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "44046087-fc38-4878-9ce8-1ce046ba0826": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "referenceId": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "referenceId": "appmixer-e2e",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "de095a3d-bdbe-4b36-9ee4-09c47871ece2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5a9008bb-7eea-4c40-89c9-7efdac2ba52d": [
+                        "out",
+                        "notFound"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5a9008bb-7eea-4c40-89c9-7efdac2ba52d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e10eb3c3-0de2-437f-a0bc-b198205199c0": {
+                                            "variable": "$.44046087-fc38-4878-9ce8-1ce046ba0826.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e10eb3c3-0de2-437f-a0bc-b198205199c0}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "notFound": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e10eb3c3-0de2-437f-a0bc-b198205199c0": {
+                                            "variable": "$.44046087-fc38-4878-9ce8-1ce046ba0826.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e10eb3c3-0de2-437f-a0bc-b198205199c0}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "84b1a6bd-8ea1-4df4-afba-dd162b5a86dc": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "faa4a647-965e-4527-b807-39689ee2b755": [
+                        "out"
+                    ],
+                    "99a57fc0-0ce2-4d57-b532-481c089866e0": [
+                        "out"
+                    ],
+                    "38d33f41-fdc8-4d9f-b8ac-ec4856e36f37": [
+                        "out"
+                    ],
+                    "de095a3d-bdbe-4b36-9ee4-09c47871ece2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 2400
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3eeb1afd-062c-47fd-a8df-5a1251510f11": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "84b1a6bd-8ea1-4df4-afba-dd162b5a86dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "84b1a6bd-8ea1-4df4-afba-dd162b5a86dc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "4d4bd83a-1d9e-4fc4-a797-211353aa70c7": {
+                                            "variable": "$.84b1a6bd-8ea1-4df4-afba-dd162b5a86dc.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E DATEV - booking batch import",
+                                    "result": "{{{4d4bd83a-1d9e-4fc4-a797-211353aa70c7}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "3a793b8b-22d2-4c40-a92e-629bcc66e670": {
+            "x": 64,
+            "y": 304,
+            "width": 960,
+            "height": 224,
+            "content": "## Sandbox assumptions\n\n- Account: consultant **455148**, client **1** (client 455148-1 has the Buchungsdatenservice). Client 455148-2 would make the import fail with a permission error; 455148-3 has no permission at all.\n- The sandbox only checks the file format; it books nothing, so no cleanup is needed.\n- The import job is checked once a minute, so the flow takes a few minutes. AfterAll waits up to 40 minutes.\n- The sandbox may keep no job list: Find Booking File Imports is wired with both out and notFound; its assert only proves the call succeeded.\n- The booking (1200 to 8400, 119.00) is dated on the first day of the newest fiscal year from Get Fiscal Year."
+        }
+    }
+}

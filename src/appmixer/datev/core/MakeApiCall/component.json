@@ -1,0 +1,151 @@
+{
+    "name": "appmixer.datev.core.MakeApiCall",
+    "label": "Make API Call",
+    "description": "Perform an arbitrary authorized call to the DATEV Online APIs the connector uses (accounting:clients, accounting:documents, accounting:extf-files, accounting:dataexchange). Provide a path (or a full URL on one of these API hosts), method, headers, query parameters and body. The Authorization and X-DATEV-Client-Id headers are added automatically.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:datev",
+        "scope": [
+            "datev:accounting:clients",
+            "accounting:clients:read",
+            "accounting:documents",
+            "datev:accounting:extf-files-import",
+            "datev:accounting:exchange"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:datev",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "GET",
+                            "POST",
+                            "PUT",
+                            "PATCH",
+                            "DELETE"
+                        ]
+                    },
+                    "headers": {
+                        "type": "string"
+                    },
+                    "parameters": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url",
+                    "method"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "url": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "API Endpoint Path",
+                        "tooltip": "A path that starts with the API name and its version, for example <code>/accounting-clients/v2/clients/{clientId}</code> or <code>/accounting-data-exchange/v1/clients/{clientId}/fiscal-years</code>; it is sent to that API in the configured environment (production or sandbox). <code>{clientId}</code> is replaced with the client ID of the account. A full URL is accepted only on <code>accounting-clients</code>, <code>accounting-documents</code>, <code>accounting-extf-files</code> or <code>accounting-data-exchange</code> <code>.api.datev.de</code>; any other host is rejected so your token is never sent elsewhere."
+                    },
+                    "method": {
+                        "type": "select",
+                        "index": 2,
+                        "label": "HTTP Method",
+                        "defaultValue": "GET",
+                        "tooltip": "The HTTP method for the API call.",
+                        "options": [
+                            {
+                                "label": "GET",
+                                "value": "GET"
+                            },
+                            {
+                                "label": "POST",
+                                "value": "POST"
+                            },
+                            {
+                                "label": "PUT",
+                                "value": "PUT"
+                            },
+                            {
+                                "label": "PATCH",
+                                "value": "PATCH"
+                            },
+                            {
+                                "label": "DELETE",
+                                "value": "DELETE"
+                            }
+                        ]
+                    },
+                    "parameters": {
+                        "type": "key-value",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "index": 3,
+                        "label": "Query Parameters",
+                        "tooltip": "Optional query parameters, for example <code>top</code>."
+                    },
+                    "body": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Request Body",
+                        "tooltip": "Optional JSON request body."
+                    },
+                    "headers": {
+                        "type": "key-value",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "index": 5,
+                        "label": "Request Headers",
+                        "tooltip": "Optional additional headers. The Authorization and X-DATEV-Client-Id headers are set automatically."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "statusCode": {
+                        "type": "integer",
+                        "title": "Status Code",
+                        "example": 200
+                    },
+                    "headers": {
+                        "type": "object",
+                        "title": "Response Headers",
+                        "properties": {}
+                    },
+                    "body": {
+                        "type": "object",
+                        "title": "Response Body",
+                        "properties": {}
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQVRFViI+PHBhdGggZmlsbD0iIzlCRDU0NyIgZD0iTTAgLjE2NXYxNi45MTc0aDIzLjkxNDdWLjE2NTFabS4wMTcgMTguMTg0MnY1LjQ4NTdoMS45ODA5YzEuNDc1NCAwIDIuNzQyOS0xLjE4MzIgMi43NDI5LTIuNzAwNS0uMDQyLTEuNjg2LTEuMDk4Mi0yLjc4NTItMi41NzM2LTIuNzg1MnptNi42MiAwLTIuMTA3OSA1LjQ4NTdINS43MDZsMS42NDIyLTQuMzQyOCAxLjM1NDYgMy40NTRoLTEuNTI0di44ODg4aDMuMDM5MmwtMi4xNTAyLTUuNDg1N1ptMi42NDk4IDB2LjkzMTJoMS43Nzc4djQuNTU0NWgxLjIxOXYtNC41NTQ1aDEuNzI3di0uOTMxMnptNS4xODk0IDB2NS40ODU3aDMuNzkyNnYtLjg4ODloLTIuNjE1OXYtMS41MTUzaDIuMzE5NnYtLjkzMTNoLTIuMzE5NnYtMS4yMTloMi40ODg5di0uOTMxMnptMy45NjIgMCAyLjE1MDIgNS40ODU3aDEuMzAzN0wyNCAxOC4zNDkyaC0yLjkwMzd2LjkzMTJoMS4zODg0bC0xLjI2OTkgMy4zMjctMS41NTc3LTQuMjU4MnptLTE3LjI4NjkuOTMxMmguOTMxM2MuOTI3MSAwIDEuNTU3Ni42NzM1IDEuNTE1MyAxLjgxMTctLjA0MiAxLjE4MDQtLjg0MjUgMS44MTE2LTEuODExNiAxLjgxMTZoLS42MzVaIi8+PC9zdmc+"
+}
