@@ -237,12 +237,16 @@ describe('appmixer.datev', () => {
 
             const context = createContext({ responses: [{ data: {
                 id: '455148-1', name: 'Muster GmbH 1', consultant_number: 455148, client_number: 1,
-                services: [{ name: 'Belegbilderservice', scopes: ['accounting:documents'] }]
+                services: [
+                    { name: 'Belegbilderservice', scopes: ['accounting:documents'] },
+                    { name: 'Export', scopes: ['datev:accounting:exchange'] }
+                ]
             } }] });
             await GetClient.receive(context);
             assert.strictEqual(context.requests[0].url, SANDBOX_CLIENTS + '/clients/455148-1');
             assert.strictEqual(context.sent[0].data.hasBelegbilderservice, true);
             assert.strictEqual(context.sent[0].data.hasBuchungsdatenservice, false);
+            assert.strictEqual(context.sent[0].data.hasDatenserviceExport, true);
         });
 
         it('FindDocumentTypes filters by category and name, and reports notFound', async () => {

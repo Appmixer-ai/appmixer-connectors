@@ -30,7 +30,8 @@ module.exports = {
             client_number: data.client_number,
             services,
             hasBuchungsdatenservice: hasService(services, 'Buchungsdatenservice', 'datev:accounting:extf-files-import'),
-            hasBelegbilderservice: hasService(services, 'Belegbilderservice', 'accounting:documents')
+            hasBelegbilderservice: hasService(services, 'Belegbilderservice', 'accounting:documents'),
+            hasDatenserviceExport: hasService(services, 'Datenservice Export Rechnungswesen', 'datev:accounting:exchange')
         }, 'out');
     }
 };
