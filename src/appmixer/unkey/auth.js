@@ -14,19 +14,16 @@ module.exports = {
             }
         },
 
-        accountNameFromProfileInfo: (context) => {
-            // Return obfuscated API key as account name since Unkey doesn't provide profile info
-            const apiKey = context.profileInfo?.apiKey || context.apiKey;
-            if (apiKey) {
-                return `unkey_***${apiKey.slice(-4)}`;
-            }
-            return 'Unkey Account';
-        },
+        accountNameFromProfileInfo: 'name',
 
         requestProfileInfo: async (context) => {
-            // Unkey doesn't have a profile endpoint, return obfuscated API key
+            // Unkey has no profile endpoint. profileInfo is stored unencrypted and returned
+            // by GET /accounts, so it must never contain the root key - only a masked name.
+            // The name format must stay 'unkey_***' + last 4 characters: core matches an
+            // existing account by name, so a reconnect overwrites the old profileInfo.
+            const apiKey = String(context.apiKey || '');
             return {
-                apiKey: context.apiKey
+                name: `unkey_***${apiKey.slice(-4)}`
             };
         },
 
