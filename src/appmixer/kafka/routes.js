@@ -37,8 +37,11 @@ module.exports = (context) => {
         options: {
             handler: async (req) => {
 
-                const { flowId, componentId, connectionId } = req.params;
-                await connections.sendMessage(context, flowId, componentId, connectionId, req.payload);
+                const { connectionId } = req.params;
+                // flowId, componentId and auth come from SendMessage in the body; they are not route params.
+                // The rest of the body is the kafkajs send payload.
+                const { flowId, componentId, auth, ...payload } = req.payload;
+                await connections.sendMessage(context, flowId, componentId, connectionId, payload, auth);
                 return {};
             }
         }
