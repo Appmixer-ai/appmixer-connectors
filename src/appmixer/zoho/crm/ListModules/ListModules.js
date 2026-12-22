@@ -2,7 +2,10 @@
 
 const records = require('../records');
 
+// Zoho lists its internal modules as well (subforms, field history, analytics). Those have no tab in
+// the CRM; their API name can still be entered by hand.
 const toOptions = modules => (modules || [])
+    .filter(module => module.show_as_tab)
     // eslint-disable-next-line camelcase
     .map(({ plural_label, api_name }) => ({ label: plural_label || api_name, value: api_name }));
 

@@ -245,6 +245,20 @@ describe('Zoho CRM records of any module', () => {
         assert.deepStrictEqual(ListModules.toEditableSelectArray(sent[0].data), []);
     });
 
+    it('ListModules: offers custom modules, but not the internal or read-only ones', () => {
+
+        const module = (name, extra) => ({
+            'api_name': name, 'plural_label': name, 'show_as_tab': true, editable: true, ...extra
+        });
+        const options = ListModules.toEditableSelectArray({ result: [
+            module('Leads'),
+            module('Contracts', { 'generated_type': 'custom' }),
+            module('Quoted_Items', { 'show_as_tab': false }),
+            module('Visits', { editable: false })
+        ] });
+        assert.deepStrictEqual(options.map(option => option.value), ['Leads', 'Contracts']);
+    });
+
     describe('instant triggers', () => {
 
         const state = { channelId: '1000', token: 'secret' };
