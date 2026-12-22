@@ -11,7 +11,8 @@ const {
     waitForConnectionId,
     fetchLatestDocument,
     isStaleResumeTokenError,
-    resetChangeStreamPosition
+    resetChangeStreamPosition,
+    readChangeStream
 } = require('../../common');
 
 module.exports = {
@@ -99,12 +100,10 @@ module.exports = {
                 try {
                     const changeStream = getChangeStream('update', collection, { resumeToken, startAtOperationTime });
 
-                    while (await changeStream.hasNext()) {
-                        const next = await changeStream.next();
+                    await readChangeStream(context, changeStream, async (next) => {
                         const jsonDoc = JSON.parse(JSON.stringify(next.documentKey));
                         await context.sendJson({ document: { ...jsonDoc, ...next.updateDescription } }, 'out');
-                        await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
-                    }
+                    });
                 } catch (err) {
                     if (!isStaleResumeTokenError(err)) throw err;
                     await resetChangeStreamPosition(context, err);

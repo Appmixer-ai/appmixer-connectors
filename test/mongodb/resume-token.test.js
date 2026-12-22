@@ -86,7 +86,7 @@ function createContext(state) {
 
 function failingStream(err) {
     return {
-        hasNext: async () => { throw err; },
+        tryNext: async () => { throw err; },
         close: async () => {}
     };
 }
@@ -104,7 +104,7 @@ for (const [name, operation] of Object.entries(triggers)) {
 
         beforeEach(() => {
             watchCalls = [];
-            nextStream = { hasNext: async () => false, close: async () => {} };
+            nextStream = { tryNext: async () => null, close: async () => {} };
         });
 
         it('start() drops the resume token of an earlier run on a replica set', async () => {
@@ -146,8 +146,7 @@ for (const [name, operation] of Object.entries(triggers)) {
             });
             let events = [{ fullDocument: { _id: 'a' }, documentKey: { _id: 'a' }, updateDescription: {} }];
             nextStream = {
-                hasNext: async () => events.length > 0,
-                next: async () => events.shift(),
+                tryNext: async () => events.shift() || null,
                 resumeToken: { _data: 'T2' },
                 close: async () => {}
             };
@@ -159,6 +158,31 @@ for (const [name, operation] of Object.entries(triggers)) {
             assert.strictEqual(context.sent.length, 1);
             assert.strictEqual(context.state.resumeToken, 'T2');
             events = [];
+        });
+
+        it('tick() returns and closes the stream when there are no more changes', async () => {
+
+            const context = createContext({
+                connectionId: `client:${name}:idle`,
+                isReplicaSet: true,
+                startAtOperationTime: 1
+            });
+            let closed = false;
+            let calls = 0;
+            nextStream = {
+                // A stream that would block forever with hasNext() reports "nothing now" with tryNext().
+                hasNext: () => new Promise(() => {}),
+                tryNext: async () => { calls++; return null; },
+                resumeToken: { _data: 'POST_BATCH' },
+                close: async () => { closed = true; }
+            };
+
+            await components[name].tick(context);
+
+            assert.strictEqual(calls, 1);
+            assert.strictEqual(closed, true);
+            assert.strictEqual(context.sent.length, 0);
+            assert.strictEqual(context.state.resumeToken, 'POST_BATCH');
         });
 
         it('tick() still fails on other errors', async () => {

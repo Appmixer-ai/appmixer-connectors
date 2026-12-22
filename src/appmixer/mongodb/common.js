@@ -171,6 +171,28 @@ module.exports = {
         });
     },
 
+    // Emit the changes the stream has now and return, so tick() ends and the next tick continues.
+    // hasNext() waits for the next change indefinitely: the tick never returned, held the lock, and
+    // stopping the flow waited for it until the client was closed under it ("Operation interrupted
+    // because client was closed", "Polling timed out calling tick method"). tryNext() returns null
+    // once the server has no more changes (one getMore, bounded by the server's maxAwaitTimeMS).
+    // The resume token is stored after every change and after the last (possibly empty) batch:
+    // the post-batch token moves the position forward even when nothing matched, so the next tick
+    // does not scan the oplog from the flow start again.
+    async readChangeStream(context, changeStream, emit) {
+        try {
+            let change;
+            while ((change = await changeStream.tryNext()) !== null) {
+                await emit(change);
+                await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
+            }
+            const token = changeStream.resumeToken && changeStream.resumeToken['_data'];
+            if (token) await context.stateSet('resumeToken', token);
+        } finally {
+            await changeStream.close();
+        }
+    },
+
     async processDocuments({ lock, client, context, storeId, docIds }) {
         const db = client.db(context.auth.database);
         const collection = db.collection(context.properties.collection);
