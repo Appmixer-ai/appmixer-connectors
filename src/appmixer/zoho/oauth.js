@@ -19,6 +19,11 @@ const { dataCenterCandidates, resolveAccountsServer } = require('./endpoints');
 
 const DEFAULT_EXPIRES_IN_SECONDS = 3600;
 
+// The refusal that means the authorization code or the refresh token itself is not accepted
+// (revoked, expired, unknown). Checked live 2026-12-22: a made-up refresh token is answered with
+// HTTP 200 and this error, a wrong client secret with `invalid_client_secret`.
+const REJECTED_GRANT_ERROR = 'invalid_code';
+
 /**
  * Reads a Zoho token response, failing loudly when it is a refusal.
  * @param {Object} data Body of the token endpoint response.
@@ -58,13 +63,14 @@ const accessTokenExpDate = data => {
 };
 
 /**
- * Guards the refresh path before it builds a request out of a missing token.
- * @param {string} [refreshToken]
+ * Guards the refresh path before it builds a request out of a missing token. Such an account can
+ * never be refreshed, so it is reported as a rejected token: the engine marks it invalid.
+ * @param {Object} context Auth context (refreshToken).
  */
-const assertRefreshToken = refreshToken => {
+const assertRefreshToken = context => {
 
-    if (!refreshToken) {
-        throw new Error(
+    if (!context.refreshToken) {
+        throw new context.InvalidTokenError(
             'This Zoho account has no refresh token, so it stops working about an hour after it ' +
             'was connected. Zoho issues one only when the consent screen is shown — reconnect the ' +
             'account, and make sure the authorization asks for consent (prompt=consent).'
@@ -91,10 +97,12 @@ const DATA_CENTER_PROBE_TIMEOUT = 10 * 1000;
  * @param {string} grant Query string of the grant, without the client credentials.
  * @param {string} action What is attempted, for the error message.
  * @returns {Promise<{ data: Object, dataCenter: { region: String, accountsServer: String, apiDomain: String } }>}
+ * @throws {Error} With `grantRejected` set when Zoho does not accept the code or the refresh token.
  */
 const requestToken = async (context, dataCenters, grant, action) => {
 
     const refusals = [];
+    let rejectedBy = 0;
     for (const dataCenter of dataCenters) {
         const tokenUrl = `${dataCenter.accountsServer}/oauth/v2/token?${grant}` +
             '&client_id=' + context.clientId +
@@ -115,17 +123,26 @@ const requestToken = async (context, dataCenters, grant, action) => {
         }
         if (dataCenters.length > 1 && data && WRONG_DATA_CENTER_ERRORS.has(data.error)) {
             refusals.push(`${dataCenter.region}: ${data.error}`);
+            rejectedBy += data.error === REJECTED_GRANT_ERROR ? 1 : 0;
             continue;
         }
-        assertTokenResponse(data, action);
+        try {
+            assertTokenResponse(data, action);
+        } catch (err) {
+            err.grantRejected = data?.error === REJECTED_GRANT_ERROR;
+            throw err;
+        }
         return { data, dataCenter };
     }
 
-    throw new Error(
+    const error = new Error(
         `No Zoho data center agreed to ${action} (${refusals.join(', ')}). Reconnect the account. ` +
         'If it keeps happening, check that the OAuth client is enabled for the data center of the ' +
         'account and uses the same client secret in all of them.'
     );
+    // One data center that could not be asked, or does not know the client, may be the right one.
+    error.grantRejected = rejectedBy === dataCenters.length;
+    throw error;
 };
 
 /**
@@ -152,20 +169,31 @@ const exchangeAuthorizationCode = (context, hint) => {
  * A token refreshed by the Auth Hub comes without the account's profileInfo, so the data center
  * the account was connected in is not known there. It is then found the same way as during the
  * code exchange. With profileInfo at hand only the account's own data center is asked.
+ *
+ * Zoho refuses a revoked refresh token with HTTP 200, so there is no status for the engine to read:
+ * InvalidTokenError tells it to mark the account invalid. Any other refusal (wrong OAuth client,
+ * rate limit, an unreachable server) says nothing about the account and stays a plain error.
  * @param {Object} context Auth context (clientId, clientSecret, refreshToken, profileInfo).
  * @returns {Promise<Object>} Body of the token endpoint response.
  */
 const refreshToken = async context => {
 
-    assertRefreshToken(context.refreshToken);
+    assertRefreshToken(context);
 
     const profileInfo = context.profileInfo || {};
     const dataCenters = (profileInfo.accountsServer || profileInfo.region)
         ? [{ region: profileInfo.region, accountsServer: resolveAccountsServer(profileInfo) }]
         : dataCenterCandidates();
     const grant = 'grant_type=refresh_token&refresh_token=' + context.refreshToken;
-    const { data } = await requestToken(context, dataCenters, grant, 'refresh the access token');
-    return data;
+    try {
+        const { data } = await requestToken(context, dataCenters, grant, 'refresh the access token');
+        return data;
+    } catch (err) {
+        if (err.grantRejected) {
+            throw new context.InvalidTokenError(err.message);
+        }
+        throw err;
+    }
 };
 
 /**
