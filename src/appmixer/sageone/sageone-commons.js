@@ -57,19 +57,6 @@ const SageOAuthSignature = (httpMethod, url, parameters, nonce, signingSecret, a
         .generate(encodeSignature);
 };
 
-/**
- * Parse one page of a list response.
- * @param {string} body
- * @return {Object}
- */
-const parseListResponse = body => {
-    try {
-        return JSON.parse(body);
-    } catch (err) {
-        throw new Error(`Invalid JSON in the Sage One response: ${err.message}. Response: ${String(body).slice(0, 200)}`);
-    }
-};
-
 const createAggregator = function(fetchFunction) {
     return new PagingAggregator(
         // fetch function
@@ -82,12 +69,20 @@ const createAggregator = function(fetchFunction) {
         },
         // aggregation function
         (accumulator, chunk, offset, count) => {
-            chunk = parseListResponse(chunk);
+            try {
+                chunk = JSON.parse(chunk);
+            } catch (err) {
+                return reject(err);
+            }
             return accumulator.concat(chunk['$resources']);
         },
         // next offset function
         (accumulator, chunk, offset, count) => {
-            chunk = parseListResponse(chunk);
+            try {
+                chunk = JSON.parse(chunk);
+            } catch (err) {
+                return reject(err);
+            }
             return accumulator.length < chunk['$totalResults'] ?
                 offset + chunk['$resources'].length : -1;
         }

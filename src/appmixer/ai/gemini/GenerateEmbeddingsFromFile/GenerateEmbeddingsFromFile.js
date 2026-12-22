@@ -29,10 +29,6 @@ module.exports = {
         const {
             fileId
         } = input;
-        if (!fileId) {
-            throw new context.CancelError('File ID is required');
-        }
-
         const client = new OpenAI(config);
 
         const readStream = await context.getFileReadStream(fileId);
@@ -68,6 +64,10 @@ module.exports = {
             chunkSize = 500,
             chunkOverlap = 50
         } = context.messages.in.content;
+        if (!fileId) {
+            throw new context.CancelError('File ID is required');
+        }
+
 
         const chunks = await lib.splitText(text, chunkSize, chunkOverlap);
         await context.log({ step: 'split-text', message: 'Text successfully split into chunks.', chunksLength: chunks.length });

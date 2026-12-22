@@ -105,13 +105,13 @@ module.exports = {
             });
             await context.saveState(state);
         } else {
-            const channel = await commons.getUserengageRequest(apiKey, 'channels/' + conversation, 'GET');
+            let conversation = await commons.getUserengageRequest(apiKey, 'channels/' + conversation, 'GET');
             let knownMsg = Array.isArray(state.knownMessages) ? new Set(state.knownMessages) : null;
             let current = [];
             let diff = [];
 
-            if (channel.results.messages.length) {
-                channel.results.messages.forEach(processMessages.bind(null, knownMsg, current, diff));
+            if (conversation.results.messages.length) {
+                conversation.results.messages.forEach(processMessages.bind(null, knownMsg, current, diff));
             }
             state['knownMessages'] = current;
 

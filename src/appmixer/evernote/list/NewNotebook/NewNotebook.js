@@ -26,11 +26,11 @@ module.exports = {
     tick(context) {
 
         let client = commons.getEvernoteAPI(context.auth.accessToken).getNoteStore();
-        let actual = new Set();
 
         return client.listNotebooks()
             .then(res => {
                 let known = Array.isArray(context.state.known) ? new Set(context.state.known) : null;
+                let actual = new Set();
                 let diff = new Set();
 
                 res.forEach(processNotebooks.bind(null, known, actual, diff));
