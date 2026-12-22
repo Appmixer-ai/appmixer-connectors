@@ -9,7 +9,9 @@ const {
     processDocuments,
     closeClient,
     waitForConnectionId,
-    fetchLatestDocument
+    fetchLatestDocument,
+    isStaleResumeTokenError,
+    resetChangeStreamPosition
 } = require('../../common');
 
 module.exports = {
@@ -24,6 +26,9 @@ module.exports = {
 
         const isReplicaSet = await getReplicaSetStatus(client);
         await context.stateSet('isReplicaSet', isReplicaSet);
+        // Each start watches from the start time: a resume token left from an earlier run may belong
+        // to another cluster (the account was switched) and would override startAtOperationTime.
+        await context.stateUnset('resumeToken');
 
         if (isReplicaSet) {
             await setOperationalTimestamp(context);
@@ -91,13 +96,18 @@ module.exports = {
                     startAtOperationTime = await context.stateGet('startAtOperationTime');
                 }
 
-                const changeStream = getChangeStream('update', collection, { resumeToken, startAtOperationTime });
+                try {
+                    const changeStream = getChangeStream('update', collection, { resumeToken, startAtOperationTime });
 
-                while (await changeStream.hasNext()) {
-                    const next = await changeStream.next();
-                    const jsonDoc = JSON.parse(JSON.stringify(next.documentKey));
-                    await context.sendJson({ document: { ...jsonDoc, ...next.updateDescription } }, 'out');
-                    await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
+                    while (await changeStream.hasNext()) {
+                        const next = await changeStream.next();
+                        const jsonDoc = JSON.parse(JSON.stringify(next.documentKey));
+                        await context.sendJson({ document: { ...jsonDoc, ...next.updateDescription } }, 'out');
+                        await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
+                    }
+                } catch (err) {
+                    if (!isStaleResumeTokenError(err)) throw err;
+                    await resetChangeStreamPosition(context, err);
                 }
             } else {
                 const storeId = await context.stateGet('storeId');

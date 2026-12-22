@@ -150,6 +150,27 @@ module.exports = {
         await context.stateSet('startAtOperationTime', ts);
     },
 
+    // Code 280 (ChangeStreamFatalError, "cannot resume stream; the resume token was not found"):
+    // the stored resume token is not in the oplog of the cluster the account points to now (the
+    // account was switched to another cluster, a restore, a migration). Resuming from it fails on
+    // every tick, so the trigger never recovers on its own.
+    isStaleResumeTokenError(err) {
+        return !!err && (err.code === 280 || err.codeName === 'ChangeStreamFatalError');
+    },
+
+    // Drop the stale resume token and watch from now on, so the next tick opens the change stream
+    // with a fresh startAtOperationTime instead of failing again.
+    async resetChangeStreamPosition(context, err) {
+        await context.stateUnset('resumeToken');
+        await module.exports.setOperationalTimestamp(context);
+        await context.log({
+            step: 'resumeTokenReset',
+            message: 'The stored change stream resume token is not valid for this database (was the connection changed?). ' +
+                'Watching for changes from now on; changes made before this point are not emitted.',
+            error: err.message
+        });
+    },
+
     async processDocuments({ lock, client, context, storeId, docIds }) {
         const db = client.db(context.auth.database);
         const collection = db.collection(context.properties.collection);
