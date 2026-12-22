@@ -53,7 +53,8 @@ function splitScopesAndPermissions(arr) {
     let permissionsBitfield = 0;
     const scopes = [];
 
-    arr.forEach(item => {
+    // A permission requested twice (by auth.js and by a component) must be counted once.
+    [...new Set(arr)].forEach(item => {
         if (permissionsFlags.includes(item)) {
             permissionsBitfield += PERMISSIONS[item];
         } else {
