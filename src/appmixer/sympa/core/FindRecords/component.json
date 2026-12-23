@@ -1,0 +1,168 @@
+{
+    "name": "appmixer.sympa.core.FindRecords",
+    "label": "Find Records",
+    "description": "Read records from any Sympa interface your API key may use (compensation, benefits, cost centres, holidays, tenant-specific interfaces) with OData options. Returns at most 200 records (one page); narrow the filter if the record you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:sympa"
+    },
+    "quota": {
+        "manager": "appmixer:sympa",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "interfaceName": {
+                        "type": "string"
+                    },
+                    "filter": {
+                        "type": "string"
+                    },
+                    "orderBy": {
+                        "type": "string"
+                    },
+                    "expand": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "since": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "until": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "interfaceName"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "interfaceName": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Interface",
+                        "tooltip": "The Sympa interface to read, e.g. GenericCompensation. Pick one of the interfaces your API key may use, or type its name.",
+                        "source": {
+                            "url": "/component/appmixer/sympa/core/ListInterfaces?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListInterfaces#toSelectArray"
+                            }
+                        }
+                    },
+                    "filter": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Filter",
+                        "tooltip": "An OData $filter expression, combined with the other filters by \"and\". Strings are single-quoted, dates and timestamps are not, e.g. <code>Country_setting eq 'Sweden' and City eq 'Göteborg'</code>. Sympa supports and, or, not, eq, gt, lt, ge, le, contains, startswith and endswith."
+                    },
+                    "orderBy": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Order By",
+                        "tooltip": "An OData $orderby expression, e.g. <code>Employee_number</code>."
+                    },
+                    "expand": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Expand",
+                        "tooltip": "An OData $expand expression that filters the rows of an array, e.g. <code>Compensation($filter=Approval eq 5)</code>. It filters only inside the array; the employees returned stay the same."
+                    },
+                    "at": {
+                        "type": "date-time",
+                        "index": 5,
+                        "label": "At",
+                        "tooltip": "Only history rows valid on this date (Sympa \"at\").",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "since": {
+                        "type": "date-time",
+                        "index": 6,
+                        "label": "Since",
+                        "tooltip": "Only history rows that overlap the period starting on this date (Sympa \"since\").",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "until": {
+                        "type": "date-time",
+                        "index": 7,
+                        "label": "Until",
+                        "tooltip": "Only history rows that overlap the period ending on this date (Sympa \"until\").",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 8,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/sympa/core/FindRecords?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/interfaceName": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMi40NSAwIDg4LjMgODguMyI+PHBhdGggZmlsbD0iI0UzMkEyNiIgZD0iTTQ0LjgsNzUuNkgxOC42Yy0xLDAtMS44LTAuOC0xLjgtMS44di00LjRjMC0xLDAuOC0xLjgsMS44LTEuOGgyNi4yYzEsMCwxLjgsMC44LDEuOCwxLjh2NC40IEM0Ni42LDc0LjksNDUuOCw3NS42LDQ0LjgsNzUuNnoiLz48cGF0aCBmaWxsPSIjRTMyQTI2IiBkPSJNNDQuOCw4OC4zSDE4LjZjLTEsMC0xLjgtMC44LTEuOC0xLjh2LTQuNGMwLTEsMC44LTEuOCwxLjgtMS44aDI2LjJjMSwwLDEuOCwwLjgsMS44LDEuOHY0LjQgQzQ2LjYsODcuNSw0NS44LDg4LjMsNDQuOCw4OC4zeiIvPjxwYXRoIGZpbGw9IiNFMzJBMjYiIGQ9Ik01NC4xLDkuM2MtNi02LTEzLjktOS4zLTIyLjQtOS4zQzE0LjIsMCwwLDE0LjIsMCwzMS43YzAsNS4yLDEuNSwxMC40LDQuMywxNS40QzYsNTAsOS41LDU0LjMsMTUuMSw2MC4zIGMwLjgsMC44LDEuOSwxLjMsMywxLjNoMi44YzEsMCwyLTAuNCwyLjgtMS4xYzMtMi43LDUuNy01LjMsOC03LjVjMi4zLDIuMyw1LDQuOCw4LDcuNWMwLjgsMC43LDEuNywxLjEsMi44LDEuMWgyLjggYzEuMSwwLDIuMi0wLjUsMy0xLjNjNS42LTYsOS4xLTEwLjMsMTAuOC0xMy4yYzIuOS01LDQuMy0xMC4xLDQuMy0xNS40QzYzLjQsMjMuMiw2MC4xLDE1LjMsNTQuMSw5LjN6IE0zMS43LDI1LjkgYzEuNywwLDMuMywwLjcsNC41LDEuOXMxLjksMi44LDEuOSw0LjVjMCwxLTAuMywyLTAuOSwzYy0wLjMsMC42LTEuNSwyLjEtNS41LDYuMmMtNC00LjEtNS4xLTUuNi01LjUtNi4yYy0wLjYtMS0wLjktMi0wLjktMyBDMjUuNCwyOC44LDI4LjIsMjUuOSwzMS43LDI1Ljl6IE00NC4yLDM5LjNjMS4zLTIuMywyLTQuNiwyLTcuMWMwLTMuOS0xLjUtNy41LTQuMi0xMC4zYy0yLjctMi43LTYuNC00LjItMTAuMi00LjIgYy04LDAtMTQuNSw2LjUtMTQuNSwxNC41YzAsMi40LDAuNyw0LjgsMiw3LjFjMC45LDEuNiwzLjIsNC4yLDYuNyw3LjljLTEuOSwxLjgtNCwzLjgtNi4zLDUuOWMtNS4zLTUuOC03LjQtOC43LTguMi0xMC4xIGMtMi4xLTMuNy0zLjItNy41LTMuMi0xMS4zYzAtMTMsMTAuNi0yMy41LDIzLjUtMjMuNWM2LjMsMCwxMi4yLDIuNCwxNi42LDYuOWM0LjQsNC40LDYuOSwxMC4zLDYuOSwxNi42YzAsMy44LTEuMSw3LjYtMy4yLDExLjMgYy0wLjgsMS40LTIuOSw0LjMtOC4yLDEwLjFjLTIuMy0yLjEtNC40LTQuMS02LjMtNS45QzQxLDQzLjYsNDMuMyw0MC45LDQ0LjIsMzkuM3oiLz48L3N2Zz4="
+}
