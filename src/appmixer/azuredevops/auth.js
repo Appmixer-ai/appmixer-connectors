@@ -94,7 +94,15 @@ module.exports = {
                 url: 'https://app.vssps.visualstudio.com/_apis/profile/profiles/me?api-version=7.1',
                 headers: { Authorization: `Bearer ${context.accessToken}` }
             });
-            return !!response.data.id;
+            // Azure DevOps answers a rejected token with a redirect to its sign-in page,
+            // which ends as HTTP 203 with an HTML body, not with a 401. The engine ignores
+            // the return value, so a missing profile must throw. Errors from httpRequest
+            // (5xx, network failures) propagate unchanged.
+            if (!response?.data?.id) {
+                throw new context.InvalidTokenError(
+                    `Azure DevOps rejected the access token (HTTP ${response?.status}, no profile returned).`
+                );
+            }
         }
     })
 };
