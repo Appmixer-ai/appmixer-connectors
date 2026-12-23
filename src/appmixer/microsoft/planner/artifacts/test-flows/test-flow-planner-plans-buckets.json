@@ -1,0 +1,718 @@
+{
+    "name": "E2E Microsoft Planner - plans and buckets",
+    "description": "Create Plan, Find Plans, Create Bucket, Find Buckets, Delete Bucket and Delete Plan; Make API Call finds a Microsoft 365 group (headers and query parameters must arrive).",
+    "flow": {
+        "707461d6-b4cf-49c7-906d-0cd0c732ef85": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "500c639e-43b7-4263-bf6e-9bcd52bf2a87": {
+            "type": "appmixer.microsoft.planner.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "707461d6-b4cf-49c7-906d-0cd0c732ef85": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "707461d6-b4cf-49c7-906d-0cd0c732ef85": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/me/memberOf/microsoft.graph.group",
+                                    "method": "GET",
+                                    "parameters": "{\"$filter\":\"groupTypes/any(c:c eq 'Unified')\",\"$count\":\"true\",\"$select\":\"id,displayName\"}",
+                                    "headers": "{\"ConsistencyLevel\":\"eventual\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f73194d8-2f9a-42f7-a9a4-2dbfa0dd06ed": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "500c639e-43b7-4263-bf6e-9bcd52bf2a87": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "500c639e-43b7-4263-bf6e-9bcd52bf2a87": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4b6aa133-2189-4f41-bf68-162e1495eab1": {
+                                            "variable": "$.500c639e-43b7-4263-bf6e-9bcd52bf2a87.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "37eb4f11-011b-4fe7-803f-40c8b05a9e1b": {
+                                            "variable": "$.500c639e-43b7-4263-bf6e-9bcd52bf2a87.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.value[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4b6aa133-2189-4f41-bf68-162e1495eab1}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{37eb4f11-011b-4fe7-803f-40c8b05a9e1b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3": {
+            "type": "appmixer.microsoft.planner.CreatePlan",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "500c639e-43b7-4263-bf6e-9bcd52bf2a87": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "500c639e-43b7-4263-bf6e-9bcd52bf2a87": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "groupId": {
+                                        "d3d16fe1-6a47-4b42-bc61-e7dbcaaa3459": {
+                                            "variable": "$.500c639e-43b7-4263-bf6e-9bcd52bf2a87.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.value[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "title": {
+                                        "abd6c3f7-beb7-4679-ba34-3aa01315f060": {
+                                            "variable": "$.707461d6-b4cf-49c7-906d-0cd0c732ef85.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "groupId": "{{{d3d16fe1-6a47-4b42-bc61-e7dbcaaa3459}}}",
+                                    "title": "E2E Planner {{{abd6c3f7-beb7-4679-ba34-3aa01315f060}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4c21f906-eb02-4482-82f9-d8e3b99f7282": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "492f4241-3919-4c66-86d7-61725ab4308c": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        },
+                                        "8aba011f-87f5-4d31-9ecf-fb5ead2ff5b6": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.title",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{492f4241-3919-4c66-86d7-61725ab4308c}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{8aba011f-87f5-4d31-9ecf-fb5ead2ff5b6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Planner \\d+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f8ce0c76-7478-4205-a253-7a5a6f5da41f": {
+            "type": "appmixer.microsoft.planner.FindPlans",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "groupId": {
+                                        "5bf381fd-7916-4b16-bc38-ef05787a2816": {
+                                            "variable": "$.500c639e-43b7-4263-bf6e-9bcd52bf2a87.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.value[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "title": {
+                                        "af52ef6a-966d-4ed8-8952-bc2b962f4b38": {
+                                            "variable": "$.707461d6-b4cf-49c7-906d-0cd0c732ef85.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "groupId": "{{{5bf381fd-7916-4b16-bc38-ef05787a2816}}}",
+                                    "title": "E2E Planner {{{af52ef6a-966d-4ed8-8952-bc2b962f4b38}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "db1bf7b1-4b4f-484f-85aa-af5c50df11d4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f8ce0c76-7478-4205-a253-7a5a6f5da41f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8ce0c76-7478-4205-a253-7a5a6f5da41f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "134997a2-2e15-4cf1-a029-73dffebf2dd4": {
+                                            "variable": "$.f8ce0c76-7478-4205-a253-7a5a6f5da41f.out.id",
+                                            "functions": []
+                                        },
+                                        "0305c397-c89b-40bc-90dd-1b3a7d4b0425": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{134997a2-2e15-4cf1-a029-73dffebf2dd4}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{0305c397-c89b-40bc-90dd-1b3a7d4b0425}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a5e2d0d-8f9c-40e8-9892-8a89d82b4409": {
+            "type": "appmixer.microsoft.planner.CreateBucket",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f8ce0c76-7478-4205-a253-7a5a6f5da41f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8ce0c76-7478-4205-a253-7a5a6f5da41f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "planId": {
+                                        "ad5ed96c-edac-413b-a971-cd79480f507c": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {}
+                                },
+                                "lambda": {
+                                    "planId": "{{{ad5ed96c-edac-413b-a971-cd79480f507c}}}",
+                                    "name": "E2E Bucket"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4df051f8-774e-4038-8171-0b7abe7b61b4": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4a5e2d0d-8f9c-40e8-9892-8a89d82b4409": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a5e2d0d-8f9c-40e8-9892-8a89d82b4409": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "74808783-75ea-4c3a-bc42-40e2b5d38bd4": {
+                                            "variable": "$.4a5e2d0d-8f9c-40e8-9892-8a89d82b4409.out.name",
+                                            "functions": []
+                                        },
+                                        "c9344769-9c47-4756-a1e1-8b64788d70a4": {
+                                            "variable": "$.4a5e2d0d-8f9c-40e8-9892-8a89d82b4409.out.planId",
+                                            "functions": []
+                                        },
+                                        "958ed3d0-591b-46e9-ad5f-f540060e4f09": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{74808783-75ea-4c3a-bc42-40e2b5d38bd4}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Bucket"
+                                            },
+                                            {
+                                                "field": "{{{c9344769-9c47-4756-a1e1-8b64788d70a4}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{958ed3d0-591b-46e9-ad5f-f540060e4f09}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bd505bcb-f144-4aab-b379-22cf22ebb413": {
+            "type": "appmixer.microsoft.planner.FindBuckets",
+            "x": 1104,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4a5e2d0d-8f9c-40e8-9892-8a89d82b4409": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a5e2d0d-8f9c-40e8-9892-8a89d82b4409": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "planId": {
+                                        "30c677fc-89bf-471c-a2f1-2731dd3747e1": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "planId": "{{{30c677fc-89bf-471c-a2f1-2731dd3747e1}}}",
+                                    "name": "E2E Bucket",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "11c55c68-7d50-4ced-8a34-32a5566b33a0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bd505bcb-f144-4aab-b379-22cf22ebb413": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bd505bcb-f144-4aab-b379-22cf22ebb413": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b11fa5e4-7140-48bd-9f93-56d232ff648b": {
+                                            "variable": "$.bd505bcb-f144-4aab-b379-22cf22ebb413.out.id",
+                                            "functions": []
+                                        },
+                                        "4baa2703-4270-46a9-b0cd-918547ca7663": {
+                                            "variable": "$.4a5e2d0d-8f9c-40e8-9892-8a89d82b4409.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b11fa5e4-7140-48bd-9f93-56d232ff648b}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{4baa2703-4270-46a9-b0cd-918547ca7663}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e71a5ac4-de5c-41de-b22a-ff659ea37e33": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f73194d8-2f9a-42f7-a9a4-2dbfa0dd06ed": [
+                        "out"
+                    ],
+                    "4c21f906-eb02-4482-82f9-d8e3b99f7282": [
+                        "out"
+                    ],
+                    "db1bf7b1-4b4f-484f-85aa-af5c50df11d4": [
+                        "out"
+                    ],
+                    "4df051f8-774e-4038-8171-0b7abe7b61b4": [
+                        "out"
+                    ],
+                    "11c55c68-7d50-4ced-8a34-32a5566b33a0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9610686c-797b-4237-bbe4-406c8dca4f4b": {
+            "type": "appmixer.microsoft.planner.DeleteBucket",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e71a5ac4-de5c-41de-b22a-ff659ea37e33": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e71a5ac4-de5c-41de-b22a-ff659ea37e33": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "planId": {
+                                        "51be1a6f-ebd5-4f44-a3ef-15a68969c7e2": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "bucketId": {
+                                        "65623d84-0b17-4cac-9e26-f25e35aee613": {
+                                            "variable": "$.4a5e2d0d-8f9c-40e8-9892-8a89d82b4409.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "planId": "{{{51be1a6f-ebd5-4f44-a3ef-15a68969c7e2}}}",
+                                    "bucketId": "{{{65623d84-0b17-4cac-9e26-f25e35aee613}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "20643e5c-9950-4042-9b78-e7c6996600d6": {
+            "type": "appmixer.microsoft.planner.DeletePlan",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9610686c-797b-4237-bbe4-406c8dca4f4b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9610686c-797b-4237-bbe4-406c8dca4f4b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "planId": {
+                                        "2db8268b-d5fd-40b9-9c39-96f24a819474": {
+                                            "variable": "$.96e1a8cc-a7da-4d0f-bbd0-b87bc5e25fc3.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "planId": "{{{2db8268b-d5fd-40b9-9c39-96f24a819474}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8f5e4651-07ee-4633-aad5-9c452a2dd5ba": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "20643e5c-9950-4042-9b78-e7c6996600d6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "20643e5c-9950-4042-9b78-e7c6996600d6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6c79826f-fc5b-432a-ae3c-855aa6ffd6ce": {
+                                            "variable": "$.e71a5ac4-de5c-41de-b22a-ff659ea37e33.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Microsoft Planner - plans and buckets",
+                                    "result": "{{{6c79826f-fc5b-432a-ae3c-855aa6ffd6ce}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "ee2b46a9-57ab-44a9-be68-1e4e40c3566b": {
+            "x": 64,
+            "y": 1200,
+            "width": 672,
+            "height": 260,
+            "content": "## Test data assumption\n\nThe connected account must be a **member of at least one Microsoft 365 group** (a group with Planner). The flow looks the group up with Make API Call (<code>/me/memberOf/microsoft.graph.group</code>, filtered to Unified groups) and creates a throwaway plan in the first one; the plan is deleted at the end."
+        }
+    }
+}
