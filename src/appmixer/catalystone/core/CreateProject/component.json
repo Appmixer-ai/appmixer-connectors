@@ -1,0 +1,186 @@
+{
+    "name": "appmixer.catalystone.core.CreateProject",
+    "label": "Create Project",
+    "description": "Create a project in CatalystOne Project Bank. Project start and end are stored as month and year.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:catalystone"
+    },
+    "quota": {
+        "manager": "appmixer:catalystone",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "projectName": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "customerName": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "projectCategory": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "projectName",
+                    "from"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "projectName": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Project Name"
+                    },
+                    "from": {
+                        "type": "date-time",
+                        "index": 2,
+                        "label": "Start Month",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Any day of the month the project starts. Only the month and year are stored."
+                    },
+                    "to": {
+                        "type": "date-time",
+                        "index": 3,
+                        "label": "End Month",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "tooltip": "Any day of the month the project ends. Only the month and year are stored. Empty means no end."
+                    },
+                    "customerName": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Customer Name"
+                    },
+                    "description": {
+                        "type": "textarea",
+                        "index": 5,
+                        "label": "Description"
+                    },
+                    "projectCategory": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Project Category",
+                        "tooltip": "Pick a project category, or type its ID.",
+                        "source": {
+                            "url": "/component/appmixer/catalystone/core/ListProjectCategories?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProjectCategories#toSelectArray"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "projectName"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Project ID",
+                        "example": "d6e126f3-575a-466d-b4aa-b1e34a2e26fa"
+                    },
+                    "projectName": {
+                        "type": "string",
+                        "title": "Project Name",
+                        "example": "Software Development Project"
+                    },
+                    "customerName": {
+                        "type": "string",
+                        "title": "Customer Name",
+                        "example": "ACME Corporation Ltd"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description",
+                        "example": "A comprehensive software development project for client portal"
+                    },
+                    "from": {
+                        "type": "object",
+                        "title": "From",
+                        "properties": {
+                            "month": {
+                                "type": "integer",
+                                "title": "From.Month",
+                                "example": 1
+                            },
+                            "year": {
+                                "type": "integer",
+                                "title": "From.Year",
+                                "example": 2025
+                            }
+                        }
+                    },
+                    "to": {
+                        "type": "object",
+                        "title": "To",
+                        "properties": {
+                            "month": {
+                                "type": "integer",
+                                "title": "To.Month",
+                                "example": 12
+                            },
+                            "year": {
+                                "type": "integer",
+                                "title": "To.Year",
+                                "example": 2025
+                            }
+                        }
+                    },
+                    "projectCategory": {
+                        "type": "object",
+                        "title": "Project Category",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Project Category.ID",
+                                "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                            }
+                        }
+                    },
+                    "archived": {
+                        "type": "string",
+                        "title": "Archived",
+                        "example": "UNARCHIVED"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTE3OSA4MzggODM4Ij48cGF0aCBmaWxsPSIjMzYyNDRlIiBkPSJNMzE0LjI4LDM0NC4zN2MtMS4wOC0yLjMzLTMuMDgtMi42Ni01LjE1LTEuNS0zLjM4LDEuOS02Ljg5LDMuMTctMTAuNTksNC43MS0xNi43OCw2Ljk4LTM2LjcxLDEwLjMtNTguNTMsMTAuNWgwcy0uMDEsMC0uMDEsMGMtMzYuMjYtLjM0LTY3LjI5LTkuMjYtODcuMzUtMjkuMzItLjE1LS4xNi0uMzEtLjMxLS40Ni0uNDctLjE2LS4xNS0uMzEtLjMxLS40Ny0uNDYtMjAuMDUtMjAuMDYtMjguOTgtNTEuMDktMjkuMzItODcuMzR2LS4wMmMuMzQtMzYuMjUsOS4yNy02Ny4yOSwyOS4zMi04Ny4zNC4xNS0uMTUuMzEtLjMxLjQ2LS40Ni4xNS0uMTYuMzEtLjMxLjQ3LS40NywyMC4wNi0yMC4wNSw1MS4xLTI4Ljk4LDg3LjM1LTI5LjMyaDAsLjAxYzIzLjY5LjIyLDQ1LjE2LDQuMTEsNjIuNzksMTIuMzgsMi4xMywxLDQuMTgsMS45OSw2LjI3LDMuMDFzNC40LjEyLDUuMzMtMS45OGMxLjAxLTIuMjgsMS45LTQuNDksMi44MS02LjgxLDExLjk0LTMwLjIxLDI4LjYyLTU4LjAyLDQ5LjEzLTgyLjUzLDEuMDctMS4yNywyLjIzLTIuNjUsMy4zMi0zLjkxLDEuNTQtMS43OC41NS00LjMtMS4xMS01LjYtLjgyLS42NC0xLjYyLTEuMTYtMi41MS0xLjcxQzMzMC43MSwxMy44OSwyODkuMzEuOTUsMjQ0Ljk0LjA1LDEwNy43LTIuNzItNC41MywxMTEuMTQuMTQsMjQ4LjMyYzQuMzksMTI4LjY5LDExMC4xLDIzMS42OCwyMzkuODYsMjMxLjY4LDQzLjkxLDAsODUuMDctMTEuOCwxMjAuNDgtMzIuMzksMi42OC0xLjU2LDUuMzctMy4xOCw3Ljg3LTUuMDEsMS43OS0xLjMxLDEuOTItMy44NS42Ni01LjUxLTEuMTMtMS40OC0yLjEzLTIuOS0zLjMyLTQuMzMtMTkuNzctMjMuNzktMzUuOTUtNTAuNjctNDcuNy03OS44MS0xLjE0LTIuODMtMi40MS01LjgxLTMuNy04LjU4WiIvPjxwYXRoIGZpbGw9IiMzNjI0NGUiIGQ9Ik01OTcuNi4yNGMtNzEuMDQsMC0xMzQuODYsMzAuODctMTc4LjgsNzkuOTIsMzguMDUsNDIuNDcsNjEuMiw5OC41Nyw2MS4yLDE2MC4wOHMtMjMuMTUsMTE3LjYxLTYxLjIsMTYwLjA4YzQzLjk0LDQ5LjA1LDEwNy43Niw3OS45MiwxNzguOCw3OS45MiwxMzIuNTUsMCwyNDAtMTA3LjQ1LDI0MC0yNDBTNzMwLjE1LjI0LDU5Ny42LjI0Wk03MTUuMiwyNDAuNzRjLS4zNCwzNi4yNS05LjI2LDY3LjI5LTI5LjMyLDg3LjM1LS4xNS4xNi0uMzEuMzEtLjQ3LjQ2LS4xNS4xNi0uMzEuMzEtLjQ2LjQ3LTIwLjA2LDIwLjA1LTUxLjEsMjguOTgtODcuMzUsMjkuMzJoMHMtLjAxLDAtLjAxLDBjLTM2LjI2LS4zNC02Ny4yOS05LjI2LTg3LjM1LTI5LjMyLS4xNS0uMTYtLjMxLS4zMS0uNDYtLjQ3LS4xNi0uMTUtLjMxLS4zMS0uNDctLjQ2LTIwLjA1LTIwLjA2LTI4Ljk4LTUxLjA5LTI5LjMyLTg3LjM0di0uMDJjLjM0LTM2LjI1LDkuMjctNjcuMjksMjkuMzItODcuMzUuMTUtLjE1LjMxLS4zMS40Ni0uNDYuMTUtLjE2LjMxLS4zMS40Ny0uNDcsMjAuMDYtMjAuMDUsNTEuMS0yOC45OCw4Ny4zNS0yOS4zMmgwcy4wMSwwLC4wMSwwYzM2LjI1LjM0LDY3LjI5LDkuMjYsODcuMzUsMjkuMzEuMTUuMTUuMzEuMzEuNDYuNDcuMTYuMTYuMzIuMzEuNDcuNDcsMjAuMDUsMjAuMDYsMjguOTcsNTEuMDksMjkuMzEsODcuMzR2LjAyWiIvPjxwYXRoIGZpbGw9IiM5NDc0YmUiIGQ9Ik00MTguOCw4MC4xN2MtMzguMDUsNDIuNDctNjEuMiw5OC41Ny02MS4yLDE2MC4wOHMyMy4xNSwxMTcuNjEsNjEuMiwxNjAuMDhjMzguMDUtNDIuNDcsNjEuMi05OC41Nyw2MS4yLTE2MC4wOHMtMjMuMTUtMTE3LjYxLTYxLjItMTYwLjA4WiIvPjwvc3ZnPg=="
+}

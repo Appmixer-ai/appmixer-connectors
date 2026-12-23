@@ -1,0 +1,406 @@
+{
+    "name": "E2E CatalystOne - requisitions and positions",
+    "description": "End-to-end test of the job requisition components: find requisitions in the statuses every client can see, read the first one by ID, and find positions.",
+    "notes": {
+        "b1b8e4a1-a5f9-4fd2-a2d1-fd51cf453321": {
+            "x": 64,
+            "y": 432,
+            "width": 640,
+            "height": 224,
+            "content": "## Test data and assumptions\n\nRead-only flow. The tenant needs at least one **job requisition** in status Awaiting approval, Approved, Declined, Reserved or Hired (drafts are visible only to the person who raised them), and at least one **active position**. The API client needs the `jobrequisition.read` and `jobrequisition.access` scopes."
+        }
+    },
+    "flow": {
+        "f86222d6-de0c-4dec-baf0-8d4f58cf8020": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7ac6abec-3894-4cab-a4af-be0140e5a76c": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f86222d6-de0c-4dec-baf0-8d4f58cf8020": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f86222d6-de0c-4dec-baf0-8d4f58cf8020": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - requisitions and positions"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "767e8527-d2c1-4842-8a28-68da1000ffe9": {
+            "type": "appmixer.catalystone.core.FindRequisitions",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7ac6abec-3894-4cab-a4af-be0140e5a76c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7ac6abec-3894-4cab-a4af-be0140e5a76c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "status": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "status": [
+                                        "AWAITING",
+                                        "APPROVED",
+                                        "DECLINED",
+                                        "RESERVED",
+                                        "HIRED"
+                                    ],
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0794c675-8797-4c04-abe7-b5b723f0ada0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "767e8527-d2c1-4842-8a28-68da1000ffe9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "767e8527-d2c1-4842-8a28-68da1000ffe9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "001a2e34-ed9e-4515-b80d-39befcae1f20": {
+                                            "variable": "$.767e8527-d2c1-4842-8a28-68da1000ffe9.out.id",
+                                            "functions": []
+                                        },
+                                        "7e30519b-4d28-44b8-baf5-217b863f24ab": {
+                                            "variable": "$.767e8527-d2c1-4842-8a28-68da1000ffe9.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{001a2e34-ed9e-4515-b80d-39befcae1f20}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{7e30519b-4d28-44b8-baf5-217b863f24ab}}}",
+                                                "assertion": "regex",
+                                                "regex": "^(AWAITING|APPROVED|DECLINED|RESERVED|HIRED)$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b001cf54-f505-45b2-85a1-805803b564f2": {
+            "type": "appmixer.catalystone.core.GetRequisition",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "767e8527-d2c1-4842-8a28-68da1000ffe9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "767e8527-d2c1-4842-8a28-68da1000ffe9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "requisitionId": {
+                                        "d2554444-27db-4d12-acae-273174ef50b6": {
+                                            "variable": "$.767e8527-d2c1-4842-8a28-68da1000ffe9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "requisitionId": "{{{d2554444-27db-4d12-acae-273174ef50b6}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7c8988ff-132b-4bb3-8a8c-31c018407681": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b001cf54-f505-45b2-85a1-805803b564f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b001cf54-f505-45b2-85a1-805803b564f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ba50d83d-3084-4079-b74b-6a4c0aaffe67": {
+                                            "variable": "$.b001cf54-f505-45b2-85a1-805803b564f2.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ba50d83d-3084-4079-b74b-6a4c0aaffe67}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1bc771d4-dc30-4fe7-acc4-cd36ba997aa2": {
+            "type": "appmixer.catalystone.core.FindPositions",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b001cf54-f505-45b2-85a1-805803b564f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b001cf54-f505-45b2-85a1-805803b564f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f50139f1-e764-4a86-a7e4-ac964e7e56f2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1bc771d4-dc30-4fe7-acc4-cd36ba997aa2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1bc771d4-dc30-4fe7-acc4-cd36ba997aa2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8d494fc7-ceac-443d-b11c-716e157c1636": {
+                                            "variable": "$.1bc771d4-dc30-4fe7-acc4-cd36ba997aa2.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8d494fc7-ceac-443d-b11c-716e157c1636}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "70f072a5-c748-4c78-a393-7ae442a03379": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0794c675-8797-4c04-abe7-b5b723f0ada0": [
+                        "out"
+                    ],
+                    "7c8988ff-132b-4bb3-8a8c-31c018407681": [
+                        "out"
+                    ],
+                    "f50139f1-e764-4a86-a7e4-ac964e7e56f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d20da5ed-f4d1-447a-9490-0020eb76ebcb": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "70f072a5-c748-4c78-a393-7ae442a03379": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "70f072a5-c748-4c78-a393-7ae442a03379": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "74ea80f3-e2a6-4692-892a-778a1d5da99d": {
+                                            "variable": "$.70f072a5-c748-4c78-a393-7ae442a03379.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - requisitions and positions",
+                                    "result": "{{{74ea80f3-e2a6-4692-892a-778a1d5da99d}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

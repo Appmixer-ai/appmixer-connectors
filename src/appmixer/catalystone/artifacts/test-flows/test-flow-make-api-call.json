@@ -1,0 +1,243 @@
+{
+    "name": "E2E CatalystOne - make api call",
+    "description": "End-to-end test of Make API Call: read one SCIM user with a relative path, a count query parameter and a SCIM Accept header, and check the page size the API reports.",
+    "notes": {
+        "f938dff0-e8c9-4b3e-80ae-32c0e18cab3c": {
+            "x": 64,
+            "y": 176,
+            "width": 640,
+            "height": 192,
+            "content": "## Test data and assumptions\n\nRead-only flow. The tenant needs at least one user in the SCIM directory and the API client the SCIM read scope. The `count=1` query parameter is the proof that Designer key-value parameters reach the API: the SCIM list response then reports `itemsPerPage` 1."
+        }
+    },
+    "flow": {
+        "751e34f7-395f-43e4-8bfa-12e175594852": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "edf7f7f2-02db-48db-bdd1-804696a460e8": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "751e34f7-395f-43e4-8bfa-12e175594852": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "751e34f7-395f-43e4-8bfa-12e175594852": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - make api call"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9549a71e-ac1c-4b2d-a2a2-827753ada71a": {
+            "type": "appmixer.catalystone.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "edf7f7f2-02db-48db-bdd1-804696a460e8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "edf7f7f2-02db-48db-bdd1-804696a460e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/provisioning/scim/Users",
+                                    "method": "GET",
+                                    "parameters": "{\"startIndex\": \"1\", \"count\": \"1\"}",
+                                    "headers": "{\"Accept\": \"application/scim+json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "625ff70f-864b-4abf-ba70-8e36f767fd3f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9549a71e-ac1c-4b2d-a2a2-827753ada71a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9549a71e-ac1c-4b2d-a2a2-827753ada71a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "44810b49-2013-4707-97c8-f4d6890668db": {
+                                            "variable": "$.9549a71e-ac1c-4b2d-a2a2-827753ada71a.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "0f71f20f-9322-459a-a0b3-dfb0a731af16": {
+                                            "variable": "$.9549a71e-ac1c-4b2d-a2a2-827753ada71a.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.itemsPerPage"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{44810b49-2013-4707-97c8-f4d6890668db}}}",
+                                                "assertion": "equal",
+                                                "expected": 200
+                                            },
+                                            {
+                                                "field": "{{{0f71f20f-9322-459a-a0b3-dfb0a731af16}}}",
+                                                "assertion": "equal",
+                                                "expected": 1
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9516617b-8122-478d-9062-a9ee75e398ba": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "625ff70f-864b-4abf-ba70-8e36f767fd3f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1348198-77a5-40aa-aff2-ac1993bb4311": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9516617b-8122-478d-9062-a9ee75e398ba": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "9516617b-8122-478d-9062-a9ee75e398ba": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "179b5215-9ffe-4e03-8aca-f8cc61dacbed": {
+                                            "variable": "$.9516617b-8122-478d-9062-a9ee75e398ba.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - make api call",
+                                    "result": "{{{179b5215-9ffe-4e03-8aca-f8cc61dacbed}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
