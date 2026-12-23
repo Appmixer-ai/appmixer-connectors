@@ -1,0 +1,504 @@
+{
+    "name": "E2E Intercom - tickets",
+    "description": "End-to-end test for Intercom - create a ticket for a contact.",
+    "flow": {
+        "a51043e4-13dc-40dc-985c-7a8f72277945": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "af571385-8897-45b5-a1a4-d0667ee374dc": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a51043e4-13dc-40dc-985c-7a8f72277945": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a51043e4-13dc-40dc-985c-7a8f72277945": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/ticket_types",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a4cfcf23-c945-42df-a848-58818b2071ea": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "af571385-8897-45b5-a1a4-d0667ee374dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "af571385-8897-45b5-a1a4-d0667ee374dc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "55052bb4-2bf9-4c5a-b3c6-9f506416c3df": {
+                                            "variable": "$.af571385-8897-45b5-a1a4-d0667ee374dc.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{55052bb4-2bf9-4c5a-b3c6-9f506416c3df}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "06b816f0-063e-43ea-b2bd-69c98700deb0": {
+            "type": "appmixer.intercom.core.CreateContact",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a4cfcf23-c945-42df-a848-58818b2071ea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a4cfcf23-c945-42df-a848-58818b2071ea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "08d37647-707d-404c-8e50-a1fe86eee4d9": {
+                                            "variable": "$.a51043e4-13dc-40dc-985c-7a8f72277945.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "name": {},
+                                    "role": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e.ticket.{{{08d37647-707d-404c-8e50-a1fe86eee4d9}}}@example.com",
+                                    "name": "E2E Ticket Contact",
+                                    "role": "user"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bc568dcc-f116-4617-8c86-ac5d0266e117": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "06b816f0-063e-43ea-b2bd-69c98700deb0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "06b816f0-063e-43ea-b2bd-69c98700deb0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c5d7c062-1d90-4e1f-8f09-3f7881ab3e15": {
+                                            "variable": "$.06b816f0-063e-43ea-b2bd-69c98700deb0.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c5d7c062-1d90-4e1f-8f09-3f7881ab3e15}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "111568b2-96ed-4ede-a060-074c2cdf2bd6": {
+            "type": "appmixer.intercom.core.CreateTicket",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bc568dcc-f116-4617-8c86-ac5d0266e117": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bc568dcc-f116-4617-8c86-ac5d0266e117": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketTypeId": {
+                                        "58cbe0fa-8f1e-4eda-a8c0-90f028150c48": {
+                                            "variable": "$.af571385-8897-45b5-a1a4-d0667ee374dc.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "contactId": {
+                                        "386d5000-8dd6-4b27-a8d1-6cd4dab59dc2": {
+                                            "variable": "$.06b816f0-063e-43ea-b2bd-69c98700deb0.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "title": {},
+                                    "description": {}
+                                },
+                                "lambda": {
+                                    "ticketTypeId": "{{{58cbe0fa-8f1e-4eda-a8c0-90f028150c48}}}",
+                                    "contactId": "{{{386d5000-8dd6-4b27-a8d1-6cd4dab59dc2}}}",
+                                    "title": "E2E Intercom Ticket",
+                                    "description": "Created by the Appmixer E2E test."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7076ea48-52f3-4bb3-b99e-7b8f2f129372": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "111568b2-96ed-4ede-a060-074c2cdf2bd6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "111568b2-96ed-4ede-a060-074c2cdf2bd6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b48a4895-8ef9-4ed7-b834-c3abb9f03914": {
+                                            "variable": "$.111568b2-96ed-4ede-a060-074c2cdf2bd6.out.id",
+                                            "functions": []
+                                        },
+                                        "e1a791d2-a6b5-4a4e-ace6-35de573a0679": {
+                                            "variable": "$.111568b2-96ed-4ede-a060-074c2cdf2bd6.out.ticket_id",
+                                            "functions": []
+                                        },
+                                        "53e18308-1111-434e-a5ba-f276b95d85ef": {
+                                            "variable": "$.111568b2-96ed-4ede-a060-074c2cdf2bd6.out.ticket_attributes",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._default_title_"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b48a4895-8ef9-4ed7-b834-c3abb9f03914}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{e1a791d2-a6b5-4a4e-ace6-35de573a0679}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{53e18308-1111-434e-a5ba-f276b95d85ef}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Intercom Ticket"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3bfa720a-996c-41a6-8c5b-c86609fcc7ac": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a4cfcf23-c945-42df-a848-58818b2071ea": [
+                        "out"
+                    ],
+                    "bc568dcc-f116-4617-8c86-ac5d0266e117": [
+                        "out"
+                    ],
+                    "7076ea48-52f3-4bb3-b99e-7b8f2f129372": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5a234902-3593-42b5-88ab-6b99b4602729": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3bfa720a-996c-41a6-8c5b-c86609fcc7ac": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3bfa720a-996c-41a6-8c5b-c86609fcc7ac": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "91f79098-5094-42fb-b0c9-66bc3ae714bd": {
+                                            "variable": "$.111568b2-96ed-4ede-a060-074c2cdf2bd6.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/tickets/{{{91f79098-5094-42fb-b0c9-66bc3ae714bd}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "70eac8c0-2e72-4af3-92e8-6c5c1abf9196": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 1936,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5a234902-3593-42b5-88ab-6b99b4602729": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5a234902-3593-42b5-88ab-6b99b4602729": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "cf10ba51-7c39-4984-8462-ed5ef056fe03": {
+                                            "variable": "$.06b816f0-063e-43ea-b2bd-69c98700deb0.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/contacts/{{{cf10ba51-7c39-4984-8462-ed5ef056fe03}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c8634f3b-224a-45c7-a4b3-97a1d4f2b5fd": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "70eac8c0-2e72-4af3-92e8-6c5c1abf9196": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "70eac8c0-2e72-4af3-92e8-6c5c1abf9196": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f90bb154-7f50-45d5-9f68-e05499a3be0a": {
+                                            "variable": "$.3bfa720a-996c-41a6-8c5b-c86609fcc7ac.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Intercom - tickets",
+                                    "result": "{{{f90bb154-7f50-45d5-9f68-e05499a3be0a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "fa7d01cd-38de-457c-a81d-d98d8f15a10d": {
+            "x": 64,
+            "y": -240,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe workspace needs at least one ticket type (Settings > Tickets). The flow uses the first one returned by GET /ticket_types; it must not be archived and must not require attributes other than the default title and description."
+        }
+    }
+}

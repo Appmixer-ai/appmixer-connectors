@@ -1,0 +1,305 @@
+{
+    "name": "appmixer.intercom.core.CreateTicket",
+    "label": "Create Ticket",
+    "description": "Create a ticket of a chosen ticket type for a contact. Ticket types are set up in Intercom under Settings > Tickets.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:intercom"
+    },
+    "quota": {
+        "manager": "appmixer:intercom",
+        "resources": "requests"
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "ticketTypeId": {
+                        "type": "string"
+                    },
+                    "contactId": {
+                        "type": "string"
+                    },
+                    "contactExternalId": {
+                        "type": "string"
+                    },
+                    "contactEmail": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "ticketAttributes": {
+                        "type": "string"
+                    },
+                    "companyId": {
+                        "type": "string"
+                    },
+                    "adminAssigneeId": {
+                        "type": "string"
+                    },
+                    "teamAssigneeId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "ticketTypeId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "ticketTypeId": {
+                        "type": "text",
+                        "label": "Ticket Type",
+                        "index": 0,
+                        "tooltip": "Pick a ticket type, or enter its ID.",
+                        "source": {
+                            "url": "/component/appmixer/intercom/core/ListTicketTypes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTicketTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "contactId": {
+                        "type": "text",
+                        "label": "Contact ID",
+                        "index": 1,
+                        "tooltip": "The Intercom ID of the contact the ticket is for. Set this, Contact External ID or Contact Email."
+                    },
+                    "contactExternalId": {
+                        "type": "text",
+                        "label": "Contact External ID",
+                        "index": 2,
+                        "tooltip": "The external ID of the contact, used when Contact ID is empty."
+                    },
+                    "contactEmail": {
+                        "type": "text",
+                        "label": "Contact Email",
+                        "index": 3,
+                        "tooltip": "The email of the contact, used when Contact ID and Contact External ID are empty. Intercom creates a contact when none has this email."
+                    },
+                    "title": {
+                        "type": "text",
+                        "label": "Title",
+                        "index": 4,
+                        "tooltip": "The title of the ticket (the _default_title_ attribute)."
+                    },
+                    "description": {
+                        "type": "textarea",
+                        "label": "Description",
+                        "index": 5,
+                        "tooltip": "The description of the ticket (the _default_description_ attribute)."
+                    },
+                    "ticketAttributes": {
+                        "type": "textarea",
+                        "label": "Ticket Attributes",
+                        "index": 6,
+                        "tooltip": "Other attributes of the ticket type as a JSON object, e.g. {\"priority\": \"<list item ID>\"}. The keys are the attribute names; a list attribute takes the ID of the list item."
+                    },
+                    "companyId": {
+                        "type": "text",
+                        "label": "Company ID",
+                        "index": 7,
+                        "tooltip": "The Intercom ID of the company the ticket is associated with. Optional."
+                    },
+                    "adminAssigneeId": {
+                        "type": "text",
+                        "label": "Admin Assignee ID",
+                        "index": 8,
+                        "tooltip": "The ID of the admin to assign the ticket to. Optional."
+                    },
+                    "teamAssigneeId": {
+                        "type": "text",
+                        "label": "Team Assignee ID",
+                        "index": 9,
+                        "tooltip": "The ID of the team to assign the ticket to. Optional."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "type",
+                    "id",
+                    "ticket_id"
+                ],
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "title": "Type",
+                        "example": "ticket"
+                    },
+                    "id": {
+                        "type": "string",
+                        "title": "Ticket ID",
+                        "example": "626"
+                    },
+                    "ticket_id": {
+                        "type": "string",
+                        "title": "Ticket Number",
+                        "example": "33"
+                    },
+                    "category": {
+                        "type": "string",
+                        "title": "Category",
+                        "example": "Customer"
+                    },
+                    "ticket_attributes": {
+                        "type": "object",
+                        "title": "Ticket Attributes",
+                        "example": {
+                            "_default_title_": "Login fails",
+                            "_default_description_": "The login button does nothing."
+                        }
+                    },
+                    "ticket_state": {
+                        "type": "object",
+                        "title": "Ticket State",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "title": "Ticket State.Type",
+                                "example": "ticket_state"
+                            },
+                            "id": {
+                                "type": "string",
+                                "title": "Ticket State.ID",
+                                "example": "8481"
+                            },
+                            "category": {
+                                "type": "string",
+                                "title": "Ticket State.Category",
+                                "example": "submitted"
+                            },
+                            "internal_label": {
+                                "type": "string",
+                                "title": "Ticket State.Internal Label",
+                                "example": "Submitted"
+                            },
+                            "external_label": {
+                                "type": "string",
+                                "title": "Ticket State.External Label",
+                                "example": "Submitted"
+                            }
+                        }
+                    },
+                    "ticket_type": {
+                        "type": "object",
+                        "title": "Ticket Type",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "title": "Ticket Type.Type",
+                                "example": "ticket_type"
+                            },
+                            "id": {
+                                "type": "string",
+                                "title": "Ticket Type.ID",
+                                "example": "88"
+                            },
+                            "name": {
+                                "type": "string",
+                                "title": "Ticket Type.Name",
+                                "example": "Bug"
+                            },
+                            "description": {
+                                "type": "string",
+                                "title": "Ticket Type.Description",
+                                "example": "A bug that has been reported."
+                            },
+                            "category": {
+                                "type": "string",
+                                "title": "Ticket Type.Category",
+                                "example": "Customer"
+                            }
+                        }
+                    },
+                    "contacts": {
+                        "type": "object",
+                        "title": "Contacts",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "title": "Contacts.Type",
+                                "example": "contact.list"
+                            },
+                            "contacts": {
+                                "type": "array",
+                                "title": "Contacts.Contacts",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "title": "Type"
+                                        },
+                                        "id": {
+                                            "type": "string",
+                                            "title": "Contact ID"
+                                        },
+                                        "external_id": {
+                                            "type": "string",
+                                            "title": "External ID"
+                                        }
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "type": "contact",
+                                        "id": "6762f2d81bb69f9f2193bc54",
+                                        "external_id": "user-12345"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "admin_assignee_id": {
+                        "type": "string",
+                        "title": "Admin Assignee ID",
+                        "example": "814860"
+                    },
+                    "team_assignee_id": {
+                        "type": "string",
+                        "title": "Team Assignee ID",
+                        "example": "0"
+                    },
+                    "created_at": {
+                        "type": "integer",
+                        "title": "Created At",
+                        "example": 1733306400
+                    },
+                    "updated_at": {
+                        "type": "integer",
+                        "title": "Updated At",
+                        "example": 1733306402
+                    },
+                    "open": {
+                        "type": "boolean",
+                        "title": "Open",
+                        "example": true
+                    },
+                    "is_shared": {
+                        "type": "boolean",
+                        "title": "Is Shared",
+                        "example": true
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjUwMCIgaGVpZ2h0PSIyNTAwIiB2aWV3Qm94PSIwIDAgMjU2IDI1NiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCI+PHBhdGggZD0iTTIyMS44NjcgMTQwLjc0OGE4LjUzNCA4LjUzNCAwIDAgMS0xNy4wNjcgMFY2NGE4LjUzNCA4LjUzNCAwIDAgMSAxNy4wNjcgMHY3Ni43NDh6bS0yLjk3OCA1My40MTNjLTEuMzE5IDEuMTI5LTMyLjkzIDI3LjY1NS05MC44ODkgMjcuNjU1LTU3Ljk1OCAwLTg5LjU2OC0yNi41MjctOTAuODg3LTI3LjY1NmE4LjUzNSA4LjUzNSAwIDAgMS0uOTI1LTEyLjAzMyA4LjUzIDguNTMgMCAwIDEgMTIuMDEzLS45NDJjLjUwMS40MiAyOC43MjkgMjMuNTYzIDc5LjggMjMuNTYzIDUxLjcxMiAwIDc5LjUwMy0yMy4zMSA3OS43NzgtMjMuNTQ1IDMuNTcxLTMuMDY3IDguOTY4LTIuNjU1IDEyLjAzMy45MjVhOC41MzQgOC41MzQgMCAwIDEtLjkyMyAxMi4wMzN6TTM0LjEzMyA2NEE4LjUzNCA4LjUzNCAwIDAgMSA1MS4yIDY0djc2Ljc0OGE4LjUzNCA4LjUzNCAwIDAgMS0xNy4wNjcgMFY2NHptNDIuNjY4LTE3LjA2N2E4LjUzNCA4LjUzNCAwIDAgMSAxNy4wNjYgMHYxMTQuMDAxYTguNTM0IDguNTM0IDAgMCAxLTE3LjA2NiAwdi0xMTR6bTQyLjY2Ni00LjMxOEE4LjUzMiA4LjUzMiAwIDAgMSAxMjggMzQuMDgyYTguNTMyIDguNTMyIDAgMCAxIDguNTM0IDguNTMzdjEyMy43MzNhOC41MzQgOC41MzQgMCAwIDEtMTcuMDY3IDBWNDIuNjE1em00Mi42NjcgNC4zMThhOC41MzQgOC41MzQgMCAwIDEgMTcuMDY2IDB2MTE0LjAwMWE4LjUzNCA4LjUzNCAwIDAgMS0xNy4wNjYgMHYtMTE0ek0yMjQgMEgzMkMxNC4zMjcgMCAwIDE0LjMyNyAwIDMydjE5MmMwIDE3LjY3MiAxNC4zMjcgMzIgMzIgMzJoMTkyYzE3LjY3MyAwIDMyLTE0LjMyOCAzMi0zMlYzMmMwLTE3LjY3My0xNC4zMjctMzItMzItMzJ6IiBmaWxsPSIjMUY4REVEIi8+PC9zdmc+"
+}

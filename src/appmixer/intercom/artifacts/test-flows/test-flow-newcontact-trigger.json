@@ -1,0 +1,294 @@
+{
+    "name": "E2E Intercom - new contact trigger",
+    "description": "End-to-end test for Intercom - the New Contact trigger fires for a lead created after the flow started.",
+    "flow": {
+        "9e972a06-4ee1-4759-b12f-bfd2671c829f": {
+            "type": "appmixer.intercom.core.NewContact",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "role": "lead"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0a808bbb-1bdc-455b-9e9e-cbd528afb4fd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9e972a06-4ee1-4759-b12f-bfd2671c829f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9e972a06-4ee1-4759-b12f-bfd2671c829f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1a5c2f55-a59a-4164-8b21-f89e29582be9": {
+                                            "variable": "$.9e972a06-4ee1-4759-b12f-bfd2671c829f.out.id",
+                                            "functions": []
+                                        },
+                                        "0a774248-9aa1-41e9-8d89-a26baaf6c3bc": {
+                                            "variable": "$.9e972a06-4ee1-4759-b12f-bfd2671c829f.out.role",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1a5c2f55-a59a-4164-8b21-f89e29582be9}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0a774248-9aa1-41e9-8d89-a26baaf6c3bc}}}",
+                                                "assertion": "equal",
+                                                "expected": "lead"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "88d35c90-febd-4045-bf11-af18289e656c": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "31d0d4dc-757b-4293-9054-8c03a6919928": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "88d35c90-febd-4045-bf11-af18289e656c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "88d35c90-febd-4045-bf11-af18289e656c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2ab0433a-6b6e-4d74-aeec-c32e08374dc5": {
+            "type": "appmixer.intercom.core.CreateContact",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "31d0d4dc-757b-4293-9054-8c03a6919928": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "31d0d4dc-757b-4293-9054-8c03a6919928": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "0628d6c0-9158-405c-9dc9-040e3b879874": {
+                                            "variable": "$.88d35c90-febd-4045-bf11-af18289e656c.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "name": {},
+                                    "role": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e.newcontact.{{{0628d6c0-9158-405c-9dc9-040e3b879874}}}@example.com",
+                                    "name": "E2E New Contact Trigger",
+                                    "role": "lead"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d89688ab-a152-49f0-983a-c9ad4134a4ea": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0a808bbb-1bdc-455b-9e9e-cbd528afb4fd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81cd9c42-30e6-46fa-80cd-ba43bc3499ca": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d89688ab-a152-49f0-983a-c9ad4134a4ea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d89688ab-a152-49f0-983a-c9ad4134a4ea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "f6ce09c7-8310-4fae-9eba-067fc1a4b286": {
+                                            "variable": "$.2ab0433a-6b6e-4d74-aeec-c32e08374dc5.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/contacts/{{{f6ce09c7-8310-4fae-9eba-067fc1a4b286}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "09022bac-13f4-4e52-a462-da60ceb3593f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81cd9c42-30e6-46fa-80cd-ba43bc3499ca": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "81cd9c42-30e6-46fa-80cd-ba43bc3499ca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f2a4c8a1-b847-4dcb-bcfd-0060fcec1390": {
+                                            "variable": "$.d89688ab-a152-49f0-983a-c9ad4134a4ea.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Intercom - new contact trigger",
+                                    "result": "{{{f2a4c8a1-b847-4dcb-bcfd-0060fcec1390}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "665c9d4a-9367-4a03-8bf0-72dc145b918c": {
+            "x": 64,
+            "y": 432,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Timing\n\nThe trigger records the existing leads on its first poll and fires only for leads created later, so the **Wait 1m** before Create Contact must stay. Search results can lag a minute or two; AfterAll waits up to 7 minutes. Cleanup deletes the lead this flow created, not the trigger output."
+        }
+    }
+}
