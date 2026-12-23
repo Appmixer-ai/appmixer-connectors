@@ -1,0 +1,90 @@
+{
+    "name": "appmixer.coda.core.TriggerAutomation",
+    "label": "Trigger Automation",
+    "description": "Run an automation rule of a doc whose trigger is \"Webhook invoked\", with an optional JSON payload the rule can read.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:coda"
+    },
+    "quota": {
+        "manager": "appmixer:coda",
+        "resources": "writes",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "docId": {
+                        "type": "string"
+                    },
+                    "ruleId": {
+                        "type": "string"
+                    },
+                    "payload": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "docId",
+                    "ruleId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "docId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Doc",
+                        "tooltip": "Pick a doc, or type its doc ID (the part after <code>_d</code> in the doc URL, e.g. <code>AbCDeFGH</code>).",
+                        "source": {
+                            "url": "/component/appmixer/coda/core/ListDocs?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDocs#toSelectArray"
+                            }
+                        }
+                    },
+                    "ruleId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Rule ID",
+                        "tooltip": "The ID of the automation rule (e.g. <code>suite-AbCDeFGH</code>), shown in the rule settings when its trigger is Webhook invoked."
+                    },
+                    "payload": {
+                        "type": "textarea",
+                        "index": 3,
+                        "label": "Payload",
+                        "tooltip": "Optional JSON object sent to the rule, e.g. <code>{\"message\": \"Hello\"}</code>."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "requestId"
+                ],
+                "properties": {
+                    "requestId": {
+                        "type": "string",
+                        "title": "Request ID",
+                        "example": "abc-123-def-456"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0Y0NkE1NCIgZD0iTTIxLjE5NCAwSDIuODA2QTIuMDEgMi4wMSAwIDAgMCAuOCAydjIwYzAgMS4xLjkwMyAyIDIuMDA2IDJoMTguMzg4YTIuMDEgMi4wMSAwIDAgMCAyLjAwNi0ydi0uOTMzYy0uMDMzLTEuMi0uMDY3LTMuNy0uMDY3LTQuODM0IDAtLjYzMy0uNDY4LTEuMTY2LTEuMDctMS4xNjYtLjY2OCAwLTEuMTAzLjQtMS40MzcuNzMzLTEuMDAzLjktMi41MDggMS4wNjctMy44MTIuODMzLS42MDEtLjEzMy0xLjE3LS4zLTEuNjM4LS42LTEuNDM4LS44MzMtMi4zNzQtMi40LTIuMzc0LTQuMDY2IDAtMS42NjcuOTM2LTMuMiAyLjM3NC00LjA2Ny41MDItLjMgMS4wNy0uNDY3IDEuNjM4LS42IDEuMjctLjIzMyAyLjgwOS0uMDY3IDMuODEyLjgzMy4zNjcuMzM0LjgwMi43MzQgMS40MzcuNzM0LjYwMiAwIDEuMDctLjUzNCAxLjA3LTEuMTY3IDAtMS4xLjAzNC0zLjYzMy4wNjctNC44MzNWMmMwLTEuMS0uOTAzLTItMi4wMDYtMloiLz48L3N2Zz4="
+}
