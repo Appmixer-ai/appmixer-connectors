@@ -1,25 +1,125 @@
 {
     "fixtures": {
-        "messageId": { "from": "mail/ListEmails", "path": "id", "inputs": { "outputType": "email" } },
+        "messageId": {
+            "from": "mail/ListEmails",
+            "path": "id",
+            "inputs": {
+                "outputType": "email"
+            }
+        },
         "attachmentMessageId": {
             "from": "mail/MakeApiCall",
             "path": "body.value.0.id",
-            "inputs": { "url": "/me/messages?$filter=hasAttachments%20eq%20true&$top=1&$select=id", "method": "GET" }
+            "inputs": {
+                "url": "/me/messages?$filter=hasAttachments%20eq%20true&$top=1&$select=id",
+                "method": "GET"
+            }
         },
         "attachmentId": {
             "from": "mail/GetAttachments",
             "path": "id",
-            "inputs": { "messageId": "{attachmentMessageId}", "outputType": "attachment" }
+            "inputs": {
+                "messageId": "{attachmentMessageId}",
+                "outputType": "attachment"
+            }
+        },
+        "teamId": {
+            "from": "teams/FindTeams",
+            "path": "result.0.id",
+            "inputs": {
+                "outputType": "array"
+            }
+        },
+        "channelId": {
+            "from": "teams/FindChannels",
+            "path": "result.0.id",
+            "inputs": {
+                "teamId": "{teamId}",
+                "outputType": "array"
+            }
+        },
+        "channelMessageId": {
+            "from": "teams/FindChannelMessages",
+            "path": "result.0.id",
+            "inputs": {
+                "teamId": "{teamId}",
+                "channelId": "{channelId}",
+                "outputType": "array"
+            }
+        },
+        "chatId": {
+            "from": "teams/FindChats",
+            "path": "result.0.id",
+            "inputs": {
+                "outputType": "array"
+            }
+        },
+        "chatMessageId": {
+            "from": "teams/MakeApiCall",
+            "path": "body.value.0.id",
+            "inputs": {
+                "url": "/chats/{chatId}/messages?$top=1",
+                "method": "GET"
+            }
         }
     },
     "read": [
         { "component": "ListFolders" },
         { "component": "ListCategories" },
-        { "component": "mail/ListEmails", "inputs": { "outputType": "email" } },
-        { "component": "mail/GetEmail", "inputs": { "messageId": "{messageId}" } },
-        { "component": "mail/GetAttachments", "inputs": { "messageId": "{attachmentMessageId}", "outputType": "attachment" } },
+        { "component": "mail/ListEmails", "inputs": {"outputType": "email"} },
+        { "component": "mail/GetEmail", "inputs": {"messageId": "{messageId}"} },
+        { "component": "mail/GetAttachments", "inputs": {"messageId": "{attachmentMessageId}", "outputType": "attachment"} },
         { "component": "mail/NewEmail" },
         { "component": "mail/UpdatedEmail" },
-        { "component": "mail/DeletedEmail" }
+        { "component": "mail/DeletedEmail" },
+        { "component": "teams/FindTeams", "inputs": {"outputType": "array"} },
+        { "component": "teams/FindChannels", "inputs": {"teamId": "{teamId}", "outputType": "array"} },
+        { "component": "teams/FindChannelMessages", "inputs": {"teamId": "{teamId}", "channelId": "{channelId}", "outputType": "array"} },
+        { "component": "teams/FindMessageReplies", "inputs": {"teamId": "{teamId}", "channelId": "{channelId}", "messageId": "{channelMessageId}", "outputType": "array"} },
+        { "component": "teams/FindChats", "inputs": {"outputType": "array"} },
+        { "component": "teams/FindTeamMembers", "inputs": {"teamId": "{teamId}", "outputType": "array"} },
+        { "component": "teams/GetMessage", "inputs": {"location": "channel", "teamId": "{teamId}", "channelId": "{channelId}", "messageId": "{channelMessageId}"} },
+        { "component": "teams/GetMessage", "inputs": {"location": "chat", "chatId": "{chatId}", "messageId": "{chatMessageId}"} },
+        { "component": "teams/NewChatMessage", "inputs": {"ignoreOwnMessages": false} },
+        { "component": "teams/NewChannelMessage", "inputs": {"teamId": "{teamId}", "channelId": "{channelId}", "ignoreOwnMessages": false} },
+        { "component": "teams/NewTeamMember", "inputs": {"teamId": "{teamId}"} }
+    ],
+    "roundtrip": [
+        {
+            "component": "teams/SendChannelMessage",
+            "input": "importance",
+            "base": {
+                "teamId": "{teamId}",
+                "channelId": "{channelId}",
+                "content": "Verify Roundtrip"
+            },
+            "valueField": "importance",
+            "cleanup": {
+                "component": "teams/DeleteMessage",
+                "inputs": {
+                    "location": "channel",
+                    "teamId": "{teamId}",
+                    "channelId": "{channelId}",
+                    "messageId": "{id}"
+                }
+            }
+        },
+        {
+            "component": "teams/SendChatMessage",
+            "input": "importance",
+            "base": {
+                "chatId": "{chatId}",
+                "content": "Verify Roundtrip"
+            },
+            "valueField": "importance",
+            "cleanup": {
+                "component": "teams/DeleteMessage",
+                "inputs": {
+                    "location": "chat",
+                    "chatId": "{chatId}",
+                    "messageId": "{id}"
+                }
+            }
+        }
     ]
 }
