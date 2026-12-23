@@ -1,0 +1,241 @@
+{
+    "name": "appmixer.mailgun.core.FindEvents",
+    "label": "Find Events",
+    "description": "Find the events (accepted, delivered, failed, opened, clicked ...) of a domain, newest first. Returns at most 300 events (one page); narrow the filters or the time range if the event you need is not among them. Mailgun keeps events for a limited time that depends on your plan (1 day on the free plan).",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string"
+                    },
+                    "event": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string"
+                    },
+                    "recipient": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "messageId": {
+                        "type": "string"
+                    },
+                    "tags": {
+                        "type": "string"
+                    },
+                    "fromDate": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "toDate": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "domain"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "domain": {
+                        "type": "text",
+                        "label": "Domain",
+                        "index": 1,
+                        "tooltip": "The sending domain. Pick one, or type the domain name, e.g. <code>mg.example.com</code>.",
+                        "source": {
+                            "url": "/component/appmixer/mailgun/core/ListDomains?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListDomains#toSelectArray"
+                            }
+                        }
+                    },
+                    "event": {
+                        "type": "select",
+                        "label": "Event",
+                        "index": 2,
+                        "tooltip": "Only events of this type.",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Accepted",
+                                "value": "accepted"
+                            },
+                            {
+                                "label": "Rejected",
+                                "value": "rejected"
+                            },
+                            {
+                                "label": "Delivered",
+                                "value": "delivered"
+                            },
+                            {
+                                "label": "Failed",
+                                "value": "failed"
+                            },
+                            {
+                                "label": "Opened",
+                                "value": "opened"
+                            },
+                            {
+                                "label": "Clicked",
+                                "value": "clicked"
+                            },
+                            {
+                                "label": "Unsubscribed",
+                                "value": "unsubscribed"
+                            },
+                            {
+                                "label": "Complained",
+                                "value": "complained"
+                            },
+                            {
+                                "label": "Stored",
+                                "value": "stored"
+                            }
+                        ]
+                    },
+                    "severity": {
+                        "type": "select",
+                        "label": "Failure Severity",
+                        "index": 3,
+                        "tooltip": "For failed events: permanent (the address will not accept mail) or temporary (Mailgun retries).",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Permanent",
+                                "value": "permanent"
+                            },
+                            {
+                                "label": "Temporary",
+                                "value": "temporary"
+                            }
+                        ]
+                    },
+                    "recipient": {
+                        "type": "text",
+                        "label": "Recipient",
+                        "index": 4,
+                        "tooltip": "Only events of this recipient address."
+                    },
+                    "from": {
+                        "type": "text",
+                        "label": "From",
+                        "index": 5,
+                        "tooltip": "Only messages with this address in the From header."
+                    },
+                    "subject": {
+                        "type": "text",
+                        "label": "Subject",
+                        "index": 6,
+                        "tooltip": "Only messages with this subject."
+                    },
+                    "messageId": {
+                        "type": "text",
+                        "label": "Message ID",
+                        "index": 7,
+                        "tooltip": "Only events of one message: the ID Send Email returned (with or without the angle brackets)."
+                    },
+                    "tags": {
+                        "type": "text",
+                        "label": "Tag",
+                        "index": 8,
+                        "tooltip": "Only messages with this tag."
+                    },
+                    "fromDate": {
+                        "type": "date-time",
+                        "label": "From Date",
+                        "index": 9,
+                        "tooltip": "Only events at or after this time."
+                    },
+                    "toDate": {
+                        "type": "date-time",
+                        "label": "To Date",
+                        "index": 10,
+                        "tooltip": "Only events at or before this time."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 11,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/mailgun/core/FindEvents?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/domain": "dummy",
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}

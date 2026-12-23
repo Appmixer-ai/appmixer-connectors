@@ -81,7 +81,9 @@ const AUTH_OVERRIDES = {
     cloudinary: { region: 'us' },
     // The account must hold the connection key of its tenant (at least 16 characters), as set in the
     // tenantKeys of the service configuration (CONFIG above).
-    vismahrm: { tenantId: 'kv-test-tenant', connectionKey: 'kv-test-connection-key' }
+    vismahrm: { tenantId: 'kv-test-tenant', connectionKey: 'kv-test-connection-key' },
+    // The region picks the API host that receives the key: lib.js accepts only 'us' and 'eu'.
+    mailgun: { region: 'us' }
 };
 
 // API Endpoint Path of the connectors that accept only a path on their own APIs, keyed by the

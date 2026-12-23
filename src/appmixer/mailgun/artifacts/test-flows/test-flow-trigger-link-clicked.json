@@ -1,0 +1,426 @@
+{
+    "name": "E2E Mailgun - Link Clicked trigger (manual)",
+    "description": "Sends an email to the test inbox; a person clicks the link in the email: a click is a recipient action, the api cannot produce it.",
+    "customFields": {
+        "manual": "A person clicks the link in the email: a click is a recipient action, the API cannot produce it."
+    },
+    "flow": {
+        "958c1e09-1f91-4e37-b506-4e45a06b75b6": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5954a708-1aed-4c53-a3bd-b2dbdcf32eb9": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "958c1e09-1f91-4e37-b506-4e45a06b75b6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "958c1e09-1f91-4e37-b506-4e45a06b75b6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "5m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b35f60d8-7f02-4607-bee9-11c31bcc7291": {
+            "type": "appmixer.mailgun.core.FindDomains",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5954a708-1aed-4c53-a3bd-b2dbdcf32eb9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5954a708-1aed-4c53-a3bd-b2dbdcf32eb9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "state": {},
+                                    "search": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "state": "active",
+                                    "search": "",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bce9307b-e2ea-47d9-ac27-39e1a11ef8df": {
+            "type": "appmixer.mailgun.core.SendEmail",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b35f60d8-7f02-4607-bee9-11c31bcc7291": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b35f60d8-7f02-4607-bee9-11c31bcc7291": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "domain": {
+                                        "b1c6deac-d86d-4bfd-bb4e-fcaf9fe8247c": {
+                                            "variable": "$.b35f60d8-7f02-4607-bee9-11c31bcc7291.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "from": {
+                                        "a09963f2-4225-446e-86fc-6887ceb4f377": {
+                                            "variable": "$.b35f60d8-7f02-4607-bee9-11c31bcc7291.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "to": {},
+                                    "cc": {},
+                                    "bcc": {},
+                                    "replyTo": {},
+                                    "subject": {
+                                        "22fc85f5-80b7-4acb-ac6e-16772ee35e3d": {
+                                            "variable": "$.958c1e09-1f91-4e37-b506-4e45a06b75b6.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "text": {},
+                                    "html": {},
+                                    "tag": {},
+                                    "customVariables": {},
+                                    "tracking": {},
+                                    "deliveryTime": {},
+                                    "testMode": {}
+                                },
+                                "lambda": {
+                                    "domain": "{{{b1c6deac-d86d-4bfd-bb4e-fcaf9fe8247c}}}",
+                                    "from": "Appmixer E2E <postmaster@{{{a09963f2-4225-446e-86fc-6887ceb4f377}}}>",
+                                    "to": "test@appmixer.ai",
+                                    "cc": "",
+                                    "bcc": "",
+                                    "replyTo": "",
+                                    "subject": "E2E Mailgun clicked {{{22fc85f5-80b7-4acb-ac6e-16772ee35e3d}}}",
+                                    "text": "Sent by the Appmixer Mailgun E2E test.",
+                                    "html": "<p><a href=\"https://www.appmixer.com\">Click this link</a> to fire the Link Clicked trigger.</p>",
+                                    "tag": "e2e",
+                                    "customVariables": "",
+                                    "tracking": "yes",
+                                    "deliveryTime": "",
+                                    "testMode": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a032ee0e-9a46-44b1-bb46-1e6bdf6c1ae1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bce9307b-e2ea-47d9-ac27-39e1a11ef8df": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bce9307b-e2ea-47d9-ac27-39e1a11ef8df": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "515d5cdb-30e1-4525-a325-94201ed6d8b2": {
+                                            "variable": "$.bce9307b-e2ea-47d9-ac27-39e1a11ef8df.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{515d5cdb-30e1-4525-a325-94201ed6d8b2}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9161db27-d403-4ad2-bdf5-e1a2c70e407d": {
+            "type": "appmixer.mailgun.core.LinkClicked",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "domain": ""
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c2d27075-5c46-45e8-bf02-7229474ca486": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9161db27-d403-4ad2-bdf5-e1a2c70e407d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9161db27-d403-4ad2-bdf5-e1a2c70e407d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ae4f188a-92d7-4b40-907f-4599dfafbccf": {
+                                            "variable": "$.9161db27-d403-4ad2-bdf5-e1a2c70e407d.out.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{ae4f188a-92d7-4b40-907f-4599dfafbccf}}}",
+                                                        "operator": "contains",
+                                                        "value": "E2E Mailgun clicked"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "49ee4204-bf35-451c-aedd-593dae2e9112": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c2d27075-5c46-45e8-bf02-7229474ca486": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c2d27075-5c46-45e8-bf02-7229474ca486": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1ebf90f8-65d3-432c-9f89-a057dc21618c": {
+                                            "variable": "$.9161db27-d403-4ad2-bdf5-e1a2c70e407d.out.event",
+                                            "functions": []
+                                        },
+                                        "570cd2f7-6b05-42ac-b4d2-6c4ecbcf1d3c": {
+                                            "variable": "$.9161db27-d403-4ad2-bdf5-e1a2c70e407d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1ebf90f8-65d3-432c-9f89-a057dc21618c}}}",
+                                                "assertion": "equal",
+                                                "expected": "clicked"
+                                            },
+                                            {
+                                                "field": "{{{570cd2f7-6b05-42ac-b4d2-6c4ecbcf1d3c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0bab3c66-85f9-49ff-b998-f7aa47e6d8c0": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a032ee0e-9a46-44b1-bb46-1e6bdf6c1ae1": [
+                        "out"
+                    ],
+                    "49ee4204-bf35-451c-aedd-593dae2e9112": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 1500
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "37043f41-52a9-43f9-a8db-03236bf905fe": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0bab3c66-85f9-49ff-b998-f7aa47e6d8c0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "0bab3c66-85f9-49ff-b998-f7aa47e6d8c0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "7c0b35b3-4d51-4506-9f6f-6accb51d66d2": {
+                                            "variable": "$.0bab3c66-85f9-49ff-b998-f7aa47e6d8c0.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Mailgun - Link Clicked trigger (manual)",
+                                    "result": "{{{7c0b35b3-4d51-4506-9f6f-6accb51d66d2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "d36e5d1e-1655-4b44-82a9-bb024ecbde13": {
+            "x": 896,
+            "y": 1040,
+            "width": 736,
+            "height": 256,
+            "content": "## Manual steps\n\n1. Start the flow.\n2. After about 6 minutes an email with the subject \"E2E Mailgun clicked …\" arrives in the test@appmixer.ai inbox.\n3. Click the link in it.\n\nThe flows send from the first **active** domain of the account (Find Domains, sorted by name) and to **test@appmixer.ai**. On a free account that is the sandbox domain, which delivers only to authorized recipients: add test@appmixer.ai (and e2e-failed@appmixer.ai for the Email Failed flow) under Account settings > Authorized recipients first.\n\nThe trigger has no Domain, so it registers an **account webhook**; Mailgun says changes to account webhooks can take up to 10 minutes to apply. The 5 minute Wait before the email is sent gives it that time; do not remove it."
+        }
+    }
+}
