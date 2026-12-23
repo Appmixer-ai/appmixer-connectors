@@ -610,25 +610,28 @@ describe('Each Component - sequential mode', () => {
 
     it('should apply the delay before each next item, but not before the first one or done', async () => {
         const h = createHarness();
-        const delay = 60;
-        const elapsed = async fn => {
-            const startedAt = Date.now();
-            await fn();
-            return Date.now() - startedAt;
-        };
+        const delay = 60000;
+        // On a fake clock time moves only when the test moves it: whatever finishes without a tick did
+        // not wait for the delay. (On the wall clock a slow CI runner took 125 ms for "no delay".)
+        // Its own sandbox: createMockContext() calls sinon.restore(), which would put the real timers back.
+        const timers = sinon.createSandbox();
+        const clock = timers.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+        try {
+            await h.start({ list: ['a', 'b'], sequential: true, delay });
+            assert.deepStrictEqual(h.items().map(i => i.value), ['a']);
 
-        const startTook = await elapsed(() => h.start({ list: ['a', 'b'], sequential: true, delay }));
-        assert.deepStrictEqual(h.items().map(i => i.value), ['a']);
-        assert.ok(startTook < delay, `no delay before the first item, took ${startTook} ms`);
+            const acking = h.ack('each-run-1', 0);
+            await clock.tickAsync(delay - 1);
+            assert.deepStrictEqual(h.items().map(i => i.value), ['a'], 'the next item waits for the delay');
+            await clock.tickAsync(1);
+            await acking;
+            assert.deepStrictEqual(h.items().map(i => i.value), ['a', 'b']);
 
-        const nextTook = await elapsed(() => h.ack('each-run-1', 0));
-        assert.deepStrictEqual(h.items().map(i => i.value), ['a', 'b']);
-        // Timers may fire a millisecond early.
-        assert.ok(nextTook >= delay - 5, `the next item waits for the delay, took ${nextTook} ms`);
-
-        const doneTook = await elapsed(() => h.ack('each-run-1', 1));
-        assert.strictEqual(h.dones().length, 1);
-        assert.ok(doneTook < delay, `no delay before done, took ${doneTook} ms`);
+            await h.ack('each-run-1', 1);
+            assert.strictEqual(h.dones().length, 1);
+        } finally {
+            timers.restore();
+        }
     });
 
     it('should leave the non-sequential paths untouched (done carries an empty result)', async () => {
