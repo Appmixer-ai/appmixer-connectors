@@ -1,13 +1,23 @@
 
 'use strict';
 
+const lib = require('../../lib');
+
 module.exports = {
     async receive(context) {
 
-        const { email, name, groups } = context.messages.in.content;
+        const { email, name, fields, status, groups } = context.messages.in.content;
 
         if (!email) {
             throw new context.CancelError('Email is required!');
+        }
+
+        const customFields = lib.parseKeyValue(fields);
+        if (customFields === null) {
+            throw new context.CancelError('Custom Fields must be key-value pairs (a JSON object).');
+        }
+        if (name) {
+            customFields.name = name;
         }
 
         const requestData = {
@@ -15,16 +25,20 @@ module.exports = {
         };
 
         // Add optional fields
-        if (name) {
-            requestData.fields = { name: name };
+        if (Object.keys(customFields).length > 0) {
+            requestData.fields = customFields;
         }
 
-        if (Array.isArray(groups?.AND) && groups.AND.length > 0) {
-            // Extract group IDs from the array of objects
-            requestData.groups = groups.AND.map(item => item.groups_item).filter(Boolean);
+        if (status) {
+            requestData.status = status;
         }
 
-        // https://developers.mailerlite.com/docs/subscribers.html#create-upsert-subscriber
+        const groupIds = lib.groupIds(groups);
+        if (groupIds.length > 0) {
+            requestData.groups = groupIds;
+        }
+
+        // https://developers.mailerlite.com/api/subscribers#create-upsert-subscriber
         const { data } = await context.httpRequest({
             method: 'POST',
             url: 'https://connect.mailerlite.com/api/subscribers',
