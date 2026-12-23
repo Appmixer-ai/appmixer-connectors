@@ -1,0 +1,117 @@
+{
+    "name": "appmixer.vismahrm.core.FindPositions",
+    "label": "Find Positions",
+    "description": "Find the positions (employments) of an employee, newest first; Is Current marks the position the employee fields come from. Returns at most 200 positions (one page); narrow the filters (Only Active) if the position you need is not among them. Salary is never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "onlyActive": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "employeeId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Pick an employee, or type the employee ID (e.g. from Find Employees).",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "onlyActive": {
+                        "type": "toggle",
+                        "label": "Only Active",
+                        "defaultValue": false,
+                        "tooltip": "Only positions active today.",
+                        "index": 2
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 3,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or one item at a time or stream the items to a file. For large datasets, streaming the rows to a file is the most efficient method.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/vismahrm/core/FindPositions?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType",
+                        "in/employeeId": "dummy"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound",
+            "schema": {
+                "type": "object",
+                "properties": {}
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}

@@ -1,0 +1,112 @@
+{
+    "name": "appmixer.okta.core.FindApplications",
+    "label": "Find Applications",
+    "description": "Find applications by name or label, or by status. Returns at most 200 applications (one page); narrow the filters if the application you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:okta"
+    },
+    "quota": {
+        "manager": "appmixer:okta",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "query": {
+                        "type": "text",
+                        "label": "Name or Label Starts With",
+                        "tooltip": "Matches the start of the application name or label. Cannot be combined with Status.",
+                        "index": 1
+                    },
+                    "status": {
+                        "type": "select",
+                        "label": "Status",
+                        "tooltip": "Only applications with this status. Cannot be combined with the name filter.",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Active",
+                                "value": "ACTIVE"
+                            },
+                            {
+                                "label": "Inactive",
+                                "value": "INACTIVE"
+                            }
+                        ],
+                        "index": 2
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "index": 3
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/okta/core/FindApplications?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwN0RDMSIgZD0iTTEyIDBDNS4zODkgMCAwIDUuMzUgMCAxMnM1LjM1IDEyIDEyIDEyIDEyLTUuMzUgMTItMTJTMTguNjExIDAgMTIgMHptMCAxOGMtMy4zMjUgMC02LTIuNjc1LTYtNnMyLjY3NS02IDYtNiA2IDIuNjc1IDYgNi0yLjY3NSA2LTYgNnoiLz48L3N2Zz4="
+}

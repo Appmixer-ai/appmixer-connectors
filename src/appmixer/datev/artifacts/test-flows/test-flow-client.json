@@ -1,0 +1,181 @@
+{
+    "name": "E2E DATEV - get client",
+    "description": "Reads the client dataset of the connected account and its data services.",
+    "flow": {
+        "a549ece3-8a0a-45f7-9f2b-23ada350415a": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e19768cb-2349-4aa1-9ada-329c1b24e7a8": {
+            "type": "appmixer.datev.core.GetClient",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a549ece3-8a0a-45f7-9f2b-23ada350415a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a549ece3-8a0a-45f7-9f2b-23ada350415a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9579185c-7960-47cd-a409-03924f696341": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e19768cb-2349-4aa1-9ada-329c1b24e7a8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e19768cb-2349-4aa1-9ada-329c1b24e7a8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "453a83da-a8ed-4d09-9f2b-cf9771b67000": {
+                                            "variable": "$.e19768cb-2349-4aa1-9ada-329c1b24e7a8.out.id",
+                                            "functions": []
+                                        },
+                                        "0a15158c-9984-40ef-bbe6-8756b5c82bec": {
+                                            "variable": "$.e19768cb-2349-4aa1-9ada-329c1b24e7a8.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{453a83da-a8ed-4d09-9f2b-cf9771b67000}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[1-9][0-9]{3,6}-[1-9][0-9]{0,4}$"
+                                            },
+                                            {
+                                                "field": "{{{0a15158c-9984-40ef-bbe6-8756b5c82bec}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e4caee52-8fea-4890-bb6a-c66373ff873f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9579185c-7960-47cd-a409-03924f696341": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d8cae46e-e71e-491a-a04a-61f4081da497": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e4caee52-8fea-4890-bb6a-c66373ff873f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "e4caee52-8fea-4890-bb6a-c66373ff873f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "06c166ac-e6b1-49f5-8b4e-32448e8cff61": {
+                                            "variable": "$.e4caee52-8fea-4890-bb6a-c66373ff873f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E DATEV - get client",
+                                    "result": "{{{06c166ac-e6b1-49f5-8b4e-32448e8cff61}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "9728ace6-841f-41e0-93a1-60a4d768aab1": {
+            "x": 64,
+            "y": 176,
+            "width": 672,
+            "height": 128,
+            "content": "## Account\n\nConnect the account with consultant number **455148** and client number **1** (sandbox client 455148-1, all data services)."
+        }
+    }
+}

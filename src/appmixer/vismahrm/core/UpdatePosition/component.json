@@ -1,0 +1,371 @@
+{
+    "name": "appmixer.vismahrm.core.UpdatePosition",
+    "label": "Update Position",
+    "description": "Change the fields you set on a position, or end the employment (End Date and End Reason). Empty fields stay as they are. The position is read with its ETag, merged and written back with If-Match, once more if it changed meanwhile. Visma processes the change as a job; the step waits for it and outputs the position. Needs the write scope for the tenant. Salary is never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "positionId": {
+                        "type": "string"
+                    },
+                    "positionStart": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "positionEnd": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "positionEndReason": {
+                        "type": "string"
+                    },
+                    "managerId": {
+                        "type": "string"
+                    },
+                    "tagIds": {
+                        "type": "string"
+                    },
+                    "changeDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "employmentForm": {
+                        "type": "string"
+                    },
+                    "typeOfWork": {
+                        "type": "string"
+                    },
+                    "workTimeAgreementId": {
+                        "type": "string"
+                    },
+                    "partTimeFactor": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "employeeId",
+                    "positionId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Pick an employee, or type the employee ID (e.g. from Find Employees).",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "positionId": {
+                        "type": "text",
+                        "label": "Position ID",
+                        "tooltip": "The position ID, e.g. Position ID from Get Employee or Find Positions.",
+                        "index": 2
+                    },
+                    "positionStart": {
+                        "type": "date-time",
+                        "label": "Start Date",
+                        "tooltip": "Moves the start of the position. It cannot overlap an earlier position.",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 3
+                    },
+                    "positionEnd": {
+                        "type": "date-time",
+                        "label": "End Date",
+                        "tooltip": "Ends the employment on this day (inclusive). Needs an End Reason.",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 4
+                    },
+                    "positionEndReason": {
+                        "type": "select",
+                        "label": "End Reason",
+                        "options": [
+                            {
+                                "label": "Employee resigned",
+                                "value": "arbeidstakerHarSagtOppSelv"
+                            },
+                            {
+                                "label": "Employer terminated the employment",
+                                "value": "arbeidsgiverHarSagtOppArbeidstaker"
+                            },
+                            {
+                                "label": "Contract or temporary position expired",
+                                "value": "kontraktEngasjementEllerVikariatErUtloept"
+                            },
+                            {
+                                "label": "Organisation change or internal job change",
+                                "value": "endringIOrganisasjonsstrukturEllerByttetJobbInternt"
+                            },
+                            {
+                                "label": "Changed payroll system or accountant",
+                                "value": "byttetLoenssystemEllerRegnskapsfoerer"
+                            },
+                            {
+                                "label": "The employment should never have been reported",
+                                "value": "arbeidsforholdetSkulleAldriVaertRapportert"
+                            }
+                        ],
+                        "tooltip": "Why the employment ends. Required with End Date.",
+                        "index": 5
+                    },
+                    "managerId": {
+                        "type": "text",
+                        "label": "Manager",
+                        "tooltip": "The line manager: pick an employee, or type the employee ID. Only employees with a Visma user can be managers.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 6
+                    },
+                    "tagIds": {
+                        "type": "text",
+                        "label": "Tag IDs",
+                        "tooltip": "Replaces the tags of the position: pick a tag, or type tag IDs separated by commas.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListGroups?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true,
+                                    "groupType": "tag"
+                                },
+                                "transform": "./ListGroups#toSelectArray"
+                            }
+                        },
+                        "index": 7
+                    },
+                    "changeDate": {
+                        "type": "date-time",
+                        "label": "Change Date",
+                        "tooltip": "When set, Employment Form, Type Of Work, Work Time Agreement and Part-Time Factor change from this day: the old value ends the day before and later planned values are replaced. When empty, the value in effect today is corrected.",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 8
+                    },
+                    "employmentForm": {
+                        "type": "select",
+                        "label": "Employment Form",
+                        "options": [
+                            {
+                                "label": "Permanent",
+                                "value": "fast"
+                            },
+                            {
+                                "label": "Temporary",
+                                "value": "midlertidig"
+                            },
+                            {
+                                "label": "Permanent and hired out",
+                                "value": "fastAnsattUtleid"
+                            },
+                            {
+                                "label": "Temporary and hired out",
+                                "value": "midlertidigAnsattUtleid"
+                            },
+                            {
+                                "label": "Temporary as on-call cover staff",
+                                "value": "midlertidigAnsattSomTilkallingsvikar"
+                            }
+                        ],
+                        "tooltip": "Permanent or temporary employment (employmentForm).",
+                        "index": 9
+                    },
+                    "typeOfWork": {
+                        "type": "text",
+                        "label": "Type Of Work Code",
+                        "tooltip": "The seven-digit occupational code (STYRK-08) reported to the Norwegian authorities, e.g. 2511101. See https://www.ssb.no/klass/klassifikasjoner/145/.",
+                        "index": 10
+                    },
+                    "workTimeAgreementId": {
+                        "type": "text",
+                        "label": "Work Time Agreement",
+                        "tooltip": "Pick a work time agreement (e.g. Normalarbeidstid 37,5 t/u), or type its ID.",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListWorkTimeAgreements?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListWorkTimeAgreements#toSelectArray"
+                            }
+                        },
+                        "index": 11
+                    },
+                    "partTimeFactor": {
+                        "type": "number",
+                        "label": "Part-Time Factor",
+                        "tooltip": "How much of a full position the employee works, in percent (100 = full time).",
+                        "index": 12
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "isActive",
+                    "isCurrent"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Position ID",
+                        "example": "608ef0b3-b4c3-4eed-8885-b81c68c16434"
+                    },
+                    "employeeId": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "08fbc0c8-6913-4d9e-8850-22ba8bd85406"
+                    },
+                    "isCurrent": {
+                        "type": "boolean",
+                        "title": "Is Current",
+                        "example": true
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "title": "Is Active",
+                        "example": true
+                    },
+                    "activeStart": {
+                        "type": "string",
+                        "title": "Start Date",
+                        "example": "2021-03-01"
+                    },
+                    "activeEnd": {
+                        "type": "string",
+                        "title": "End Date",
+                        "example": "2026-12-31"
+                    },
+                    "typeOfPosition": {
+                        "type": "string",
+                        "title": "Type Of Position",
+                        "example": "Ordinary"
+                    },
+                    "employmentForm": {
+                        "type": "string",
+                        "title": "Employment Form",
+                        "example": "fast"
+                    },
+                    "typeOfWork": {
+                        "type": "string",
+                        "title": "Type Of Work Code",
+                        "example": "2511101"
+                    },
+                    "workTimeAgreementId": {
+                        "type": "string",
+                        "title": "Work Time Agreement ID",
+                        "example": "0387f476-2471-4816-8b94-cdabb8fe4c21"
+                    },
+                    "partTimeFactor": {
+                        "type": "number",
+                        "title": "Part-Time Factor",
+                        "example": 100
+                    },
+                    "taxUnitId": {
+                        "type": "string",
+                        "title": "Tax Unit ID",
+                        "example": "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                    },
+                    "positionEndReason": {
+                        "type": "string",
+                        "title": "Position End Reason",
+                        "example": "arbeidstakerHarSagtOppSelv"
+                    },
+                    "managerId": {
+                        "type": "string",
+                        "title": "Manager ID",
+                        "example": "5d2f8a3e-1c4b-4f6a-9e7d-2b3c4d5e6f70"
+                    },
+                    "accountingDimensions": {
+                        "type": "array",
+                        "title": "Accounting Dimensions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "dimension": {
+                                    "type": "string",
+                                    "title": "Dimension",
+                                    "example": "Avdeling"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "200"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "dimension": "Avdeling",
+                                "value": "200"
+                            }
+                        ]
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "title": "Tag IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                        ]
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "title": "Warnings",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "contractSalaryType has not been provided. Salary update was not performed."
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}

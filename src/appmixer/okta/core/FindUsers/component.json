@@ -1,0 +1,163 @@
+{
+    "name": "appmixer.okta.core.FindUsers",
+    "label": "Find Users",
+    "description": "Find users by name, login, email or status, or with an Okta search expression. Returns at most 200 users (one page); narrow the filters if the user you need is not among them. Without any filter, deactivated users are not returned.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:okta"
+    },
+    "quota": {
+        "manager": "appmixer:okta",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "login": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "search": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "query": {
+                        "type": "text",
+                        "label": "Name or Email Starts With",
+                        "tooltip": "Simple lookup: matches the start of first name, last name or email. Cannot be combined with the other filters. Deactivated users are not returned.",
+                        "index": 1
+                    },
+                    "login": {
+                        "type": "text",
+                        "label": "Login",
+                        "tooltip": "Exact login, e.g. isaac.brock@example.com. Can be combined with Email and Status.",
+                        "index": 2
+                    },
+                    "email": {
+                        "type": "text",
+                        "label": "Email",
+                        "tooltip": "Exact primary email. Can be combined with Login and Status.",
+                        "index": 3
+                    },
+                    "status": {
+                        "type": "select",
+                        "label": "Status",
+                        "tooltip": "Only users with this status. Can be combined with Login and Email.",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Staged",
+                                "value": "STAGED"
+                            },
+                            {
+                                "label": "Provisioned",
+                                "value": "PROVISIONED"
+                            },
+                            {
+                                "label": "Active",
+                                "value": "ACTIVE"
+                            },
+                            {
+                                "label": "Recovery",
+                                "value": "RECOVERY"
+                            },
+                            {
+                                "label": "Password Expired",
+                                "value": "PASSWORD_EXPIRED"
+                            },
+                            {
+                                "label": "Locked Out",
+                                "value": "LOCKED_OUT"
+                            },
+                            {
+                                "label": "Suspended",
+                                "value": "SUSPENDED"
+                            },
+                            {
+                                "label": "Deactivated",
+                                "value": "DEPROVISIONED"
+                            }
+                        ],
+                        "index": 4
+                    },
+                    "search": {
+                        "type": "text",
+                        "label": "Search Expression",
+                        "tooltip": "Advanced: an Okta search expression, e.g. <code>profile.department eq \"Engineering\" and status eq \"ACTIVE\"</code>. Cannot be combined with the other filters. Search results come from an eventually consistent index, so a user created seconds ago may be missing.",
+                        "index": 5
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "index": 6
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/okta/core/FindUsers?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwN0RDMSIgZD0iTTEyIDBDNS4zODkgMCAwIDUuMzUgMCAxMnM1LjM1IDEyIDEyIDEyIDEyLTUuMzUgMTItMTJTMTguNjExIDAgMTIgMHptMCAxOGMtMy4zMjUgMC02LTIuNjc1LTYtNnMyLjY3NS02IDYtNiA2IDIuNjc1IDYgNi0yLjY3NSA2LTYgNnoiLz48L3N2Zz4="
+}

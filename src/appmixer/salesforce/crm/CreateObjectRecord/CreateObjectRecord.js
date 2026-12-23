@@ -12,7 +12,8 @@ module.exports = {
         const {
             json,
             rawJson,
-            objectName
+            objectName,
+            runAssignmentRules
         } = context.messages.in.content;
 
         let objectRecord;
@@ -24,11 +25,16 @@ module.exports = {
                 throw new context.CancelError(`The input JSON is invalid: ${json}`);
             }
         } else {
-            objectRecord = _.omit(context.messages.in.content, ['objectName', 'rawJson']);
+            objectRecord = _.omit(context.messages.in.content, ['objectName', 'rawJson', 'runAssignmentRules']);
         }
 
         await context.log({ stage: 'creating object ', objectRecord });
-        const createRecordRs = await commons.api.createObject(context, { objectName, json: objectRecord });
+        const createRecordRs = await commons.api.createObject(context, {
+            objectName,
+            json: objectRecord,
+            // Assignment rules run on create unless the 'Run assignment rules' toggle is turned off.
+            headers: commons.assignmentRuleHeaders(objectName, runAssignmentRules, true)
+        });
 
         return context.sendJson({ objectName, ...createRecordRs }, 'out');
     }
@@ -50,7 +56,8 @@ async function generateInspector(context) {
         properties: {
             objectName: { type: 'string' },
             rawJson: { type: 'boolean' },
-            json: { type: 'string' }
+            json: { type: 'string' },
+            runAssignmentRules: { type: 'boolean' }
         },
         required
     };
@@ -65,7 +72,7 @@ async function generateInspector(context) {
 
             if (item.createable) {
                 res[item.name] = {
-                    index: index + 3,
+                    index: index + 5,
                     type: 'text',
                     name: item.name,
                     label: item.name,
@@ -99,18 +106,30 @@ async function generateInspector(context) {
             label: 'Input as raw JSON.',
             defaultValue: false,
             tooltip: 'Enable the toggle to set the input to raw JSON.',
-            index: 2
+            index: 3
         },
         json: {
             type: 'text',
             label: 'JSON',
             tooltip: 'The JSON representation of the object to create.',
             when: { 'eq': { './rawJson': true } },
-            index: 3
+            index: 4
         },
 
         ...fieldsInputs
     };
+
+    if (commons.supportsAssignmentRules(objectName)) {
+        inputs.runAssignmentRules = {
+            type: 'toggle',
+            label: 'Run assignment rules',
+            defaultValue: true,
+            tooltip: 'When on (default), Salesforce runs the org\'s active assignment rules on the new record, ' +
+                'which can set its owner (for example, assign a new Case to a queue). Turn off to keep the owner ' +
+                'given in the input or the connected user. Applies to Account, Case and Lead.',
+            index: 2
+        };
+    }
 
     return context.sendJson({
         schema,

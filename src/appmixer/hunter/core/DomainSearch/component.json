@@ -1,0 +1,349 @@
+{
+    "name": "appmixer.hunter.core.DomainSearch",
+    "label": "Domain Search",
+    "description": "Get the email addresses Hunter knows at a domain (or company), with the email pattern of the company. Costs 1 Hunter credit when at least one email is returned. Returns at most the number of emails set in Limit; on the Free plan Hunter returns at most 10.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:hunter"
+    },
+    "quota": {
+        "manager": "appmixer:hunter",
+        "resources": [
+            "requests",
+            "searches"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "domain": {
+                        "type": "string"
+                    },
+                    "company": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "seniority": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "department": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "domain": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Domain",
+                        "tooltip": "The domain name to search, e.g. stripe.com. Domain or Company is required."
+                    },
+                    "company": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Company",
+                        "tooltip": "The company name, used when the domain is empty. The domain gives better results."
+                    },
+                    "type": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Email Type",
+                        "options": [
+                            {
+                                "label": "Personal",
+                                "value": "personal"
+                            },
+                            {
+                                "label": "Generic",
+                                "value": "generic"
+                            }
+                        ],
+                        "tooltip": "Only personal addresses (of a person) or generic ones (such as contact@). Leave empty for both."
+                    },
+                    "seniority": {
+                        "type": "multiselect",
+                        "index": 4,
+                        "label": "Seniority",
+                        "options": [
+                            {
+                                "label": "Junior",
+                                "value": "junior"
+                            },
+                            {
+                                "label": "Senior",
+                                "value": "senior"
+                            },
+                            {
+                                "label": "Executive",
+                                "value": "executive"
+                            }
+                        ],
+                        "tooltip": "Only people at these seniority levels."
+                    },
+                    "department": {
+                        "type": "multiselect",
+                        "index": 5,
+                        "label": "Department",
+                        "options": [
+                            {
+                                "label": "Executive",
+                                "value": "executive"
+                            },
+                            {
+                                "label": "IT",
+                                "value": "it"
+                            },
+                            {
+                                "label": "Finance",
+                                "value": "finance"
+                            },
+                            {
+                                "label": "Management",
+                                "value": "management"
+                            },
+                            {
+                                "label": "Sales",
+                                "value": "sales"
+                            },
+                            {
+                                "label": "Legal",
+                                "value": "legal"
+                            },
+                            {
+                                "label": "Support",
+                                "value": "support"
+                            },
+                            {
+                                "label": "HR",
+                                "value": "hr"
+                            },
+                            {
+                                "label": "Marketing",
+                                "value": "marketing"
+                            },
+                            {
+                                "label": "Communication",
+                                "value": "communication"
+                            },
+                            {
+                                "label": "Education",
+                                "value": "education"
+                            },
+                            {
+                                "label": "Design",
+                                "value": "design"
+                            },
+                            {
+                                "label": "Health",
+                                "value": "health"
+                            },
+                            {
+                                "label": "Operations",
+                                "value": "operations"
+                            },
+                            {
+                                "label": "Product",
+                                "value": "product"
+                            },
+                            {
+                                "label": "Research",
+                                "value": "research"
+                            },
+                            {
+                                "label": "Consulting",
+                                "value": "consulting"
+                            },
+                            {
+                                "label": "Administrative",
+                                "value": "administrative"
+                            },
+                            {
+                                "label": "Procurement",
+                                "value": "procurement"
+                            }
+                        ],
+                        "tooltip": "Only people in these departments."
+                    },
+                    "limit": {
+                        "type": "number",
+                        "index": 6,
+                        "label": "Limit",
+                        "defaultValue": 10,
+                        "tooltip": "The maximum number of emails to return, 1 to 100. Default 10. The Free plan returns at most 10."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "emails",
+                    "results"
+                ],
+                "properties": {
+                    "domain": {
+                        "type": "string",
+                        "title": "Domain",
+                        "example": "stripe.com"
+                    },
+                    "organization": {
+                        "type": "string",
+                        "title": "Organization",
+                        "example": "Stripe"
+                    },
+                    "pattern": {
+                        "type": "string",
+                        "title": "Pattern",
+                        "example": "{first}"
+                    },
+                    "accept_all": {
+                        "type": "boolean",
+                        "title": "Accept All",
+                        "example": false
+                    },
+                    "disposable": {
+                        "type": "boolean",
+                        "title": "Disposable",
+                        "example": false
+                    },
+                    "webmail": {
+                        "type": "boolean",
+                        "title": "Webmail",
+                        "example": false
+                    },
+                    "results": {
+                        "type": "integer",
+                        "title": "Results",
+                        "example": 2381
+                    },
+                    "emails": {
+                        "type": "array",
+                        "title": "Emails",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "type": "string",
+                                    "title": "Email",
+                                    "example": "patrick@stripe.com"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "title": "Type",
+                                    "example": "personal"
+                                },
+                                "confidence": {
+                                    "type": "integer",
+                                    "title": "Confidence",
+                                    "example": 97
+                                },
+                                "first_name": {
+                                    "type": "string",
+                                    "title": "First Name",
+                                    "example": "Patrick"
+                                },
+                                "last_name": {
+                                    "type": "string",
+                                    "title": "Last Name",
+                                    "example": "Collison"
+                                },
+                                "position": {
+                                    "type": "string",
+                                    "title": "Position",
+                                    "example": "CEO"
+                                },
+                                "seniority": {
+                                    "type": "string",
+                                    "title": "Seniority",
+                                    "example": "executive"
+                                },
+                                "department": {
+                                    "type": "string",
+                                    "title": "Department",
+                                    "example": "executive"
+                                },
+                                "linkedin": {
+                                    "type": "string",
+                                    "title": "LinkedIn",
+                                    "example": "https://www.linkedin.com/in/patrickcollison"
+                                },
+                                "twitter": {
+                                    "type": "string",
+                                    "title": "Twitter",
+                                    "example": "patrickc"
+                                },
+                                "phone_number": {
+                                    "type": "string",
+                                    "title": "Phone Number",
+                                    "example": "+1 415 555 0100"
+                                },
+                                "provenance": {
+                                    "type": "string",
+                                    "title": "Provenance",
+                                    "example": "found"
+                                },
+                                "verification": {
+                                    "type": "object",
+                                    "properties": {
+                                        "date": {
+                                            "type": "string",
+                                            "title": "Date",
+                                            "example": "2026-11-20"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "title": "Status",
+                                            "example": "valid"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "value": "patrick@stripe.com",
+                                "type": "personal",
+                                "confidence": 97,
+                                "first_name": "Patrick",
+                                "last_name": "Collison",
+                                "position": "CEO"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk0LjY3IDYxLjY4IDQ4IDQ4Ij48cGF0aCBkPSJtMTIzLjExNyA4Mi45NTQzYy0uOTA5LjI2MTUtMS45MTEuMjY1OS0yLjg0OS4yMjYyLTEuMDktLjA0NjEtMi4yNDUtLjE4MzktMy4yNTItLjYzMTQtLjgyOC0uMzY4MS0xLjQ5Mi0xLjAzMjItMS4xNDUtMS45OTE1LjI0Ni0uNjc2Ni43ODktMS4yODA5IDEuNDE3LTEuNjIxNi43MDctLjM4MzMgMS40ODMtLjMyMSAyLjE5LjAyNTQuNzkzLjM4ODkgMS40NTMgMS4wMjE2IDIuMDUxIDEuNjU5OS4zMTQuMzM0OC42MTMuNjgyMy45MDkgMS4wMzMyLjEzNi4xNjE1IDEuMDYgMS4wODQzLjY3OSAxLjI5OTh6bTE1LjExMy4zMjk4Yy0xLjM5OC0uMzI1NC0zLjA1LS4yMDg4LTQuNDUyLS40MzMtMi4yMDgtLjM1MzItNS40OTctMi45Mjc5LTcuMjgtNS41NDQ4LTEuMjM5LTEuODE4NS0xLjgzLTMuNjcwNi0yLjc3Ny01LjkyNzQtLjY2MS0xLjU3NTMtMi4xMDMtNi41NTc4LTQuMTE4LTQuMjI1Ni0uODMuOTYwNC0xLjc1OSA0LjEyMjEtMi40MzggNC4wNzc2LS41MDMuMTE2OC0uNTg1LS44NjI5LS43NDQtMS4yODE3LS4yODgtLjc2MDMtLjQ0Mi0xLjYzOTktLjgyOS0yLjM1NjktLjMwOS0uNTczMS0uNzE1LTEuMjU5NS0xLjMzNy0xLjUzODEtMS4xMDgtLjU2OTctMi40NDQgMS4xNDc2LTMuMTA3IDMuMTg0LS4yODQgMS4wOTE5LTIuMTg5IDMuMjA4Ni0zLjAxOSAzLjcyMDYtMy43NzYgMi4zMzAxLTExLjM1NTQgNC43ODUxLTEyLjEyODQgMTIuOTU5Ni0uMDAzMi4wMzM5IDAgLjEzNy4xMjgzLjA0NDIuOTAzOS0uNjU0NiAxMS4xNTYxLTguMDM4NyA0LjU3NjEgNi4yMzQ2LTQuMDMwNCA4Ljc0NDggMTUuNDMxIDE0LjMxMzggMTYuNDMyIDE0LjMzNTguMTM1LjAwMy4xMjUtLjA1OC4xMjktLjA5OCAxLjU1My0xMy45NTc0IDE2Ljg5Ni0xMi40ODgyIDIwLjQ2OS0xNS44MzA4IDMuNTQxLTMuMzEyMSAzLjYxMy02LjUxODIuNDk1LTcuMzIwMSIgZmlsbD0iI2ZhNTMyMCIvPjwvc3ZnPg=="
+}

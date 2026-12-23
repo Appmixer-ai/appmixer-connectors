@@ -1,6 +1,9 @@
 'use strict';
 const uuid = require('uuid').v4;
-const parser = require('cron-parser');
+// Load the cron-parser 5 entry file directly instead of the package 'main'. Engines that ran
+// cron-parser 4.x keep its resolved entry ('lib/parser.js', gone in 5.x) for the same module
+// path and fail with ENOENT; an explicit file path is resolved afresh.
+const { CronExpressionParser } = require('cron-parser/dist/index.js');
 const moment = require('moment-timezone');
 
 // The engine rejects `context.setTimeout` delays above its maximum message delay
@@ -166,7 +169,7 @@ module.exports = {
             }
             let interval;
             try {
-                interval = parser.parseExpression(expression, options);
+                interval = CronExpressionParser.parse(expression, options);
             } catch (err) {
                 throw new context.CancelError(`Invalid schedule: ${err.message}`);
             }
