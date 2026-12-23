@@ -4,14 +4,54 @@ const { URL } = require('url');
 const { URLSearchParams } = require('url');
 const FormData = require('form-data');
 
+// Scopes that make authUrl() request a bot token as well (see needsBot there).
+const BOT_SCOPES = ['chat:write', 'app_mentions:read'];
+
+// auth.test errors that mean the token no longer works.
+const USER_TOKEN_INVALID_ERRORS = ['invalid_auth', 'account_inactive', 'token_revoked', 'no_permission'];
+const BOT_TOKEN_INVALID_ERRORS = ['invalid_auth', 'account_inactive', 'token_revoked'];
+
+const hasBotScope = scope => {
+
+    const scopes = Array.isArray(scope) ? scope : String(scope || '').split(/[\s,]+/);
+    return scopes.some(item => BOT_SCOPES.includes(item));
+};
+
+const authTest = (context, token) => {
+
+    return context.httpRequest({
+        method: 'POST',
+        url: 'https://slack.com/api/auth.test',
+        headers: {
+            'Authorization': `Bearer ${token}`
+        },
+        json: true
+    });
+};
+
+const checkToken = async (context, token, invalidTokenErrors) => {
+
+    const response = await authTest(context, token);
+    if (!response.data) {
+        throw new Error(response.status);
+    }
+    if (response.data.ok) {
+        return;
+    }
+    if (invalidTokenErrors.includes(response.data.error)) {
+        throw new context.InvalidTokenError(response.data.error);
+    }
+    throw new Error(response.data.error);
+};
+
 module.exports = {
 
     type: 'oauth2',
 
     definition: () => {
 
-        let userId = null;
-        let teamName = null;
+        // The bot token is only in the oauth.v2.access response, so it has to survive until requestProfileInfo.
+        // It moves to the token storage once core can store it there (Appmixer-ai/appmixer-core#5494).
         let botToken = null;
 
         return {
@@ -86,13 +126,8 @@ module.exports = {
                     if (!response.data.ok) {
                         throw new Error(response.data.error);
                     }
-                    userId = response.data['authed_user']['id'];
-                    teamName = response.data['team']['name'];
-
                     // If doing OAuth2 for a bot, store the bot token.
-                    if (response.data['token_type'] === 'bot') {
-                        botToken = response.data['access_token'];
-                    }
+                    botToken = response.data['token_type'] === 'bot' ? response.data['access_token'] : null;
 
                     return {
                         accessToken: response.data['authed_user']['access_token'],
@@ -103,42 +138,40 @@ module.exports = {
 
             requestProfileInfo: async context => {
 
+                // The account name comes from the token itself (auth.test), not from state kept between calls.
+                const { data } = await authTest(context, context.accessToken);
+                if (!data?.ok) {
+                    throw new Error(data?.error || 'auth.test failed');
+                }
                 return {
-                    'id': userId + (teamName ? ' - ' + teamName : '')
-                        || Math.random().toString().replace('0.', ''),
+                    // Same format as before ("<user id> - <team name>") so existing accounts keep their name.
+                    'id': data['user_id'] + (data['team'] ? ' - ' + data['team'] : ''),
                     // botToken coming from the requestAccessToken method, received from Slack API when exchanging the authorization code.
                     botToken
                 };
             },
 
-            validateAccessToken: context => {
+            validateAccessToken: async context => {
 
-                return context.httpRequest({
-                    method: 'POST',
-                    url: 'https://slack.com/api/auth.test',
-                    headers: {
-                        'Authorization': `Bearer ${context.accessToken}`
-                    },
-                    json: true
+                await checkToken(context, context.accessToken, USER_TOKEN_INVALID_ERRORS);
 
-                }).then(response => {
-                    if (!response.data) {
-                        throw new Error(response.status);
-                    }
-                    if (response.data.ok) {
+                if (!hasBotScope(context.scope)) {
+                    // A token without bot scopes is tested as before.
+                    return;
+                }
+
+                const accountBotToken = context.profileInfo?.botToken;
+                if (!accountBotToken) {
+                    if (context.config?.usesAuthHub) {
+                        // The Authentication Hub sends bot messages on its side; nothing to test here.
                         return;
                     }
-                    const invalidTokenErrors = [
-                        'invalid_auth',
-                        'account_inactive',
-                        'token_revoked',
-                        'no_permission'
-                    ];
-                    if (invalidTokenErrors.indexOf(response.data.error) !== -1) {
-                        throw new context.InvalidTokenError(response.data.error);
-                    }
-                    throw new Error(response.data.error);
-                });
+                    throw new context.InvalidTokenError(
+                        'The Slack bot token is missing for this account. Reconnect the account ' +
+                        'so that components sending messages as the bot can use it.'
+                    );
+                }
+                await checkToken(context, accountBotToken, BOT_TOKEN_INVALID_ERRORS);
             }
         };
     }
