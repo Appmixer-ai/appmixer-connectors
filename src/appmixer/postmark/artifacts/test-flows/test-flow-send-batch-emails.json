@@ -1,0 +1,195 @@
+{
+    "name": "E2E Postmark - Send Batch Emails",
+    "description": "Sends two emails in one batch and checks both were accepted.",
+    "flow": {
+        "d0bf5797-796a-46f5-94a8-433a8a86830b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f8255550-ec0c-4f89-8dd5-52c3ebeccc17": {
+            "type": "appmixer.postmark.core.SendBatchEmails",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d0bf5797-796a-46f5-94a8-433a8a86830b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d0bf5797-796a-46f5-94a8-433a8a86830b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messages": {}
+                                },
+                                "lambda": {
+                                    "messages": "[{\"From\":\"test@appmixer.ai\",\"To\":\"test@appmixer.ai\",\"Subject\":\"E2E Postmark batch 1\",\"TextBody\":\"E2E batch email 1 sent by the Appmixer Postmark connector.\",\"Tag\":\"e2e-batch\",\"MessageStream\":\"outbound\"},{\"From\":\"test@appmixer.ai\",\"To\":\"test@appmixer.ai\",\"Subject\":\"E2E Postmark batch 2\",\"TextBody\":\"E2E batch email 2 sent by the Appmixer Postmark connector.\",\"Tag\":\"e2e-batch\",\"MessageStream\":\"outbound\"}]"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d7f452f3-da15-4a7a-83ab-555aa1edcceb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f8255550-ec0c-4f89-8dd5-52c3ebeccc17": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f8255550-ec0c-4f89-8dd5-52c3ebeccc17": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "716b1588-5d5a-46b4-a289-05d3b3ce4f91": {
+                                            "variable": "$.f8255550-ec0c-4f89-8dd5-52c3ebeccc17.out.count",
+                                            "functions": []
+                                        },
+                                        "be5d1719-7ff8-4de8-a9b8-2573a5f61bf4": {
+                                            "variable": "$.f8255550-ec0c-4f89-8dd5-52c3ebeccc17.out.failedCount",
+                                            "functions": []
+                                        },
+                                        "43e1e7a7-54d6-433d-8f09-334eb8dbe205": {
+                                            "variable": "$.f8255550-ec0c-4f89-8dd5-52c3ebeccc17.out.sentCount",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{716b1588-5d5a-46b4-a289-05d3b3ce4f91}}}",
+                                                "assertion": "regex",
+                                                "regex": "^2$"
+                                            },
+                                            {
+                                                "field": "{{{be5d1719-7ff8-4de8-a9b8-2573a5f61bf4}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            },
+                                            {
+                                                "field": "{{{43e1e7a7-54d6-433d-8f09-334eb8dbe205}}}",
+                                                "assertion": "regex",
+                                                "regex": "^2$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d55ced18-9004-4295-becc-576533f496e6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d7f452f3-da15-4a7a-83ab-555aa1edcceb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fd11ab64-0508-4fbb-be42-2880debcdef7": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d55ced18-9004-4295-becc-576533f496e6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "d55ced18-9004-4295-becc-576533f496e6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "17ad2d00-92c7-4741-9b32-59906f5faf5c": {
+                                            "variable": "$.d55ced18-9004-4295-becc-576533f496e6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Send Batch Emails",
+                                    "result": "{{{17ad2d00-92c7-4741-9b32-59906f5faf5c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "43dd5d54-e31f-43d7-b115-ae72ad3f5252": {
+            "x": 64,
+            "y": 304,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe emails are sent from and to **test@appmixer.ai**: the connected Postmark server needs a confirmed sender signature for that address (or the verified domain appmixer.ai). An account still pending approval can only send to its own domain."
+        }
+    }
+}

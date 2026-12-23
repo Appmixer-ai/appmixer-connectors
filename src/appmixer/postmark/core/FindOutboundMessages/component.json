@@ -1,0 +1,197 @@
+{
+    "name": "appmixer.postmark.core.FindOutboundMessages",
+    "label": "Find Outbound Messages",
+    "description": "Search the sent emails of the server, newest first, by recipient, sender, tag, status, subject, date or metadata. Postmark keeps messages for 45 days by default. Returns up to 500 messages (one page): narrow the filters to reach older ones.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:postmark"
+    },
+    "quota": {
+        "manager": "appmixer:postmark",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "recipient": {
+                        "type": "string"
+                    },
+                    "fromEmail": {
+                        "type": "string"
+                    },
+                    "tag": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "sent"
+                        ]
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "fromDate": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "toDate": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "messageStream": {
+                        "type": "string"
+                    },
+                    "metadataKey": {
+                        "type": "string"
+                    },
+                    "metadataValue": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "enum": [
+                            "first",
+                            "array",
+                            "object",
+                            "file"
+                        ]
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "recipient": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Recipient",
+                        "tooltip": "Only messages sent to this email address."
+                    },
+                    "fromEmail": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "From Email",
+                        "tooltip": "Only messages sent from this email address."
+                    },
+                    "tag": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Tag"
+                    },
+                    "status": {
+                        "type": "select",
+                        "index": 4,
+                        "label": "Status",
+                        "options": [
+                            {
+                                "label": "Queued",
+                                "value": "queued"
+                            },
+                            {
+                                "label": "Sent",
+                                "value": "sent"
+                            }
+                        ]
+                    },
+                    "subject": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Subject",
+                        "tooltip": "Only messages with this subject."
+                    },
+                    "fromDate": {
+                        "type": "date-time",
+                        "index": 6,
+                        "label": "From Date",
+                        "tooltip": "Only messages sent at or after this time."
+                    },
+                    "toDate": {
+                        "type": "date-time",
+                        "index": 7,
+                        "label": "To Date",
+                        "tooltip": "Only messages sent at or before this time."
+                    },
+                    "messageStream": {
+                        "type": "text",
+                        "index": 8,
+                        "label": "Message Stream",
+                        "tooltip": "Only messages of this stream. Empty means the default transactional stream <code>outbound</code>.",
+                        "source": {
+                            "url": "/component/appmixer/postmark/core/ListMessageStreams?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListMessageStreams#toSelectArray"
+                            }
+                        }
+                    },
+                    "metadataKey": {
+                        "type": "text",
+                        "index": 9,
+                        "label": "Metadata Key",
+                        "tooltip": "Together with Metadata Value: only messages whose metadata has this key with that value."
+                    },
+                    "metadataValue": {
+                        "type": "text",
+                        "index": 10,
+                        "label": "Metadata Value"
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 11,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/postmark/core/FindOutboundMessages?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAzMCAzMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0zMCAyNy40MjE5VjI4LjgyODFDMjkuMzUyOCAyOC44MjgxIDI4LjgyODEgMjkuMzUyOCAyOC44MjgxIDMwSDI3LjQyMTlDMjcuNDIxOSAyOS4zNTI4IDI2Ljg5NzIgMjguODI4MSAyNi4yNSAyOC44MjgxQzI1LjYwMjggMjguODI4MSAyNS4wNzgxIDI5LjM1MjggMjUuMDc4MSAzMEgyMy42NzE5QzIzLjY3MTkgMjkuMzUyOCAyMy4xNDcyIDI4LjgyODEgMjIuNSAyOC44MjgxQzIxLjg1MjggMjguODI4MSAyMS4zMjgxIDI5LjM1MjggMjEuMzI4MSAzMEgxOS45MjE5QzE5LjkyMTkgMjkuMzUyOCAxOS4zOTcyIDI4LjgyODEgMTguNzUgMjguODI4MUMxOC4xMDI4IDI4LjgyODEgMTcuNTc4MSAyOS4zNTI4IDE3LjU3ODEgMzBIMTYuMTcxOUMxNi4xNzE5IDI5LjM1MjggMTUuNjQ3MiAyOC44MjgxIDE1IDI4LjgyODFDMTQuMzUyOCAyOC44MjgxIDEzLjgyODEgMjkuMzUyOCAxMy44MjgxIDMwSDEyLjQyMTlDMTIuNDIxOSAyOS4zNTI4IDExLjg5NzIgMjguODI4MSAxMS4yNSAyOC44MjgxQzEwLjYwMjggMjguODI4MSAxMC4wNzgxIDI5LjM1MjggMTAuMDc4MSAzMEg4LjY3MTg4QzguNjcxODggMjkuMzUyOCA4LjE0NzIxIDI4LjgyODEgNy41IDI4LjgyODFDNi44NTI3OSAyOC44MjgxIDYuMzI4MTIgMjkuMzUyOCA2LjMyODEyIDMwSDQuOTIxODhDNC45MjE4OCAyOS41ODEzIDQuNjk4NTIgMjkuMTk0NSA0LjMzNTk0IDI4Ljk4NTFDMy45NzMzNiAyOC43NzU4IDMuNTI2NjQgMjguNzc1OCAzLjE2NDA2IDI4Ljk4NTFDMi44MDE0OCAyOS4xOTQ1IDIuNTc4MTIgMjkuNTgxMyAyLjU3ODEyIDMwSDEuMTcxODhDMS4xNzE4OCAyOS4zNTI4IDAuNjQ3MjA5IDI4LjgyODEgMCAyOC44MjgxVjI3LjQyMTlDMC42NDcyMDkgMjcuNDIxOSAxLjE3MTg4IDI2Ljg5NzIgMS4xNzE4OCAyNi4yNUMxLjE3MTg4IDI1LjYwMjggMC42NDcyMDkgMjUuMDc4MSAwIDI1LjA3ODFWMjMuNjcxOUMwLjY0NzIwOSAyMy42NzE5IDEuMTcxODggMjMuMTQ3MiAxLjE3MTg4IDIyLjVDMS4xNzE4OCAyMS44NTI4IDAuNjQ3MjA5IDIxLjMyODEgMCAyMS4zMjgxVjE5LjkyMTlDMC42NDcyMDkgMTkuOTIxOSAxLjE3MTg4IDE5LjM5NzIgMS4xNzE4OCAxOC43NUMxLjE3MTg4IDE4LjEwMjggMC42NDcyMDkgMTcuNTc4MSAwIDE3LjU3ODFWMTYuMTcxOUMwLjY0NzIwOSAxNi4xNzE5IDEuMTcxODggMTUuNjQ3MiAxLjE3MTg4IDE1QzEuMTcxODggMTQuMzUyOCAwLjY0NzIwOSAxMy44MjgxIDAgMTMuODI4MVYxMi40MjE5QzAuNjQ3MjA5IDEyLjQyMTkgMS4xNzE4OCAxMS44OTcyIDEuMTcxODggMTEuMjVDMS4xNzE4OCAxMC42MDI4IDAuNjQ3MjA5IDEwLjA3ODEgMCAxMC4wNzgxVjguNjcxODhDMC42NDcyMDkgOC42NzE4OCAxLjE3MTg4IDguMTQ3MjEgMS4xNzE4OCA3LjVDMS4xNzE4OCA2Ljg1Mjc5IDAuNjQ3MjA5IDYuMzI4MTIgMCA2LjMyODEyVjQuOTIxODhDMC42NDcyMDkgNC45MjE4NyAxLjE3MTg4IDQuMzk3MjEgMS4xNzE4OCAzLjc1QzEuMTcxODggMy4xMDI3OSAwLjY0NzIwOSAyLjU3ODEzIDAgMi41NzgxMlYxLjE3MTg4QzAuNjQ3MjA5IDEuMTcxODggMS4xNzE4OCAwLjY0NzIwOSAxLjE3MTg4IDBIMi41NzgxMkMyLjU3ODEzIDAuNjQ3MjA5IDMuMTAyNzkgMS4xNzE4OCAzLjc1IDEuMTcxODhDNC4zOTcyMSAxLjE3MTg4IDQuOTIxODcgMC42NDcyMDkgNC45MjE4OCAwSDYuMzI4MTJDNi4zMjgxMiAwLjY0NzIwOSA2Ljg1Mjc5IDEuMTcxODggNy41IDEuMTcxODhDOC4xNDcyMSAxLjE3MTg4IDguNjcxODggMC42NDcyMDkgOC42NzE4OCAwSDEwLjA3ODFDMTAuMDc4MSAwLjY0NzIwOSAxMC42MDI4IDEuMTcxODggMTEuMjUgMS4xNzE4OEMxMS44OTcyIDEuMTcxODggMTIuNDIxOSAwLjY0NzIwOSAxMi40MjE5IDBIMTMuODI4MUMxMy44MjgxIDAuNjQ3MjA5IDE0LjM1MjggMS4xNzE4OCAxNSAxLjE3MTg4QzE1LjY0NzIgMS4xNzE4OCAxNi4xNzE5IDAuNjQ3MjA5IDE2LjE3MTkgMEgxNy41NzgxQzE3LjU3ODEgMC42NDcyMDkgMTguMTAyOCAxLjE3MTg4IDE4Ljc1IDEuMTcxODhDMTkuMzk3MiAxLjE3MTg4IDE5LjkyMTkgMC42NDcyMDkgMTkuOTIxOSAwSDIxLjMyODFDMjEuMzI4MSAwLjY0NzIwOSAyMS44NTI4IDEuMTcxODggMjIuNSAxLjE3MTg4QzIzLjE0NzIgMS4xNzE4OCAyMy42NzE5IDAuNjQ3MjA5IDIzLjY3MTkgMEgyNS4wNzgxQzI1LjA3ODEgMC42NDcyMDkgMjUuNjAyOCAxLjE3MTg4IDI2LjI1IDEuMTcxODhDMjYuODk3MiAxLjE3MTg4IDI3LjQyMTkgMC42NDcyMDkgMjcuNDIxOSAwSDI4LjgyODFDMjguODI4MSAwLjY0NzIwOSAyOS4zNTI4IDEuMTcxODggMzAgMS4xNzE4OFYyLjU3ODEyQzI5LjM1MjggMi41NzgxMiAyOC44MjgxIDMuMTAyNzkgMjguODI4MSAzLjc1QzI4LjgyODEgNC4zOTcyMSAyOS4zNTI4IDQuOTIxODggMzAgNC45MjE4OFY2LjMyODEyQzI5LjM1MjggNi4zMjgxMiAyOC44MjgxIDYuODUyNzkgMjguODI4MSA3LjVDMjguODI4MSA4LjE0NzIxIDI5LjM1MjggOC42NzE4OCAzMCA4LjY3MTg4VjEwLjA3ODFDMjkuMzUyOCAxMC4wNzgxIDI4LjgyODEgMTAuNjAyOCAyOC44MjgxIDExLjI1QzI4LjgyODEgMTEuODk3MiAyOS4zNTI4IDEyLjQyMTkgMzAgMTIuNDIxOVYxMy44MjgxQzI5LjU4MTMgMTMuODI4MSAyOS4xOTQ1IDE0LjA1MTUgMjguOTg1MSAxNC40MTQxQzI4Ljc3NTggMTQuNzc2NiAyOC43NzU4IDE1LjIyMzQgMjguOTg1MSAxNS41ODU5QzI5LjE5NDUgMTUuOTQ4NSAyOS41ODEzIDE2LjE3MTkgMzAgMTYuMTcxOVYxNy41NzgxQzI5LjM1MjggMTcuNTc4MSAyOC44MjgxIDE4LjEwMjggMjguODI4MSAxOC43NUMyOC44MjgxIDE5LjM5NzIgMjkuMzUyOCAxOS45MjE5IDMwIDE5LjkyMTlWMjEuMzI4MUMyOS4zNTI4IDIxLjMyODEgMjguODI4MSAyMS44NTI4IDI4LjgyODEgMjIuNUMyOC44MjgxIDIzLjE0NzIgMjkuMzUyOCAyMy42NzE5IDMwIDIzLjY3MTlWMjUuMDc4MUMyOS4zNTI4IDI1LjA3ODEgMjguODI4MSAyNS42MDI4IDI4LjgyODEgMjYuMjVDMjguODI4MSAyNi44OTcyIDI5LjM1MjggMjcuNDIxOSAzMCAyNy40MjE5VjI3LjQyMTlaIiBmaWxsPSIjRkZERTAwIi8+CjxwYXRoIGQ9Ik04LjcwMzEyIDIxLjM4MDRIOS42Mzg0NkMxMC4xMTg4IDIxLjM4MDQgMTAuNDIyMSAyMS4wNzA1IDEwLjQyMjEgMjAuNTc5OFY5LjYyODg1QzEwLjQyMjEgOS4xMzgxMiAxMC4xMTg4IDguODI4MTkgOS42Mzg0NiA4LjgyODE5SDguNzAzMTJWNi40MDAzOUgxNS40NzhDMTkuMTE4MiA2LjQwMDM5IDIyIDguMjg1ODEgMjIgMTEuODc1OUMyMiAxNS40OTE3IDE5LjExODIgMTcuMzc3MiAxNS40NzggMTcuMzc3MkgxMy4xNTIzVjIwLjU3OThDMTMuMTUyMyAyMS4wNzA1IDEzLjQ1NTYgMjEuMzgwNCAxMy45NjEyIDIxLjM4MDRIMTUuODU3MVYyMy44MzQxSDguNzAzMTJWMjEuMzgwNFpNMTUuMjc1NyAxNC44NDZDMTcuNjc3MyAxNC44NDYgMTkuMDY3NiAxMy44MTI5IDE5LjA2NzYgMTEuOTI3NUMxOS4wNjc2IDkuOTkwNDQgMTcuNjc3MyA5LjAwODk5IDE1LjI3NTcgOS4wMDg5OUgxMy4xNTIzVjE0Ljg3MTlIMTUuMjc1N1YxNC44NDZaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4K"
+}
