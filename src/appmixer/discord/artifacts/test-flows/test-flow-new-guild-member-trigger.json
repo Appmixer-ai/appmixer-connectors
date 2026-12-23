@@ -1,0 +1,199 @@
+{
+    "name": "E2E Discord - new guild member trigger",
+    "customFields": {
+        "manual": "Needs a person: join the test server with a Discord account (an invite link) after the flow starts. A bot cannot add a user to a server without that user's own OAuth token."
+    },
+    "description": "New Guild Member fires when a person joins the test server.",
+    "notes": {
+        "3bb72256-efc0-41eb-8760-fc665accd6cc": {
+            "x": 64,
+            "y": 0,
+            "width": 672,
+            "height": 256,
+            "content": "## ✋ Manual flow: join the server during the run\n\nDiscord has no API a bot can use to add someone to a server (it needs the joining user's own OAuth token with `guilds.join`), so the flow cannot provoke its event.\n\n1. Enable the **Server Members** privileged intent for the bot (Developer Portal → Bot), once.\n2. Start the flow and wait ~1 minute: the first poll records the newest join time.\n3. Join the test server with a Discord account that is not a member (an invite link).\n4. The next poll fires New Guild Member and the flow completes. AfterAll waits 600 s.\n\n`customFields.manual` marks the flow as manual: the pipeline's Testing stage skips it."
+        }
+    },
+    "flow": {
+        "10d74cd9-f39e-453d-ae68-d18ee4711d15": {
+            "type": "appmixer.discord.core.NewGuildMember",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "64cce269-43f9-4b7a-bdd1-af0b543d338f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "10d74cd9-f39e-453d-ae68-d18ee4711d15": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "10d74cd9-f39e-453d-ae68-d18ee4711d15": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9f80ebe3-ee33-4fc8-b86c-eec70bbc7a80": {
+                                            "variable": "$.10d74cd9-f39e-453d-ae68-d18ee4711d15.out.user.id",
+                                            "functions": []
+                                        },
+                                        "c2316329-7e61-46fd-b577-777ff9f349dd": {
+                                            "variable": "$.10d74cd9-f39e-453d-ae68-d18ee4711d15.out.joined_at",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9f80ebe3-ee33-4fc8-b86c-eec70bbc7a80}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c2316329-7e61-46fd-b577-777ff9f349dd}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "468c9364-a268-49a8-a793-bd16a217628f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "64cce269-43f9-4b7a-bdd1-af0b543d338f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60223436-95fe-4069-aa14-df5e09b1fdf3": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "468c9364-a268-49a8-a793-bd16a217628f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "468c9364-a268-49a8-a793-bd16a217628f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "960e9296-defb-4f40-95b2-37d791195c3c": {
+                                            "variable": "$.468c9364-a268-49a8-a793-bd16a217628f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Discord - new guild member trigger",
+                                    "result": "{{{960e9296-defb-4f40-95b2-37d791195c3c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d8752db3-3117-436b-a542-aafa5cf843b5": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0545c901-fb95-4bac-bd12-baae2ebd2e36": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d8752db3-3117-436b-a542-aafa5cf843b5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d8752db3-3117-436b-a542-aafa5cf843b5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "9m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

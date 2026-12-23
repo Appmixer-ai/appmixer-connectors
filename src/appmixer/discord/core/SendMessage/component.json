@@ -1,7 +1,7 @@
 {
     "name": "appmixer.discord.core.SendMessage",
     "author": "Appmixer <info@appmixer.com>",
-    "description": "Sends a message to a specified channel or thread",
+    "description": "Sends a message to a specified channel or thread. The message can hold text, rich embeds, or both.",
     "version": "1.0.0",
     "private": false,
     "auth": {
@@ -25,11 +25,11 @@
                     },
                     "content": {
                         "type": "string"
+                    },
+                    "embeds": {
+                        "type": "string"
                     }
                 },
-                "required": [
-                    "content"
-                ],
                 "oneOf": [
                     {
                         "required": [
@@ -71,9 +71,15 @@
                     },
                     "content": {
                         "type": "text",
-                        "tooltip": "Message content.",
+                        "tooltip": "Message text, up to 2000 characters. Content or Embeds is required.",
                         "label": "Content",
                         "index": 2
+                    },
+                    "embeds": {
+                        "type": "textarea",
+                        "label": "Embeds",
+                        "index": 3,
+                        "tooltip": "Optional rich embeds as JSON: one embed object or an array of up to 10, e.g. [{\"title\": \"Release 2.4.0\", \"description\": \"See the changelog.\", \"url\": \"https://example.com\", \"color\": 5793266, \"fields\": [{\"name\": \"Version\", \"value\": \"2.4.0\"}]}]. See https://discord.com/developers/docs/resources/message#embed-object."
                     }
                 }
             }
@@ -256,5 +262,5 @@
             ]
         }
     ],
-    "icon": "data:image/png;base64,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"
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzU4NjVGMiIgZD0iTTIwLjMxNyA0LjM3YTE5Ljc5MSAxOS43OTEgMCAwIDAtNC44ODUtMS41MTUuMDc0LjA3NCAwIDAgMC0uMDc5LjAzN2MtLjIxLjM3NS0uNDQ0Ljg2NS0uNjA4IDEuMjVhMTguMjcgMTguMjcgMCAwIDAtNS40ODcgMCAxMi42NCAxMi42NCAwIDAgMC0uNjE3LTEuMjUuMDc3LjA3NyAwIDAgMC0uMDc5LS4wMzdBMTkuNzM2IDE5LjczNiAwIDAgMCAzLjY3NyA0LjM3YS4wNy4wNyAwIDAgMC0uMDMyLjAyN0MuNTMzIDkuMDQ2LS4zMiAxMy41OC4wOTkgMTguMDU3YS4wODIuMDgyIDAgMCAwIC4wMzEuMDU3IDE5LjkgMTkuOSAwIDAgMCA1Ljk5MyAzLjAzLjA3OC4wNzggMCAwIDAgLjA4NC0uMDI4IDE0LjA5IDE0LjA5IDAgMCAwIDEuMjI2LTEuOTk0LjA3Ni4wNzYgMCAwIDAtLjA0MS0uMTA2IDEzLjEwNyAxMy4xMDcgMCAwIDEtMS44NzItLjg5Mi4wNzcuMDc3IDAgMCAxLS4wMDgtLjEyOCAxMC4yIDEwLjIgMCAwIDAgLjM3Mi0uMjkyLjA3NC4wNzQgMCAwIDEgLjA3Ny0uMDFjMy45MjggMS43OTMgOC4xOCAxLjc5MyAxMi4wNjIgMGEuMDc0LjA3NCAwIDAgMSAuMDc4LjAxYy4xMi4wOTguMjQ2LjE5OC4zNzMuMjkyYS4wNzcuMDc3IDAgMCAxLS4wMDYuMTI3IDEyLjI5OSAxMi4yOTkgMCAwIDEtMS44NzMuODkyLjA3Ny4wNzcgMCAwIDAtLjA0MS4xMDdjLjM2LjY5OC43NzIgMS4zNjIgMS4yMjUgMS45OTNhLjA3Ni4wNzYgMCAwIDAgLjA4NC4wMjggMTkuODM5IDE5LjgzOSAwIDAgMCA2LjAwMi0zLjAzLjA3Ny4wNzcgMCAwIDAgLjAzMi0uMDU0Yy41LTUuMTc3LS44MzgtOS42NzQtMy41NDktMTMuNjZhLjA2MS4wNjEgMCAwIDAtLjAzMS0uMDN6TTguMDIgMTUuMzNjLTEuMTgzIDAtMi4xNTctMS4wODUtMi4xNTctMi40MTkgMC0xLjMzMy45NTYtMi40MTkgMi4xNTctMi40MTkgMS4yMSAwIDIuMTc2IDEuMDk2IDIuMTU3IDIuNDIgMCAxLjMzMy0uOTU2IDIuNDE4LTIuMTU3IDIuNDE4em03Ljk3NSAwYy0xLjE4MyAwLTIuMTU3LTEuMDg1LTIuMTU3LTIuNDE5IDAtMS4zMzMuOTU1LTIuNDE5IDIuMTU3LTIuNDE5IDEuMjEgMCAyLjE3NiAxLjA5NiAyLjE1NyAyLjQyIDAgMS4zMzMtLjk0NiAyLjQxOC0yLjE1NyAyLjQxOHoiLz48L3N2Zz4="
 }

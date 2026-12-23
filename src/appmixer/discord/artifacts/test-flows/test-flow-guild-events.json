@@ -1,0 +1,567 @@
+{
+    "name": "E2E Discord - guild events",
+    "description": "Creates an external scheduled event (Create Guild Event), renames it (Update Guild Event), reads it back (Get Guild Event), cancels it via Status, deletes it.",
+    "flow": {
+        "44998fa7-c54b-4722-90d2-6f93e373946e": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a025f7c6-f198-4746-8c66-941cfa8deedd": {
+            "type": "appmixer.discord.core.CreateGuildEvent",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "44998fa7-c54b-4722-90d2-6f93e373946e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "44998fa7-c54b-4722-90d2-6f93e373946e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "entityType": {},
+                                    "location": {},
+                                    "scheduledStartTime": {
+                                        "80f66cde-da3a-4086-a850-2ebc44953994": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "scheduledEndTime": {
+                                        "220f10b0-f86f-44ce-8c29-64c4a6fa1520": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "hours": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "description": {}
+                                },
+                                "lambda": {
+                                    "name": "E2E Discord Event",
+                                    "entityType": "3",
+                                    "location": "https://example.com/e2e-webinar",
+                                    "scheduledStartTime": "{{{80f66cde-da3a-4086-a850-2ebc44953994}}}",
+                                    "scheduledEndTime": "{{{220f10b0-f86f-44ce-8c29-64c4a6fa1520}}}",
+                                    "description": "Created by the Discord E2E flow."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "976eecf7-ec59-458f-8f76-26e87a25228f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a025f7c6-f198-4746-8c66-941cfa8deedd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a025f7c6-f198-4746-8c66-941cfa8deedd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "68b88980-4626-42d8-8542-b866a5a70aba": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.id",
+                                            "functions": []
+                                        },
+                                        "b7e1fdd6-eccd-4b0a-a110-3e0a92e626fd": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.name",
+                                            "functions": []
+                                        },
+                                        "22b1c10c-80b0-4858-8a15-0fe96d13471a": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.entity_metadata.location",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{68b88980-4626-42d8-8542-b866a5a70aba}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{b7e1fdd6-eccd-4b0a-a110-3e0a92e626fd}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Discord Event"
+                                            },
+                                            {
+                                                "field": "{{{22b1c10c-80b0-4858-8a15-0fe96d13471a}}}",
+                                                "assertion": "equal",
+                                                "expected": "https://example.com/e2e-webinar"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c71bb683-671e-44f4-8f41-e33afd02e0e6": {
+            "type": "appmixer.discord.core.UpdateGuildEvent",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "976eecf7-ec59-458f-8f76-26e87a25228f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "976eecf7-ec59-458f-8f76-26e87a25228f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guildScheduledEventId": {
+                                        "04a436ee-d8bb-45a3-8406-0ae3eb6dad96": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {},
+                                    "description": {},
+                                    "location": {}
+                                },
+                                "lambda": {
+                                    "guildScheduledEventId": "{{{04a436ee-d8bb-45a3-8406-0ae3eb6dad96}}}",
+                                    "name": "E2E Discord Event Updated",
+                                    "description": "Updated by the Discord E2E flow.",
+                                    "location": "https://example.com/e2e-webinar-2"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1655c69f-fa1b-4ab2-8998-dcdc7305843c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c71bb683-671e-44f4-8f41-e33afd02e0e6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c71bb683-671e-44f4-8f41-e33afd02e0e6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "97fa0607-62c7-4124-b2f9-d8f444a582af": {
+                                            "variable": "$.c71bb683-671e-44f4-8f41-e33afd02e0e6.out.name",
+                                            "functions": []
+                                        },
+                                        "f2e3ce3b-8531-4b70-9317-b378da07c4f5": {
+                                            "variable": "$.c71bb683-671e-44f4-8f41-e33afd02e0e6.out.entity_metadata.location",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{97fa0607-62c7-4124-b2f9-d8f444a582af}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Discord Event Updated"
+                                            },
+                                            {
+                                                "field": "{{{f2e3ce3b-8531-4b70-9317-b378da07c4f5}}}",
+                                                "assertion": "equal",
+                                                "expected": "https://example.com/e2e-webinar-2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fccdedb3-5172-41cd-813f-058871a379db": {
+            "type": "appmixer.discord.core.GetGuildEvent",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1655c69f-fa1b-4ab2-8998-dcdc7305843c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1655c69f-fa1b-4ab2-8998-dcdc7305843c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guildScheduledEventId": {
+                                        "23848859-c39a-4a6c-b034-8d8293371217": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "guildScheduledEventId": "{{{23848859-c39a-4a6c-b034-8d8293371217}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4bed3f0d-c8f8-4ff5-9fc9-27c6753c0007": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fccdedb3-5172-41cd-813f-058871a379db": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fccdedb3-5172-41cd-813f-058871a379db": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b546680b-1012-4b40-820b-17b7b2c3d51f": {
+                                            "variable": "$.fccdedb3-5172-41cd-813f-058871a379db.out.name",
+                                            "functions": []
+                                        },
+                                        "f4a765b7-43b8-460f-a93d-3cf17dcf3b75": {
+                                            "variable": "$.fccdedb3-5172-41cd-813f-058871a379db.out.description",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b546680b-1012-4b40-820b-17b7b2c3d51f}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Discord Event Updated"
+                                            },
+                                            {
+                                                "field": "{{{f4a765b7-43b8-460f-a93d-3cf17dcf3b75}}}",
+                                                "assertion": "equal",
+                                                "expected": "Updated by the Discord E2E flow."
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6a8095b9-4306-4fe0-b922-4030c780e36c": {
+            "type": "appmixer.discord.core.UpdateGuildEvent",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4bed3f0d-c8f8-4ff5-9fc9-27c6753c0007": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4bed3f0d-c8f8-4ff5-9fc9-27c6753c0007": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guildScheduledEventId": {
+                                        "920a591e-a00a-4f91-8822-d5ce85387ead": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "status": {}
+                                },
+                                "lambda": {
+                                    "guildScheduledEventId": "{{{920a591e-a00a-4f91-8822-d5ce85387ead}}}",
+                                    "status": "4"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "70ac3cf5-c17b-40a8-b8e9-3ec88280e9e6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6a8095b9-4306-4fe0-b922-4030c780e36c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6a8095b9-4306-4fe0-b922-4030c780e36c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b7428f45-d1e9-4291-884b-dcf438559141": {
+                                            "variable": "$.6a8095b9-4306-4fe0-b922-4030c780e36c.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b7428f45-d1e9-4291-884b-dcf438559141}}}",
+                                                "assertion": "regex",
+                                                "regex": "^4$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "617449e6-9018-4590-9b15-faaa0b4d34bd": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "976eecf7-ec59-458f-8f76-26e87a25228f": [
+                        "out"
+                    ],
+                    "1655c69f-fa1b-4ab2-8998-dcdc7305843c": [
+                        "out"
+                    ],
+                    "4bed3f0d-c8f8-4ff5-9fc9-27c6753c0007": [
+                        "out"
+                    ],
+                    "70ac3cf5-c17b-40a8-b8e9-3ec88280e9e6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3c011ee7-bf5e-4a89-afc5-6ebe0470d77e": {
+            "type": "appmixer.discord.core.DeleteGuildEvent",
+            "x": 2144,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "617449e6-9018-4590-9b15-faaa0b4d34bd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "617449e6-9018-4590-9b15-faaa0b4d34bd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guildScheduledEventId": {
+                                        "68f61c67-b632-4ffa-ba7d-f7899b9111e4": {
+                                            "variable": "$.a025f7c6-f198-4746-8c66-941cfa8deedd.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "guildScheduledEventId": "{{{68f61c67-b632-4ffa-ba7d-f7899b9111e4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c30d5d27-a9ef-4ee8-ad1f-b608846bb773": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3c011ee7-bf5e-4a89-afc5-6ebe0470d77e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "3c011ee7-bf5e-4a89-afc5-6ebe0470d77e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e7c845b3-0b00-46a1-8601-5a2051d446b8": {
+                                            "variable": "$.617449e6-9018-4590-9b15-faaa0b4d34bd.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Discord - guild events",
+                                    "result": "{{{e7c845b3-0b00-46a1-8601-5a2051d446b8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
