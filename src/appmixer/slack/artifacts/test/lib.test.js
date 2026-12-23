@@ -129,6 +129,7 @@ describe('lib.js', () => {
             process.env.AUTH_HUB_URL = 'https://auth-hub.example.com';
             process.env.AUTH_HUB_TOKEN = 'testAuthHubToken';
             context.config.usesAuthHub = true;
+            context.auth.profileInfo = { botToken: 'testBotToken' };
 
             context.httpRequest = sinon.stub().resolves({
                 data: { text: message }
@@ -165,6 +166,22 @@ describe('lib.js', () => {
                 Error,
                 'Bot token is required for sending messages as bot. Please provide it in the connector configuration.'
             );
+        });
+
+        // Issue appmixer-components#2652: the request reached AuthHub without a token and failed there with
+        // Slack's not_authed as an HTTP 500.
+        it('should not call AuthHub when using AuthHub as bot and the account has no botToken', async () => {
+            process.env.AUTH_HUB_URL = 'https://auth-hub.example.com';
+            process.env.AUTH_HUB_TOKEN = 'testAuthHubToken';
+            context.config.usesAuthHub = true;
+            context.auth.profileInfo = { botToken: undefined };
+            context.httpRequest = sinon.stub().resolves({ data: { text: message } });
+
+            await assert.rejects(
+                sendMessage(context, channelId, message, true, '1234567890.123456', undefined, { username: 'y' }),
+                context.CancelError
+            );
+            assert.equal(context.httpRequest.callCount, 0);
         });
 
         it('should send message with thread_ts and reply_broadcast', async () => {

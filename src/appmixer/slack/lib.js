@@ -126,8 +126,14 @@ module.exports = {
             // Backward compatibility - 4.1.3 uses config.botToken
             // 4.1.4+ uses context.auth.profileInfo.botToken
             token = context.auth?.profileInfo?.botToken || context.config?.botToken;
-            if (!token && !context.config?.usesAuthHub) {
-                throw new context.CancelError('Bot token is required for sending messages as bot. Please provide it in the connector configuration.');
+            // AuthHub posts with the token sent in the request (since 7e79d0da it has no bot token of its own),
+            // so a missing token fails there with Slack's `not_authed` and an HTTP 500. Stop here instead.
+            if (!token) {
+                throw new context.CancelError(
+                    'Sending as bot needs the bot token of the Slack account, and this account has none. ' +
+                    'Reconnect the Slack account (remove it from Connected Accounts and connect it again) ' +
+                    'or turn off "Send as bot".'
+                );
             }
         }
 
