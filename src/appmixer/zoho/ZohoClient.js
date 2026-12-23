@@ -276,7 +276,13 @@ class ZohoClient {
             .catch(e => {
                 if (e.response?.data) {
                     const errorData = Array.isArray(e.response.data) ? e.response.data[0] : e.response.data;
-                    const hint = MODULE_ERROR_HINTS[errorData?.code];
+                    if (!errorData || typeof errorData !== 'object') {
+                        throw e;
+                    }
+                    // The engine reads the HTTP status: 401 from validateAccessToken means the token
+                    // has to be refreshed.
+                    errorData.statusCode = e.response.status;
+                    const hint = MODULE_ERROR_HINTS[errorData.code];
                     // NO_PERMISSION is also used for other refusals; only the one about a module is explained.
                     if (hint && /module/i.test(errorData.message)) {
                         throw { ...errorData, message: `${errorData.message} (${method} ${url}). ${hint}` };
