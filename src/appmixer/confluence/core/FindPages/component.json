@@ -1,0 +1,187 @@
+{
+    "name": "appmixer.confluence.core.FindPages",
+    "label": "Find Pages",
+    "description": "Find pages by space, exact title or status, newest first. Returns at most 250 pages (one page of results); narrow the filters if the page you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:confluence",
+        "scope": [
+            "read:page:confluence"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:confluence",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "spaceId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "current",
+                            "archived",
+                            "trashed",
+                            "deleted"
+                        ]
+                    },
+                    "sort": {
+                        "type": "string",
+                        "enum": [
+                            "-created-date",
+                            "created-date",
+                            "-modified-date",
+                            "modified-date",
+                            "title",
+                            "-title"
+                        ]
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "spaceId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Space ID",
+                        "tooltip": "Only pages in this space. Pick a space, or type the numeric space ID.",
+                        "source": {
+                            "url": "/component/appmixer/confluence/core/ListSpaces?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSpaces#toSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Title",
+                        "tooltip": "Only pages with exactly this title."
+                    },
+                    "status": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Status",
+                        "tooltip": "Only pages with this status. Defaults to current and archived pages.",
+                        "options": [
+                            {
+                                "label": "Current",
+                                "value": "current"
+                            },
+                            {
+                                "label": "Archived",
+                                "value": "archived"
+                            },
+                            {
+                                "label": "Trashed",
+                                "value": "trashed"
+                            },
+                            {
+                                "label": "Deleted",
+                                "value": "deleted"
+                            }
+                        ]
+                    },
+                    "sort": {
+                        "type": "select",
+                        "index": 4,
+                        "label": "Sort",
+                        "defaultValue": "-created-date",
+                        "tooltip": "Order of the returned pages.",
+                        "options": [
+                            {
+                                "label": "Newest created first",
+                                "value": "-created-date"
+                            },
+                            {
+                                "label": "Oldest created first",
+                                "value": "created-date"
+                            },
+                            {
+                                "label": "Recently modified first",
+                                "value": "-modified-date"
+                            },
+                            {
+                                "label": "Least recently modified first",
+                                "value": "modified-date"
+                            },
+                            {
+                                "label": "Title A-Z",
+                                "value": "title"
+                            },
+                            {
+                                "label": "Title Z-A",
+                                "value": "-title"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 5,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/confluence/core/FindPages?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzE4NjhEQiIgZD0iTS44NyAxOC4yNTdjLS4yNDguMzgyLS41My44NzUtLjc2MyAxLjI0NWEuNzY0Ljc2NCAwIDAgMCAuMjU1IDEuMDRsNC45NjUgMy4wNTRhLjc2NC43NjQgMCAwIDAgMS4wNTgtLjI2Yy4xOTktLjMzMi40NTQtLjc2My43MzMtMS4yMjEgMS45NjctMy4yNDcgMy45NDUtMi44NTMgNy41MDgtMS4xNDZsNC45NTcgMi4zMzdhLjc2NC43NjQgMCAwIDAgMS4wMjgtLjM4MmwyLjM2NC01LjM0NmEuNzY0Ljc2NCAwIDAgMC0uMzgyLTEgNTk5Ljg1MSA1OTkuODUxIDAgMCAxLTQuOTY1LTIuMzYxQzEwLjkxMSAxMC45NyA1LjIyNCAxMS4xODUuODcgMTguMjU3ek0yMy4xMzEgNS43NDNjLjI0OS0uNDA1LjUzMS0uODc1Ljc2NC0xLjI1YS43NjQuNzY0IDAgMCAwLS4yNTYtMS4wMzRMMTguNjc1LjQwNGEuNzY0Ljc2NCAwIDAgMC0xLjA1OC4yNmMtLjE5NS4zMzUtLjQ1MS43NjMtLjczNCAxLjIyNS0xLjk2NiAzLjI0Ni0zLjk0NSAyLjg1LTcuNTA4IDEuMTQ2TDQuNDM3LjY5NGEuNzY0Ljc2NCAwIDAgMC0xLjAyNy4zODJMMS4wNDYgNi40MjJhLjc2NC43NjQgMCAwIDAgLjM4MiAxYzEuMDM5LjQ5IDMuMTA1IDEuNDY3IDQuOTY1IDIuMzYxIDYuNjk4IDMuMjQ2IDEyLjM5MiAzLjAyOSAxNi43MzgtNC4wNHoiLz48L3N2Zz4="
+}
