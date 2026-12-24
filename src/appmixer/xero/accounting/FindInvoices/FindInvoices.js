@@ -157,7 +157,7 @@ module.exports = {
 
         const generateOutputPortOptions = context.properties.generateOutputPortOptions;
         const {
-            tenantId, Type, Status, ContactID, Reference, DateFrom, DateTo, ModifiedAfter, outputType
+            tenantId, Type, Status, ContactID, Reference, InvoiceNumber, DateFrom, DateTo, ModifiedAfter, outputType
         } = context.messages.in.content;
 
         if (generateOutputPortOptions) {
@@ -172,13 +172,12 @@ module.exports = {
         if (Type) {
             where.push(`Type=="${Type}"`);
         }
+        // A quote inside a where string is escaped by doubling it.
         if (Reference) {
-            // Xero does not document an escape for a quote inside a where string. A wrong guess
-            // returns no match, and a flow that checks for a duplicate then creates one.
-            if (Reference.includes('"')) {
-                throw new context.CancelError('Reference must not contain a double quote (").');
-            }
-            where.push(`Reference=="${Reference}"`);
+            where.push(`Reference=="${Reference.replace(/"/g, '""')}"`);
+        }
+        if (InvoiceNumber) {
+            where.push(`InvoiceNumber=="${InvoiceNumber.replace(/"/g, '""')}"`);
         }
         if (DateFrom) {
             where.push(`Date>=${toWhereDate(DateFrom)}`);

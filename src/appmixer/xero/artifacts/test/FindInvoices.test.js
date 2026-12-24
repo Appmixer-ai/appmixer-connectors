@@ -42,6 +42,7 @@ describe('appmixer.xero.accounting.FindInvoices', () => {
             Status: 'PAID',
             ContactID: 'contact-1',
             Reference: 'JOB-42',
+            InvoiceNumber: 'INV "7"',
             DateFrom: '2026-01-01',
             DateTo: '2026-01-31',
             ModifiedAfter: '2026-02-01T09:00:00.000Z',
@@ -52,7 +53,8 @@ describe('appmixer.xero.accounting.FindInvoices', () => {
 
         const request = client.firstCall.args[0];
         assert.strictEqual(request.params.where,
-            'Type=="ACCPAY" AND Reference=="JOB-42" AND Date>=DateTime(2026, 01, 01) AND Date<=DateTime(2026, 01, 31)');
+            'Type=="ACCPAY" AND Reference=="JOB-42" AND InvoiceNumber=="INV ""7""" AND ' +
+            'Date>=DateTime(2026, 01, 01) AND Date<=DateTime(2026, 01, 31)');
         assert.strictEqual(request.params.Statuses, 'PAID');
         assert.strictEqual(request.params.ContactIDs, 'contact-1');
         assert.deepStrictEqual(request.headers, { 'If-Modified-Since': '2026-02-01T09:00:00.000Z' });
@@ -73,7 +75,6 @@ describe('appmixer.xero.accounting.FindInvoices', () => {
             component.receive(contextFor(content, client)), { name: 'CancelError', message });
 
         await rejects({}, 'Tenant ID is required.');
-        await rejects({ tenantId: 't', Reference: 'a"b' }, 'Reference must not contain a double quote (").');
         assert.strictEqual(client.callCount, 0);
     });
 
