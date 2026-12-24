@@ -89,7 +89,7 @@ module.exports = {
         const client = new OpenAI(config);
         const {
             text,
-            model = 'text-embedding-004',
+            model = 'gemini-embedding-2',
             chunkSize = 500,
             chunkOverlap = 50
         } = input;

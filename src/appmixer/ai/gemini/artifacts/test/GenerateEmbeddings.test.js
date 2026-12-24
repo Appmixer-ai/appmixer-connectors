@@ -8,8 +8,10 @@ describe('ai/gemini GenerateEmbeddings component', () => {
     let originalModuleLoad;
     let lib;
     let component;
+    let requestedModels;
 
     beforeEach(() => {
+        requestedModels = [];
         // Intercept require('openai') so that when lib.js does `const { OpenAI } = require('openai')`
         // it will receive our fake OpenAI implementation.
         originalModuleLoad = Module._load;
@@ -22,6 +24,7 @@ describe('ai/gemini GenerateEmbeddings component', () => {
                         this._cfg = cfg;
                         this.embeddings = {
                             create: async ({ model, input }) => {
+                                requestedModels.push(model);
                                 // return a response shaped like the real SDK: { data: [{ embedding: [...] }, ...] }
                                 return {
                                     data: input.map((_, idx) => ({ embedding: [idx + 0.1, idx + 0.2] }))
@@ -74,6 +77,30 @@ describe('ai/gemini GenerateEmbeddings component', () => {
         assert.deepStrictEqual(payload.embeddings[0].text, 'hello world');
         assert.deepStrictEqual(payload.firstVector, payload.embeddings[0].vector);
         assert.strictEqual(sent[0].port, 'out', 'should send to out port');
+    });
+
+    it('uses gemini-embedding-2 when no model is set', async () => {
+        sinon.stub(lib, 'splitText').resolves(['hello world']);
+        const context = testUtils.createMockContext({
+            messages: { in: { content: { text: 'hello world' } } },
+            auth: { apiKey: 'test-key' }
+        });
+
+        await component.receive(context);
+
+        assert.deepStrictEqual(requestedModels, ['gemini-embedding-2']);
+    });
+
+    it('uses the model set in the inspector', async () => {
+        sinon.stub(lib, 'splitText').resolves(['hello world']);
+        const context = testUtils.createMockContext({
+            messages: { in: { content: { text: 'hello world', model: 'gemini-embedding-001' } } },
+            auth: { apiKey: 'test-key' }
+        });
+
+        await component.receive(context);
+
+        assert.deepStrictEqual(requestedModels, ['gemini-embedding-001']);
     });
 
     it('throws CancelError when text is missing', async () => {
