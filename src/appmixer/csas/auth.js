@@ -113,21 +113,18 @@ module.exports = {
             };
         },
 
+        // Errors propagate on purpose: the engine reads their status (400/401/403 = rejected token)
+        // and ignores the return value, so a caught error would count as a valid token.
         validateAccessToken: async (context) => {
-            try {
-                await context.httpRequest({
-                    method: 'GET',
-                    url: accountsUrl(context),
-                    params: { size: 1 },
-                    headers: {
-                        'WEB-API-key': context.config.apiKey,
-                        'Authorization': 'Bearer ' + context.accessToken
-                    }
-                });
-                return true;
-            } catch (err) {
-                return false;
-            }
+            await context.httpRequest({
+                method: 'GET',
+                url: accountsUrl(context),
+                params: { size: 1 },
+                headers: {
+                    'WEB-API-key': context.config.apiKey,
+                    'Authorization': 'Bearer ' + context.accessToken
+                }
+            });
         }
     }
 };

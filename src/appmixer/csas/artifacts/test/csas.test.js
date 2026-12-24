@@ -316,5 +316,40 @@ describe('csas', () => {
 
             assert.strictEqual(profile.displayName, 'Jan Novák, Eva Nová');
         });
+
+        // The engine decides by the thrown error alone: 400/401/403 (statusCode or response.status)
+        // or InvalidTokenError means a rejected token; the return value is ignored.
+        const isRejectedToken = (err) => {
+            const status = err.statusCode || (err.response && err.response.status);
+            return [400, 401, 403].includes(status) || err.name === 'InvalidTokenError';
+        };
+
+        it('throws a 401 from validateAccessToken as a rejected token', async () => {
+            const context = makeContext();
+            context.accessToken = 'revoked';
+            context.httpRequest.rejects(Object.assign(new Error('Unauthorized'), { response: { status: 401, data: {} } }));
+
+            await assert.rejects(() => auth.definition.validateAccessToken(context), (err) => isRejectedToken(err));
+        });
+
+        it('throws a 503 from validateAccessToken, but not as a rejected token', async () => {
+            const context = makeContext();
+            context.httpRequest.rejects(Object.assign(new Error('Service Unavailable'), { response: { status: 503, data: {} } }));
+
+            await assert.rejects(() => auth.definition.validateAccessToken(context), (err) => !isRejectedToken(err));
+        });
+
+        it('validates the token against the accounts endpoint', async () => {
+            const context = makeContext();
+            context.accessToken = 'token-1';
+            context.httpRequest.resolves({ data: { accounts: [] } });
+
+            await auth.definition.validateAccessToken(context);
+
+            const req = context.httpRequest.firstCall.args[0];
+            assert.strictEqual(req.url, BASE + '/my/accounts');
+            assert.strictEqual(req.headers.Authorization, 'Bearer token-1');
+            assert.strictEqual(req.headers['WEB-API-key'], 'web-api-key');
+        });
     });
 });
