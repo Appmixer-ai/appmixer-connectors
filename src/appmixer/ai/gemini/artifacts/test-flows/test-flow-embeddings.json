@@ -1,0 +1,395 @@
+{
+    "name": "E2E AI Gemini - Embeddings with default model",
+    "description": "GenerateEmbeddings and GenerateEmbeddingsFromFile with the new default model gemini-embedding-2.",
+    "flow": {
+        "359d56bf-ecec-40c1-9f39-2a595678b78f": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a9860a1c-4db5-48ee-a449-0fb23a11dc3f": {
+            "type": "appmixer.ai.gemini.GenerateEmbeddings",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "359d56bf-ecec-40c1-9f39-2a595678b78f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "359d56bf-ecec-40c1-9f39-2a595678b78f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "text": {},
+                                    "model": {},
+                                    "chunkSize": {},
+                                    "chunkOverlap": {}
+                                },
+                                "lambda": {
+                                    "text": "Appmixer is an embedded integration platform. Flows are composed of components that pass messages to each other over typed ports.",
+                                    "model": "gemini-embedding-2",
+                                    "chunkSize": 100,
+                                    "chunkOverlap": 20
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "438f3059-e7df-4ca8-905b-fab5de13cc2e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "a9860a1c-4db5-48ee-a449-0fb23a11dc3f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a9860a1c-4db5-48ee-a449-0fb23a11dc3f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "52932a5d-5467-4d10-9aea-97cf41b44868": {
+                                            "variable": "$.a9860a1c-4db5-48ee-a449-0fb23a11dc3f.out.embeddings",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].text"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "6c7f4abc-f117-4996-a5d4-4ba88dc9c123": {
+                                            "variable": "$.a9860a1c-4db5-48ee-a449-0fb23a11dc3f.out.firstVector",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{52932a5d-5467-4d10-9aea-97cf41b44868}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{6c7f4abc-f117-4996-a5d4-4ba88dc9c123}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7901f6c3-1bc3-4d92-957f-c020c44a53f9": {
+            "type": "appmixer.utils.files.SaveFile",
+            "x": 272,
+            "y": 144,
+            "source": {
+                "in": {
+                    "359d56bf-ecec-40c1-9f39-2a595678b78f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "359d56bf-ecec-40c1-9f39-2a595678b78f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {},
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "gemini-e2e-embeddings.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Appmixer is an embedded integration platform. Flows are composed of components that pass messages to each other over typed ports.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ecac88b0-fd32-46f8-9c3a-a51b8680f136": {
+            "type": "appmixer.ai.gemini.GenerateEmbeddingsFromFile",
+            "x": 480,
+            "y": 272,
+            "source": {
+                "in": {
+                    "7901f6c3-1bc3-4d92-957f-c020c44a53f9": [
+                        "file"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7901f6c3-1bc3-4d92-957f-c020c44a53f9": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "698f21e7-388f-47d4-81dd-d6019a55a97c": {
+                                            "variable": "$.7901f6c3-1bc3-4d92-957f-c020c44a53f9.file.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "model": {},
+                                    "chunkSize": {},
+                                    "chunkOverlap": {}
+                                },
+                                "lambda": {
+                                    "fileId": "{{{698f21e7-388f-47d4-81dd-d6019a55a97c}}}",
+                                    "model": "gemini-embedding-2",
+                                    "chunkSize": 100,
+                                    "chunkOverlap": 20
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e0c83979-5af7-490f-bdf0-d3717a1ff2ce": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "ecac88b0-fd32-46f8-9c3a-a51b8680f136": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ecac88b0-fd32-46f8-9c3a-a51b8680f136": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dffc9e37-af28-4eac-bf34-7e5f39738be7": {
+                                            "variable": "$.ecac88b0-fd32-46f8-9c3a-a51b8680f136.out.embeddings",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].text"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "92fd531f-3f0a-4d31-a0b5-409ddec337e2": {
+                                            "variable": "$.ecac88b0-fd32-46f8-9c3a-a51b8680f136.out.firstVector",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{dffc9e37-af28-4eac-bf34-7e5f39738be7}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{92fd531f-3f0a-4d31-a0b5-409ddec337e2}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec60bb10-8633-4ac4-ba9a-84f5a6c64c31": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "438f3059-e7df-4ca8-905b-fab5de13cc2e": [
+                        "out"
+                    ],
+                    "e0c83979-5af7-490f-bdf0-d3717a1ff2ce": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1b3879f8-37c6-430f-ab2c-5818f2326a26": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "ec60bb10-8633-4ac4-ba9a-84f5a6c64c31": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec60bb10-8633-4ac4-ba9a-84f5a6c64c31": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "064ca503-5fa0-46a1-bf66-0d119af5878f": {
+                                            "variable": "$.7901f6c3-1bc3-4d92-957f-c020c44a53f9.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{064ca503-5fa0-46a1-bf66-0d119af5878f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a50b6409-6adc-4cca-b866-5adc60bb7465": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "1b3879f8-37c6-430f-ab2c-5818f2326a26": [
+                        "deleted"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "1b3879f8-37c6-430f-ab2c-5818f2326a26": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "ae74366b-0542-4583-8cee-56db08d0b29a": {
+                                            "variable": "$.ec60bb10-8633-4ac4-ba9a-84f5a6c64c31.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.com",
+                                    "testCase": "E2E AI Gemini - Embeddings with default model",
+                                    "result": "{{{ae74366b-0542-4583-8cee-56db08d0b29a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
