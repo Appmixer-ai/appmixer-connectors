@@ -132,21 +132,20 @@ module.exports = {
                 ? 'https://connect.squareup.com'
                 : 'https://connect.squareupsandbox.com';
 
-            try {
-                const response = await context.httpRequest({
-                    method: 'GET',
-                    url: `${baseUrl}/v2/merchants/me`,
-                    headers: {
-                        'Authorization': `Bearer ${context.accessToken}`,
-                        'Accept': 'application/json',
-                        'Square-Version': '2025-08-20'
-                    }
-                });
+            // Let the HTTP error propagate: the engine reads its status (401 from Square
+            // for a revoked token) to refresh the token or mark the account invalid.
+            // Returning false would count as a valid token.
+            const response = await context.httpRequest({
+                method: 'GET',
+                url: `${baseUrl}/v2/merchants/me`,
+                headers: {
+                    'Authorization': `Bearer ${context.accessToken}`,
+                    'Accept': 'application/json',
+                    'Square-Version': '2025-08-20'
+                }
+            });
 
-                return response.data;
-            } catch (error) {
-                return false;
-            }
+            return response.data;
         }
     }
 };
