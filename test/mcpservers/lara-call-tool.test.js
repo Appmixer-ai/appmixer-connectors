@@ -305,14 +305,19 @@ describe('mcpservers translated_lara_mcp', function() {
 
         const ID = 'lara-key-id-123';
         const SECRET = 'lara-secret-456';
+        // The engine's auth context offers InvalidTokenError: only that marks an API key account invalid.
+        class InvalidTokenError extends Error {}
         const validate = () => {
             const auth = require(path.join(DIR, 'auth.js')).definition();
-            return auth.validate({ LARA_ACCESS_KEY_ID: ID, LARA_ACCESS_KEY_SECRET: SECRET });
+            return auth.validate({ LARA_ACCESS_KEY_ID: ID, LARA_ACCESS_KEY_SECRET: SECRET, InvalidTokenError });
         };
         const keyFree = err => {
             const text = JSON.stringify({ ...err, message: err.message });
-            return !text.includes(ID) && !text.includes(SECRET) && !err.config && err.constructor === Error;
+            return !text.includes(ID) && !text.includes(SECRET) && !err.config;
         };
+        // A new error of its own, never the caught one: a plain Error or InvalidTokenError.
+        const plain = err => keyFree(err) && err.constructor === Error;
+        const rejected = err => keyFree(err) && err.constructor === InvalidTokenError;
 
         it('passes with an access key Lara accepts, calling list_languages', async function() {
             sdk.callToolResult = { content: [{ type: 'text', text: 'Supported languages: ...' }] };
@@ -334,7 +339,7 @@ describe('mcpservers translated_lara_mcp', function() {
             await assert.rejects(
                 validate(),
                 err => err.message === 'Lara Translate did not accept the credentials. Reconnect the Lara Translate connector (or check the access key) and try again.'
-                    && keyFree(err)
+                    && rejected(err)
             );
         });
 
@@ -350,26 +355,54 @@ describe('mcpservers translated_lara_mcp', function() {
             ));
             await assert.rejects(validate(), err =>
                 err.message === 'Lara Translate rejected the access key ID and secret: Unauthorized: No credentials provided'
-                && keyFree(err));
+                && rejected(err));
 
             sdk.connectError = withRequest(Object.assign(
                 new Error('Streamable HTTP error: Error POSTing to endpoint: Internal Server Error'),
                 { code: 500 }
             ));
             await assert.rejects(validate(), err =>
-                err.message === 'The Lara Translate MCP server answered HTTP 500.' && keyFree(err));
+                err.message === 'The Lara Translate MCP server answered HTTP 500.' && plain(err));
 
             sdk.connectError = withRequest(Object.assign(new TypeError('fetch failed'), {
                 cause: Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' })
             }));
             await assert.rejects(validate(), err =>
-                err.message === 'Cannot reach the Lara Translate MCP server: ENOTFOUND' && keyFree(err));
+                err.message === 'Cannot reach the Lara Translate MCP server: ENOTFOUND' && plain(err));
 
             sdk.connectError = null;
             sdk.callToolError = withRequest(Object.assign(new Error('MCP error -32001: Request timed out'), { code: -32001 }));
             await assert.rejects(validate(), err =>
                 err.message === 'Cannot reach the Lara Translate MCP server: MCP error -32001: Request timed out'
-                && keyFree(err));
+                && plain(err));
+        });
+
+        it('marks the account invalid for a 401/403 and keeps a plain Error for a 429 and a 503', async function() {
+            const httpError = (code, body) => Object.assign(
+                new Error(`Streamable HTTP error: Error POSTing to endpoint: ${body}`),
+                { code, config: { headers: { 'x-lara-access-key-id': ID, 'x-lara-access-key-secret': SECRET } } }
+            );
+
+            sdk.connectError = httpError(401, '{"jsonrpc":"2.0","error":{"code":-32600,"message":"Unauthorized"},"id":null}');
+            await assert.rejects(validate(), rejected);
+
+            sdk.connectError = httpError(403, 'Forbidden');
+            await assert.rejects(validate(), err =>
+                err.message === 'Lara Translate rejected the access key ID and secret.' && rejected(err));
+
+            sdk.connectError = httpError(429, '{"error":{"message":"Too many requests"}}');
+            await assert.rejects(validate(), err =>
+                err.message === 'The Lara Translate MCP server answered HTTP 429: Too many requests' && plain(err));
+
+            sdk.connectError = httpError(503, 'Service Unavailable');
+            await assert.rejects(validate(), err =>
+                err.message === 'The Lara Translate MCP server answered HTTP 503.' && plain(err));
+        });
+
+        it('keeps a plain Error for a tool error that is not a rejected access key', async function() {
+            sdk.callToolResult = { isError: true, content: [{ type: 'text', text: 'Rate limit exceeded. Try again later.' }] };
+            await assert.rejects(validate(), err =>
+                err.message === 'Rate limit exceeded. Try again later.' && plain(err));
         });
     });
 });

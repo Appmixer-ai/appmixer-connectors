@@ -46,7 +46,9 @@ module.exports = {
                         ? (body.length <= 300 && !body.includes('<') ? body.trim() : undefined)
                         : body?.message;
                     if ([401, 403].includes(status)) {
-                        throw new Error(reason
+                        // Only InvalidTokenError marks an API key account invalid: the engine does not
+                        // read the status in validate. Never for a 429, a 5xx or a network failure.
+                        throw new context.InvalidTokenError(reason
                             ? `CircleCI rejected the token: ${reason}`
                             : 'CircleCI rejected the token.');
                     }
