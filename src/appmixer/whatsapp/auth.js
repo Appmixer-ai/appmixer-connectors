@@ -232,13 +232,48 @@ module.exports = {
 
         validateAccessToken: async context => {
 
+            const url = `https://graph.facebook.com/${GRAPH_VERSION}/me?access_token=${context.accessToken}`;
             try {
-                const url = `https://graph.facebook.com/${GRAPH_VERSION}/me?access_token=${context.accessToken}`;
                 await context.httpRequest.get(url);
-                return true;
             } catch (err) {
-                return false;
+                // The engine ignores the return value and decides by the thrown error
+                // alone: a 400/401/403 status or InvalidTokenError means a rejected token.
+                throw toValidationError(context, err);
             }
         }
     }
 };
+
+// Graph API error codes of a rejected token: 190 (invalid OAuth access token —
+// expired, revoked, password changed, app removed) and 102 (API session expired
+// or invalid). https://developers.facebook.com/docs/graph-api/guides/error-handling
+const INVALID_TOKEN_CODES = [190, 102];
+
+/**
+ * Meta answers a rejected token with HTTP 400 (sometimes 401) and error.code 190,
+ * but uses 4xx for rate limits (codes 4, 17, 32, 613, 80004, ...) and permission
+ * errors too. Only a rejected token becomes InvalidTokenError; anything else is
+ * thrown without the 4xx status, so that the engine sees a temporary failure and
+ * does not refresh or invalidate a working account.
+ */
+function toValidationError(context, err) {
+
+    const status = err.response?.status ?? err.statusCode;
+    const graphError = err.response?.data?.error || {};
+    const message = graphError.message || err.message;
+
+    if (INVALID_TOKEN_CODES.includes(Number(graphError.code)) || status === 401) {
+        if (typeof context.InvalidTokenError === 'function') {
+            return new context.InvalidTokenError(message);
+        }
+        const invalid = new Error(message);
+        invalid.statusCode = 401;
+        return invalid;
+    }
+
+    const error = new Error(message);
+    if (graphError.code !== undefined) error.code = graphError.code;
+    // A 5xx stays visible for logs; a 4xx is dropped so it does not count as a rejected token.
+    if (status >= 500) error.statusCode = status;
+    return error;
+}
