@@ -127,14 +127,17 @@ class BaseSubscriptionComponent {
 
         const fallback = context.auth?.profileInfo?.hub_id;
         try {
-            // The same endpoint the auth module reads profileInfo (hub_id) from.
+            // The account details of the token's portal. It needs only the access token (scope `oauth`),
+            // unlike token introspection, which needs the app's client secret: a tenant that uses
+            // Auth Hub has none.
             const { data } = await context.httpRequest({
                 method: 'GET',
-                url: `https://api.hubapi.com/oauth/v1/access-tokens/${encodeURIComponent(context.auth?.accessToken)}`
+                url: 'https://api.hubapi.com/account-info/2026-03/details',
+                headers: { 'Authorization': `Bearer ${context.auth?.accessToken}` }
             });
-            return data?.hub_id ?? fallback;
+            return data?.portalId ?? fallback;
         } catch (err) {
-            // Never log the error object: the request URL contains the token.
+            // Log only the status: the error object holds the request headers, with the token.
             const status = err?.response?.status ?? err?.status;
             context.log({ step: 'hubspot-token-portal-lookup-failed', status, fallbackPortalId: fallback });
             return fallback;
