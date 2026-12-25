@@ -17,8 +17,68 @@ function castValue(value) {
     return value;
 }
 
+const JSON_ARRAY_EXAMPLE = '[{"name":"Alice","age":30},{"name":"Bob","age":25}]';
+
+function describeJsonValue(value) {
+    if (value === null) return 'null';
+    if (Array.isArray(value)) return 'an array';
+    if (typeof value === 'object') return 'an object';
+    return `a ${typeof value}`;
+}
+
+/**
+ * JSON2CSV reads the file with JSONStream.parse('*'), which also matches the values of a top-level
+ * object, so an object (or a scalar) used to produce a CSV of empty or meaningless rows.
+ * This guard looks at the first non-whitespace character of the file and fails when it is not '['.
+ * @param {function(string): Error} createError builds the error to fail with (e.g. a CancelError)
+ */
+function jsonArrayGuard(createError) {
+    return new Transform({
+        transform(chunk, encoding, callback) {
+            if (!this.checked) {
+                const text = chunk.toString('utf8').replace(/^\uFEFF/, '').trimStart();
+                if (text) {
+                    this.checked = true;
+                    if (text[0] !== '[') {
+                        const found = text[0] === '{' ? 'a JSON object' : 'no JSON array';
+                        return callback(createError(
+                            `The file must contain a JSON array of objects, e.g. ${JSON_ARRAY_EXAMPLE}, ` +
+                            `but it contains ${found}. To convert a single object, wrap it in [ ].`
+                        ));
+                    }
+                }
+            }
+            callback(null, chunk);
+        }
+    });
+}
+
+/**
+ * Fails when an item of the JSON array is not an object (e.g. [1, 2] or [["a", "b"]]),
+ * which would otherwise produce empty CSV rows.
+ * @param {function(string): Error} createError builds the error to fail with (e.g. a CancelError)
+ */
+function jsonObjectItemGuard(createError) {
+    let index = 0;
+    return new Transform({
+        objectMode: true,
+        transform(item, encoding, callback) {
+            index += 1;
+            if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+                return callback(createError(
+                    `The file must contain a JSON array of objects, e.g. ${JSON_ARRAY_EXAMPLE}, ` +
+                    `but item ${index} is ${describeJsonValue(item)}.`
+                ));
+            }
+            callback(null, item);
+        }
+    });
+}
+
 module.exports = {
     castValue,
+    jsonArrayGuard,
+    jsonObjectItemGuard,
     getCSVReadStream: function() {
         return parse({
             bom: true,
