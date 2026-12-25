@@ -52,7 +52,7 @@ describe('onListenerAdded portal verification', () => {
     it('AuthHub: accepts a listener for the token\'s own portal and strips the token, apiKey and appId', async () => {
 
         setAuthHubPod();
-        context.httpRequest.resolves({ data: { hub_id: 33, app_id: 456 } });
+        context.httpRequest.resolves({ data: { portalId: 33 } });
         const listener = {
             eventName: 'contact.creation:33',
             params: { accessToken: TOKEN, apiKey: 'dev-key', appId: '456' }
@@ -63,14 +63,15 @@ describe('onListenerAdded portal verification', () => {
         assert.equal(context.httpRequest.callCount, 1, 'one token lookup');
         const request = context.httpRequest.getCall(0).args[0];
         assert.equal(request.method, 'GET');
-        assert.equal(request.url, `https://api.hubapi.com/oauth/v1/access-tokens/${TOKEN}`);
+        assert.equal(request.url, 'https://api.hubapi.com/account-info/2026-03/details');
+        assert.equal(request.headers.Authorization, `Bearer ${TOKEN}`);
         assert.deepEqual(listener.params, {}, 'token, apiKey and appId are not stored');
     });
 
     it('AuthHub: keeps propertyName of ContactPropertyChanged', async () => {
 
         setAuthHubPod();
-        context.httpRequest.resolves({ data: { hub_id: '33' } });
+        context.httpRequest.resolves({ data: { portalId: '33' } });
         const listener = {
             eventName: 'contact.propertyChange:33',
             params: { accessToken: TOKEN, propertyName: 'email' }
@@ -84,7 +85,7 @@ describe('onListenerAdded portal verification', () => {
     it('AuthHub: rejects a listener that names another portal (403)', async () => {
 
         setAuthHubPod();
-        context.httpRequest.resolves({ data: { hub_id: 33 } });
+        context.httpRequest.resolves({ data: { portalId: 33 } });
         const listener = { eventName: 'contact.creation:44', params: { accessToken: TOKEN } };
 
         await assert.rejects(() => listenerHandler(listener), err => {
@@ -98,8 +99,9 @@ describe('onListenerAdded portal verification', () => {
     it('AuthHub: rejects when the token can not be verified, without logging the token', async () => {
 
         setAuthHubPod();
-        const error = new Error(`Request failed: https://api.hubapi.com/oauth/v1/access-tokens/${TOKEN}`);
+        const error = new Error('Request failed with status code 401');
         error.response = { status: 401 };
+        error.config = { headers: { Authorization: `Bearer ${TOKEN}` } };
         context.httpRequest.rejects(error);
 
         await assert.rejects(
@@ -135,7 +137,7 @@ describe('onListenerAdded portal verification', () => {
 
     it('standalone: verifies the token, then creates the subscriptions with apiKey/appId', async () => {
 
-        context.httpRequest.onCall(0).resolves({ data: { hub_id: 33 } });
+        context.httpRequest.onCall(0).resolves({ data: { portalId: 33 } });
         context.httpRequest.onCall(1).resolves({ data: { results: [] } });
         context.httpRequest.onCall(2).resolves({ statusCode: 200, data: {} });
         const listener = {
@@ -163,6 +165,6 @@ describe('onListenerAdded portal verification', () => {
         await listenerHandler(listener);
 
         assert.equal(listener.params.accessToken, TOKEN);
-        assert(!context.httpRequest.getCalls().some(call => call.args[0].url.includes('/oauth/v1/access-tokens/')));
+        assert(!context.httpRequest.getCalls().some(call => call.args[0].url.includes('/account-info/')));
     });
 });

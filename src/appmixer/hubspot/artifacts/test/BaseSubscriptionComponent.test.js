@@ -68,12 +68,14 @@ describe('BaseSubscriptionComponent', () => {
         // An account holds a token per consent; this token was consented in portal 44.
         const component = new TestComponent('contact.creation');
         context.config.usesAuthHub = true;
-        context.httpRequest.resolves({ data: { hub_id: 44 } });
+        context.httpRequest.resolves({ data: { portalId: 44 } });
 
         await component.start(context);
 
-        assert.equal(context.httpRequest.getCall(0).args[0].url,
-            `https://api.hubapi.com/oauth/v1/access-tokens/${context.auth.accessToken}`);
+        const request = context.httpRequest.getCall(0).args[0];
+        assert.equal(request.method, 'GET');
+        assert.equal(request.url, 'https://api.hubapi.com/account-info/2026-03/details');
+        assert.equal(request.headers.Authorization, `Bearer ${context.auth.accessToken}`);
         assert.equal(context.addListener.getCall(0).args[0], 'contact.creation:44');
         assert.equal(await context.stateGet('portalId'), 44);
 

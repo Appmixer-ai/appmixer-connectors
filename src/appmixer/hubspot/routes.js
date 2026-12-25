@@ -223,14 +223,16 @@ async function verifyListenerPortal(context, listener) {
 
     let tokenPortalId;
     try {
-        // The same endpoint the auth module reads profileInfo (hub_id) from (auth.js requestProfileInfo).
+        // The account details of the token's portal: HubSpot answers only for a valid token and names
+        // its portal. It needs only the access token (scope `oauth`), no client secret.
         const { data } = await context.httpRequest({
             method: 'GET',
-            url: `https://api.hubapi.com/oauth/v1/access-tokens/${encodeURIComponent(accessToken)}`
+            url: 'https://api.hubapi.com/account-info/2026-03/details',
+            headers: { 'Authorization': `Bearer ${accessToken}` }
         });
-        tokenPortalId = data?.hub_id;
+        tokenPortalId = data?.portalId;
     } catch (err) {
-        // Never log the error object: the request URL contains the token.
+        // Log only the status: the error object holds the request headers, with the token.
         const status = err?.response?.status ?? err?.status;
         context.log('error', 'hubspot-plugin-listener-added-token-lookup-failed', { eventName, status });
         throw forbidden('HubSpot listener registration rejected: the access token could not be verified.');
