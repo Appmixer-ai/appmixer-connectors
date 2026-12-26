@@ -3,7 +3,9 @@
 const _ = require('lodash');
 const moment = require('moment');
 
-const OPERATORS = ['=', '!=', '>', '>=', '<', '<=', '%', 'empty', 'notEmpty', 'contains', 'range', 'regex'];
+const OPERATORS = [
+    '=', '!=', '>', '>=', '<', '<=', '%', 'empty', 'notEmpty', 'contains', 'range', 'regex', 'isTrue', 'isFalse'
+];
 
 module.exports = {
 
@@ -92,6 +94,16 @@ module.exports = {
                             okCount++;
                         }
                         break;
+                    case 'isTrue':
+                        if (isBoolean(exp.input, true)) {
+                            okCount++;
+                        }
+                        break;
+                    case 'isFalse':
+                        if (isBoolean(exp.input, false)) {
+                            okCount++;
+                        }
+                        break;
                     default:
                         throw new context.CancelError(`Unsupported operator: ${exp.operator}`);
                 }
@@ -147,6 +159,23 @@ function isLooseEqual(a, b) {
     }
 
     return a == b;
+}
+
+/**
+ * Is the input the boolean `expected`? Accepts a boolean and its text form ('true' / 'false', any case,
+ * surrounding whitespace ignored) - a variable mapped into the Input field can arrive as either.
+ * Anything else (null, undefined, '', 0, 1, 'yes', ...) is neither true nor false, so both
+ * 'isTrue' and 'isFalse' route it to the false port. Use 'empty' to test for a missing value.
+ */
+function isBoolean(input, expected) {
+
+    if (typeof input === 'boolean') {
+        return input === expected;
+    }
+    if (typeof input === 'string') {
+        return input.trim().toLowerCase() === String(expected);
+    }
+    return false;
 }
 
 // All the functions below are taken from utils/filters/* and utils/filter-commons.js
