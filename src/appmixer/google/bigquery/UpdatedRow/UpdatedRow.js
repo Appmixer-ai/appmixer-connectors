@@ -8,8 +8,10 @@ async function processUpdateRowStream(rowsStream, context, storeId, idField, loc
 
     let nRows = 0;
     const streamProcessor = new StreamProcessor();
-    streamProcessor.onBatchProcessed(() => {
-        lock.extend(parseInt(context.config.lockExtendTime, 10) || 1000 * 60 * 2);
+    streamProcessor.onBatchProcessed(async () => {
+        // A lock that cannot be extended stops the run: processStream rejects, updatedSince stays
+        // where it was and the next tick queries the same rows again.
+        await lock.extend(parseInt(context.config.lockExtendTime, 10) || 1000 * 60 * 2);
     });
     await streamProcessor.processStream(rowsStream, context, storeId, idField, (storeId, rowId, row) => {
         nRows++;
@@ -50,7 +52,7 @@ async function startRoutine(context) {
         });
         await context.log({ step: 'Querying data.', query });
         const rowsStream = await runQuery(client, query, params);
-        await processUpdateRowStream(rowsStream, context, storeId, idField);
+        await processUpdateRowStream(rowsStream, context, storeId, idField, lock);
 
         // Update the updatedSince cache only after the query successfully returned to make this
         // robust against component crashes.
@@ -64,7 +66,7 @@ async function startRoutine(context) {
         await context.stateSet('started', true);
     } finally {
         if (lock) {
-            lock.unlock();
+            await lock.unlock();
         }
     }
 }
@@ -115,14 +117,14 @@ module.exports = {
             });
             await context.log({ step: 'Querying data.', query });
             const rowsStream = await runQuery(client, query, params);
-            await processUpdateRowStream(rowsStream, context, storeId, idField);
+            await processUpdateRowStream(rowsStream, context, storeId, idField, lock);
 
             // Update the updatedSince cache only after the query successfully returned to make this
             // robust against component crashes.
             await context.stateSet('updatedSince', now);
         } finally {
             if (lock) {
-                lock.unlock();
+                await lock.unlock();
             }
         }
     },

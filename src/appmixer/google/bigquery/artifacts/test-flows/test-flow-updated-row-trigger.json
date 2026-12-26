@@ -1,0 +1,228 @@
+{
+    "name": "E2E Google BigQuery - updated row trigger",
+    "description": "Runs UpdatedRow on a 150-row query (more than one 100-row batch, so the lock is extended between batches) in which row 42 changes every 30 seconds, and asserts the update is emitted with the new and the old row.",
+    "flow": {
+        "55acd1bb-3333-40f6-bf97-7a150851c90d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e28bb371-ad76-4c96-92cf-9120ff8b527a": {
+            "type": "appmixer.google.bigquery.UpdatedRow",
+            "label": "UpdatedRow",
+            "x": 64,
+            "y": 144,
+            "source": {},
+            "version": "1.0.3",
+            "config": {
+                "properties": {
+                    "projectId": "appmixer-qa",
+                    "query": "SELECT id, IF(id = 42, CONCAT('tick-', CAST(DIV(UNIX_SECONDS(CURRENT_TIMESTAMP()), 30) AS STRING)), CONCAT('row-', CAST(id AS STRING))) AS name FROM UNNEST(GENERATE_ARRAY(1, 150)) AS id WHERE ? >= 0",
+                    "idField": "id",
+                    "referenceFields": "name",
+                    "detectOnStop": false,
+                    "recordOldValues": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1fc1aea6-92ae-4376-a1ad-09c9ad85efb6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e28bb371-ad76-4c96-92cf-9120ff8b527a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e28bb371-ad76-4c96-92cf-9120ff8b527a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4cb87ca7-e2e3-4553-bd16-e1b09fa45355": {
+                                            "variable": "$.e28bb371-ad76-4c96-92cf-9120ff8b527a.out.updatedRow",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "bc37949e-6ead-4efe-a423-c38089579d44": {
+                                            "variable": "$.e28bb371-ad76-4c96-92cf-9120ff8b527a.out.updatedRow",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "cc86053f-5ef5-48aa-9549-a140937ac9fe": {
+                                            "variable": "$.e28bb371-ad76-4c96-92cf-9120ff8b527a.out.oldRow",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "e1b19986-8024-4773-bb58-dae8ad4baedf": {
+                                            "variable": "$.e28bb371-ad76-4c96-92cf-9120ff8b527a.out.oldRow",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4cb87ca7-e2e3-4553-bd16-e1b09fa45355}}}",
+                                                "assertion": "equal",
+                                                "expected": "42"
+                                            },
+                                            {
+                                                "field": "{{{bc37949e-6ead-4efe-a423-c38089579d44}}}",
+                                                "assertion": "regex",
+                                                "regex": "^tick-[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{cc86053f-5ef5-48aa-9549-a140937ac9fe}}}",
+                                                "assertion": "equal",
+                                                "expected": "42"
+                                            },
+                                            {
+                                                "field": "{{{e1b19986-8024-4773-bb58-dae8ad4baedf}}}",
+                                                "assertion": "regex",
+                                                "regex": "^tick-[0-9]+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6043be53-c926-4e77-a0dd-c418a693df51": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1fc1aea6-92ae-4376-a1ad-09c9ad85efb6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f1f74f42-a4bd-4de7-a0ca-7a942a2655b1": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6043be53-c926-4e77-a0dd-c418a693df51": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "6043be53-c926-4e77-a0dd-c418a693df51": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "7f0f1ad7-e72d-4a03-bd14-25b84064f0f1": {
+                                            "variable": "$.6043be53-c926-4e77-a0dd-c418a693df51.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google BigQuery - updated row trigger",
+                                    "result": "{{{7f0f1ad7-e72d-4a03-bd14-25b84064f0f1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "870fefe5-0fa8-4378-9539-0b791ec992bc": {
+            "x": 272,
+            "y": -224,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe trigger polls a **synthetic query** (no table needed): 150 rows from `GENERATE_ARRAY`, where row `id = 42` gets a new `name` every 30 seconds. The first poll stores all rows as the baseline; a later poll sees row 42 changed and emits it with `oldRow`.\n\n- 150 rows > the 100-row batch, so every poll extends the trigger's lock between batches (the path PR #1691 fixed).\n- Requires a connected Google account that can run query jobs in the BigQuery project `appmixer-qa` (change `projectId` on another tenant).\n- The `WHERE ? >= 0` keeps the `?` timestamp placeholder bound without filtering rows. Do not remove it."
+        }
+    }
+}
