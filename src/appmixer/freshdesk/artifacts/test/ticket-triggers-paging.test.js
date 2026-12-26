@@ -81,7 +81,9 @@ function createContext({ pages = [], state = {}, failPage = null, lockFails = fa
 }
 
 const pageOf = (options) => parseInt(new URL(options.url).searchParams.get('page') || '1', 10);
-const sentIds = (context) => context.calls.sent.map(({ data }) => data.id || (data.conversation && data.conversation.id));
+const sentIds = (context) => context.calls.sent.map(({ data }) => {
+    return data.id || (data.conversation && data.conversation.id);
+});
 
 describe('freshdesk ticket triggers: bounded paging under a lock', () => {
 
