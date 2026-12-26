@@ -6,6 +6,9 @@ const Module = require('module');
 const path = require('path');
 
 const sentPayloads = [];
+const producerOptions = [];
+const DefaultPartitioner = () => () => 0;
+const LegacyPartitioner = () => () => 0;
 
 // The connector's npm dependencies are not installed in the repository root,
 // so replace them with stubs that record the configuration passed to kafkajs.
@@ -13,7 +16,7 @@ const stubs = {
     kafkajs: {
         Kafka: function(config) {
             this.config = config;
-            this.producer = () => ({
+            this.producer = (options) => (producerOptions.push(options), {
                 connect: async () => {},
                 disconnect: async () => {},
                 send: async (payload) => { sentPayloads.push(payload); return []; }
@@ -21,7 +24,8 @@ const stubs = {
         },
         logLevel: { INFO: 4, DEBUG: 5 },
         CompressionTypes: { Snappy: 2 },
-        CompressionCodecs: {}
+        CompressionCodecs: {},
+        Partitioners: { DefaultPartitioner, LegacyPartitioner }
     },
     'kafkajs-snappy': function() {},
     'regex-parser': (s) => new RegExp(s)
@@ -175,5 +179,31 @@ describe('kafka POST /producers/{connectionId}/send', () => {
 
         assert.deepStrictEqual(state[connectionId], { flowId: 'flow-1', componentId: 'component-1', auth });
         assert.strictEqual(sentPayloads.length, 1);
+    });
+
+    it('creates the producer with the kafkajs v2 default partitioner set explicitly', async () => {
+
+        producerOptions.length = 0;
+
+        await sendHandler({ params: { connectionId }, payload: body() });
+
+        assert.strictEqual(producerOptions.length, 1);
+        assert.strictEqual(producerOptions[0].createPartitioner, DefaultPartitioner);
+    });
+});
+
+describe('kafka auth validate', () => {
+
+    it('connects the test producer with the kafkajs v2 default partitioner set explicitly', async () => {
+
+        producerOptions.length = 0;
+        const authFile = path.join(__dirname, '../../src/appmixer/kafka/auth.js');
+        delete require.cache[require.resolve(authFile)];
+        const auth = require(authFile);
+        const context = { config: {}, clientId: 'test', brokers: 'b:9092', service: { stateUnset: async () => {} } };
+
+        assert.strictEqual(await auth.definition().validate(context), true);
+        assert.strictEqual(producerOptions.length, 1);
+        assert.strictEqual(producerOptions[0].createPartitioner, DefaultPartitioner);
     });
 });
