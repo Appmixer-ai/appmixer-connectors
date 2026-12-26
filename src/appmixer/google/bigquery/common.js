@@ -1,5 +1,4 @@
 const Promise = require('bluebird');
-const EventEmitter = require('events');
 const { BigQuery } = require('@google-cloud/bigquery');
 const googleCommons = require('../google-commons');
 
@@ -53,51 +52,72 @@ module.exports.fetchLatestExampleRow = function(context) {
 module.exports.StreamProcessor = class {
 
     constructor() {
-        this.eventEmitter = new EventEmitter();
+        this.batchCallbacks = [];
     }
 
+    // Stores every row of the stream with processFn, `concurrency` rows at a time. After each full
+    // batch the onBatchProcessed callbacks are awaited (the triggers extend their lock there). The
+    // first failure - a store write, a callback (e.g. a lock that could not be extended) or the
+    // stream itself - stops reading and rejects, so the caller does not advance its state.
     processStream(stream, context, storeId, idField, processFn) {
 
         let promises = [];
         const concurrency = parseInt(context.config.concurrency, 10) || 100;
         return new Promise((resolve, reject) => {
-            stream.on('data', async row => {
-                try {
+            let failed = false;
+            const fail = (err) => {
+                if (failed) return;
+                failed = true;
+                stream.pause();
+                if (typeof stream.destroy === 'function') {
+                    stream.destroy();
+                }
+                reject(err);
+            };
 
+            stream.on('data', async row => {
+                if (failed) return;
+                try {
                     const rowId = row[idField] + '';
-                    const promise = processFn(storeId, rowId, row);
+                    const promise = Promise.resolve(processFn(storeId, rowId, row));
+                    // Handled by Promise.all below; avoids an unhandled rejection while the batch fills.
+                    promise.catch(() => {});
                     promises.push(promise);
                     if (promises.length >= concurrency) {
                         stream.pause();
-                        await Promise.all(promises);
-                        this.eventEmitter.emit('batchProcessed');
+                        const batch = promises;
                         promises = [];
-                        stream.resume();
+                        await Promise.all(batch);
+                        for (const callback of this.batchCallbacks) {
+                            await callback();
+                        }
+                        if (!failed) {
+                            stream.resume();
+                        }
                     }
-
-                    //stream.pause();
-                    //const rowId = row[idField] + '';
-                    //await processFn(storeId, rowId, row);
-                    //stream.resume();
                 } catch (err) {
-                    reject(err);
+                    fail(err);
                 }
             });
 
-            stream.on('error', (err) => {
-                reject(err);
-            });
+            stream.on('error', fail);
 
             stream.on('end', async () => {
-                await Promise.all(promises);
-                resolve();
+                try {
+                    await Promise.all(promises);
+                    if (!failed) {
+                        resolve();
+                    }
+                } catch (err) {
+                    fail(err);
+                }
             });
         });
     }
 
     onBatchProcessed(callback) {
 
-        this.eventEmitter.on('batchProcessed', callback);
+        this.batchCallbacks.push(callback);
     }
 };
 
