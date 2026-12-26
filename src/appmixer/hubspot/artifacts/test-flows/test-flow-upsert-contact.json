@@ -1,0 +1,555 @@
+{
+    "name": "E2E HubSpot - UpsertContact create then update by email",
+    "description": "Upserts a new contact by email (created), upserts it again with the same email (updated, same ID, empty fields keep their values), reads it back with GetContact and deletes it.",
+    "flow": {
+        "f1ef270d-b954-41c6-8447-15a822748ff9": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f0cbbc8d-d1af-4cbd-8412-583608637e14": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f1ef270d-b954-41c6-8447-15a822748ff9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f1ef270d-b954-41c6-8447-15a822748ff9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {
+                                        "1934ce0c-6855-454a-b9e0-ecf09f3a5ec8": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "email",
+                                                "text": "e2e-upsert-{{{1934ce0c-6855-454a-b9e0-ecf09f3a5ec8}}}@example.org"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "161111b6-35b4-45a4-9d1d-03dd270f51f2": {
+            "type": "appmixer.hubspot.crm.UpsertContact",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0cbbc8d-d1af-4cbd-8412-583608637e14": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0cbbc8d-d1af-4cbd-8412-583608637e14": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "1ca6d48e-0acd-4cda-9308-b4e1bca6155f": {
+                                            "variable": "$.f0cbbc8d-d1af-4cbd-8412-583608637e14.out.email",
+                                            "functions": []
+                                        }
+                                    },
+                                    "firstname": {},
+                                    "lastname": {},
+                                    "additionalProperties": {}
+                                },
+                                "lambda": {
+                                    "email": "{{{1ca6d48e-0acd-4cda-9308-b4e1bca6155f}}}",
+                                    "firstname": "E2E",
+                                    "lastname": "Created",
+                                    "additionalProperties": {
+                                        "AND": [
+                                            {
+                                                "name": "jobtitle",
+                                                "value": "E2E Created"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8d0e4d33-3bc3-4109-a19d-74194592d44c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "161111b6-35b4-45a4-9d1d-03dd270f51f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "161111b6-35b4-45a4-9d1d-03dd270f51f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "07dde7be-cbaa-417e-8298-2711da24b85b": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.created",
+                                            "functions": []
+                                        },
+                                        "fd7a1a83-26dc-44d4-a5f6-acc1ba54e061": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.id",
+                                            "functions": []
+                                        },
+                                        "85b0eb15-0edf-4bf9-8b93-ed047bbdcdff": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.properties.firstname",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{07dde7be-cbaa-417e-8298-2711da24b85b}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            },
+                                            {
+                                                "field": "{{{fd7a1a83-26dc-44d4-a5f6-acc1ba54e061}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{85b0eb15-0edf-4bf9-8b93-ed047bbdcdff}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "11ccbe88-02d5-4c0a-bc04-dfa887860f1e": {
+            "type": "appmixer.hubspot.crm.UpsertContact",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "161111b6-35b4-45a4-9d1d-03dd270f51f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "161111b6-35b4-45a4-9d1d-03dd270f51f2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "0410af3c-e72c-4df6-a4d5-f1e7ea9de640": {
+                                            "variable": "$.f0cbbc8d-d1af-4cbd-8412-583608637e14.out.email",
+                                            "functions": []
+                                        }
+                                    },
+                                    "firstname": {},
+                                    "additionalProperties": {}
+                                },
+                                "lambda": {
+                                    "email": "{{{0410af3c-e72c-4df6-a4d5-f1e7ea9de640}}}",
+                                    "firstname": "E2E Updated",
+                                    "additionalProperties": {
+                                        "AND": [
+                                            {
+                                                "name": "jobtitle",
+                                                "value": "E2E Updated"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c67d80bd-9de9-4164-be27-062decfb47aa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "11ccbe88-02d5-4c0a-bc04-dfa887860f1e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "11ccbe88-02d5-4c0a-bc04-dfa887860f1e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6dc3f628-016f-4d0c-b542-21af78eb2784": {
+                                            "variable": "$.11ccbe88-02d5-4c0a-bc04-dfa887860f1e.out.created",
+                                            "functions": []
+                                        },
+                                        "c96d4f3a-1405-4874-882f-d5ee075de3ad": {
+                                            "variable": "$.11ccbe88-02d5-4c0a-bc04-dfa887860f1e.out.id",
+                                            "functions": []
+                                        },
+                                        "bcf6a011-b624-44e5-9d8a-09e1ce4a486c": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.id",
+                                            "functions": []
+                                        },
+                                        "adedce65-0d3f-482b-a138-819f7b436b98": {
+                                            "variable": "$.11ccbe88-02d5-4c0a-bc04-dfa887860f1e.out.properties.firstname",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6dc3f628-016f-4d0c-b542-21af78eb2784}}}",
+                                                "assertion": "equal",
+                                                "expected": "false"
+                                            },
+                                            {
+                                                "field": "{{{c96d4f3a-1405-4874-882f-d5ee075de3ad}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{bcf6a011-b624-44e5-9d8a-09e1ce4a486c}}}"
+                                            },
+                                            {
+                                                "field": "{{{adedce65-0d3f-482b-a138-819f7b436b98}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Updated"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4933e985-c7f3-4a53-b3d6-74137d3bfec8": {
+            "type": "appmixer.hubspot.crm.GetContact",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.3",
+            "source": {
+                "in": {
+                    "11ccbe88-02d5-4c0a-bc04-dfa887860f1e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "11ccbe88-02d5-4c0a-bc04-dfa887860f1e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "fa835bae-2b09-48c0-aa60-d28f0c01bbcf": {
+                                            "variable": "$.f0cbbc8d-d1af-4cbd-8412-583608637e14.out.email",
+                                            "functions": []
+                                        }
+                                    },
+                                    "properties": {}
+                                },
+                                "lambda": {
+                                    "email": "{{{fa835bae-2b09-48c0-aa60-d28f0c01bbcf}}}",
+                                    "properties": "email,firstname,lastname,jobtitle"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bc991c03-4965-4e36-991c-ea4797fb0c2b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4933e985-c7f3-4a53-b3d6-74137d3bfec8": [
+                        "contact"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4933e985-c7f3-4a53-b3d6-74137d3bfec8": {
+                            "contact": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a688c781-253d-4602-8b57-185ea8ab40d1": {
+                                            "variable": "$.4933e985-c7f3-4a53-b3d6-74137d3bfec8.contact.properties.email",
+                                            "functions": []
+                                        },
+                                        "0d2fb508-f118-4f02-89be-e107d8890128": {
+                                            "variable": "$.4933e985-c7f3-4a53-b3d6-74137d3bfec8.contact.properties.firstname",
+                                            "functions": []
+                                        },
+                                        "b0aa1468-0b85-444e-8a14-cc21a1d53016": {
+                                            "variable": "$.4933e985-c7f3-4a53-b3d6-74137d3bfec8.contact.properties.lastname",
+                                            "functions": []
+                                        },
+                                        "82130d9c-b221-4d58-8a8f-00c817106acf": {
+                                            "variable": "$.4933e985-c7f3-4a53-b3d6-74137d3bfec8.contact.properties.jobtitle",
+                                            "functions": []
+                                        },
+                                        "4f2a4909-0f07-4d17-a747-22d2098f11a5": {
+                                            "variable": "$.4933e985-c7f3-4a53-b3d6-74137d3bfec8.contact",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "85a79903-02a2-4df5-8570-f859d11e0b00": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a688c781-253d-4602-8b57-185ea8ab40d1}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-upsert-[0-9]+@example\\.org$"
+                                            },
+                                            {
+                                                "field": "{{{0d2fb508-f118-4f02-89be-e107d8890128}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Updated"
+                                            },
+                                            {
+                                                "field": "{{{b0aa1468-0b85-444e-8a14-cc21a1d53016}}}",
+                                                "assertion": "equal",
+                                                "expected": "Created"
+                                            },
+                                            {
+                                                "field": "{{{82130d9c-b221-4d58-8a8f-00c817106acf}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Updated"
+                                            },
+                                            {
+                                                "field": "{{{4f2a4909-0f07-4d17-a747-22d2098f11a5}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{85a79903-02a2-4df5-8570-f859d11e0b00}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ce4db652-4f6a-48cc-a932-6e9c558768a6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8d0e4d33-3bc3-4109-a19d-74194592d44c": [
+                        "out"
+                    ],
+                    "c67d80bd-9de9-4164-be27-062decfb47aa": [
+                        "out"
+                    ],
+                    "bc991c03-4965-4e36-991c-ea4797fb0c2b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "547a1406-5cf2-4168-bda8-ae5a6b83f98a": {
+            "type": "appmixer.hubspot.crm.DeleteContact",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "ce4db652-4f6a-48cc-a932-6e9c558768a6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ce4db652-4f6a-48cc-a932-6e9c558768a6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "439b0a98-6ccd-469c-9d3c-6cb58e2cf57f": {
+                                            "variable": "$.161111b6-35b4-45a4-9d1d-03dd270f51f2.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contactId": "{{{439b0a98-6ccd-469c-9d3c-6cb58e2cf57f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6fbc2fb4-da37-44bc-9047-8050df6fbf37": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "547a1406-5cf2-4168-bda8-ae5a6b83f98a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "547a1406-5cf2-4168-bda8-ae5a6b83f98a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "70ecf2d7-fe8d-4ad0-a147-969a538b0a7a": {
+                                            "variable": "$.ce4db652-4f6a-48cc-a932-6e9c558768a6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E HubSpot - UpsertContact create then update by email",
+                                    "result": "{{{70ecf2d7-fe8d-4ad0-a147-969a538b0a7a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
