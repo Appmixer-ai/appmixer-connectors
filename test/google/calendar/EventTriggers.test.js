@@ -131,10 +131,12 @@ describe('google.calendar event triggers: locked, bounded, resumable tick', func
 
             it('a tick that fails mid-walk does not replay the pages already done', async function() {
                 servePages(name, 5);
-                // The third page fails once (Google 5xx), then the calendar answers normally.
-                listStub.onThirdCall().rejects(Object.assign(new Error('Backend Error'), { status: 503 }));
+                // The third page fails with an error that is not retried, then the calendar
+                // answers normally.
+                listStub.onThirdCall().rejects(Object.assign(new Error('Forbidden'), { status: 403 }));
 
-                await assert.rejects(components[name].tick(context), /Backend Error/);
+                await assert.rejects(components[name].tick(context), /Forbidden/);
+                assert.strictEqual(listStub.callCount, 3, 'a non-transient error is not retried');
                 assert.strictEqual(context.state.pageToken, 'p2');
                 assert.strictEqual(lock.unlock.callCount, 1);
 
@@ -143,6 +145,66 @@ describe('google.calendar event triggers: locked, bounded, resumable tick', func
                 assert.deepStrictEqual(ids, ['e0', 'e1', 'e2', 'e3', 'e4']);
                 assert.strictEqual(context.state.pageToken, undefined);
             });
+        });
+    });
+
+    describe('transient failures of one page', function() {
+
+        let clock;
+        beforeEach(function() {
+            clock = sinon.useFakeTimers({ toFake: ['setTimeout'] });
+        });
+        afterEach(function() {
+            clock.restore();
+        });
+
+        // Runs a tick while advancing the fake clock past the retry delays.
+        const runTick = async (name) => {
+            const done = components[name].tick(context).then(() => null, err => err);
+            await clock.tickAsync(10000);
+            return done;
+        };
+
+        it('retries a dropped connection ("Premature close") and continues the walk', async function() {
+            servePages('UpdatedEvent', 2);
+            const dropped = Object.assign(
+                new Error('Invalid response body while trying to fetch …: Premature close'),
+                { code: 'ERR_STREAM_PREMATURE_CLOSE' }
+            );
+            listStub.onSecondCall().rejects(dropped);
+
+            const err = await runTick('UpdatedEvent');
+            assert.strictEqual(err, null);
+            assert.strictEqual(listStub.callCount, 3);
+            assert.strictEqual(listStub.getCall(2).args[0].pageToken, 'p1', 'the failed page is read again');
+            const ids = context.sendJson.getCalls().map(call => call.args[0].id);
+            assert.deepStrictEqual(ids, ['e0', 'e1']);
+            assert.strictEqual(context.state.pageToken, undefined);
+            assert(lock.extend.callCount >= 3, 'lock is re-armed before every attempt');
+        });
+
+        it('gives up after 3 attempts of a 5xx and keeps the progress for the next tick', async function() {
+            servePages('NewEvent', 3);
+            const backend = Object.assign(new Error('Backend Error'), { status: 503 });
+            listStub.onCall(1).rejects(backend);
+            listStub.onCall(2).rejects(backend);
+            listStub.onCall(3).rejects(backend);
+
+            const err = await runTick('NewEvent');
+            assert(err && /Backend Error/.test(err.message));
+            assert.strictEqual(listStub.callCount, 4);
+            assert.strictEqual(context.state.pageToken, 'p1');
+            assert.strictEqual(lock.unlock.callCount, 1);
+        });
+
+        it('retries HTTP 429', async function() {
+            servePages('DeletedEvent', 1);
+            listStub.onFirstCall().rejects(Object.assign(new Error('Rate Limit Exceeded'), { response: { status: 429 } }));
+
+            const err = await runTick('DeletedEvent');
+            assert.strictEqual(err, null);
+            assert.strictEqual(listStub.callCount, 2);
+            assert.strictEqual(context.sendJson.callCount, 1);
         });
     });
 

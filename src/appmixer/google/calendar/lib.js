@@ -17,9 +17,46 @@ const MAX_PAGES_PER_TICK = 10;
 const LOCK_TTL = 60 * 1000;
 
 // Hard timeout of one events.list call. Retries of the Google client are switched off so that a
-// call cannot outlive the lock either; a failed page is simply read again on the next tick.
+// call cannot outlive the lock either; pollEvents retries a transient failure itself and re-arms
+// the lock before every attempt.
 const HTTP_TIMEOUT = 30 * 1000;
 const REQUEST_OPTIONS = { timeout: HTTP_TIMEOUT, retry: false };
+
+// Attempts per page for a transient failure (a dropped connection such as "Premature close",
+// a socket reset or timeout, HTTP 429 or 5xx). Anything else fails the tick right away.
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY = 1000;
+
+function httpStatus(err) {
+
+    const status = err.response?.status ?? err.status ?? err.code;
+    return /^\d{3}$/.test(String(status)) ? Number(status) : undefined;
+}
+
+function isTransient(err) {
+
+    const status = httpStatus(err);
+    if (status) {
+        return status === 429 || status >= 500;
+    }
+    // No HTTP status: the request never got a complete response (network error).
+    return true;
+}
+
+async function getPageWithRetry(getPage, options, lock) {
+
+    for (let attempt = 1; ; attempt++) {
+        await lock.extend(LOCK_TTL);
+        try {
+            return await getPage(options);
+        } catch (err) {
+            if (attempt >= MAX_ATTEMPTS || !isTransient(err)) {
+                throw err;
+            }
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY * attempt));
+        }
+    }
+}
 
 /**
  * Run one tick of an event trigger.
@@ -52,13 +89,16 @@ async function pollEvents(context, { getPage, filter, emit }) {
 
         for (let pages = 0; pages < MAX_PAGES_PER_TICK; pages++) {
 
-            await lock.extend(LOCK_TTL);
             let page;
             try {
-                page = await getPage({ updatedMin: since, nextPageToken: pageToken, requestOptions: REQUEST_OPTIONS });
+                page = await getPageWithRetry(
+                    getPage,
+                    { updatedMin: since, nextPageToken: pageToken, requestOptions: REQUEST_OPTIONS },
+                    lock
+                );
             } catch (err) {
-                const status = err.status || err.code || err.response?.status;
-                if (pageToken && (status === 400 || status === 410 || status === '400' || status === '410')) {
+                const status = httpStatus(err);
+                if (pageToken && (status === 400 || status === 410)) {
                     // The stored page token is no longer accepted: start the walk over from the
                     // same baseline on the next tick instead of failing on it forever.
                     await context.saveState({ since });
@@ -89,4 +129,4 @@ async function pollEvents(context, { getPage, filter, emit }) {
     }
 }
 
-module.exports = { pollEvents, MAX_PAGES_PER_TICK, LOCK_TTL, HTTP_TIMEOUT };
+module.exports = { pollEvents, MAX_PAGES_PER_TICK, LOCK_TTL, HTTP_TIMEOUT, MAX_ATTEMPTS, RETRY_DELAY };
