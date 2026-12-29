@@ -2,11 +2,13 @@
 
 'use strict';
 
+const lib = require('../../lib');
+
 module.exports = {
 
     async receive(context) {
 
-        const { phone, email, name, external_id, role } = context.messages.in.content;
+        const { phone, email, name, external_id, role, customAttributes } = context.messages.in.content;
 
         if (!email && !external_id) {
             throw new context.CancelError('Either email or external_id is required!');
@@ -32,6 +34,11 @@ module.exports = {
 
         if (role) {
             requestBody.role = role;
+        }
+
+        const customAttributesObject = lib.parseJsonObject(context, customAttributes, 'Custom Attributes');
+        if (customAttributesObject) {
+            requestBody.custom_attributes = customAttributesObject;
         }
 
 

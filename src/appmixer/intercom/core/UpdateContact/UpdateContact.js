@@ -1,6 +1,8 @@
 /* eslint-disable camelcase */
 'use strict';
 
+const lib = require('../../lib');
+
 module.exports = {
 
     async receive(context) {
@@ -13,7 +15,8 @@ module.exports = {
             phone,
             name,
             unsubscribed_from_emails,
-            language_override
+            language_override,
+            customAttributes
         } = context.messages.in.content;
 
         // Validate required fields
@@ -50,6 +53,11 @@ module.exports = {
 
         if (language_override) {
             requestBody.language_override = language_override;
+        }
+
+        const customAttributesObject = lib.parseJsonObject(context, customAttributes, 'Custom Attributes');
+        if (customAttributesObject) {
+            requestBody.custom_attributes = customAttributesObject;
         }
 
         // Make the API request https://developers.intercom.com/docs/references/rest-api/api.intercom.io/contacts/updatecontact

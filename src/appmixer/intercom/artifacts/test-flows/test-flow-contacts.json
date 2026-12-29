@@ -1,0 +1,693 @@
+{
+    "name": "E2E Intercom - contacts",
+    "description": "End-to-end test for Intercom - create, update and get a contact, tag it and add a note.",
+    "flow": {
+        "d7c79e74-e250-4494-a651-f514dcbf7b7d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "071d3a3d-1138-4dad-8d85-4919b127a605": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d7c79e74-e250-4494-a651-f514dcbf7b7d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d7c79e74-e250-4494-a651-f514dcbf7b7d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/tags",
+                                    "method": "POST",
+                                    "body": "{\"name\": \"E2E Intercom Tag\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c080527d-27ee-409b-a252-3358e64bf7bb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "071d3a3d-1138-4dad-8d85-4919b127a605": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "071d3a3d-1138-4dad-8d85-4919b127a605": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d6090394-62aa-4454-93cf-9be401d18871": {
+                                            "variable": "$.071d3a3d-1138-4dad-8d85-4919b127a605.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d6090394-62aa-4454-93cf-9be401d18871}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b53b505a-0256-42eb-93bf-84cfb072eed7": {
+            "type": "appmixer.intercom.core.CreateContact",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c080527d-27ee-409b-a252-3358e64bf7bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c080527d-27ee-409b-a252-3358e64bf7bb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "1b8b4e45-5dd2-41f6-a81f-33316b9206d2": {
+                                            "variable": "$.d7c79e74-e250-4494-a651-f514dcbf7b7d.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "name": {},
+                                    "role": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e.contact.{{{1b8b4e45-5dd2-41f6-a81f-33316b9206d2}}}@example.com",
+                                    "name": "E2E Contact",
+                                    "role": "user"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47405a8d-2aec-4cab-a2f8-6d355769c857": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b53b505a-0256-42eb-93bf-84cfb072eed7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b53b505a-0256-42eb-93bf-84cfb072eed7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "231ee0b4-5a89-4112-9c9e-8edeb46b4c34": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        },
+                                        "40f437b8-7092-4139-8a42-64de43394cda": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{231ee0b4-5a89-4112-9c9e-8edeb46b4c34}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{40f437b8-7092-4139-8a42-64de43394cda}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Contact"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d673c9e7-b5f5-4cdb-90fd-7d306ff04002": {
+            "type": "appmixer.intercom.core.UpdateContact",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "47405a8d-2aec-4cab-a2f8-6d355769c857": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "47405a8d-2aec-4cab-a2f8-6d355769c857": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact_id": {
+                                        "e0047160-8800-4758-8195-d73e261647dc": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {},
+                                    "language_override": {}
+                                },
+                                "lambda": {
+                                    "contact_id": "{{{e0047160-8800-4758-8195-d73e261647dc}}}",
+                                    "name": "E2E Contact Updated",
+                                    "language_override": "fr"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "268fc9e5-0243-4430-83ae-c546c6603e01": {
+            "type": "appmixer.intercom.core.GetContact",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d673c9e7-b5f5-4cdb-90fd-7d306ff04002": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d673c9e7-b5f5-4cdb-90fd-7d306ff04002": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "id": {
+                                        "9fec0785-ea4f-4860-b6bd-47fe76d3f498": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "id": "{{{9fec0785-ea4f-4860-b6bd-47fe76d3f498}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "71f0afd3-0aab-47bb-89b2-b37420b75ddd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "268fc9e5-0243-4430-83ae-c546c6603e01": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "268fc9e5-0243-4430-83ae-c546c6603e01": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "17c219e0-2a0a-4bd5-8b3e-e991409c5bc5": {
+                                            "variable": "$.268fc9e5-0243-4430-83ae-c546c6603e01.out.name",
+                                            "functions": []
+                                        },
+                                        "61702d7b-68bf-475f-a51e-0406f8651dc7": {
+                                            "variable": "$.268fc9e5-0243-4430-83ae-c546c6603e01.out.language_override",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{17c219e0-2a0a-4bd5-8b3e-e991409c5bc5}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Contact Updated"
+                                            },
+                                            {
+                                                "field": "{{{61702d7b-68bf-475f-a51e-0406f8651dc7}}}",
+                                                "assertion": "equal",
+                                                "expected": "fr"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "46f37b1e-54fc-4dd6-b27f-a46aec26aeaa": {
+            "type": "appmixer.intercom.core.AddTagToContact",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "71f0afd3-0aab-47bb-89b2-b37420b75ddd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "71f0afd3-0aab-47bb-89b2-b37420b75ddd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "4c963835-d422-4680-980c-1ac79aec82ec": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "tagId": {
+                                        "e7ea3a12-13b0-4c77-b0ec-cccd277a57e9": {
+                                            "variable": "$.071d3a3d-1138-4dad-8d85-4919b127a605.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contactId": "{{{4c963835-d422-4680-980c-1ac79aec82ec}}}",
+                                    "tagId": "{{{e7ea3a12-13b0-4c77-b0ec-cccd277a57e9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47c5c131-03a6-48fa-9804-9c78bd5d5f62": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "46f37b1e-54fc-4dd6-b27f-a46aec26aeaa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "46f37b1e-54fc-4dd6-b27f-a46aec26aeaa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1f4ec9c4-e05d-40aa-8310-db427f3c345b": {
+                                            "variable": "$.46f37b1e-54fc-4dd6-b27f-a46aec26aeaa.out.id",
+                                            "functions": []
+                                        },
+                                        "fb59e9f0-4129-4161-a9f2-b65985db2325": {
+                                            "variable": "$.46f37b1e-54fc-4dd6-b27f-a46aec26aeaa.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1f4ec9c4-e05d-40aa-8310-db427f3c345b}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{fb59e9f0-4129-4161-a9f2-b65985db2325}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Intercom Tag"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "036c7b7f-2b16-415c-a8b4-85ce213c94a0": {
+            "type": "appmixer.intercom.core.CreateNote",
+            "x": 2144,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "47c5c131-03a6-48fa-9804-9c78bd5d5f62": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "47c5c131-03a6-48fa-9804-9c78bd5d5f62": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "294803ab-7149-4755-b587-69e400ce6535": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "contactId": "{{{294803ab-7149-4755-b587-69e400ce6535}}}",
+                                    "body": "E2E note from Appmixer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eca211cf-b3ef-425c-92b1-e92ac4895339": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "036c7b7f-2b16-415c-a8b4-85ce213c94a0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "036c7b7f-2b16-415c-a8b4-85ce213c94a0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "aaf5f4d3-16c9-4810-b71f-2453959422ab": {
+                                            "variable": "$.036c7b7f-2b16-415c-a8b4-85ce213c94a0.out.id",
+                                            "functions": []
+                                        },
+                                        "bf6e520d-9c49-4298-a5d4-876e1f0420c9": {
+                                            "variable": "$.036c7b7f-2b16-415c-a8b4-85ce213c94a0.out.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{aaf5f4d3-16c9-4810-b71f-2453959422ab}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{bf6e520d-9c49-4298-a5d4-876e1f0420c9}}}",
+                                                "assertion": "regex",
+                                                "regex": "E2E note from Appmixer"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec7bbd8c-4a64-4015-a2ec-3167fea0c88e": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c080527d-27ee-409b-a252-3358e64bf7bb": [
+                        "out"
+                    ],
+                    "47405a8d-2aec-4cab-a2f8-6d355769c857": [
+                        "out"
+                    ],
+                    "71f0afd3-0aab-47bb-89b2-b37420b75ddd": [
+                        "out"
+                    ],
+                    "47c5c131-03a6-48fa-9804-9c78bd5d5f62": [
+                        "out"
+                    ],
+                    "eca211cf-b3ef-425c-92b1-e92ac4895339": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "17df6143-76be-49c1-9f2a-0334ea165a80": {
+            "type": "appmixer.intercom.core.MakeApiCall",
+            "x": 2768,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ec7bbd8c-4a64-4015-a2ec-3167fea0c88e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec7bbd8c-4a64-4015-a2ec-3167fea0c88e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "3a548620-6a4d-49be-ba2d-deaea1ce01b0": {
+                                            "variable": "$.b53b505a-0256-42eb-93bf-84cfb072eed7.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/contacts/{{{3a548620-6a4d-49be-ba2d-deaea1ce01b0}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b46a7f86-3740-4c0c-a430-bc85c38c3ab0": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2976,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "17df6143-76be-49c1-9f2a-0334ea165a80": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "17df6143-76be-49c1-9f2a-0334ea165a80": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "905a53e9-f417-4870-ad6f-c3f0ff1a931a": {
+                                            "variable": "$.ec7bbd8c-4a64-4015-a2ec-3167fea0c88e.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Intercom - contacts",
+                                    "result": "{{{905a53e9-f417-4870-ad6f-c3f0ff1a931a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "c6df4acb-41ed-40e4-95fc-905d8ae1f02d": {
+            "x": 64,
+            "y": -240,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data\n\nThe flow creates (or reuses) a tag named **E2E Intercom Tag** and leaves it in the workspace so that parallel runs can share it. The created contact is deleted at the end."
+        }
+    }
+}
