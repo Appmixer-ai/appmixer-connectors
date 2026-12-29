@@ -1,5 +1,11 @@
 'use strict';
-const { normalizeMultiselectInput, requestTickets } = require('../../lib');
+const {
+    mapTicket,
+    normalizeMultiselectInput,
+    requestTickets,
+    walkTicketPages,
+    withTickLock
+} = require('../../lib');
 
 function getNormalizedEmbed(context) {
     const { embed } = context.properties;
@@ -10,69 +16,67 @@ module.exports = {
 
     async tick(context) {
 
-        const normalizedEmbed = getNormalizedEmbed(context);
+        await withTickLock(context, async (lease) => {
 
-        const state = context.state || {};
-        const lookbackMs = 2 * 60 * 1000;
+            const normalizedEmbed = getNormalizedEmbed(context);
 
-        const cursorUpdatedAt = state.cursorUpdatedAt
-            ? new Date(state.cursorUpdatedAt)
-            : new Date(Date.now() - lookbackMs);
+            // Loaded under the lock: context.state may predate the save of a tick that just ended.
+            const state = await context.loadState() || {};
+            const lookbackMs = 2 * 60 * 1000;
 
-        // Start slightly before the cursor to avoid missing boundary updates
-        const from = new Date(cursorUpdatedAt.getTime() - lookbackMs).toISOString();
-
-        const params = new URLSearchParams({
-            updated_since: from,
-            order_by: 'updated_at',
-            order_type: 'asc',
-            per_page: '100'
-        });
-        if (normalizedEmbed.length > 0) {
-            params.set('include', normalizedEmbed.join(','));
-        }
-
-        const isFirstRun = !state.cursorUpdatedAt;
-
-        let nextUrl = params;
-        let maxUpdatedAt = state.cursorUpdatedAt || null;
-        let maxTicketId = state.cursorTicketId || 0;
-
-        while (nextUrl) {
-            const { records, nextUrl: next } = await requestTickets(context, nextUrl, normalizedEmbed);
-
-            for (const fields of records) {
-                const updatedAt = fields.updatedAt;
-                const ticketId = fields.id;
-
-                // Strict cursor check with tie-breaker on id.
-                // On the first run, skip emission entirely (baseline-only behavior).
-                const isAfterCursor =
-                    !isFirstRun && (
-                        updatedAt > state.cursorUpdatedAt ||
-                        (updatedAt === state.cursorUpdatedAt && ticketId > (state.cursorTicketId || 0))
-                    );
-
-                if (!isAfterCursor) continue;
-
-                await context.sendJson(fields, 'ticket');
-
-                if (
-                    !maxUpdatedAt ||
-                    updatedAt > maxUpdatedAt ||
-                    (updatedAt === maxUpdatedAt && ticketId > maxTicketId)
-                ) {
-                    maxUpdatedAt = updatedAt;
-                    maxTicketId = ticketId;
-                }
+            // First run: baseline only. Nothing is emitted, so no page needs to be read.
+            if (!state.cursorUpdatedAt) {
+                await context.saveState({
+                    cursorUpdatedAt: new Date(Date.now() - lookbackMs).toISOString(),
+                    cursorTicketId: 0
+                });
+                return;
             }
 
-            nextUrl = next;
-        }
+            let cursorUpdatedAt = state.cursorUpdatedAt;
+            let cursorTicketId = state.cursorTicketId || 0;
 
-        // Always persist cursor even when no results, to prevent gaps if polling interval exceeds lookback window.
-        const cursorToSave = maxUpdatedAt || cursorUpdatedAt.toISOString();
-        await context.saveState({ cursorUpdatedAt: cursorToSave, cursorTicketId: maxTicketId });
+            // Start slightly before the cursor to avoid missing boundary updates
+            const from = new Date(new Date(cursorUpdatedAt).getTime() - lookbackMs).toISOString();
+
+            const params = new URLSearchParams({
+                updated_since: from,
+                order_by: 'updated_at',
+                order_type: 'asc',
+                per_page: '100'
+            });
+            if (normalizedEmbed.length > 0) {
+                params.set('include', normalizedEmbed.join(','));
+            }
+
+            await walkTicketPages(context, lease, {
+                firstUrl: `/tickets?${params.toString()}`,
+                resumeUrl: state.resumeUrl,
+                processPage: async (tickets) => {
+                    for (const ticket of tickets) {
+                        const fields = mapTicket(ticket, normalizedEmbed);
+                        const updatedAt = fields.updatedAt;
+                        const ticketId = fields.id;
+
+                        // Pages come in updated_at order: strict cursor check, tie-break on id.
+                        const isAfterCursor = updatedAt > cursorUpdatedAt ||
+                            (updatedAt === cursorUpdatedAt && ticketId > cursorTicketId);
+                        if (!isAfterCursor) continue;
+
+                        await lease.extendIfStale();
+                        await context.sendJson(fields, 'ticket');
+                        cursorUpdatedAt = updatedAt;
+                        cursorTicketId = ticketId;
+                    }
+                },
+                // Saved after every page: a later page that fails does not replay this one.
+                saveProgress: (resumeUrl) => context.saveState({
+                    cursorUpdatedAt,
+                    cursorTicketId,
+                    ...(resumeUrl ? { resumeUrl } : {})
+                })
+            });
+        });
     },
 
     // Flow Test Mode: emit one realistic ticket without starting the flow.
