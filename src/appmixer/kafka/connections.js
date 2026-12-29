@@ -1,6 +1,6 @@
 'use strict';
 
-const { Kafka, logLevel, CompressionTypes, CompressionCodecs } = require('kafkajs');
+const { Kafka, logLevel, CompressionTypes, CompressionCodecs, Partitioners } = require('kafkajs');
 const RegexParser = require('regex-parser');
 const SnappyCodec = require('kafkajs-snappy');
 CompressionCodecs[CompressionTypes.Snappy] = SnappyCodec;
@@ -256,6 +256,14 @@ const normalizeMessageData = (message) => {
     };
 };
 
+// kafkajs v2 logs a warning about its new default partitioner for every producer created without `createPartitioner`.
+// Set the v2 default (Java-compatible murmur2) explicitly: the partitioning stays what it has been since kafkajs v2
+// and the warning is gone. LegacyPartitioner would change which partition a keyed message goes to.
+const createProducer = (client) => {
+
+    return client.producer({ createPartitioner: Partitioners.DefaultPartitioner });
+};
+
 const addProducer = async (context, flowId, componentId, auth, connId) => {
 
     const connectionId = connId || `producer:${flowId}:${componentId}:${Math.random().toString(36).substring(7)}`;
@@ -263,7 +271,7 @@ const addProducer = async (context, flowId, componentId, auth, connId) => {
         flowId, componentId, auth
     });
     const client = await initClient(context, auth, connectionId);
-    const producer = client.producer();
+    const producer = createProducer(client);
 
     await producer.connect();
     KAFKA_CONNECTOR_OPEN_CONNECTIONS[connectionId] = producer;
@@ -327,6 +335,7 @@ const isConsumerConnection = (connectionId) => connectionId.startsWith('consumer
 
 module.exports = {
     initClient,
+    createProducer,
     addConsumer,
     addProducer,
     sendMessage,
