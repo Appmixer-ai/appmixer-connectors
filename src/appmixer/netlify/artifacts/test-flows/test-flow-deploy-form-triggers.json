@@ -1,0 +1,870 @@
+{
+    "name": "E2E Netlify - deploy and form triggers",
+    "description": "Deploys a page with a Netlify form to a prepared site and submits the form. New Deploy and New Form Submission must fire; Find Forms and Find Form Submissions must see the form and the submission.",
+    "flow": {
+        "dbbf9c10-f827-4092-ba5e-b96ddd318f2b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0bf2f12e-a7bd-4c8c-9a09-1e4dacebf863": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dbbf9c10-f827-4092-ba5e-b96ddd318f2b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dbbf9c10-f827-4092-ba5e-b96ddd318f2b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Wait (hooks registered)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4": {
+            "type": "appmixer.netlify.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0bf2f12e-a7bd-4c8c-9a09-1e4dacebf863": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0bf2f12e-a7bd-4c8c-9a09-1e4dacebf863": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/sites/appmixer-e2e-netlify.netlify.app/deploys",
+                                    "method": "POST",
+                                    "body": "{\"files\":{\"/index.html\":\"83a358cc277073effbac3d96b125ce6813bbd2db\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Make API Call (create deploy with the form)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f31910d4-2ab1-4ae2-9242-4ef2501048df": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f3edee62-36f0-46f4-8461-912fc90b1982": {
+                                            "variable": "$.d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f3edee62-36f0-46f4-8461-912fc90b1982}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dbdabb89-fe79-4c26-b4ed-86ef69016ecb": {
+            "type": "appmixer.netlify.core.MakeApiCall",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "8c7f748b-86b8-4f3c-b35c-89ad7ccca775": {
+                                            "variable": "$.d6ce3bb8-9cf4-48d0-ae08-e487a6e290e4.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {},
+                                    "headers": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/deploys/{{{8c7f748b-86b8-4f3c-b35c-89ad7ccca775}}}/files/index.html",
+                                    "method": "PUT",
+                                    "headers": "{\"Content-Type\": \"application/octet-stream\"}",
+                                    "body": "\"<!DOCTYPE html><html><head><title>Appmixer E2E form</title></head><body><form name=\\\"e2e-contact\\\" method=\\\"POST\\\" data-netlify=\\\"true\\\"><input type=\\\"text\\\" name=\\\"name\\\"><input type=\\\"email\\\" name=\\\"email\\\"><button type=\\\"submit\\\">Send</button></form></body></html>\""
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Make API Call (upload index.html)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a9467eaf-df33-4273-a4b5-13700b50cae1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dbdabb89-fe79-4c26-b4ed-86ef69016ecb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dbdabb89-fe79-4c26-b4ed-86ef69016ecb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "32be4236-15de-421f-8bd5-7c80b1d65270": {
+                                            "variable": "$.dbdabb89-fe79-4c26-b4ed-86ef69016ecb.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{32be4236-15de-421f-8bd5-7c80b1d65270}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "27a816d2-ea6e-41ed-aadb-2e4835ec579d": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dbdabb89-fe79-4c26-b4ed-86ef69016ecb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dbdabb89-fe79-4c26-b4ed-86ef69016ecb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Wait (deploy published)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1bdbc86e-0383-4ba3-a211-d15cac225b70": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "27a816d2-ea6e-41ed-aadb-2e4835ec579d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "27a816d2-ea6e-41ed-aadb-2e4835ec579d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "https://appmixer-e2e-netlify.netlify.app/",
+                                    "headers": "{\"Content-Type\": \"application/x-www-form-urlencoded\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"form-name\":\"e2e-contact\",\"name\":\"Appmixer E2E\",\"email\":\"e2e@appmixer.com\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "HTTP POST (submit the form)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fd1fdbee-39eb-4de8-8675-e8a075c8b8af": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1bdbc86e-0383-4ba3-a211-d15cac225b70": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1bdbc86e-0383-4ba3-a211-d15cac225b70": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "68f8198d-7940-452e-a8ed-e22600785eb3": {
+                                            "variable": "$.1bdbc86e-0383-4ba3-a211-d15cac225b70.response.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{68f8198d-7940-452e-a8ed-e22600785eb3}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a6413121-1ce4-4a17-ac9a-45ede672245b": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1bdbc86e-0383-4ba3-a211-d15cac225b70": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1bdbc86e-0383-4ba3-a211-d15cac225b70": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Wait (submission processed)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae249289-1585-4cf8-a6b4-d9e5698bee5b": {
+            "type": "appmixer.netlify.core.FindForms",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a6413121-1ce4-4a17-ac9a-45ede672245b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a6413121-1ce4-4a17-ac9a-45ede672245b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteId": {},
+                                    "name": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "siteId": "appmixer-e2e-netlify.netlify.app",
+                                    "name": "e2e-contact",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fb409b28-b4e1-43a3-8a6d-518edea78695": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ae249289-1585-4cf8-a6b4-d9e5698bee5b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae249289-1585-4cf8-a6b4-d9e5698bee5b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "78645f99-4475-4491-9544-1a1d55ad3613": {
+                                            "variable": "$.ae249289-1585-4cf8-a6b4-d9e5698bee5b.out.id",
+                                            "functions": []
+                                        },
+                                        "40f4749d-722c-46dc-bc26-1d0b08911da3": {
+                                            "variable": "$.ae249289-1585-4cf8-a6b4-d9e5698bee5b.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{78645f99-4475-4491-9544-1a1d55ad3613}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{40f4749d-722c-46dc-bc26-1d0b08911da3}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-contact"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "918b31d9-1236-4035-9a94-83f28b014ab5": {
+            "type": "appmixer.netlify.core.FindFormSubmissions",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ae249289-1585-4cf8-a6b4-d9e5698bee5b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae249289-1585-4cf8-a6b4-d9e5698bee5b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "formId": {
+                                        "b0fc5fc1-47bf-485d-9e44-480722044eeb": {
+                                            "variable": "$.ae249289-1585-4cf8-a6b4-d9e5698bee5b.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "state": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "formId": "{{{b0fc5fc1-47bf-485d-9e44-480722044eeb}}}",
+                                    "state": "verified",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5d3b863b-f157-4314-8a02-709552025ded": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "918b31d9-1236-4035-9a94-83f28b014ab5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "918b31d9-1236-4035-9a94-83f28b014ab5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b834efbf-1ee9-4848-b718-b65b63b61864": {
+                                            "variable": "$.918b31d9-1236-4035-9a94-83f28b014ab5.out.email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b834efbf-1ee9-4848-b718-b65b63b61864}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e@appmixer.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9a30f504-f970-471b-886f-91a3dcaf5996": {
+            "type": "appmixer.netlify.core.NewDeploy",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "siteId": "appmixer-e2e-netlify.netlify.app"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "42dfca42-94a1-4c1c-a878-6a621bbd650a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9a30f504-f970-471b-886f-91a3dcaf5996": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9a30f504-f970-471b-886f-91a3dcaf5996": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9046c5e7-227a-48d9-9a0a-317671a4017d": {
+                                            "variable": "$.9a30f504-f970-471b-886f-91a3dcaf5996.out.state",
+                                            "functions": []
+                                        },
+                                        "d0bdf716-4ba8-49a5-ab2f-27c837b2f239": {
+                                            "variable": "$.9a30f504-f970-471b-886f-91a3dcaf5996.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9046c5e7-227a-48d9-9a0a-317671a4017d}}}",
+                                                "assertion": "equal",
+                                                "expected": "ready"
+                                            },
+                                            {
+                                                "field": "{{{d0bdf716-4ba8-49a5-ab2f-27c837b2f239}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0efd4c52-4cbf-4c56-953a-2156503ed96f": {
+            "type": "appmixer.netlify.core.NewFormSubmission",
+            "x": 64,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "siteId": "appmixer-e2e-netlify.netlify.app"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c734cb9e-6f75-489f-8acf-390986ccadd0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0efd4c52-4cbf-4c56-953a-2156503ed96f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0efd4c52-4cbf-4c56-953a-2156503ed96f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "cb24135b-07dc-45ab-bdb9-882cacf47315": {
+                                            "variable": "$.0efd4c52-4cbf-4c56-953a-2156503ed96f.out.email",
+                                            "functions": []
+                                        },
+                                        "712cf83d-ba65-403b-be0e-c7d46fd51928": {
+                                            "variable": "$.0efd4c52-4cbf-4c56-953a-2156503ed96f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{cb24135b-07dc-45ab-bdb9-882cacf47315}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e@appmixer.com"
+                                            },
+                                            {
+                                                "field": "{{{712cf83d-ba65-403b-be0e-c7d46fd51928}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7615ef66-94b8-46b6-b81f-14e257007bdb": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f31910d4-2ab1-4ae2-9242-4ef2501048df": [
+                        "out"
+                    ],
+                    "a9467eaf-df33-4273-a4b5-13700b50cae1": [
+                        "out"
+                    ],
+                    "fd1fdbee-39eb-4de8-8675-e8a075c8b8af": [
+                        "out"
+                    ],
+                    "fb409b28-b4e1-43a3-8a6d-518edea78695": [
+                        "out"
+                    ],
+                    "5d3b863b-f157-4314-8a02-709552025ded": [
+                        "out"
+                    ],
+                    "42dfca42-94a1-4c1c-a878-6a621bbd650a": [
+                        "out"
+                    ],
+                    "c734cb9e-6f75-489f-8acf-390986ccadd0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "640707ed-91f3-47f4-bcfc-4b69eba8df3d": {
+            "type": "appmixer.netlify.core.MakeApiCall",
+            "x": 2352,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7615ef66-94b8-46b6-b81f-14e257007bdb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7615ef66-94b8-46b6-b81f-14e257007bdb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "b9c55f85-5002-442c-8cfc-1eb617e5450e": {
+                                            "variable": "$.0efd4c52-4cbf-4c56-953a-2156503ed96f.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/submissions/{{{b9c55f85-5002-442c-8cfc-1eb617e5450e}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "label": "Make API Call (delete the submission)",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "253115eb-b79d-4f6e-9e7d-37f79232092b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "640707ed-91f3-47f4-bcfc-4b69eba8df3d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "640707ed-91f3-47f4-bcfc-4b69eba8df3d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "3c378475-70d7-4f8e-8b7a-a350a1adbac4": {
+                                            "variable": "$.7615ef66-94b8-46b6-b81f-14e257007bdb.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Netlify - deploy and form triggers",
+                                    "result": "{{{3c378475-70d7-4f8e-8b7a-a350a1adbac4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "6b9124d0-2249-4ff8-9e4e-d2d8fcc7eebd": {
+            "x": 64,
+            "y": 912,
+            "width": 736,
+            "height": 288,
+            "content": "## ⚠️ Test data assumption\n\nThe triggers need a site that exists before the flow starts: **appmixer-e2e-netlify.netlify.app** (site name `appmixer-e2e-netlify`).\n\n1. In Netlify create a site named `appmixer-e2e-netlify` (Add new project → Deploy manually, any folder).\n2. Open the site → Forms → **Enable form detection**.\n\nThe flow deploys its own page with the form `e2e-contact` to that site and submits it. Keep the Waits: the first lets the hooks register, the others let Netlify publish the deploy and process the submission. A submission Netlify marks as spam does not fire the trigger."
+        }
+    }
+}

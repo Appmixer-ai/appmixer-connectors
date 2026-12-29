@@ -1,0 +1,143 @@
+{
+    "name": "appmixer.netlify.core.FindFormSubmissions",
+    "label": "Find Form Submissions",
+    "description": "Find the submissions of a Netlify form, newest first. Returns at most 100 submissions (one page); narrow the filters if the submission you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:netlify"
+    },
+    "quota": {
+        "manager": "appmixer:netlify",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "siteId": {
+                        "type": "string"
+                    },
+                    "formId": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                },
+                "required": [
+                    "formId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "siteId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Site",
+                        "tooltip": "The site of the form. Only used to offer its forms in the Form dropdown.",
+                        "source": {
+                            "url": "/component/appmixer/netlify/core/ListSites?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSites#toSelectArray"
+                            }
+                        }
+                    },
+                    "formId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Form",
+                        "tooltip": "Pick a form of the selected site, or type its Form ID (from Find Forms).",
+                        "source": {
+                            "url": "/component/appmixer/netlify/core/ListForms?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/siteId": "inputs/in/siteId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListForms#toSelectArray"
+                            }
+                        }
+                    },
+                    "state": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "State",
+                        "defaultValue": "verified",
+                        "tooltip": "Return verified submissions or submissions marked as spam.",
+                        "options": [
+                            {
+                                "label": "Verified",
+                                "value": "verified"
+                            },
+                            {
+                                "label": "Spam",
+                                "value": "spam"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 4,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/netlify/core/FindFormSubmissions?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType",
+                        "in/formId": "dummy"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwQzdCNyIgZD0ibTkuNzkzIDEyLjQwNSAxMC4yOTkgMy4xM2MuMzQ3LjEwNi41NjEuMDUzLjc3NS0uMTYxbDIuOTQzLTIuOTE2YS42MTYuNjE2IDAgMCAwIDAtLjkxbC0yLjk0My0yLjkxNWMtLjIxNC0uMjE0LS40MjgtLjI2OC0uNzc2LS4xNjFsLTEwLjI5OCAzLjEzYy0uNDI4LjEzMy0uNDI4LjY2OCAwIC44MDJtLTEuODQ2IDEuMzkxTDcuOTIgMTkuMzZjMCAuNTYyLjEwNy44NTUuMzc0IDEuMTIzbDMuMjkgMy4zMTZjLjI2OC4yNjguNTg5LjI2OC44MyAwbDIuODM1LTIuODM1Yy4yNjgtLjI2Ny4yNjgtLjU2MiAwLS44M2wtNi42MDctNi42MDZjLS4yOTQtLjI5NS0uNjk1LS4xMzQtLjY5NS4yNjdtMC0zLjU4NWMtLjAyNy40MDIuNDAxLjU2Mi42OTYuMjY4bDYuNjA3LTYuNjA3Yy4yNjctLjI2OC4yNjctLjU4OSAwLS44M0wxMi40MTUuMThjLS4yNC0uMjQtLjU2Mi0uMjQtLjgzIDBsLTMuMjkgMy4zMTdjLS4yNjcuMjY3LS4zNzQuNDgxLS4zNzQuODN6bS00LjA5MiA1LjAzYy0uMjY4LjI2OC0uNTYyLjI2OC0uODMgMEwuMTkgMTIuNDA1Yy0uMjY3LS4yNC0uMjY3LS41NjIgMC0uODNMMy4wMjUgOC43NGMuMjY4LS4yNjcuNTYyLS4yNjcuODMgMGwyLjgzNSAyLjgzNWMuMjY3LjI2OC4yNjcuNTg5IDAgLjgzeiIvPjwvc3ZnPg=="
+}
