@@ -1,0 +1,575 @@
+{
+    "name": "E2E Discord - direct message and bans",
+    "description": "Sends a direct message to the server owner (Send Direct Message), bans and unbans a non-member user (Ban Guild Member, Unban Guild Member).",
+    "notes": {
+        "fc078ec7-91c1-45da-bb43-a4d280d1234f": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Test data assumptions\n\n- **Direct message** goes to the **server owner** (read with MakeApiCall `GET /guilds/{id}` → `owner_id`). The owner must allow direct messages from server members (Discord default). The flow deletes the bot's DM at the end.\n- **Ban / Unban** target Discord's system account `643945264868098049`, which is never a server member: the ban is a pre-emptive one and is removed in the same run. If Discord refuses it, replace the User ID in both components with any user who is **not** a member of the test server.\n- The bot needs the **Ban Members** permission (the components ask for it; reconnect the account if the flow reports missing scopes)."
+        }
+    },
+    "flow": {
+        "18363955-cbc1-41a3-82b1-ef53fc5aa9c3": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "867347af-270f-4be8-b7fc-f16de8917bd4": {
+            "type": "appmixer.discord.core.ListChannels",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18363955-cbc1-41a3-82b1-ef53fc5aa9c3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18363955-cbc1-41a3-82b1-ef53fc5aa9c3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d8b7960e-da51-49e7-9f47-b92651f8bd6e": {
+            "type": "appmixer.discord.core.MakeApiCall",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "867347af-270f-4be8-b7fc-f16de8917bd4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "867347af-270f-4be8-b7fc-f16de8917bd4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "42d216d1-25c0-4a96-abee-24779f6e298c": {
+                                            "variable": "$.867347af-270f-4be8-b7fc-f16de8917bd4.out.guild_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/guilds/{{{42d216d1-25c0-4a96-abee-24779f6e298c}}}",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0c110efe-d709-40bf-861f-3b3779c3951f": {
+            "type": "appmixer.discord.core.SendDirectMessage",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d8b7960e-da51-49e7-9f47-b92651f8bd6e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d8b7960e-da51-49e7-9f47-b92651f8bd6e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "16dd78b1-1710-49af-998c-1ce79cdf11ac": {
+                                            "variable": "$.d8b7960e-da51-49e7-9f47-b92651f8bd6e.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.owner_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "content": {},
+                                    "embeds": {}
+                                },
+                                "lambda": {
+                                    "userId": "{{{16dd78b1-1710-49af-998c-1ce79cdf11ac}}}",
+                                    "content": "E2E Discord direct message",
+                                    "embeds": "{\"title\": \"E2E DM Embed\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ece8c844-3dd7-43d8-9438-c5340c56c729": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0c110efe-d709-40bf-861f-3b3779c3951f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0c110efe-d709-40bf-861f-3b3779c3951f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9ce6db90-7d91-4e82-9158-fce40e962f8f": {
+                                            "variable": "$.0c110efe-d709-40bf-861f-3b3779c3951f.out.id",
+                                            "functions": []
+                                        },
+                                        "0b4bb335-f923-4266-b670-6b2b0870be52": {
+                                            "variable": "$.0c110efe-d709-40bf-861f-3b3779c3951f.out.content",
+                                            "functions": []
+                                        },
+                                        "9174e1ff-2b3d-486b-9b50-4e8ff0387365": {
+                                            "variable": "$.0c110efe-d709-40bf-861f-3b3779c3951f.out.embeds",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].title"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9ce6db90-7d91-4e82-9158-fce40e962f8f}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0b4bb335-f923-4266-b670-6b2b0870be52}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Discord direct message"
+                                            },
+                                            {
+                                                "field": "{{{9174e1ff-2b3d-486b-9b50-4e8ff0387365}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E DM Embed"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "382cdd1b-bfc8-4284-8b68-d7fc77f6a6b7": {
+            "type": "appmixer.discord.core.BanGuildMember",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ece8c844-3dd7-43d8-9438-c5340c56c729": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ece8c844-3dd7-43d8-9438-c5340c56c729": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {},
+                                    "deleteMessageSeconds": {},
+                                    "reason": {}
+                                },
+                                "lambda": {
+                                    "userId": "643945264868098049",
+                                    "deleteMessageSeconds": 0,
+                                    "reason": "Appmixer E2E test, removed in the same run"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a6b2074-718c-4218-88c4-98cd6ea5348b": {
+            "type": "appmixer.discord.core.MakeApiCall",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "382cdd1b-bfc8-4284-8b68-d7fc77f6a6b7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "382cdd1b-bfc8-4284-8b68-d7fc77f6a6b7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "dc6416a4-7954-4e6c-9f37-dd0210e6cf0a": {
+                                            "variable": "$.867347af-270f-4be8-b7fc-f16de8917bd4.out.guild_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/guilds/{{{dc6416a4-7954-4e6c-9f37-dd0210e6cf0a}}}/bans/643945264868098049",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "afa39fc2-3798-44cb-a076-591a187e89b2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4a6b2074-718c-4218-88c4-98cd6ea5348b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a6b2074-718c-4218-88c4-98cd6ea5348b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "875a173e-b637-446c-8827-e5ffb663949e": {
+                                            "variable": "$.382cdd1b-bfc8-4284-8b68-d7fc77f6a6b7.out.userId",
+                                            "functions": []
+                                        },
+                                        "a5b3e421-cd69-4d22-89d1-f5427bb05644": {
+                                            "variable": "$.4a6b2074-718c-4218-88c4-98cd6ea5348b.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.user.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{875a173e-b637-446c-8827-e5ffb663949e}}}",
+                                                "assertion": "equal",
+                                                "expected": "643945264868098049"
+                                            },
+                                            {
+                                                "field": "{{{a5b3e421-cd69-4d22-89d1-f5427bb05644}}}",
+                                                "assertion": "equal",
+                                                "expected": "643945264868098049"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9c1e706d-2026-4986-9999-fd667eff649f": {
+            "type": "appmixer.discord.core.UnbanGuildMember",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "afa39fc2-3798-44cb-a076-591a187e89b2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "afa39fc2-3798-44cb-a076-591a187e89b2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {},
+                                    "reason": {}
+                                },
+                                "lambda": {
+                                    "userId": "643945264868098049",
+                                    "reason": "Appmixer E2E test cleanup"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9712833a-d406-4ffe-bd03-5b325a845196": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9c1e706d-2026-4986-9999-fd667eff649f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9c1e706d-2026-4986-9999-fd667eff649f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "95d84e9c-db10-4007-a3c9-26b7608948a6": {
+                                            "variable": "$.9c1e706d-2026-4986-9999-fd667eff649f.out.userId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{95d84e9c-db10-4007-a3c9-26b7608948a6}}}",
+                                                "assertion": "equal",
+                                                "expected": "643945264868098049"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c5037f48-7f2f-440e-a040-3b8f5c9a5530": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ece8c844-3dd7-43d8-9438-c5340c56c729": [
+                        "out"
+                    ],
+                    "afa39fc2-3798-44cb-a076-591a187e89b2": [
+                        "out"
+                    ],
+                    "9712833a-d406-4ffe-bd03-5b325a845196": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a73770e8-8dfe-485b-b3f0-02042309681b": {
+            "type": "appmixer.discord.core.DeleteMessage",
+            "x": 2352,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c5037f48-7f2f-440e-a040-3b8f5c9a5530": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c5037f48-7f2f-440e-a040-3b8f5c9a5530": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "channelId": {
+                                        "d24df6ed-9de8-415d-a1d4-9dfdc284d38d": {
+                                            "variable": "$.0c110efe-d709-40bf-861f-3b3779c3951f.out.channel_id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "messageId": {
+                                        "518a1ff5-a0d5-46ac-8af0-362376ddf4ff": {
+                                            "variable": "$.0c110efe-d709-40bf-861f-3b3779c3951f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "channelId": "{{{d24df6ed-9de8-415d-a1d4-9dfdc284d38d}}}",
+                                    "messageId": "{{{518a1ff5-a0d5-46ac-8af0-362376ddf4ff}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7fa5e63b-a4bf-4441-88ef-af571acd1b57": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a73770e8-8dfe-485b-b3f0-02042309681b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "a73770e8-8dfe-485b-b3f0-02042309681b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "61661311-0cf6-4dd2-9f89-d357bfab09f9": {
+                                            "variable": "$.c5037f48-7f2f-440e-a040-3b8f5c9a5530.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Discord - direct message and bans",
+                                    "result": "{{{61661311-0cf6-4dd2-9f89-d357bfab09f9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

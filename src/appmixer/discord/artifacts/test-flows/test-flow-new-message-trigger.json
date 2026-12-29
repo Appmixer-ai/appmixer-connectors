@@ -1,0 +1,303 @@
+{
+    "name": "E2E Discord - new message trigger",
+    "description": "Posts a message (Send Message) into the watched channel and asserts that New Message fires for it; deletes the message.",
+    "notes": {
+        "4145dbbb-a813-4b73-8e4f-34f7b7f84252": {
+            "x": 64,
+            "y": 400,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption: one text channel\n\nA trigger's channel is a static property, so this flow cannot create its own channel. Replace **`SET_TEXT_CHANNEL_ID`** in all three Discord components (New Message, Send Message, Delete Message) with the ID of a text channel of the test server in which the bot can view, send and read message history.\n\nThe trigger takes the channel's newest message as its starting point when the flow starts, so the message Send Message posts is the first new one. It fires on the next poll (about a minute); AfterAll waits 300 s."
+        }
+    },
+    "flow": {
+        "9c65a55e-8fd2-4214-a361-860f709a698a": {
+            "type": "appmixer.discord.core.NewMessage",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "channelId": "SET_TEXT_CHANNEL_ID",
+                    "ignoreBots": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eafa03c0-14f5-4fe4-a14d-fab33464dda5": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9c65a55e-8fd2-4214-a361-860f709a698a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9c65a55e-8fd2-4214-a361-860f709a698a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7154f52e-da7c-40e6-b72d-f6d3acf47d13": {
+                                            "variable": "$.9c65a55e-8fd2-4214-a361-860f709a698a.out.id",
+                                            "functions": []
+                                        },
+                                        "cd9fbb6f-6fe0-489b-8035-4a89ae713822": {
+                                            "variable": "$.9c65a55e-8fd2-4214-a361-860f709a698a.out.content",
+                                            "functions": []
+                                        },
+                                        "f9dd20af-53c7-4424-8f76-5cb3cefb985a": {
+                                            "variable": "$.9c65a55e-8fd2-4214-a361-860f709a698a.out.channel_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7154f52e-da7c-40e6-b72d-f6d3acf47d13}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{cd9fbb6f-6fe0-489b-8035-4a89ae713822}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Discord new message trigger"
+                                            },
+                                            {
+                                                "field": "{{{f9dd20af-53c7-4424-8f76-5cb3cefb985a}}}",
+                                                "assertion": "equal",
+                                                "expected": "SET_TEXT_CHANNEL_ID"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dde12308-ba34-4c98-a2e3-d670acf3d3e7": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec5589c9-5c33-41d5-81c2-6e69676f0f0e": {
+            "type": "appmixer.discord.core.SendMessage",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dde12308-ba34-4c98-a2e3-d670acf3d3e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dde12308-ba34-4c98-a2e3-d670acf3d3e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "channelId": {},
+                                    "content": {}
+                                },
+                                "lambda": {
+                                    "channelId": "SET_TEXT_CHANNEL_ID",
+                                    "content": "E2E Discord new message trigger"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "35c1cf12-649a-4d68-a49c-1c520c4069bf": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ec5589c9-5c33-41d5-81c2-6e69676f0f0e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec5589c9-5c33-41d5-81c2-6e69676f0f0e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d7f5aa8b-e479-4ff5-8369-dbf933d847fb": {
+                                            "variable": "$.ec5589c9-5c33-41d5-81c2-6e69676f0f0e.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d7f5aa8b-e479-4ff5-8369-dbf933d847fb}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d1107571-8e3d-4699-81f0-b0e339b5fc98": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "eafa03c0-14f5-4fe4-a14d-fab33464dda5": [
+                        "out"
+                    ],
+                    "35c1cf12-649a-4d68-a49c-1c520c4069bf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5d20dd27-0ed0-4ce0-986a-75857e7c1b49": {
+            "type": "appmixer.discord.core.DeleteMessage",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d1107571-8e3d-4699-81f0-b0e339b5fc98": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d1107571-8e3d-4699-81f0-b0e339b5fc98": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "channelId": {},
+                                    "messageId": {
+                                        "24015afa-882f-49f1-9d33-c22444416f03": {
+                                            "variable": "$.9c65a55e-8fd2-4214-a361-860f709a698a.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "channelId": "SET_TEXT_CHANNEL_ID",
+                                    "messageId": "{{{24015afa-882f-49f1-9d33-c22444416f03}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b5a9bbab-d680-4daa-99c5-69ac0ee2ea69": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5d20dd27-0ed0-4ce0-986a-75857e7c1b49": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "5d20dd27-0ed0-4ce0-986a-75857e7c1b49": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "df65a7f6-de37-4fd5-bacf-d2fc42430d17": {
+                                            "variable": "$.d1107571-8e3d-4699-81f0-b0e339b5fc98.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Discord - new message trigger",
+                                    "result": "{{{df65a7f6-de37-4fd5-bacf-d2fc42430d17}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

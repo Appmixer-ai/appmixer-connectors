@@ -1,0 +1,215 @@
+{
+    "name": "appmixer.discord.core.NewMessage",
+    "description": "Triggers for each new message posted in a channel or thread. Checks once a minute; messages posted before the flow started are not emitted. The bot needs the View Channel and Read Message History permissions there, and the Message Content intent to see the content of other users' messages.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "tick": true,
+    "auth": {
+        "service": "appmixer:discord",
+        "scope": [
+            "READ_MESSAGE_HISTORY"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:discord",
+        "resources": "requests"
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "channelId": {
+                    "type": "string"
+                },
+                "ignoreBots": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "channelId"
+            ]
+        },
+        "inspector": {
+            "inputs": {
+                "channelId": {
+                    "type": "text",
+                    "label": "Channel ID",
+                    "index": 1,
+                    "tooltip": "Channel or thread to watch. Pick a channel, or type a channel or thread ID.",
+                    "source": {
+                        "url": "/component/appmixer/discord/core/ListChannels?outPort=out",
+                        "data": {
+                            "messages": {
+                                "in/outputType": "array"
+                            },
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListChannels#toSelectArray"
+                        }
+                    }
+                },
+                "ignoreBots": {
+                    "type": "toggle",
+                    "label": "Ignore Bot Messages",
+                    "index": 2,
+                    "defaultValue": false,
+                    "tooltip": "Skip messages posted by bots, including this connector's own bot. Turn on when the flow replies in the same channel."
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "channel_id",
+                    "author",
+                    "content",
+                    "timestamp",
+                    "type"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "1187654321098765432"
+                    },
+                    "channel_id": {
+                        "type": "string",
+                        "title": "Channel ID",
+                        "example": "1123456789012345678"
+                    },
+                    "author": {
+                        "type": "object",
+                        "title": "Author",
+                        "required": [
+                            "id",
+                            "username"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "title": "Author.ID",
+                                "example": "123456789012345678"
+                            },
+                            "username": {
+                                "type": "string",
+                                "title": "Author.Username",
+                                "example": "jane_doe"
+                            },
+                            "global_name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "title": "Author.Global Name",
+                                "example": "Jane Doe"
+                            },
+                            "avatar": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "title": "Author.Avatar",
+                                "example": "8342729096ea3675442027381ff50dfe"
+                            },
+                            "bot": {
+                                "type": "boolean",
+                                "title": "Author.Bot",
+                                "example": false
+                            }
+                        }
+                    },
+                    "content": {
+                        "type": "string",
+                        "title": "Content",
+                        "example": "Can someone help me reset my password?"
+                    },
+                    "timestamp": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Timestamp",
+                        "example": "2026-12-21T09:15:42.123000+00:00"
+                    },
+                    "edited_timestamp": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Edited Timestamp",
+                        "example": null
+                    },
+                    "type": {
+                        "type": "integer",
+                        "title": "Type",
+                        "example": 0
+                    },
+                    "tts": {
+                        "type": "boolean",
+                        "title": "TTS",
+                        "example": false
+                    },
+                    "mention_everyone": {
+                        "type": "boolean",
+                        "title": "Mention Everyone",
+                        "example": false
+                    },
+                    "pinned": {
+                        "type": "boolean",
+                        "title": "Pinned",
+                        "example": false
+                    },
+                    "mentions": {
+                        "type": "array",
+                        "title": "Mentions",
+                        "items": {
+                            "type": "object"
+                        },
+                        "example": []
+                    },
+                    "mention_roles": {
+                        "type": "array",
+                        "title": "Mention Roles",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": []
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "title": "Attachments",
+                        "items": {
+                            "type": "object"
+                        },
+                        "example": []
+                    },
+                    "embeds": {
+                        "type": "array",
+                        "title": "Embeds",
+                        "items": {
+                            "type": "object"
+                        },
+                        "example": [
+                            {
+                                "title": "Release 2.4.0",
+                                "description": "Changelog for the new release.",
+                                "color": 5793266
+                            }
+                        ]
+                    },
+                    "flags": {
+                        "type": "integer",
+                        "title": "Flags",
+                        "example": 0
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzU4NjVGMiIgZD0iTTIwLjMxNyA0LjM3YTE5Ljc5MSAxOS43OTEgMCAwIDAtNC44ODUtMS41MTUuMDc0LjA3NCAwIDAgMC0uMDc5LjAzN2MtLjIxLjM3NS0uNDQ0Ljg2NS0uNjA4IDEuMjVhMTguMjcgMTguMjcgMCAwIDAtNS40ODcgMCAxMi42NCAxMi42NCAwIDAgMC0uNjE3LTEuMjUuMDc3LjA3NyAwIDAgMC0uMDc5LS4wMzdBMTkuNzM2IDE5LjczNiAwIDAgMCAzLjY3NyA0LjM3YS4wNy4wNyAwIDAgMC0uMDMyLjAyN0MuNTMzIDkuMDQ2LS4zMiAxMy41OC4wOTkgMTguMDU3YS4wODIuMDgyIDAgMCAwIC4wMzEuMDU3IDE5LjkgMTkuOSAwIDAgMCA1Ljk5MyAzLjAzLjA3OC4wNzggMCAwIDAgLjA4NC0uMDI4IDE0LjA5IDE0LjA5IDAgMCAwIDEuMjI2LTEuOTk0LjA3Ni4wNzYgMCAwIDAtLjA0MS0uMTA2IDEzLjEwNyAxMy4xMDcgMCAwIDEtMS44NzItLjg5Mi4wNzcuMDc3IDAgMCAxLS4wMDgtLjEyOCAxMC4yIDEwLjIgMCAwIDAgLjM3Mi0uMjkyLjA3NC4wNzQgMCAwIDEgLjA3Ny0uMDFjMy45MjggMS43OTMgOC4xOCAxLjc5MyAxMi4wNjIgMGEuMDc0LjA3NCAwIDAgMSAuMDc4LjAxYy4xMi4wOTguMjQ2LjE5OC4zNzMuMjkyYS4wNzcuMDc3IDAgMCAxLS4wMDYuMTI3IDEyLjI5OSAxMi4yOTkgMCAwIDEtMS44NzMuODkyLjA3Ny4wNzcgMCAwIDAtLjA0MS4xMDdjLjM2LjY5OC43NzIgMS4zNjIgMS4yMjUgMS45OTNhLjA3Ni4wNzYgMCAwIDAgLjA4NC4wMjggMTkuODM5IDE5LjgzOSAwIDAgMCA2LjAwMi0zLjAzLjA3Ny4wNzcgMCAwIDAgLjAzMi0uMDU0Yy41LTUuMTc3LS44MzgtOS42NzQtMy41NDktMTMuNjZhLjA2MS4wNjEgMCAwIDAtLjAzMS0uMDN6TTguMDIgMTUuMzNjLTEuMTgzIDAtMi4xNTctMS4wODUtMi4xNTctMi40MTkgMC0xLjMzMy45NTYtMi40MTkgMi4xNTctMi40MTkgMS4yMSAwIDIuMTc2IDEuMDk2IDIuMTU3IDIuNDIgMCAxLjMzMy0uOTU2IDIuNDE4LTIuMTU3IDIuNDE4em03Ljk3NSAwYy0xLjE4MyAwLTIuMTU3LTEuMDg1LTIuMTU3LTIuNDE5IDAtMS4zMzMuOTU1LTIuNDE5IDIuMTU3LTIuNDE5IDEuMjEgMCAyLjE3NiAxLjA5NiAyLjE1NyAyLjQyIDAgMS4zMzMtLjk0NiAyLjQxOC0yLjE1NyAyLjQxOHoiLz48L3N2Zz4="
+}

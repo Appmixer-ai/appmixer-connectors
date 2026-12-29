@@ -1,0 +1,273 @@
+{
+    "name": "appmixer.discord.core.CreateGuildEvent",
+    "description": "Creates a scheduled event in the server. Stage and voice events need a channel; external events need a location and an end time. A server can have at most 100 scheduled or active events.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:discord"
+    },
+    "quota": {
+        "manager": "appmixer:discord",
+        "resources": "requests"
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "entityType": {
+                        "type": "string",
+                        "enum": [
+                            "1",
+                            "2",
+                            "3"
+                        ]
+                    },
+                    "scheduledStartTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "scheduledEndTime": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "channelId": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "entityType",
+                    "scheduledStartTime"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "name": {
+                        "type": "text",
+                        "label": "Name",
+                        "index": 1,
+                        "tooltip": "Name of the event, 1 to 100 characters."
+                    },
+                    "entityType": {
+                        "type": "select",
+                        "label": "Entity Type",
+                        "index": 2,
+                        "defaultValue": "3",
+                        "tooltip": "Where the event takes place: a stage channel, a voice channel, or somewhere else (External).",
+                        "options": [
+                            {
+                                "label": "Stage Instance",
+                                "value": "1"
+                            },
+                            {
+                                "label": "Voice",
+                                "value": "2"
+                            },
+                            {
+                                "label": "External",
+                                "value": "3"
+                            }
+                        ]
+                    },
+                    "scheduledStartTime": {
+                        "type": "date-time",
+                        "label": "Scheduled Start Time",
+                        "index": 3,
+                        "tooltip": "When the event starts. Must be in the future."
+                    },
+                    "scheduledEndTime": {
+                        "type": "date-time",
+                        "label": "Scheduled End Time",
+                        "index": 4,
+                        "tooltip": "When the event ends. Required for External events."
+                    },
+                    "channelId": {
+                        "type": "text",
+                        "label": "Channel ID",
+                        "index": 5,
+                        "tooltip": "Stage or voice channel of the event. Required for Stage Instance and Voice events, ignored for External events.",
+                        "source": {
+                            "url": "/component/appmixer/discord/core/ListChannels?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/outputType": "array"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListChannels#toSelectArray"
+                            }
+                        }
+                    },
+                    "location": {
+                        "type": "text",
+                        "label": "Location",
+                        "index": 6,
+                        "tooltip": "Location of an External event (1 to 100 characters), e.g. a URL or an address. Required for External events."
+                    },
+                    "description": {
+                        "type": "textarea",
+                        "label": "Description",
+                        "index": 7,
+                        "tooltip": "Description of the event, up to 1000 characters."
+                    },
+                    "image": {
+                        "type": "filepicker",
+                        "label": "Cover Image",
+                        "index": 8,
+                        "tooltip": "Optional cover image (PNG, JPEG, GIF or WebP)."
+                    },
+                    "reason": {
+                        "type": "text",
+                        "label": "Reason",
+                        "index": 9,
+                        "tooltip": "Reason shown in the server's audit log."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "guild_id",
+                    "name",
+                    "scheduled_start_time",
+                    "privacy_level",
+                    "status",
+                    "entity_type"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Guild Event ID",
+                        "example": "1190000000000000001"
+                    },
+                    "guild_id": {
+                        "type": "string",
+                        "title": "Guild ID",
+                        "example": "987654321098765432"
+                    },
+                    "channel_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Channel ID",
+                        "example": null
+                    },
+                    "creator_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Creator ID",
+                        "example": "123456789012345678"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Community Q&A"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Description",
+                        "example": "Monthly live Q&A with the product team."
+                    },
+                    "scheduled_start_time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Scheduled Start Time",
+                        "example": "2027-01-15T17:00:00+00:00"
+                    },
+                    "scheduled_end_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Scheduled End Time",
+                        "example": "2027-01-15T18:00:00+00:00"
+                    },
+                    "privacy_level": {
+                        "type": "integer",
+                        "title": "Privacy Level",
+                        "example": 2
+                    },
+                    "status": {
+                        "type": "integer",
+                        "title": "Status",
+                        "example": 1
+                    },
+                    "entity_type": {
+                        "type": "integer",
+                        "title": "Entity Type",
+                        "example": 3
+                    },
+                    "entity_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Entity ID",
+                        "example": null
+                    },
+                    "entity_metadata": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "title": "Entity Metadata",
+                        "properties": {
+                            "location": {
+                                "type": "string",
+                                "title": "Entity Metadata.Location",
+                                "example": "https://example.com/webinar"
+                            }
+                        },
+                        "example": {
+                            "location": "https://example.com/webinar"
+                        }
+                    },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "title": "Image",
+                        "example": null
+                    },
+                    "user_count": {
+                        "type": "integer",
+                        "title": "User Count",
+                        "example": 0
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzU4NjVGMiIgZD0iTTIwLjMxNyA0LjM3YTE5Ljc5MSAxOS43OTEgMCAwIDAtNC44ODUtMS41MTUuMDc0LjA3NCAwIDAgMC0uMDc5LjAzN2MtLjIxLjM3NS0uNDQ0Ljg2NS0uNjA4IDEuMjVhMTguMjcgMTguMjcgMCAwIDAtNS40ODcgMCAxMi42NCAxMi42NCAwIDAgMC0uNjE3LTEuMjUuMDc3LjA3NyAwIDAgMC0uMDc5LS4wMzdBMTkuNzM2IDE5LjczNiAwIDAgMCAzLjY3NyA0LjM3YS4wNy4wNyAwIDAgMC0uMDMyLjAyN0MuNTMzIDkuMDQ2LS4zMiAxMy41OC4wOTkgMTguMDU3YS4wODIuMDgyIDAgMCAwIC4wMzEuMDU3IDE5LjkgMTkuOSAwIDAgMCA1Ljk5MyAzLjAzLjA3OC4wNzggMCAwIDAgLjA4NC0uMDI4IDE0LjA5IDE0LjA5IDAgMCAwIDEuMjI2LTEuOTk0LjA3Ni4wNzYgMCAwIDAtLjA0MS0uMTA2IDEzLjEwNyAxMy4xMDcgMCAwIDEtMS44NzItLjg5Mi4wNzcuMDc3IDAgMCAxLS4wMDgtLjEyOCAxMC4yIDEwLjIgMCAwIDAgLjM3Mi0uMjkyLjA3NC4wNzQgMCAwIDEgLjA3Ny0uMDFjMy45MjggMS43OTMgOC4xOCAxLjc5MyAxMi4wNjIgMGEuMDc0LjA3NCAwIDAgMSAuMDc4LjAxYy4xMi4wOTguMjQ2LjE5OC4zNzMuMjkyYS4wNzcuMDc3IDAgMCAxLS4wMDYuMTI3IDEyLjI5OSAxMi4yOTkgMCAwIDEtMS44NzMuODkyLjA3Ny4wNzcgMCAwIDAtLjA0MS4xMDdjLjM2LjY5OC43NzIgMS4zNjIgMS4yMjUgMS45OTNhLjA3Ni4wNzYgMCAwIDAgLjA4NC4wMjggMTkuODM5IDE5LjgzOSAwIDAgMCA2LjAwMi0zLjAzLjA3Ny4wNzcgMCAwIDAgLjAzMi0uMDU0Yy41LTUuMTc3LS44MzgtOS42NzQtMy41NDktMTMuNjZhLjA2MS4wNjEgMCAwIDAtLjAzMS0uMDN6TTguMDIgMTUuMzNjLTEuMTgzIDAtMi4xNTctMS4wODUtMi4xNTctMi40MTkgMC0xLjMzMy45NTYtMi40MTkgMi4xNTctMi40MTkgMS4yMSAwIDIuMTc2IDEuMDk2IDIuMTU3IDIuNDIgMCAxLjMzMy0uOTU2IDIuNDE4LTIuMTU3IDIuNDE4em03Ljk3NSAwYy0xLjE4MyAwLTIuMTU3LTEuMDg1LTIuMTU3LTIuNDE5IDAtMS4zMzMuOTU1LTIuNDE5IDIuMTU3LTIuNDE5IDEuMjEgMCAyLjE3NiAxLjA5NiAyLjE1NyAyLjQyIDAgMS4zMzMtLjk0NiAyLjQxOC0yLjE1NyAyLjQxOHoiLz48L3N2Zz4="
+}
