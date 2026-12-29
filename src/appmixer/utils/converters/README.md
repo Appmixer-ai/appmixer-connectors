@@ -31,3 +31,11 @@ configure the transformer type in the Backoffice:
 By default both `JSON2HTML_TRANSFORMER` and `CSV2HTML_TRANSFORMER` are set to type `table`
 
 ![img.png](readme01.png)
+
+# Unarchive
+Extracts the files of a ZIP, TAR or TAR.GZ archive. Each file is saved and returned with its own file ID.
+macOS metadata (`__MACOSX/`, `.DS_Store`, `._*`) is skipped.
+
+Limits against archive bombs, configurable in the Backoffice:
+- `UNARCHIVE_MAX_TOTAL_SIZE`: maximum total size of the extracted files in bytes (default 2 GB)
+- `UNARCHIVE_MAX_ENTRIES`: maximum number of extracted files (default 10000)

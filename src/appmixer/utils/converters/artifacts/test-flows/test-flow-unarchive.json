@@ -1,0 +1,615 @@
+{
+    "name": "E2E Utils Converters - Unarchive ZIP and TAR",
+    "description": "Saves two text files, packs both into a ZIP and a TAR with Archive, then extracts each archive with Unarchive (output type: all files in one message) and asserts that both files come back.",
+    "flow": {
+        "a4102132-3aea-4016-b264-7bffcd0fb37a": {
+            "type": "appmixer.utils.controls.OnStart",
+            "label": "On Start",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3d86f769-b802-4d27-9795-2abeb761ca20": {
+            "type": "appmixer.utils.files.SaveFile",
+            "label": "Save file A",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "a4102132-3aea-4016-b264-7bffcd0fb37a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a4102132-3aea-4016-b264-7bffcd0fb37a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {},
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-unarchive-a.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Appmixer E2E unarchive fixture A.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ad58daad-b7a4-44c5-be54-2b6f61d27437": {
+            "type": "appmixer.utils.files.SaveFile",
+            "label": "Save file B",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "3d86f769-b802-4d27-9795-2abeb761ca20": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d86f769-b802-4d27-9795-2abeb761ca20": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {},
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-unarchive-b.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Appmixer E2E unarchive fixture B.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3b5108f3-dcac-4517-b843-42ca11b7850f": {
+            "type": "appmixer.utils.converters.Archive",
+            "label": "Archive ZIP",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "ad58daad-b7a4-44c5-be54-2b6f61d27437": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad58daad-b7a4-44c5-be54-2b6f61d27437": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputFormat": {},
+                                    "fileName": {},
+                                    "files": {
+                                        "8cc3b633-35de-445a-a085-7b696d0241a1": {
+                                            "variable": "$.3d86f769-b802-4d27-9795-2abeb761ca20.file.fileId",
+                                            "functions": []
+                                        },
+                                        "46b74970-fefb-4e77-b169-a238b6a5bcad": {
+                                            "variable": "$.ad58daad-b7a4-44c5-be54-2b6f61d27437.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "outputFormat": "zip",
+                                    "fileName": "e2e-unarchive.zip",
+                                    "files": {
+                                        "AND": [
+                                            {
+                                                "fileId": "{{{8cc3b633-35de-445a-a085-7b696d0241a1}}}"
+                                            },
+                                            {
+                                                "fileId": "{{{46b74970-fefb-4e77-b169-a238b6a5bcad}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b8773d80-8964-4f7b-b0c2-d512d14fb349": {
+            "type": "appmixer.utils.converters.Unarchive",
+            "label": "Unarchive ZIP",
+            "x": 896,
+            "y": 16,
+            "source": {
+                "in": {
+                    "3b5108f3-dcac-4517-b843-42ca11b7850f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3b5108f3-dcac-4517-b843-42ca11b7850f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "4f38b76b-b06d-47ac-894f-4d063028d892": {
+                                            "variable": "$.3b5108f3-dcac-4517-b843-42ca11b7850f.out.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "inputFormat": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "fileId": "{{{4f38b76b-b06d-47ac-894f-4d063028d892}}}",
+                                    "inputFormat": "auto",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "65020c57-14e8-494c-ba53-e6ae963b6634": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert 2 files extracted from ZIP",
+            "x": 1104,
+            "y": 16,
+            "source": {
+                "in": {
+                    "b8773d80-8964-4f7b-b0c2-d512d14fb349": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b8773d80-8964-4f7b-b0c2-d512d14fb349": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "94200d38-c34f-4093-bdee-1781c2578633": {
+                                            "variable": "$.b8773d80-8964-4f7b-b0c2-d512d14fb349.out.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{94200d38-c34f-4093-bdee-1781c2578633}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5b3e94ca-6f5c-4020-821f-e78bbcc46a42": {
+            "type": "appmixer.utils.converters.Archive",
+            "label": "Archive TAR",
+            "x": 688,
+            "y": 176,
+            "source": {
+                "in": {
+                    "ad58daad-b7a4-44c5-be54-2b6f61d27437": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad58daad-b7a4-44c5-be54-2b6f61d27437": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputFormat": {},
+                                    "fileName": {},
+                                    "files": {
+                                        "91b23275-5009-4ded-b936-9d585a859d96": {
+                                            "variable": "$.3d86f769-b802-4d27-9795-2abeb761ca20.file.fileId",
+                                            "functions": []
+                                        },
+                                        "8a0b1032-91e0-4880-bf33-cc0e6da258cc": {
+                                            "variable": "$.ad58daad-b7a4-44c5-be54-2b6f61d27437.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "outputFormat": "tar",
+                                    "fileName": "e2e-unarchive.tar",
+                                    "files": {
+                                        "AND": [
+                                            {
+                                                "fileId": "{{{91b23275-5009-4ded-b936-9d585a859d96}}}"
+                                            },
+                                            {
+                                                "fileId": "{{{8a0b1032-91e0-4880-bf33-cc0e6da258cc}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "651173ff-9d90-4762-96e7-6de19df60555": {
+            "type": "appmixer.utils.converters.Unarchive",
+            "label": "Unarchive TAR",
+            "x": 896,
+            "y": 176,
+            "source": {
+                "in": {
+                    "5b3e94ca-6f5c-4020-821f-e78bbcc46a42": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5b3e94ca-6f5c-4020-821f-e78bbcc46a42": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "e169e2f3-fc24-4894-b9b4-28cc237f287f": {
+                                            "variable": "$.5b3e94ca-6f5c-4020-821f-e78bbcc46a42.out.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "inputFormat": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "fileId": "{{{e169e2f3-fc24-4894-b9b4-28cc237f287f}}}",
+                                    "inputFormat": "auto",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "369cac48-3463-4530-9a26-085751c24567": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert 2 files extracted from TAR",
+            "x": 1104,
+            "y": 176,
+            "source": {
+                "in": {
+                    "651173ff-9d90-4762-96e7-6de19df60555": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "651173ff-9d90-4762-96e7-6de19df60555": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "68371c76-5e62-4afa-a5fb-fcbffabe6ab8": {
+                                            "variable": "$.651173ff-9d90-4762-96e7-6de19df60555.out.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{68371c76-5e62-4afa-a5fb-fcbffabe6ab8}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a315f0f-cca9-490a-b815-4af77e107964": {
+            "type": "appmixer.utils.test.AfterAll",
+            "label": "After All",
+            "x": 1312,
+            "y": 96,
+            "source": {
+                "in": {
+                    "65020c57-14e8-494c-ba53-e6ae963b6634": [
+                        "out"
+                    ],
+                    "369cac48-3463-4530-9a26-085751c24567": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "baa1f7d6-0c2e-4be5-93b1-5874b1e0427a": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "label": "Remove file A",
+            "x": 1520,
+            "y": 96,
+            "source": {
+                "in": {
+                    "4a315f0f-cca9-490a-b815-4af77e107964": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4a315f0f-cca9-490a-b815-4af77e107964": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "c98a8b66-5dd4-4f3f-9ccc-1b9012b58392": {
+                                            "variable": "$.3d86f769-b802-4d27-9795-2abeb761ca20.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{c98a8b66-5dd4-4f3f-9ccc-1b9012b58392}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8876797c-d003-4605-9ea1-2a159b29f6da": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "label": "Remove file B",
+            "x": 1728,
+            "y": 96,
+            "source": {
+                "in": {
+                    "baa1f7d6-0c2e-4be5-93b1-5874b1e0427a": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "baa1f7d6-0c2e-4be5-93b1-5874b1e0427a": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "bf5f15b4-9b4d-40a6-84f7-f68e4c2a0bb8": {
+                                            "variable": "$.ad58daad-b7a4-44c5-be54-2b6f61d27437.file.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{bf5f15b4-9b4d-40a6-84f7-f68e4c2a0bb8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "06e2dee3-f893-400f-ae34-391acb546ca6": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "label": "Remove ZIP",
+            "x": 1936,
+            "y": 96,
+            "source": {
+                "in": {
+                    "8876797c-d003-4605-9ea1-2a159b29f6da": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8876797c-d003-4605-9ea1-2a159b29f6da": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "12f97b89-7380-4432-b4ba-3f28b70f38b3": {
+                                            "variable": "$.3b5108f3-dcac-4517-b843-42ca11b7850f.out.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{12f97b89-7380-4432-b4ba-3f28b70f38b3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cda93960-11d1-4b76-855a-d4a891bfff36": {
+            "type": "appmixer.utils.files.RemoveFile",
+            "label": "Remove TAR",
+            "x": 2144,
+            "y": 96,
+            "source": {
+                "in": {
+                    "06e2dee3-f893-400f-ae34-391acb546ca6": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "06e2dee3-f893-400f-ae34-391acb546ca6": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "fileId": {
+                                        "5d024f5d-b502-4ece-9c72-ddbf26559971": {
+                                            "variable": "$.5b3e94ca-6f5c-4020-821f-e78bbcc46a42.out.fileId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "fileId": "{{{5d024f5d-b502-4ece-9c72-ddbf26559971}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60fdba9b-df84-4088-aad2-620496bfd47b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "label": "Process E2E Results",
+            "x": 2352,
+            "y": 96,
+            "source": {
+                "in": {
+                    "cda93960-11d1-4b76-855a-d4a891bfff36": [
+                        "deleted"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "cda93960-11d1-4b76-855a-d4a891bfff36": {
+                            "deleted": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5fac5cb3-447e-4bac-bc38-5e551f602d81": {
+                                            "variable": "$.4a315f0f-cca9-490a-b815-4af77e107964.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Utils Converters - Unarchive ZIP and TAR",
+                                    "result": "{{{5fac5cb3-447e-4bac-bc38-5e551f602d81}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
