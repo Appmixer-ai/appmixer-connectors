@@ -1,0 +1,548 @@
+{
+    "name": "E2E CatalystOne - users and groups",
+    "description": "End-to-end test of the user directory components: find an active user, read it, write its own username and email back as its credentials, then find a group and read it.",
+    "notes": {
+        "d6d39c86-be8f-4040-9bfa-117adb63b5a6": {
+            "x": 64,
+            "y": 688,
+            "width": 672,
+            "height": 288,
+            "content": "## Test data and assumptions\n\n- The tenant has at least one **active user with a username and an email** in the SCIM directory, and at least one **group**.\n- **Update User Credentials writes to a real user.** It sends the user's current username and primary email back unchanged, so nothing changes, but the request goes to the first active user the directory returns. Point the flow at a dedicated test user (set **Search** on Find Users) on a tenant where that matters.\n- Assumes the SCIM user ID is the same ID the HRDP credentials endpoint takes.\n- The API client needs the SCIM read scope and the HRDP provisioning write scope."
+        }
+    },
+    "flow": {
+        "66ee3f26-2689-477e-8a6d-75f77802fafe": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c21eadfa-7f6d-4789-8c5f-c93f40068435": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "66ee3f26-2689-477e-8a6d-75f77802fafe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "66ee3f26-2689-477e-8a6d-75f77802fafe": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - users and groups"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81a6e6ad-bb64-418a-8342-9292e4b6e693": {
+            "type": "appmixer.catalystone.core.FindUsers",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c21eadfa-7f6d-4789-8c5f-c93f40068435": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c21eadfa-7f6d-4789-8c5f-c93f40068435": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "directory": {},
+                                    "activeOnly": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "directory": "scim",
+                                    "activeOnly": true,
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7cb3050b-27a6-4fbc-bee1-2224dca78a83": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81a6e6ad-bb64-418a-8342-9292e4b6e693": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "81a6e6ad-bb64-418a-8342-9292e4b6e693": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a69432ee-8bb3-46a1-bdf9-a6926dc0d662": {
+                                            "variable": "$.81a6e6ad-bb64-418a-8342-9292e4b6e693.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a69432ee-8bb3-46a1-bdf9-a6926dc0d662}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a4c2d998-e22b-4651-9ff8-03daa4a70465": {
+            "type": "appmixer.catalystone.core.GetUser",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81a6e6ad-bb64-418a-8342-9292e4b6e693": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "81a6e6ad-bb64-418a-8342-9292e4b6e693": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "directory": {},
+                                    "userId": {
+                                        "36308eb3-397a-45c2-8c71-fe5449407779": {
+                                            "variable": "$.81a6e6ad-bb64-418a-8342-9292e4b6e693.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "directory": "scim",
+                                    "userId": "{{{36308eb3-397a-45c2-8c71-fe5449407779}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "482b49ac-6735-4fef-99c3-2a1c4b1bdb4d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a4c2d998-e22b-4651-9ff8-03daa4a70465": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a4c2d998-e22b-4651-9ff8-03daa4a70465": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c540c04f-d852-496a-966b-912b067321e7": {
+                                            "variable": "$.a4c2d998-e22b-4651-9ff8-03daa4a70465.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c540c04f-d852-496a-966b-912b067321e7}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b308e337-43e3-470c-ab45-055bf5a84cd8": {
+            "type": "appmixer.catalystone.core.UpdateUserCredentials",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a4c2d998-e22b-4651-9ff8-03daa4a70465": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a4c2d998-e22b-4651-9ff8-03daa4a70465": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userId": {
+                                        "f6170ec4-dde4-4d2f-b881-30b5e645df9c": {
+                                            "variable": "$.a4c2d998-e22b-4651-9ff8-03daa4a70465.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "userName": {
+                                        "d3581008-771a-4d2e-a4e4-566c7cbc0975": {
+                                            "variable": "$.a4c2d998-e22b-4651-9ff8-03daa4a70465.out.userName",
+                                            "functions": []
+                                        }
+                                    },
+                                    "email": {
+                                        "8039682a-03c0-4fc1-af3b-54c7e3cc14b0": {
+                                            "variable": "$.a4c2d998-e22b-4651-9ff8-03daa4a70465.out.primaryEmail",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userId": "{{{f6170ec4-dde4-4d2f-b881-30b5e645df9c}}}",
+                                    "userName": "{{{d3581008-771a-4d2e-a4e4-566c7cbc0975}}}",
+                                    "email": "{{{8039682a-03c0-4fc1-af3b-54c7e3cc14b0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fb137afe-896c-4994-a897-93b1e75dc647": {
+            "type": "appmixer.catalystone.core.FindGroups",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b308e337-43e3-470c-ab45-055bf5a84cd8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b308e337-43e3-470c-ab45-055bf5a84cd8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "directory": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "directory": "scim",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5423e601-d991-43ad-934b-a8f4069ccc91": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fb137afe-896c-4994-a897-93b1e75dc647": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fb137afe-896c-4994-a897-93b1e75dc647": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "7d997e20-515b-4f44-a85b-8f7d1a18fd20": {
+                                            "variable": "$.fb137afe-896c-4994-a897-93b1e75dc647.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{7d997e20-515b-4f44-a85b-8f7d1a18fd20}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "88de21c0-9a45-440a-976e-35e769f7f98d": {
+            "type": "appmixer.catalystone.core.GetGroup",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fb137afe-896c-4994-a897-93b1e75dc647": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fb137afe-896c-4994-a897-93b1e75dc647": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "directory": {},
+                                    "groupId": {
+                                        "eb02280e-0c67-4d74-b4d5-1012cc4ea118": {
+                                            "variable": "$.fb137afe-896c-4994-a897-93b1e75dc647.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "directory": "scim",
+                                    "groupId": "{{{eb02280e-0c67-4d74-b4d5-1012cc4ea118}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bddcf3e4-75db-43ea-9543-d2030fc28ed7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "88de21c0-9a45-440a-976e-35e769f7f98d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "88de21c0-9a45-440a-976e-35e769f7f98d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bbdff667-6921-43ef-ac13-3fcc838530c4": {
+                                            "variable": "$.88de21c0-9a45-440a-976e-35e769f7f98d.out.id",
+                                            "functions": []
+                                        },
+                                        "c376fb80-b0c2-4297-80e0-d16b9153e73f": {
+                                            "variable": "$.88de21c0-9a45-440a-976e-35e769f7f98d.out.displayName",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bbdff667-6921-43ef-ac13-3fcc838530c4}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c376fb80-b0c2-4297-80e0-d16b9153e73f}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73f24fea-dcdf-482f-9303-9e361520c360": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7cb3050b-27a6-4fbc-bee1-2224dca78a83": [
+                        "out"
+                    ],
+                    "482b49ac-6735-4fef-99c3-2a1c4b1bdb4d": [
+                        "out"
+                    ],
+                    "5423e601-d991-43ad-934b-a8f4069ccc91": [
+                        "out"
+                    ],
+                    "bddcf3e4-75db-43ea-9543-d2030fc28ed7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3aff1601-461f-4b33-ba3d-b4aede690143": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "73f24fea-dcdf-482f-9303-9e361520c360": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "73f24fea-dcdf-482f-9303-9e361520c360": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6a4181e7-6e16-4e2f-b9c8-e80ebff2b8a6": {
+                                            "variable": "$.73f24fea-dcdf-482f-9303-9e361520c360.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - users and groups",
+                                    "result": "{{{6a4181e7-6e16-4e2f-b9c8-e80ebff2b8a6}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

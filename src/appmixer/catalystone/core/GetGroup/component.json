@@ -1,0 +1,147 @@
+{
+    "name": "appmixer.catalystone.core.GetGroup",
+    "label": "Get Group",
+    "description": "Get a group and its members from the CatalystOne user directory by ID.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:catalystone"
+    },
+    "quota": {
+        "manager": "appmixer:catalystone",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "directory": {
+                        "type": "string",
+                        "enum": [
+                            "scim",
+                            "hrdp"
+                        ],
+                        "default": "scim"
+                    },
+                    "groupId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "groupId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "directory": {
+                        "type": "select",
+                        "index": 1,
+                        "label": "Directory",
+                        "defaultValue": "scim",
+                        "tooltip": "The directory API to read: SCIM or HR-driven provisioning.",
+                        "options": [
+                            {
+                                "label": "SCIM",
+                                "value": "scim"
+                            },
+                            {
+                                "label": "HR-driven provisioning",
+                                "value": "hrdp"
+                            }
+                        ]
+                    },
+                    "groupId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Group ID",
+                        "tooltip": "The group's ID, for example from Find Groups."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "displayName"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Group ID",
+                        "example": "6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Admins"
+                    },
+                    "members": {
+                        "type": "array",
+                        "title": "Members",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "value": {
+                                    "type": "string",
+                                    "title": "Member.ID",
+                                    "example": "123e4567-e89b-12d3-a456-426614174000"
+                                },
+                                "display": {
+                                    "type": "string",
+                                    "title": "Member.Name",
+                                    "example": "John Doe"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "title": "Member.Type",
+                                    "example": "User"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "value": "123e4567-e89b-12d3-a456-426614174000",
+                                "display": "John Doe",
+                                "type": "User"
+                            }
+                        ]
+                    },
+                    "meta": {
+                        "type": "object",
+                        "title": "Meta",
+                        "properties": {
+                            "resourceType": {
+                                "type": "string",
+                                "title": "Meta.Resource Type",
+                                "example": "Group"
+                            },
+                            "created": {
+                                "type": "string",
+                                "format": "date-time",
+                                "title": "Meta.Created",
+                                "example": "2024-04-15T12:00:00Z"
+                            },
+                            "lastModified": {
+                                "type": "string",
+                                "format": "date-time",
+                                "title": "Meta.Last Modified",
+                                "example": "2024-04-15T12:00:00Z"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTE3OSA4MzggODM4Ij48cGF0aCBmaWxsPSIjMzYyNDRlIiBkPSJNMzE0LjI4LDM0NC4zN2MtMS4wOC0yLjMzLTMuMDgtMi42Ni01LjE1LTEuNS0zLjM4LDEuOS02Ljg5LDMuMTctMTAuNTksNC43MS0xNi43OCw2Ljk4LTM2LjcxLDEwLjMtNTguNTMsMTAuNWgwcy0uMDEsMC0uMDEsMGMtMzYuMjYtLjM0LTY3LjI5LTkuMjYtODcuMzUtMjkuMzItLjE1LS4xNi0uMzEtLjMxLS40Ni0uNDctLjE2LS4xNS0uMzEtLjMxLS40Ny0uNDYtMjAuMDUtMjAuMDYtMjguOTgtNTEuMDktMjkuMzItODcuMzR2LS4wMmMuMzQtMzYuMjUsOS4yNy02Ny4yOSwyOS4zMi04Ny4zNC4xNS0uMTUuMzEtLjMxLjQ2LS40Ni4xNS0uMTYuMzEtLjMxLjQ3LS40NywyMC4wNi0yMC4wNSw1MS4xLTI4Ljk4LDg3LjM1LTI5LjMyaDAsLjAxYzIzLjY5LjIyLDQ1LjE2LDQuMTEsNjIuNzksMTIuMzgsMi4xMywxLDQuMTgsMS45OSw2LjI3LDMuMDFzNC40LjEyLDUuMzMtMS45OGMxLjAxLTIuMjgsMS45LTQuNDksMi44MS02LjgxLDExLjk0LTMwLjIxLDI4LjYyLTU4LjAyLDQ5LjEzLTgyLjUzLDEuMDctMS4yNywyLjIzLTIuNjUsMy4zMi0zLjkxLDEuNTQtMS43OC41NS00LjMtMS4xMS01LjYtLjgyLS42NC0xLjYyLTEuMTYtMi41MS0xLjcxQzMzMC43MSwxMy44OSwyODkuMzEuOTUsMjQ0Ljk0LjA1LDEwNy43LTIuNzItNC41MywxMTEuMTQuMTQsMjQ4LjMyYzQuMzksMTI4LjY5LDExMC4xLDIzMS42OCwyMzkuODYsMjMxLjY4LDQzLjkxLDAsODUuMDctMTEuOCwxMjAuNDgtMzIuMzksMi42OC0xLjU2LDUuMzctMy4xOCw3Ljg3LTUuMDEsMS43OS0xLjMxLDEuOTItMy44NS42Ni01LjUxLTEuMTMtMS40OC0yLjEzLTIuOS0zLjMyLTQuMzMtMTkuNzctMjMuNzktMzUuOTUtNTAuNjctNDcuNy03OS44MS0xLjE0LTIuODMtMi40MS01LjgxLTMuNy04LjU4WiIvPjxwYXRoIGZpbGw9IiMzNjI0NGUiIGQ9Ik01OTcuNi4yNGMtNzEuMDQsMC0xMzQuODYsMzAuODctMTc4LjgsNzkuOTIsMzguMDUsNDIuNDcsNjEuMiw5OC41Nyw2MS4yLDE2MC4wOHMtMjMuMTUsMTE3LjYxLTYxLjIsMTYwLjA4YzQzLjk0LDQ5LjA1LDEwNy43Niw3OS45MiwxNzguOCw3OS45MiwxMzIuNTUsMCwyNDAtMTA3LjQ1LDI0MC0yNDBTNzMwLjE1LjI0LDU5Ny42LjI0Wk03MTUuMiwyNDAuNzRjLS4zNCwzNi4yNS05LjI2LDY3LjI5LTI5LjMyLDg3LjM1LS4xNS4xNi0uMzEuMzEtLjQ3LjQ2LS4xNS4xNi0uMzEuMzEtLjQ2LjQ3LTIwLjA2LDIwLjA1LTUxLjEsMjguOTgtODcuMzUsMjkuMzJoMHMtLjAxLDAtLjAxLDBjLTM2LjI2LS4zNC02Ny4yOS05LjI2LTg3LjM1LTI5LjMyLS4xNS0uMTYtLjMxLS4zMS0uNDYtLjQ3LS4xNi0uMTUtLjMxLS4zMS0uNDctLjQ2LTIwLjA1LTIwLjA2LTI4Ljk4LTUxLjA5LTI5LjMyLTg3LjM0di0uMDJjLjM0LTM2LjI1LDkuMjctNjcuMjksMjkuMzItODcuMzUuMTUtLjE1LjMxLS4zMS40Ni0uNDYuMTUtLjE2LjMxLS4zMS40Ny0uNDcsMjAuMDYtMjAuMDUsNTEuMS0yOC45OCw4Ny4zNS0yOS4zMmgwcy4wMSwwLC4wMSwwYzM2LjI1LjM0LDY3LjI5LDkuMjYsODcuMzUsMjkuMzEuMTUuMTUuMzEuMzEuNDYuNDcuMTYuMTYuMzIuMzEuNDcuNDcsMjAuMDUsMjAuMDYsMjguOTcsNTEuMDksMjkuMzEsODcuMzR2LjAyWiIvPjxwYXRoIGZpbGw9IiM5NDc0YmUiIGQ9Ik00MTguOCw4MC4xN2MtMzguMDUsNDIuNDctNjEuMiw5OC41Ny02MS4yLDE2MC4wOHMyMy4xNSwxMTcuNjEsNjEuMiwxNjAuMDhjMzguMDUtNDIuNDcsNjEuMi05OC41Nyw2MS4yLTE2MC4wOHMtMjMuMTUtMTE3LjYxLTYxLjItMTYwLjA4WiIvPjwvc3ZnPg=="
+}

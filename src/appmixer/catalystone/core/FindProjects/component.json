@@ -1,0 +1,100 @@
+{
+    "name": "appmixer.catalystone.core.FindProjects",
+    "label": "Find Projects",
+    "description": "Find Project Bank projects with a filter expression such as <code>projectName eq Website</code> or <code>fromDate gt 2025-01-01</code>. Returns at most 1000 projects (one page); narrow the filter if the project you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:catalystone"
+    },
+    "quota": {
+        "manager": "appmixer:catalystone",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "filter": {
+                        "type": "string"
+                    },
+                    "includeArchived": {
+                        "type": "boolean",
+                        "default": false
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "filter": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Filter",
+                        "tooltip": "A Project Bank filter in the form <code>field operator value</code> with the operators <code>eq</code>, <code>ne</code>, <code>gt</code> and <code>lt</code>, for example <code>projectName eq Website</code> or <code>fromDate gt 2025-01-01</code>. Empty means all projects."
+                    },
+                    "includeArchived": {
+                        "type": "toggle",
+                        "index": 2,
+                        "label": "Include Archived",
+                        "defaultValue": false,
+                        "tooltip": "Also return archived projects."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/catalystone/core/FindProjects?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTE3OSA4MzggODM4Ij48cGF0aCBmaWxsPSIjMzYyNDRlIiBkPSJNMzE0LjI4LDM0NC4zN2MtMS4wOC0yLjMzLTMuMDgtMi42Ni01LjE1LTEuNS0zLjM4LDEuOS02Ljg5LDMuMTctMTAuNTksNC43MS0xNi43OCw2Ljk4LTM2LjcxLDEwLjMtNTguNTMsMTAuNWgwcy0uMDEsMC0uMDEsMGMtMzYuMjYtLjM0LTY3LjI5LTkuMjYtODcuMzUtMjkuMzItLjE1LS4xNi0uMzEtLjMxLS40Ni0uNDctLjE2LS4xNS0uMzEtLjMxLS40Ny0uNDYtMjAuMDUtMjAuMDYtMjguOTgtNTEuMDktMjkuMzItODcuMzR2LS4wMmMuMzQtMzYuMjUsOS4yNy02Ny4yOSwyOS4zMi04Ny4zNC4xNS0uMTUuMzEtLjMxLjQ2LS40Ni4xNS0uMTYuMzEtLjMxLjQ3LS40NywyMC4wNi0yMC4wNSw1MS4xLTI4Ljk4LDg3LjM1LTI5LjMyaDAsLjAxYzIzLjY5LjIyLDQ1LjE2LDQuMTEsNjIuNzksMTIuMzgsMi4xMywxLDQuMTgsMS45OSw2LjI3LDMuMDFzNC40LjEyLDUuMzMtMS45OGMxLjAxLTIuMjgsMS45LTQuNDksMi44MS02LjgxLDExLjk0LTMwLjIxLDI4LjYyLTU4LjAyLDQ5LjEzLTgyLjUzLDEuMDctMS4yNywyLjIzLTIuNjUsMy4zMi0zLjkxLDEuNTQtMS43OC41NS00LjMtMS4xMS01LjYtLjgyLS42NC0xLjYyLTEuMTYtMi41MS0xLjcxQzMzMC43MSwxMy44OSwyODkuMzEuOTUsMjQ0Ljk0LjA1LDEwNy43LTIuNzItNC41MywxMTEuMTQuMTQsMjQ4LjMyYzQuMzksMTI4LjY5LDExMC4xLDIzMS42OCwyMzkuODYsMjMxLjY4LDQzLjkxLDAsODUuMDctMTEuOCwxMjAuNDgtMzIuMzksMi42OC0xLjU2LDUuMzctMy4xOCw3Ljg3LTUuMDEsMS43OS0xLjMxLDEuOTItMy44NS42Ni01LjUxLTEuMTMtMS40OC0yLjEzLTIuOS0zLjMyLTQuMzMtMTkuNzctMjMuNzktMzUuOTUtNTAuNjctNDcuNy03OS44MS0xLjE0LTIuODMtMi40MS01LjgxLTMuNy04LjU4WiIvPjxwYXRoIGZpbGw9IiMzNjI0NGUiIGQ9Ik01OTcuNi4yNGMtNzEuMDQsMC0xMzQuODYsMzAuODctMTc4LjgsNzkuOTIsMzguMDUsNDIuNDcsNjEuMiw5OC41Nyw2MS4yLDE2MC4wOHMtMjMuMTUsMTE3LjYxLTYxLjIsMTYwLjA4YzQzLjk0LDQ5LjA1LDEwNy43Niw3OS45MiwxNzguOCw3OS45MiwxMzIuNTUsMCwyNDAtMTA3LjQ1LDI0MC0yNDBTNzMwLjE1LjI0LDU5Ny42LjI0Wk03MTUuMiwyNDAuNzRjLS4zNCwzNi4yNS05LjI2LDY3LjI5LTI5LjMyLDg3LjM1LS4xNS4xNi0uMzEuMzEtLjQ3LjQ2LS4xNS4xNi0uMzEuMzEtLjQ2LjQ3LTIwLjA2LDIwLjA1LTUxLjEsMjguOTgtODcuMzUsMjkuMzJoMHMtLjAxLDAtLjAxLDBjLTM2LjI2LS4zNC02Ny4yOS05LjI2LTg3LjM1LTI5LjMyLS4xNS0uMTYtLjMxLS4zMS0uNDYtLjQ3LS4xNi0uMTUtLjMxLS4zMS0uNDctLjQ2LTIwLjA1LTIwLjA2LTI4Ljk4LTUxLjA5LTI5LjMyLTg3LjM0di0uMDJjLjM0LTM2LjI1LDkuMjctNjcuMjksMjkuMzItODcuMzUuMTUtLjE1LjMxLS4zMS40Ni0uNDYuMTUtLjE2LjMxLS4zMS40Ny0uNDcsMjAuMDYtMjAuMDUsNTEuMS0yOC45OCw4Ny4zNS0yOS4zMmgwcy4wMSwwLC4wMSwwYzM2LjI1LjM0LDY3LjI5LDkuMjYsODcuMzUsMjkuMzEuMTUuMTUuMzEuMzEuNDYuNDcuMTYuMTYuMzIuMzEuNDcuNDcsMjAuMDUsMjAuMDYsMjguOTcsNTEuMDksMjkuMzEsODcuMzR2LjAyWiIvPjxwYXRoIGZpbGw9IiM5NDc0YmUiIGQ9Ik00MTguOCw4MC4xN2MtMzguMDUsNDIuNDctNjEuMiw5OC41Ny02MS4yLDE2MC4wOHMyMy4xNSwxMTcuNjEsNjEuMiwxNjAuMDhjMzguMDUtNDIuNDcsNjEuMi05OC41Nyw2MS4yLTE2MC4wOHMtMjMuMTUtMTE3LjYxLTYxLjItMTYwLjA4WiIvPjwvc3ZnPg=="
+}

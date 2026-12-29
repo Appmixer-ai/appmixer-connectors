@@ -1,0 +1,326 @@
+{
+    "name": "E2E CatalystOne - reviews",
+    "description": "End-to-end test of the performance review components: find reviews with employee and review cycle details, then read the first one by ID.",
+    "notes": {
+        "90c19def-0c6e-4220-819d-3c0c99ed7e6c": {
+            "x": 64,
+            "y": 304,
+            "width": 640,
+            "height": 192,
+            "content": "## Test data and assumptions\n\nRead-only flow. The tenant needs at least one **performance review** the API client can see, and the client needs the reviews read scope. Find Reviews reads the first page (100 reviews) without filters and passes the first review to Get Review."
+        }
+    },
+    "flow": {
+        "18598746-077f-42cd-9515-95fd4fd45ae8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b4abbdb6-e915-45f9-8722-d6c43e9c01be": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18598746-077f-42cd-9515-95fd4fd45ae8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18598746-077f-42cd-9515-95fd4fd45ae8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "Test Case",
+                                                "text": "E2E CatalystOne - reviews"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a033f91f-6dee-4dc5-b319-f850f96cf55d": {
+            "type": "appmixer.catalystone.core.FindReviews",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b4abbdb6-e915-45f9-8722-d6c43e9c01be": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4abbdb6-e915-45f9-8722-d6c43e9c01be": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "includeDetails": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "includeDetails": true,
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f3429135-40b4-4906-956b-64dc7241f2e9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a033f91f-6dee-4dc5-b319-f850f96cf55d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a033f91f-6dee-4dc5-b319-f850f96cf55d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1ed3e1af-daa5-4f6b-9106-66f4e2729e88": {
+                                            "variable": "$.a033f91f-6dee-4dc5-b319-f850f96cf55d.out.id",
+                                            "functions": []
+                                        },
+                                        "0a1b065d-9ef5-4f16-8457-64630f96ce37": {
+                                            "variable": "$.a033f91f-6dee-4dc5-b319-f850f96cf55d.out.employeeId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1ed3e1af-daa5-4f6b-9106-66f4e2729e88}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0a1b065d-9ef5-4f16-8457-64630f96ce37}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "263bbca0-80fa-477f-8069-4f3fa268fce2": {
+            "type": "appmixer.catalystone.core.GetReview",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a033f91f-6dee-4dc5-b319-f850f96cf55d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a033f91f-6dee-4dc5-b319-f850f96cf55d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "reviewId": {
+                                        "8341786f-3fec-4ec2-a1ed-4f06422108c7": {
+                                            "variable": "$.a033f91f-6dee-4dc5-b319-f850f96cf55d.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "includeDetails": {}
+                                },
+                                "lambda": {
+                                    "reviewId": "{{{8341786f-3fec-4ec2-a1ed-4f06422108c7}}}",
+                                    "includeDetails": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2145a925-032a-45e2-96a0-9ae41afc643a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "263bbca0-80fa-477f-8069-4f3fa268fce2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "263bbca0-80fa-477f-8069-4f3fa268fce2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "49765c57-2c48-4055-9da9-fb983c535e6a": {
+                                            "variable": "$.263bbca0-80fa-477f-8069-4f3fa268fce2.out.id",
+                                            "functions": []
+                                        },
+                                        "ff4cb6bb-169c-40f8-9012-f77c2b861621": {
+                                            "variable": "$.263bbca0-80fa-477f-8069-4f3fa268fce2.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{49765c57-2c48-4055-9da9-fb983c535e6a}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{ff4cb6bb-169c-40f8-9012-f77c2b861621}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "535a7748-56f3-490c-ba40-b104e5f506c5": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f3429135-40b4-4906-956b-64dc7241f2e9": [
+                        "out"
+                    ],
+                    "2145a925-032a-45e2-96a0-9ae41afc643a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b468689b-8385-4542-bfef-dbfdc81f5cbb": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "535a7748-56f3-490c-ba40-b104e5f506c5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "535a7748-56f3-490c-ba40-b104e5f506c5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "56df4419-c918-43ef-ae1e-b0ad36c3fff1": {
+                                            "variable": "$.535a7748-56f3-490c-ba40-b104e5f506c5.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E CatalystOne - reviews",
+                                    "result": "{{{56df4419-c918-43ef-ae1e-b0ad36c3fff1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
