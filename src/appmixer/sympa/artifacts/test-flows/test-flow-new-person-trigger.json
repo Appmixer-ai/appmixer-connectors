@@ -1,0 +1,179 @@
+{
+    "name": "E2E Sympa - New Person trigger",
+    "customFields": {
+        "manual": "Needs a person: add an employee in Sympa after the flow starts. The Sympa API cannot create employees (only new hires, which become employees through onboarding)."
+    },
+    "flow": {
+        "8e4431cc-248c-464a-a484-0f389b96d171": {
+            "type": "appmixer.sympa.core.NewPerson",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "interfaceName": "GenericPerson",
+                    "pollInterval": "15"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "22810993-bbb7-4050-a60c-f121125b3475": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8e4431cc-248c-464a-a484-0f389b96d171": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e4431cc-248c-464a-a484-0f389b96d171": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f89a6f91-d526-4460-9547-57925cd8bfc8": {
+                                            "variable": "$.8e4431cc-248c-464a-a484-0f389b96d171.out.Employee_number",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f89a6f91-d526-4460-9547-57925cd8bfc8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fb7c25db-2b0a-42c2-99cb-e8adefb60562": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "22810993-bbb7-4050-a60c-f121125b3475": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 2700
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cfbf45b2-2472-4176-be47-ccff19624122": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fb7c25db-2b0a-42c2-99cb-e8adefb60562": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "fb7c25db-2b0a-42c2-99cb-e8adefb60562": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c20da056-3678-42ff-8085-2c532a0e1755": {
+                                            "variable": "$.fb7c25db-2b0a-42c2-99cb-e8adefb60562.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Sympa - New Person trigger",
+                                    "result": "{{{c20da056-3678-42ff-8085-2c532a0e1755}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cee705e1-c3cd-41f3-b87c-be7e5a805510": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c51bafcb-8347-461c-a8e7-330e2be00d74": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cee705e1-c3cd-41f3-b87c-be7e5a805510": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "b9d3afc7-698b-419f-b84a-73561d6200e4": {
+            "x": 64,
+            "y": 0,
+            "width": 624,
+            "height": 288,
+            "content": "## Manual flow: add a person during the run\n\nThe Sympa API cannot create an employee in GenericPerson, so this flow cannot provoke its own event.\n\n1. Start the flow. The trigger takes a baseline of the employee numbers.\n2. Add an employee in Sympa (or complete the onboarding of a new hire).\n3. Sympa serves reads from a reporting database that lags by up to 30 minutes, and the trigger polls every 15 minutes: expect New Person within about 45 minutes.\n\n`customFields.manual` marks the flow as manual: the Testing stage skips it (AfterAll waits 2700 s)."
+        }
+    }
+}
