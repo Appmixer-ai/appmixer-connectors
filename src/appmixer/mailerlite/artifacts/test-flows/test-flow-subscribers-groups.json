@@ -1,6 +1,6 @@
 {
     "name": "E2E MailerLite - subscribers and groups",
-    "description": "End-to-end test for the MailerLite connector: Create Subscriber (custom fields, status), Update Subscriber, Get Subscriber, Add Subscriber To Group, Find Subscribers (group filter), Remove Subscriber From Group and Make API Call.",
+    "description": "End-to-end test for the MailerLite connector: Create Subscriber (custom fields, status), Update Subscriber, Get Subscriber, Add Subscriber To Group, Find Subscribers (group filter returns only the group member, not a second subscriber outside the group), Remove Subscriber From Group and Make API Call.",
     "flow": {
         "c48e48e7-78b6-4a40-b5a6-f22730b979df": {
             "type": "appmixer.utils.controls.OnStart",
@@ -416,8 +416,8 @@
                 "onError": "stopFlow"
             }
         },
-        "4a061239-3ffe-419e-b907-6ac476e899b0": {
-            "type": "appmixer.mailerlite.core.FindSubscribers",
+        "d3f1a7c2-5b84-4e19-9c6a-2f0b8e4d7a13": {
+            "type": "appmixer.mailerlite.core.CreateSubscriber",
             "x": 1312,
             "y": 656,
             "version": "1.0.0",
@@ -432,6 +432,58 @@
                 "transform": {
                     "in": {
                         "05cc31ef-f1b0-4775-8a50-da6a9d37fdf8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "6b0e93d4-1c7a-4f28-a5e6-3d9f2b81c047": {
+                                            "variable": "$.c48e48e7-78b6-4a40-b5a6-f22730b979df.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "name": {},
+                                    "status": {}
+                                },
+                                "lambda": {
+                                    "email": "mailerlite-e2e-outsider-{{{6b0e93d4-1c7a-4f28-a5e6-3d9f2b81c047}}}@example.com",
+                                    "name": "E2E Outsider",
+                                    "status": "active"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4a061239-3ffe-419e-b907-6ac476e899b0": {
+            "type": "appmixer.mailerlite.core.FindSubscribers",
+            "x": 1520,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d3f1a7c2-5b84-4e19-9c6a-2f0b8e4d7a13": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d3f1a7c2-5b84-4e19-9c6a-2f0b8e4d7a13": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
@@ -454,7 +506,7 @@
                                 },
                                 "lambda": {
                                     "group": "{{{640602b7-ca56-4270-9ec9-83c3fba951f3}}}",
-                                    "outputType": "first"
+                                    "outputType": "array"
                                 }
                             }
                         }
@@ -468,8 +520,8 @@
         },
         "58d78231-0f69-4fd7-a1ff-2ef6da64a83d": {
             "type": "appmixer.utils.test.Assert",
-            "x": 1520,
-            "y": 656,
+            "x": 1728,
+            "y": 784,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -487,7 +539,24 @@
                                 "modifiers": {
                                     "expression": {
                                         "20c33f65-2255-476f-a048-cd6027d340fa": {
-                                            "variable": "$.4a061239-3ffe-419e-b907-6ac476e899b0.out.email",
+                                            "variable": "$.4a061239-3ffe-419e-b907-6ac476e899b0.out.count",
+                                            "functions": []
+                                        },
+                                        "a4e7c1d9-3b52-4f80-8e6a-71d2c9b0f356": {
+                                            "variable": "$.4a061239-3ffe-419e-b907-6ac476e899b0.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "f2b9d6e3-8c41-4a7f-b5d0-6e1a3c97d284": {
+                                            "variable": "$.375203e0-63ea-4d0b-bec5-b3e077013e2b.out.id",
                                             "functions": []
                                         }
                                     }
@@ -497,8 +566,13 @@
                                         "AND": [
                                             {
                                                 "field": "{{{20c33f65-2255-476f-a048-cd6027d340fa}}}",
-                                                "assertion": "regex",
-                                                "regex": "^mailerlite-e2e-\\d+@example\\.com$"
+                                                "assertion": "equal",
+                                                "expected": 1
+                                            },
+                                            {
+                                                "field": "{{{a4e7c1d9-3b52-4f80-8e6a-71d2c9b0f356}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{f2b9d6e3-8c41-4a7f-b5d0-6e1a3c97d284}}}"
                                             }
                                         ]
                                     }
@@ -515,8 +589,8 @@
         },
         "9186799d-ee99-44f5-9737-604fc6c07d7b": {
             "type": "appmixer.mailerlite.core.RemoveSubscriberFromGroup",
-            "x": 1520,
-            "y": 784,
+            "x": 1728,
+            "y": 912,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -570,8 +644,8 @@
         },
         "830fe7f7-61c7-4d88-ac5f-fa12f6bd1c7f": {
             "type": "appmixer.mailerlite.core.GetSubscriber",
-            "x": 1728,
-            "y": 912,
+            "x": 1936,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -609,8 +683,8 @@
         },
         "718e5ab2-1c37-47fd-92e7-94f6d9eea569": {
             "type": "appmixer.utils.test.Assert",
-            "x": 1936,
-            "y": 912,
+            "x": 2144,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -660,8 +734,8 @@
         },
         "06daf1ef-da01-4cbd-87cc-42cdf48a69ac": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 2144,
-            "y": 912,
+            "x": 2352,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -694,8 +768,8 @@
         },
         "42da1bbf-0ef8-44a1-bb04-0049c8607e3c": {
             "type": "appmixer.mailerlite.core.MakeApiCall",
-            "x": 2352,
-            "y": 912,
+            "x": 2560,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -733,10 +807,10 @@
                 "onError": "stopFlow"
             }
         },
-        "4061ea65-27ff-488d-bb37-6b313beadf59": {
+        "8e2c4b19-7a3d-4f65-b0e1-c94d2a6f3b58": {
             "type": "appmixer.mailerlite.core.MakeApiCall",
-            "x": 2560,
-            "y": 912,
+            "x": 2768,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -749,6 +823,47 @@
                 "transform": {
                     "in": {
                         "42da1bbf-0ef8-44a1-bb04-0049c8607e3c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "c5a8e2f1-4d93-4b70-a6e2-9f3b1d8c7e45": {
+                                            "variable": "$.d3f1a7c2-5b84-4e19-9c6a-2f0b8e4d7a13.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/subscribers/{{{c5a8e2f1-4d93-4b70-a6e2-9f3b1d8c7e45}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4061ea65-27ff-488d-bb37-6b313beadf59": {
+            "type": "appmixer.mailerlite.core.MakeApiCall",
+            "x": 2976,
+            "y": 1040,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8e2c4b19-7a3d-4f65-b0e1-c94d2a6f3b58": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e2c4b19-7a3d-4f65-b0e1-c94d2a6f3b58": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
@@ -785,8 +900,8 @@
         },
         "e2844747-582e-438e-bb21-7111c2b5899e": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 2768,
-            "y": 912,
+            "x": 3184,
+            "y": 1040,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -834,10 +949,10 @@
     "notes": {
         "dced69a8-1d5e-484b-a470-aeb87b9e8cc5": {
             "x": 64,
-            "y": 1072,
+            "y": 1200,
             "width": 672,
             "height": 224,
-            "content": "## Test data\n\nThe flow creates its own subscriber (mailerlite-e2e-<timestamp>@example.com) and group (E2E group <timestamp>) and deletes both after AfterAll with Make API Call. Nothing must exist in the account beforehand."
+            "content": "## Test data\n\nThe flow creates its own subscribers (mailerlite-e2e-<timestamp>@example.com, added to the group, and mailerlite-e2e-outsider-<timestamp>@example.com, not in the group) and group (E2E group <timestamp>) and deletes all of them after AfterAll with Make API Call. Find Subscribers by the new group must return exactly the group member, which proves the group filter is applied. Nothing must exist in the account beforehand."
         }
     }
 }
