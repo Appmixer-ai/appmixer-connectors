@@ -1,0 +1,728 @@
+{
+    "name": "E2E Spotify - playlist edits",
+    "description": "End-to-end test for the Spotify connector - creates a playlist, adds a track, renames it with Update Playlist and checks the change with Get Playlist, removes the track with Remove Playlist Items and checks the playlist is empty, then deletes the playlist.",
+    "type": "automation",
+    "notes": {
+        "afb8206f-1e55-432b-ae7a-1c1663747634": {
+            "x": 64,
+            "y": 1040,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThis flow provokes all of its own data: **Create Playlist** makes a private playlist named `E2E Spotify Edits <OnStart time>`, and **Delete Playlist** removes it after `AfterAll`, so nothing has to pre-exist on the tenant.\n\n**Find Tracks** searches the live catalogue for `The Beatles` / `Hey Jude` (minScore 0.5). If Spotify returns no match the component emits on `notFound` and the chain stalls until the `AfterAll` timeout. The connected account must be on the Spotify app's user list (Personal tier, formerly Development Mode)."
+        }
+    },
+    "flow": {
+        "74fcf39a-0f5c-41d8-8a7e-e572b257ea05": {
+            "type": "appmixer.utils.controls.OnStart",
+            "label": "On Start",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2bfb8eec-5a3e-4fb1-859f-462205a953d4": {
+            "type": "appmixer.spotify.core.CreatePlaylist",
+            "label": "Create Playlist",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "74fcf39a-0f5c-41d8-8a7e-e572b257ea05": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "74fcf39a-0f5c-41d8-8a7e-e572b257ea05": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "7c903caf-df94-4915-9fde-ee6679ed8660": {
+                                            "variable": "$.74fcf39a-0f5c-41d8-8a7e-e572b257ea05.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "description": {},
+                                    "public": {},
+                                    "collaborative": {}
+                                },
+                                "lambda": {
+                                    "name": "E2E Spotify Edits {{{7c903caf-df94-4915-9fde-ee6679ed8660}}}",
+                                    "description": "Appmixer E2E test playlist - created and deleted by the same flow run.",
+                                    "public": false,
+                                    "collaborative": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "64bf6cf1-82f0-4260-92c3-794f1a050b56": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert Create Playlist",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2bfb8eec-5a3e-4fb1-859f-462205a953d4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2bfb8eec-5a3e-4fb1-859f-462205a953d4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "192d27c7-2347-465c-b886-5648d6ebd6d0": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{192d27c7-2347-465c-b886-5648d6ebd6d0}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[A-Za-z0-9]{22}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8fef85bc-52b5-4d28-9cd1-ea304325e541": {
+            "type": "appmixer.spotify.core.FindTracks",
+            "label": "Find Tracks",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2bfb8eec-5a3e-4fb1-859f-462205a953d4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2bfb8eec-5a3e-4fb1-859f-462205a953d4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "artist": {},
+                                    "title": {},
+                                    "minScore": {},
+                                    "maxResults": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "artist": "The Beatles",
+                                    "title": "Hey Jude",
+                                    "minScore": 0.5,
+                                    "maxResults": 10,
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "de17d5cd-28a6-4ba7-884b-ee4873a58edf": {
+            "type": "appmixer.spotify.core.AddItemsToPlaylist",
+            "label": "Add Items To Playlist",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8fef85bc-52b5-4d28-9cd1-ea304325e541": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8fef85bc-52b5-4d28-9cd1-ea304325e541": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "e6de3663-d781-4ddf-8192-6d77d7f84279": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "uris": {
+                                        "ac41505f-34d9-4af9-ad22-e093d8d1f2d1": {
+                                            "variable": "$.8fef85bc-52b5-4d28-9cd1-ea304325e541.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].uri"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "position": {},
+                                    "skipDuplicates": {}
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{e6de3663-d781-4ddf-8192-6d77d7f84279}}}",
+                                    "uris": "{{{ac41505f-34d9-4af9-ad22-e093d8d1f2d1}}}",
+                                    "position": 0,
+                                    "skipDuplicates": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6d99ee5e-42b9-4961-a3a8-4059ea68a68a": {
+            "type": "appmixer.spotify.core.UpdatePlaylist",
+            "label": "Update Playlist",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "de17d5cd-28a6-4ba7-884b-ee4873a58edf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "de17d5cd-28a6-4ba7-884b-ee4873a58edf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "bb0551d4-d13a-4939-988f-aabe8023f8f0": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "name": {
+                                        "9e31fa3a-b74e-4679-b903-5f85633762c9": {
+                                            "variable": "$.74fcf39a-0f5c-41d8-8a7e-e572b257ea05.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "description": {},
+                                    "public": {},
+                                    "collaborative": {}
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{bb0551d4-d13a-4939-988f-aabe8023f8f0}}}",
+                                    "name": "E2E Spotify Edited {{{9e31fa3a-b74e-4679-b903-5f85633762c9}}}",
+                                    "description": "Renamed by the Appmixer E2E test.",
+                                    "public": false,
+                                    "collaborative": false
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "96713258-a92e-45ad-a30d-86a1f98e2e84": {
+            "type": "appmixer.spotify.core.GetPlaylist",
+            "label": "Get Playlist",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6d99ee5e-42b9-4961-a3a8-4059ea68a68a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6d99ee5e-42b9-4961-a3a8-4059ea68a68a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "1da2b402-181f-4bc4-98a4-20ec039c3e3a": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{1da2b402-181f-4bc4-98a4-20ec039c3e3a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81b753ac-c6fd-4573-807b-de0cf98252bf": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert Updated Playlist",
+            "x": 1520,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "96713258-a92e-45ad-a30d-86a1f98e2e84": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "96713258-a92e-45ad-a30d-86a1f98e2e84": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9e16ce85-4367-4cfb-9379-669ffb817c5d": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.name",
+                                            "functions": []
+                                        },
+                                        "d5979abb-1a24-44c6-b561-19428bf438c2": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.description",
+                                            "functions": []
+                                        },
+                                        "7c4750c4-1cc0-47af-8ce2-cc29988bd7d1": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.public",
+                                            "functions": []
+                                        },
+                                        "8155bd04-6d25-431b-94b5-ee05da58bd58": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.totalItems",
+                                            "functions": []
+                                        },
+                                        "4730bf5f-0872-48d8-84f6-8807fde6826d": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.snapshotId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9e16ce85-4367-4cfb-9379-669ffb817c5d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Spotify Edited "
+                                            },
+                                            {
+                                                "field": "{{{d5979abb-1a24-44c6-b561-19428bf438c2}}}",
+                                                "assertion": "equal",
+                                                "expected": "Renamed by the Appmixer E2E test."
+                                            },
+                                            {
+                                                "field": "{{{7c4750c4-1cc0-47af-8ce2-cc29988bd7d1}}}",
+                                                "assertion": "equal",
+                                                "expected": "false"
+                                            },
+                                            {
+                                                "field": "{{{8155bd04-6d25-431b-94b5-ee05da58bd58}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{4730bf5f-0872-48d8-84f6-8807fde6826d}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec031b3e-a64a-4155-abd3-2c8eee35132c": {
+            "type": "appmixer.spotify.core.RemovePlaylistItems",
+            "label": "Remove Playlist Items",
+            "x": 1728,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "96713258-a92e-45ad-a30d-86a1f98e2e84": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "96713258-a92e-45ad-a30d-86a1f98e2e84": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "a75714c3-e886-454c-820c-5af7b49422ac": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "uris": {
+                                        "a1e8e5ca-12b6-482a-8e28-8b44ab6a7547": {
+                                            "variable": "$.8fef85bc-52b5-4d28-9cd1-ea304325e541.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].uri"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "snapshotId": {
+                                        "6b43d52c-a8d0-494b-92d4-4c07dcf4bf5f": {
+                                            "variable": "$.96713258-a92e-45ad-a30d-86a1f98e2e84.out.snapshotId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{a75714c3-e886-454c-820c-5af7b49422ac}}}",
+                                    "uris": "{{{a1e8e5ca-12b6-482a-8e28-8b44ab6a7547}}}",
+                                    "snapshotId": "{{{6b43d52c-a8d0-494b-92d4-4c07dcf4bf5f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cdaa8bea-626d-43a4-802d-14b045abf7d5": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert Remove Playlist Items",
+            "x": 1936,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ec031b3e-a64a-4155-abd3-2c8eee35132c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec031b3e-a64a-4155-abd3-2c8eee35132c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "354d4518-344e-40a9-aa0b-f1d64089497b": {
+                                            "variable": "$.ec031b3e-a64a-4155-abd3-2c8eee35132c.out.removed",
+                                            "functions": []
+                                        },
+                                        "0c2232b3-67c1-40b0-a187-e9e1f2b22ee6": {
+                                            "variable": "$.ec031b3e-a64a-4155-abd3-2c8eee35132c.out.snapshotId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{354d4518-344e-40a9-aa0b-f1d64089497b}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{0c2232b3-67c1-40b0-a187-e9e1f2b22ee6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "78977c74-8529-42e3-9358-23467195e521": {
+            "type": "appmixer.spotify.core.ListPlaylistItems",
+            "label": "List Playlist Items",
+            "x": 2144,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ec031b3e-a64a-4155-abd3-2c8eee35132c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ec031b3e-a64a-4155-abd3-2c8eee35132c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "eb328983-2bb0-4626-9c5a-2b703c7c1f8f": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{eb328983-2bb0-4626-9c5a-2b703c7c1f8f}}}",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ecec80e4-4807-4e94-9672-ce52755e3be4": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert Playlist Is Empty",
+            "x": 2352,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "78977c74-8529-42e3-9358-23467195e521": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "78977c74-8529-42e3-9358-23467195e521": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bedb0062-6aaa-4dbb-be01-ba6dc003a983": {
+                                            "variable": "$.78977c74-8529-42e3-9358-23467195e521.out.count",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bedb0062-6aaa-4dbb-be01-ba6dc003a983}}}",
+                                                "assertion": "equal",
+                                                "expected": "0"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ed8ae3b7-dac0-405b-8e94-8e0af86d57fb": {
+            "type": "appmixer.utils.test.AfterAll",
+            "label": "After All",
+            "x": 2560,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "64bf6cf1-82f0-4260-92c3-794f1a050b56": [
+                        "out"
+                    ],
+                    "81b753ac-c6fd-4573-807b-de0cf98252bf": [
+                        "out"
+                    ],
+                    "cdaa8bea-626d-43a4-802d-14b045abf7d5": [
+                        "out"
+                    ],
+                    "ecec80e4-4807-4e94-9672-ce52755e3be4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "af94e6c1-c9b3-4249-9aa9-4fc5bd5604f8": {
+            "type": "appmixer.spotify.core.DeletePlaylist",
+            "label": "Delete Playlist",
+            "x": 2768,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ed8ae3b7-dac0-405b-8e94-8e0af86d57fb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ed8ae3b7-dac0-405b-8e94-8e0af86d57fb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "playlistId": {
+                                        "24dc577b-0de8-4ac6-9224-f6b07493c303": {
+                                            "variable": "$.2bfb8eec-5a3e-4fb1-859f-462205a953d4.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "playlistId": "{{{24dc577b-0de8-4ac6-9224-f6b07493c303}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21d1e1d9-2c44-4984-a61c-33420450719e": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "label": "Process E2E Results",
+            "x": 2976,
+            "y": 912,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "af94e6c1-c9b3-4249-9aa9-4fc5bd5604f8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "af94e6c1-c9b3-4249-9aa9-4fc5bd5604f8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "6c27f0f3-bf4d-48f6-a9f3-5ff7663b163c": {
+                                            "variable": "$.ed8ae3b7-dac0-405b-8e94-8e0af86d57fb.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Spotify - playlist edits",
+                                    "result": "{{{6c27f0f3-bf4d-48f6-a9f3-5ff7663b163c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

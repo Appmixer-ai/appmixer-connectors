@@ -1,0 +1,409 @@
+{
+    "name": "E2E Spotify - new saved track trigger",
+    "description": "End-to-end test for the Spotify connector - the New Saved Track trigger records its baseline, Save To Library then saves a track found by Find Tracks, the trigger must emit it, and Make API Call removes the track from the library again.",
+    "type": "automation",
+    "notes": {
+        "992b1f9a-e5a3-46fd-83fb-95fecad07d88": {
+            "x": 64,
+            "y": 528,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption and timing\n\n**New Saved Track** records the library's current state on its first poll and emits only tracks saved later, so the **Wait 1m** before Save To Library must stay: a track saved at flow start lands in the baseline and is never emitted.\n\nThe flow saves `Daft Punk - Veridis Quo` and removes it again after `AfterAll`. If that track is **already saved** on the test account (for example after an aborted run), saving it again may not produce a new save and the trigger never fires: remove it from Liked Songs and rerun. The account must be on the Spotify app's user list (Personal tier)."
+        }
+    },
+    "flow": {
+        "2658d84b-eafa-43e7-8ef6-6370ddb512e8": {
+            "type": "appmixer.utils.controls.OnStart",
+            "label": "On Start",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0d74091b-a8bb-4fc5-a7ec-bbb36af11406": {
+            "type": "appmixer.utils.timers.Wait",
+            "label": "Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2658d84b-eafa-43e7-8ef6-6370ddb512e8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2658d84b-eafa-43e7-8ef6-6370ddb512e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4390dfe7-22ee-4098-9ae6-40d006efb280": {
+            "type": "appmixer.spotify.core.FindTracks",
+            "label": "Find Tracks",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0d74091b-a8bb-4fc5-a7ec-bbb36af11406": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0d74091b-a8bb-4fc5-a7ec-bbb36af11406": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "artist": {},
+                                    "title": {},
+                                    "minScore": {},
+                                    "maxResults": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "artist": "Daft Punk",
+                                    "title": "Veridis Quo",
+                                    "minScore": 0.5,
+                                    "maxResults": 10,
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "878fdfc9-cfc3-4d9a-8dbc-c17eca45d229": {
+            "type": "appmixer.spotify.core.SaveToLibrary",
+            "label": "Save To Library",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4390dfe7-22ee-4098-9ae6-40d006efb280": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4390dfe7-22ee-4098-9ae6-40d006efb280": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "uris": {
+                                        "7adc6960-cc95-4444-aab9-4a08f3cbdd86": {
+                                            "variable": "$.4390dfe7-22ee-4098-9ae6-40d006efb280.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].uri"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "uris": "{{{7adc6960-cc95-4444-aab9-4a08f3cbdd86}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6287c601-b4d9-4274-a486-80c839ba0c11": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert Save To Library",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "878fdfc9-cfc3-4d9a-8dbc-c17eca45d229": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "878fdfc9-cfc3-4d9a-8dbc-c17eca45d229": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "9eb915a4-81f3-49c9-8a26-3eeeb8aec038": {
+                                            "variable": "$.878fdfc9-cfc3-4d9a-8dbc-c17eca45d229.out.saved",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{9eb915a4-81f3-49c9-8a26-3eeeb8aec038}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0ec7df4d-64ca-409b-b74a-3a870b330ceb": {
+            "type": "appmixer.spotify.core.NewSavedTrack",
+            "label": "New Saved Track",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "768c8c69-2eb7-4681-a5e8-85a6d818b38f": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert New Saved Track",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0ec7df4d-64ca-409b-b74a-3a870b330ceb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0ec7df4d-64ca-409b-b74a-3a870b330ceb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c219ac52-3dec-4b86-8134-52265635335e": {
+                                            "variable": "$.0ec7df4d-64ca-409b-b74a-3a870b330ceb.out.uri",
+                                            "functions": []
+                                        },
+                                        "33d4570c-59d4-40c7-9b27-dea8e19e0258": {
+                                            "variable": "$.0ec7df4d-64ca-409b-b74a-3a870b330ceb.out.addedAt",
+                                            "functions": []
+                                        },
+                                        "2775986e-3140-4c26-a900-ca632d45e24a": {
+                                            "variable": "$.0ec7df4d-64ca-409b-b74a-3a870b330ceb.out.name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c219ac52-3dec-4b86-8134-52265635335e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^spotify:track:[A-Za-z0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{33d4570c-59d4-40c7-9b27-dea8e19e0258}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{2775986e-3140-4c26-a900-ca632d45e24a}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0ff43527-b100-4aec-b939-557370a4b928": {
+            "type": "appmixer.utils.test.AfterAll",
+            "label": "After All",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6287c601-b4d9-4274-a486-80c839ba0c11": [
+                        "out"
+                    ],
+                    "768c8c69-2eb7-4681-a5e8-85a6d818b38f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ef4f04b6-2089-4a57-b504-8ede9bb3f15d": {
+            "type": "appmixer.spotify.core.MakeApiCall",
+            "label": "Remove From Library (cleanup)",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0ff43527-b100-4aec-b939-557370a4b928": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0ff43527-b100-4aec-b939-557370a4b928": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {
+                                        "a266f2c3-b635-4cf3-afd2-de4e85a9f0d9": {
+                                            "variable": "$.4390dfe7-22ee-4098-9ae6-40d006efb280.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].uri"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/me/library",
+                                    "method": "DELETE",
+                                    "parameters": "{\"uris\": \"{{{a266f2c3-b635-4cf3-afd2-de4e85a9f0d9}}}\"}",
+                                    "headers": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4da8b765-42cb-4d1f-94ad-03de0be43bdf": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "label": "Process E2E Results",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "ef4f04b6-2089-4a57-b504-8ede9bb3f15d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "ef4f04b6-2089-4a57-b504-8ede9bb3f15d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "b876889f-920f-4092-8374-d473672e9aa2": {
+                                            "variable": "$.0ff43527-b100-4aec-b939-557370a4b928.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Spotify - new saved track trigger",
+                                    "result": "{{{b876889f-920f-4092-8374-d473672e9aa2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

@@ -36,6 +36,10 @@ module.exports = {
         // migration - the migration guide does not spell out the scope for a playlist
         // URI, so the library scope is requested as the safe superset. If a live run
         // shows the playlist-modify scopes are enough, drop it (and bump the bundle).
+        // `user-library-modify` also covers SaveToLibrary (`PUT /me/library`). The
+        // NewSavedTrack trigger (`GET /me/tracks`) needs `user-library-read` as well; it
+        // asks for it through its own component-level scope, so accounts that do not use
+        // that trigger keep the scope set they consented to.
         scope: [
             'playlist-read-private',
             'playlist-modify-private',
