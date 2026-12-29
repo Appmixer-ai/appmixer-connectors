@@ -27,7 +27,7 @@ describe('Zoho module errors', () => {
         await assert.rejects(clientRefusing(400, INVALID_MODULE).getRecords('Cases'), err => {
             assert.match(err.message, /^the module name given seems to be invalid \(GET \/crm\/v2\/Cases\)\. /);
             assert.match(err.message, /not in its edition/);
-            assert.deepStrictEqual({ ...err, message: INVALID_MODULE.message }, INVALID_MODULE);
+            assert.deepStrictEqual({ ...err, message: INVALID_MODULE.message }, { ...INVALID_MODULE, statusCode: 400 });
             return true;
         });
     });
@@ -42,7 +42,7 @@ describe('Zoho module errors', () => {
         });
     });
 
-    it('should leave other errors as Zoho sent them', async () => {
+    it('should leave other errors as Zoho sent them, with the HTTP status added', async () => {
 
         const errors = [
             { code: 'INVALID_DATA', details: { id: '1' }, message: 'the id given seems to be invalid', status: 'error' },
@@ -50,8 +50,9 @@ describe('Zoho module errors', () => {
             { code: 57, message: 'You are not authorized to perform this operation' }
         ];
         for (const data of errors) {
+            const expected = { ...data, statusCode: 400 };
             await assert.rejects(clientRefusing(400, data).getRecords('Cases'), err => {
-                assert.deepStrictEqual(err, data);
+                assert.deepStrictEqual(err, expected);
                 return true;
             });
         }

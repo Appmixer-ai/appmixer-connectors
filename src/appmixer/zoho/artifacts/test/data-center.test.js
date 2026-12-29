@@ -310,7 +310,12 @@ describe('Zoho data centers', () => {
             });
             await assert.rejects(
                 crmAuth.definition.refreshAccessToken({
-                    clientId: 'c', clientSecret: 's', refreshToken: 'r', profileInfo: { region: 'eu' }, httpRequest
+                    clientId: 'c',
+                    clientSecret: 's',
+                    refreshToken: 'r',
+                    profileInfo: { region: 'eu' },
+                    InvalidTokenError: class extends Error {},
+                    httpRequest
                 }),
                 /Zoho refused to refresh the access token: invalid_code/
             );
