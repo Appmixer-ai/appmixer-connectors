@@ -1,0 +1,759 @@
+{
+    "name": "E2E Google Calendar - Event triggers (NewEvent, UpdatedEvent, DeletedEvent)",
+    "description": "Self-contained E2E test of the polling event triggers: creates an event in the primary calendar after the triggers took their baseline (NewEvent fires), updates it (UpdatedEvent fires) and deletes it (DeletedEvent fires, doubles as cleanup).",
+    "type": "automation",
+    "notes": {
+        "92c208d5-e576-4126-92ef-8598ba2053be": {
+            "x": 64,
+            "y": -280,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Timing of the provoked events\n\nNewEvent, UpdatedEvent and DeletedEvent are polling triggers: their first tick only records a baseline and later ticks emit what changed after it. The first **Wait (2m)** lets that baseline tick happen before the event is created; the second **Wait (1m)** makes sure UpdatedEvent has ticked after the creation, otherwise the update of a brand-new event is (correctly) not an update. Do not remove either. The filters drop events other flows create in the same **primary** calendar. Expect up to ~6 minutes per run, hence AfterAll timeout 600 s."
+        }
+    },
+    "flow": {
+        "4418f26c-5335-46fb-ada4-862da3784a43": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0ff7a72c-70e6-4559-9963-7fb29e611824": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4418f26c-5335-46fb-ada4-862da3784a43": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4418f26c-5335-46fb-ada4-862da3784a43": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "calendarId",
+                                                "text": "primary"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "96b7d9c9-d570-41e5-ad69-b072ec68b5e4": {
+            "type": "appmixer.utils.timers.Wait",
+            "label": "Wait (first tick sets the baseline)",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0ff7a72c-70e6-4559-9963-7fb29e611824": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0ff7a72c-70e6-4559-9963-7fb29e611824": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6d8c331f-0140-4692-b8d5-4c229a6704fa": {
+            "type": "appmixer.google.calendar.CreateEvent",
+            "label": "CreateEvent (provokes NewEvent)",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "96b7d9c9-d570-41e5-ad69-b072ec68b5e4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "96b7d9c9-d570-41e5-ad69-b072ec68b5e4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "calendarId": {
+                                        "var-cal": {
+                                            "variable": "$.0ff7a72c-70e6-4559-9963-7fb29e611824.out.calendarId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "start": {
+                                        "var-start": {
+                                            "variable": "$.4418f26c-5335-46fb-ada4-862da3784a43.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "hours": {
+                                                            "value": 24
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "end": {
+                                        "var-end": {
+                                            "variable": "$.4418f26c-5335-46fb-ada4-862da3784a43.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "hours": {
+                                                            "value": 25
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "summary": {}
+                                },
+                                "lambda": {
+                                    "calendarId": "{{{var-cal}}}",
+                                    "start": "{{{var-start}}}",
+                                    "end": "{{{var-end}}}",
+                                    "summary": "E2E Google Calendar triggers - created"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3a9162c6-94cc-46b6-b878-fdf243203a72": {
+            "type": "appmixer.google.calendar.NewEvent",
+            "label": "NewEvent (trigger under test)",
+            "x": 64,
+            "y": 208,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "calendarId": "primary"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2d921712-9ce0-4496-aa77-0513ce20b75c": {
+            "type": "appmixer.utils.filters.Contains",
+            "label": "Only the event this flow created",
+            "x": 272,
+            "y": 208,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3a9162c6-94cc-46b6-b878-fdf243203a72": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3a9162c6-94cc-46b6-b878-fdf243203a72": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "sourceData": {
+                                        "var-sum": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.summary",
+                                            "functions": []
+                                        }
+                                    },
+                                    "value": {}
+                                },
+                                "lambda": {
+                                    "sourceData": "{{{var-sum}}}",
+                                    "value": "E2E Google Calendar triggers - created"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8224c0bc-9c72-40d8-91fe-c0c192483682": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert: NewEvent emitted the created event",
+            "x": 480,
+            "y": 208,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2d921712-9ce0-4496-aa77-0513ce20b75c": [
+                        "contains"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2d921712-9ce0-4496-aa77-0513ce20b75c": {
+                            "contains": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "chk-id": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.id",
+                                            "functions": []
+                                        },
+                                        "chk-cal": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.calendarId",
+                                            "functions": []
+                                        },
+                                        "chk-sum": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.summary",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{chk-id}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{chk-cal}}}",
+                                                "assertion": "equal",
+                                                "expected": "primary"
+                                            },
+                                            {
+                                                "field": "{{{chk-sum}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Google Calendar triggers - created"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0278d72e-41b4-4328-bf15-1abdff60e1ed": {
+            "type": "appmixer.utils.timers.Wait",
+            "label": "Wait (UpdatedEvent baseline passes the creation)",
+            "x": 480,
+            "y": 336,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2d921712-9ce0-4496-aa77-0513ce20b75c": [
+                        "contains"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2d921712-9ce0-4496-aa77-0513ce20b75c": {
+                            "contains": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "84f54a6c-064c-482f-8b49-279b54ad5ea5": {
+            "type": "appmixer.google.calendar.UpdateEvent",
+            "label": "UpdateEvent (provokes UpdatedEvent)",
+            "x": 688,
+            "y": 336,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0278d72e-41b4-4328-bf15-1abdff60e1ed": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0278d72e-41b4-4328-bf15-1abdff60e1ed": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "calendarId": {
+                                        "var-cal": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.calendarId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "eventId": {
+                                        "var-id": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "start": {
+                                        "var-start": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.created",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "hours": {
+                                                            "value": 26
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "end": {
+                                        "var-end": {
+                                            "variable": "$.3a9162c6-94cc-46b6-b878-fdf243203a72.out.created",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "hours": {
+                                                            "value": 27
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "summary": {}
+                                },
+                                "lambda": {
+                                    "calendarId": "{{{var-cal}}}",
+                                    "eventId": "{{{var-id}}}",
+                                    "start": "{{{var-start}}}",
+                                    "end": "{{{var-end}}}",
+                                    "summary": "E2E Google Calendar triggers - updated"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f96d05ae-20cf-4e2f-8070-01dadc115272": {
+            "type": "appmixer.google.calendar.UpdatedEvent",
+            "label": "UpdatedEvent (trigger under test)",
+            "x": 64,
+            "y": 464,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "calendarId": "primary"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9e6c54aa-1a6d-4c8a-8e52-5485289890fd": {
+            "type": "appmixer.utils.filters.Contains",
+            "label": "Only the event this flow updated",
+            "x": 272,
+            "y": 464,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f96d05ae-20cf-4e2f-8070-01dadc115272": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f96d05ae-20cf-4e2f-8070-01dadc115272": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "sourceData": {
+                                        "var-sum": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.summary",
+                                            "functions": []
+                                        }
+                                    },
+                                    "value": {}
+                                },
+                                "lambda": {
+                                    "sourceData": "{{{var-sum}}}",
+                                    "value": "E2E Google Calendar triggers - updated"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18768bc5-a8ef-461f-9e91-9521568d2b32": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert: UpdatedEvent emitted the updated event",
+            "x": 480,
+            "y": 464,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9e6c54aa-1a6d-4c8a-8e52-5485289890fd": [
+                        "contains"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9e6c54aa-1a6d-4c8a-8e52-5485289890fd": {
+                            "contains": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "chk-id": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.id",
+                                            "functions": []
+                                        },
+                                        "chk-cal": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.calendarId",
+                                            "functions": []
+                                        },
+                                        "chk-sum": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.summary",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{chk-id}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{chk-cal}}}",
+                                                "assertion": "equal",
+                                                "expected": "primary"
+                                            },
+                                            {
+                                                "field": "{{{chk-sum}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Google Calendar triggers - updated"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "77cc4c07-b0fb-44bc-bc65-49d6d0dd84f9": {
+            "type": "appmixer.google.calendar.DeleteEvent",
+            "label": "DeleteEvent (provokes DeletedEvent, cleanup)",
+            "x": 480,
+            "y": 592,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9e6c54aa-1a6d-4c8a-8e52-5485289890fd": [
+                        "contains"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9e6c54aa-1a6d-4c8a-8e52-5485289890fd": {
+                            "contains": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "calendarId": {
+                                        "var-cal": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.calendarId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "eventId": {
+                                        "var-id": {
+                                            "variable": "$.f96d05ae-20cf-4e2f-8070-01dadc115272.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "calendarId": "{{{var-cal}}}",
+                                    "eventId": "{{{var-id}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "07b97eb4-7b57-4b11-a0de-6836cd3453e7": {
+            "type": "appmixer.google.calendar.DeletedEvent",
+            "label": "DeletedEvent (trigger under test)",
+            "x": 64,
+            "y": 720,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "calendarId": "primary"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "29061926-5bc4-4463-a866-a7d20a649c76": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert: DeletedEvent emitted a cancelled event",
+            "x": 272,
+            "y": 720,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "07b97eb4-7b57-4b11-a0de-6836cd3453e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "07b97eb4-7b57-4b11-a0de-6836cd3453e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "chk-id": {
+                                            "variable": "$.07b97eb4-7b57-4b11-a0de-6836cd3453e7.out.id",
+                                            "functions": []
+                                        },
+                                        "chk-status": {
+                                            "variable": "$.07b97eb4-7b57-4b11-a0de-6836cd3453e7.out.status",
+                                            "functions": []
+                                        },
+                                        "chk-cal": {
+                                            "variable": "$.07b97eb4-7b57-4b11-a0de-6836cd3453e7.out.calendarId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{chk-id}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{chk-status}}}",
+                                                "assertion": "equal",
+                                                "expected": "cancelled"
+                                            },
+                                            {
+                                                "field": "{{{chk-cal}}}",
+                                                "assertion": "equal",
+                                                "expected": "primary"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e0d70472-f369-4909-85bf-e20b8b851339": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 464,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8224c0bc-9c72-40d8-91fe-c0c192483682": [
+                        "out"
+                    ],
+                    "18768bc5-a8ef-461f-9e91-9521568d2b32": [
+                        "out"
+                    ],
+                    "77cc4c07-b0fb-44bc-bc65-49d6d0dd84f9": [
+                        "deleted"
+                    ],
+                    "29061926-5bc4-4463-a866-a7d20a649c76": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "af04c6fa-3f2d-49d7-99e5-a23a9af01224": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 464,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "e0d70472-f369-4909-85bf-e20b8b851339": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "e0d70472-f369-4909-85bf-e20b8b851339": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "result-var": {
+                                            "variable": "$.e0d70472-f369-4909-85bf-e20b8b851339.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "vero.a@appmixer.ai",
+                                    "testCase": "E2E Google Calendar - Event triggers (NewEvent, UpdatedEvent, DeletedEvent)",
+                                    "result": "{{{result-var}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

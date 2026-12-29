@@ -1,0 +1,766 @@
+{
+    "name": "E2E Xero - Find Invoices",
+    "description": "Creates an invoice, finds it by invoice number and by reference, checks that an unknown number goes to notFound, then deletes the invoice.",
+    "flow": {
+        "a0243f7d-8ea0-4782-a7c4-7e90b12fbb26": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66": {
+            "type": "appmixer.xero.accounting.ListTenants",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a0243f7d-8ea0-4782-a7c4-7e90b12fbb26": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a0243f7d-8ea0-4782-a7c4-7e90b12fbb26": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "items"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ea8d74ea-f8f1-4532-baeb-9a07f2990e12": {
+            "type": "appmixer.xero.accounting.CreateContact",
+            "label": "Create Contact",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66": [
+                        "tenants"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66": {
+                            "tenants": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "64fd1177-65da-407f-8292-0d3784d30b08": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Name": {
+                                        "fcf4991d-e525-42ce-99a4-25d12550eb32": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "EmailAddress": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{64fd1177-65da-407f-8292-0d3784d30b08}}}",
+                                    "Name": "E2E Find Invoices Contact {{{fcf4991d-e525-42ce-99a4-25d12550eb32}}}",
+                                    "EmailAddress": "e2e-find-invoices@appmixer.com"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e24b805-8412-4428-9eb3-8b9bfaa41ca7": {
+            "type": "appmixer.xero.accounting.CreateInvoice",
+            "label": "Create Invoice",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "ea8d74ea-f8f1-4532-baeb-9a07f2990e12": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ea8d74ea-f8f1-4532-baeb-9a07f2990e12": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "38d983e4-f55a-4763-a7cf-a83240b5b8dd": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Type": {},
+                                    "ContactID": {
+                                        "a793c178-35f4-409e-b450-79694d88d311": {
+                                            "variable": "$.ea8d74ea-f8f1-4532-baeb-9a07f2990e12.out.ContactID",
+                                            "functions": []
+                                        }
+                                    },
+                                    "InvoiceNumber": {
+                                        "c9158077-6af6-415d-8905-4e705544edac": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "Reference": {
+                                        "1ed247f9-852f-4929-8f24-2c0be4f0f558": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "LineItems": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{38d983e4-f55a-4763-a7cf-a83240b5b8dd}}}",
+                                    "Type": "ACCREC",
+                                    "ContactID": "{{{a793c178-35f4-409e-b450-79694d88d311}}}",
+                                    "InvoiceNumber": "E2E-FIND-{{{c9158077-6af6-415d-8905-4e705544edac}}}",
+                                    "Reference": "E2E \"Find\" Ref {{{1ed247f9-852f-4929-8f24-2c0be4f0f558}}}",
+                                    "LineItems": "[{\"Description\": \"E2E Test Item\", \"Quantity\": 1, \"UnitAmount\": 100, \"AccountCode\": \"200\"}]"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f0ee1a74-2a38-42b7-94cc-010b10ae069f": {
+            "type": "appmixer.xero.accounting.FindInvoices",
+            "label": "Find by Invoice Number",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8e24b805-8412-4428-9eb3-8b9bfaa41ca7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e24b805-8412-4428-9eb3-8b9bfaa41ca7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "51e0f09c-3afd-42b5-8793-908201d1ca6a": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "InvoiceNumber": {
+                                        "5b2eeb05-71d5-4a36-9d2e-0e2435ac622e": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{51e0f09c-3afd-42b5-8793-908201d1ca6a}}}",
+                                    "InvoiceNumber": "E2E-FIND-{{{5b2eeb05-71d5-4a36-9d2e-0e2435ac622e}}}",
+                                    "outputType": "items"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "89c06add-3fd7-4bba-a8b2-a2bce1c3b71f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0ee1a74-2a38-42b7-94cc-010b10ae069f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0ee1a74-2a38-42b7-94cc-010b10ae069f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6e4643a9-4694-4e4c-b234-24879d1233cb": {
+                                            "variable": "$.f0ee1a74-2a38-42b7-94cc-010b10ae069f.out.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].InvoiceID"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "a1dd7bde-5064-4852-8c1b-8a4ca9734e6c": {
+                                            "variable": "$.8e24b805-8412-4428-9eb3-8b9bfaa41ca7.out.InvoiceID",
+                                            "functions": []
+                                        },
+                                        "8f88324c-46b7-4592-adae-cd9f5bf9e1e4": {
+                                            "variable": "$.f0ee1a74-2a38-42b7-94cc-010b10ae069f.out.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].LineItems[0].AccountCode"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6e4643a9-4694-4e4c-b234-24879d1233cb}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{a1dd7bde-5064-4852-8c1b-8a4ca9734e6c}}}"
+                                            },
+                                            {
+                                                "field": "{{{8f88324c-46b7-4592-adae-cd9f5bf9e1e4}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d": {
+            "type": "appmixer.xero.accounting.FindInvoices",
+            "label": "Find by Reference",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0ee1a74-2a38-42b7-94cc-010b10ae069f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0ee1a74-2a38-42b7-94cc-010b10ae069f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "751936bc-b4fc-4cab-9e12-b8281a686dae": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Reference": {
+                                        "9310ae07-d0a8-4c80-8dd7-eca286a55890": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{751936bc-b4fc-4cab-9e12-b8281a686dae}}}",
+                                    "Reference": "E2E \"Find\" Ref {{{9310ae07-d0a8-4c80-8dd7-eca286a55890}}}",
+                                    "outputType": "items"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c7a85536-5d55-4399-a61f-b52b261028d8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "82b5a3ef-c09c-4fca-9801-bfcbe665e7c1": {
+                                            "variable": "$.a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d.out.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].InvoiceID"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "0d11ccd5-1955-415f-9ef7-e35cf6aae8ac": {
+                                            "variable": "$.8e24b805-8412-4428-9eb3-8b9bfaa41ca7.out.InvoiceID",
+                                            "functions": []
+                                        },
+                                        "96ea7269-571f-420c-a7c7-fe3dc34f26a9": {
+                                            "variable": "$.a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d.out.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].LineItems[0].AccountCode"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{82b5a3ef-c09c-4fca-9801-bfcbe665e7c1}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{0d11ccd5-1955-415f-9ef7-e35cf6aae8ac}}}"
+                                            },
+                                            {
+                                                "field": "{{{96ea7269-571f-420c-a7c7-fe3dc34f26a9}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8595f0cf-1073-4cd0-a441-8220654004a1": {
+            "type": "appmixer.xero.accounting.FindInvoices",
+            "label": "Find Missing Number",
+            "x": 1312,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a5f428ec-a9d4-4cd6-8fa3-d05aee9cec7d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "db6eaa8e-73a3-4380-bd8a-d3e1ffbc20de": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "InvoiceNumber": {
+                                        "8d59eba8-0e5a-4dcd-ab3b-c13ab0ce9f1d": {
+                                            "variable": "$.a0243f7d-8ea0-4782-a7c4-7e90b12fbb26.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{db6eaa8e-73a3-4380-bd8a-d3e1ffbc20de}}}",
+                                    "InvoiceNumber": "E2E-MISSING-{{{8d59eba8-0e5a-4dcd-ab3b-c13ab0ce9f1d}}}",
+                                    "outputType": "items"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "574b6087-17d5-4cbb-ad37-e02df624e13a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8595f0cf-1073-4cd0-a441-8220654004a1": [
+                        "out",
+                        "notFound"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8595f0cf-1073-4cd0-a441-8220654004a1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {}
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "an invoice was found",
+                                                "assertion": "equal",
+                                                "expected": "no invoice has this number"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "notFound": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8b89c7c0-c360-4908-b619-2420cdbc6540": {
+                                            "variable": "$.8e24b805-8412-4428-9eb3-8b9bfaa41ca7.out.InvoiceID",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8b89c7c0-c360-4908-b619-2420cdbc6540}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "be77ab0d-3ca8-4e7a-9983-89c99a07d402": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "89c06add-3fd7-4bba-a8b2-a2bce1c3b71f": [
+                        "out"
+                    ],
+                    "c7a85536-5d55-4399-a61f-b52b261028d8": [
+                        "out"
+                    ],
+                    "574b6087-17d5-4cbb-ad37-e02df624e13a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2a488b65-6d13-4b36-82bc-5f7f23356529": {
+            "type": "appmixer.xero.accounting.UpdateInvoice",
+            "label": "Delete Invoice (cleanup)",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "be77ab0d-3ca8-4e7a-9983-89c99a07d402": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "be77ab0d-3ca8-4e7a-9983-89c99a07d402": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "485003d8-f0a5-41e4-b3d2-2ee51c659eb6": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "InvoiceID": {
+                                        "7fb82157-dca8-4bb3-9da4-8c5860683880": {
+                                            "variable": "$.8e24b805-8412-4428-9eb3-8b9bfaa41ca7.out.InvoiceID",
+                                            "functions": []
+                                        }
+                                    },
+                                    "Status": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{485003d8-f0a5-41e4-b3d2-2ee51c659eb6}}}",
+                                    "InvoiceID": "{{{7fb82157-dca8-4bb3-9da4-8c5860683880}}}",
+                                    "Status": "DELETED"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b14bdabb-58a5-4a1c-9b67-e3ca0421a8dd": {
+            "type": "appmixer.xero.accounting.UpdateContact",
+            "label": "Archive Contact (cleanup)",
+            "x": 2144,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a488b65-6d13-4b36-82bc-5f7f23356529": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2a488b65-6d13-4b36-82bc-5f7f23356529": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "tenantId": {
+                                        "87eac9e7-9cc6-4d95-8f98-e75837f238d4": {
+                                            "variable": "$.98eff6f5-40a6-4d9b-8b61-cc5cd2bf4e66.tenants.items",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].tenantId"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "ContactID": {
+                                        "ee5ec794-0a1d-4ea5-9952-80457713c086": {
+                                            "variable": "$.ea8d74ea-f8f1-4532-baeb-9a07f2990e12.out.ContactID",
+                                            "functions": []
+                                        }
+                                    },
+                                    "ContactStatus": {}
+                                },
+                                "lambda": {
+                                    "tenantId": "{{{87eac9e7-9cc6-4d95-8f98-e75837f238d4}}}",
+                                    "ContactID": "{{{ee5ec794-0a1d-4ea5-9952-80457713c086}}}",
+                                    "ContactStatus": "ARCHIVED"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5ad4951a-3ab4-477d-81c6-6e467a6ec68a": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "b14bdabb-58a5-4a1c-9b67-e3ca0421a8dd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "b14bdabb-58a5-4a1c-9b67-e3ca0421a8dd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "db48db6e-297a-4eba-acae-307d9c46e022": {
+                                            "variable": "$.be77ab0d-3ca8-4e7a-9983-89c99a07d402.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Xero - Find Invoices",
+                                    "result": "{{{db48db6e-297a-4eba-acae-307d9c46e022}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

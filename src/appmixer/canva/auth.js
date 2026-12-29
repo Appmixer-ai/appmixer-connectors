@@ -99,8 +99,9 @@ module.exports = {
 
         refreshAccessToken: 'https://api.canva.com/rest/v1/oauth/token',
 
-        validateAccessToken: (context) => {
-            return context.httpRequest({
+        validateAccessToken: async (context) => {
+            // Introspection answers HTTP 200 also for an invalid token and reports it in `active`.
+            const { data } = await context.httpRequest({
                 method: 'POST',
                 url: 'https://api.canva.com/rest/v1/oauth/introspect',
                 headers: {
@@ -113,6 +114,10 @@ module.exports = {
                     client_secret: context.clientSecret
                 }
             });
+
+            if (!data || data.active !== true) {
+                throw new context.InvalidTokenError('Canva access token is not active.');
+            }
         }
     }
 };

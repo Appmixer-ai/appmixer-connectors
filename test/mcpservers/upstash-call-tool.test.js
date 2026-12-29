@@ -320,6 +320,9 @@ describe('mcpservers upstash_mcp_server', function() {
 
     describe('auth.js validate', function() {
 
+        // The engine's auth context offers InvalidTokenError: only that marks an API key account invalid.
+        class InvalidTokenError extends Error {}
+
         const EMAIL = 'user@example.com';
         const KEY = 'upstash-secret-key-123';
         // An error shaped like the one context.httpRequest (axios) throws: its config holds the
@@ -331,6 +334,7 @@ describe('mcpservers upstash_mcp_server', function() {
         const validate = (error) => {
             const auth = require(path.join(DIR, 'auth.js')).definition();
             return auth.validate({
+                InvalidTokenError,
                 UPSTASH_EMAIL: EMAIL,
                 UPSTASH_API_KEY: KEY,
                 httpRequest: async () => {
@@ -348,6 +352,29 @@ describe('mcpservers upstash_mcp_server', function() {
             await assert.rejects(
                 validate(httpError(403, { error: 'Forbidden' })),
                 err => err.message === 'Upstash rejected the email and API key: Forbidden' && keyFree(err)
+            );
+        });
+
+        it('marks the account invalid when the key is rejected (401/403)', async function() {
+            await assert.rejects(
+                validate(httpError(401, 'Unauthorized')),
+                err => err instanceof InvalidTokenError && keyFree(err)
+            );
+            await assert.rejects(
+                validate(httpError(403, { error: 'Forbidden' })),
+                err => err instanceof InvalidTokenError && keyFree(err)
+            );
+        });
+
+        it('keeps a plain Error for a rate limit, a server error and a network failure', async function() {
+            await assert.rejects(validate(httpError(429, {})), err => err.constructor === Error && keyFree(err));
+            await assert.rejects(validate(httpError(503, {})), err => err.constructor === Error && keyFree(err));
+            await assert.rejects(
+                validate(Object.assign(new Error('getaddrinfo ENOTFOUND'), {
+                    code: 'ENOTFOUND',
+                    config: { auth: { username: EMAIL, password: KEY } }
+                })),
+                err => err.constructor === Error && keyFree(err)
             );
         });
 

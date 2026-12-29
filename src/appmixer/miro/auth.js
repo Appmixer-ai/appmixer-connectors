@@ -27,7 +27,11 @@ const tokenRequest = async (context, params) => {
         const detail = err && err.response && err.response.data;
         if (detail && (detail.message || detail.error || detail.error_description)) {
             const message = detail.message || [detail.error, detail.error_description].filter(Boolean).join(': ');
-            throw new Error('Miro token request failed (' + err.response.status + '): ' + message);
+            const error = new Error('Miro token request failed (' + err.response.status + '): ' + message);
+            // The engine reads statusCode: 400/401/403 is a rejected token (the account is marked
+            // invalid after a failed refresh), any other status a temporary failure.
+            error.statusCode = err.response.status;
+            throw error;
         }
         throw err;
     }

@@ -155,6 +155,31 @@ describe('Miro', function() {
             assert.strictEqual(tokens.refreshToken, 'rt2');
         });
 
+        it('a rejected refresh token throws an error with the HTTP status (account marked invalid)', async function() {
+            const context = createContext({
+                responses: [httpError(400, { error: 'invalid_grant', error_description: 'The refresh token is invalid' })]
+            });
+            Object.assign(context, { clientId: 'cid', clientSecret: 'sec', refreshToken: 'rt1' });
+            await assert.rejects(auth.definition.refreshAccessToken(context), (err) => {
+                assert.strictEqual(err.statusCode, 400);
+                assert.match(err.message, /invalid_grant: The refresh token is invalid/);
+                return true;
+            });
+        });
+
+        it('a 503 of the token endpoint is not taken for a rejected token', async function() {
+            const context = createContext({
+                responses: [httpError(503, { message: 'Service unavailable' })]
+            });
+            Object.assign(context, { clientId: 'cid', clientSecret: 'sec', refreshToken: 'rt1' });
+            await assert.rejects(auth.definition.refreshAccessToken(context), (err) => {
+                const status = err.statusCode || (err.response && err.response.status);
+                assert.ok(![400, 401, 403].includes(status));
+                assert.strictEqual(err.statusCode, 503);
+                return true;
+            });
+        });
+
         it('names the account after the user and team of the token', async function() {
             const context = createContext({
                 responses: [{ data: { user: { id: '1', name: 'Jane' }, team: { id: '777', name: 'Product' }, organization: { id: 'o', name: 'Org' } } }]

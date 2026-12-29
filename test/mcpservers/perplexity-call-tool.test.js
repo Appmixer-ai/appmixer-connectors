@@ -255,6 +255,9 @@ describe('mcpservers chatmcp_server_perplexity_ask', function() {
 
     describe('auth.js validate', function() {
 
+        // The engine's auth context offers InvalidTokenError: only that marks an API key account invalid.
+        class InvalidTokenError extends Error {}
+
         const KEY = 'pplx-secret-key-123';
         // An error shaped like the one context.httpRequest (axios) throws: its config holds the
         // request headers.
@@ -265,6 +268,7 @@ describe('mcpservers chatmcp_server_perplexity_ask', function() {
         const validate = (error) => {
             const auth = require(path.join(DIR, 'auth.js')).definition();
             return auth.validate({
+                InvalidTokenError,
                 PERPLEXITY_API_KEY: KEY,
                 httpRequest: async () => {
                     throw error;
@@ -277,6 +281,29 @@ describe('mcpservers chatmcp_server_perplexity_ask', function() {
             await assert.rejects(
                 validate(httpError(401, { error: { message: 'Invalid API key provided.' } })),
                 err => err.message === 'Perplexity rejected the API key: Invalid API key provided.' && keyFree(err)
+            );
+        });
+
+        it('marks the account invalid when the key is rejected (401/403)', async function() {
+            await assert.rejects(
+                validate(httpError(401, { error: { message: 'Invalid API key provided.' } })),
+                err => err instanceof InvalidTokenError && keyFree(err)
+            );
+            await assert.rejects(
+                validate(httpError(403, {})),
+                err => err instanceof InvalidTokenError && keyFree(err)
+            );
+        });
+
+        it('keeps a plain Error for a rate limit, a server error and a network failure', async function() {
+            await assert.rejects(validate(httpError(429, {})), err => err.constructor === Error && keyFree(err));
+            await assert.rejects(validate(httpError(503, {})), err => err.constructor === Error && keyFree(err));
+            await assert.rejects(
+                validate(Object.assign(new Error('getaddrinfo ENOTFOUND'), {
+                    code: 'ENOTFOUND',
+                    config: { headers: { Authorization: `Bearer ${KEY}` } }
+                })),
+                err => err.constructor === Error && keyFree(err)
             );
         });
 

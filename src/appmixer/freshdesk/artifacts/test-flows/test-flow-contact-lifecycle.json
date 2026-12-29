@@ -2,22 +2,26 @@
     "name": "E2E Freshdesk - Contact Lifecycle",
     "description": "End-to-end test for Freshdesk connector - tests Contact CRUD lifecycle (Create, Find, Update, Delete)",
     "flow": {
-        "on-start": {
+        "e85937e1-fb73-43eb-a0e5-e684c5f89d97": {
             "type": "appmixer.utils.controls.OnStart",
             "x": 64,
             "y": 16,
             "source": {},
             "version": "1.0.0",
-            "config": {}
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
         },
-        "set-variables": {
+        "bac858da-c74e-4b07-8875-5264f040c828": {
             "type": "appmixer.utils.controls.SetVariable",
             "x": 448,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "on-start": [
+                    "e85937e1-fb73-43eb-a0e5-e684c5f89d97": [
                         "out"
                     ]
                 }
@@ -25,7 +29,7 @@
             "config": {
                 "transform": {
                     "in": {
-                        "on-start": {
+                        "e85937e1-fb73-43eb-a0e5-e684c5f89d97": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
@@ -56,16 +60,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "create-contact": {
+        "644b2a7f-6807-455a-8ea2-cff6b9950905": {
             "type": "appmixer.freshdesk.contacts.CreateContact",
             "x": 640,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "set-variables": [
+                    "bac858da-c74e-4b07-8875-5264f040c828": [
                         "out"
                     ]
                 }
@@ -73,41 +81,48 @@
             "config": {
                 "transform": {
                     "in": {
-                        "set-variables": {
+                        "bac858da-c74e-4b07-8875-5264f040c828": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "name": {
                                         "var-contact-name": {
-                                            "variable": "$.set-variables.out.contactName",
+                                            "variable": "$.bac858da-c74e-4b07-8875-5264f040c828.out.contactName",
                                             "functions": []
                                         }
                                     },
                                     "email": {
-                                        "var-contact-email": {
-                                            "variable": "$.set-variables.out.contactEmail",
-                                            "functions": []
+                                        "7d3f1c2a-9b4e-4f6a-8c1d-2e5b7a9f0c34": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_uuid4"
+                                                }
+                                            ]
                                         }
                                     }
                                 },
                                 "lambda": {
                                     "name": "{{{var-contact-name}}}",
-                                    "email": "{{{var-contact-email}}}"
+                                    "email": "e2e-freshdesk-contact-{{{7d3f1c2a-9b4e-4f6a-8c1d-2e5b7a9f0c34}}}@appmixer-test.com"
                                 }
                             }
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "find-contacts": {
+        "98b3fdfc-85ee-48cb-ba76-62f7443c1021": {
             "type": "appmixer.freshdesk.contacts.FindContacts",
             "x": 832,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "create-contact": [
+                    "644b2a7f-6807-455a-8ea2-cff6b9950905": [
                         "contact"
                     ]
                 }
@@ -115,13 +130,13 @@
             "config": {
                 "transform": {
                     "in": {
-                        "create-contact": {
+                        "644b2a7f-6807-455a-8ea2-cff6b9950905": {
                             "contact": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "email": {
                                         "var-find-email": {
-                                            "variable": "$.create-contact.contact.email",
+                                            "variable": "$.644b2a7f-6807-455a-8ea2-cff6b9950905.contact.email",
                                             "functions": []
                                         }
                                     },
@@ -135,16 +150,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "update-contact": {
+        "ec6da3f9-be1e-4693-be9b-4573e79b1e34": {
             "type": "appmixer.freshdesk.contacts.UpdateContact",
             "x": 1024,
             "y": 272,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "find-contacts": [
+                    "98b3fdfc-85ee-48cb-ba76-62f7443c1021": [
                         "out"
                     ]
                 }
@@ -152,19 +171,19 @@
             "config": {
                 "transform": {
                     "in": {
-                        "find-contacts": {
+                        "98b3fdfc-85ee-48cb-ba76-62f7443c1021": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "contactId": {
                                         "var-update-contact-id": {
-                                            "variable": "$.create-contact.contact.id",
+                                            "variable": "$.644b2a7f-6807-455a-8ea2-cff6b9950905.contact.id",
                                             "functions": []
                                         }
                                     },
                                     "name": {
                                         "var-updated-name": {
-                                            "variable": "$.set-variables.out.updatedName",
+                                            "variable": "$.bac858da-c74e-4b07-8875-5264f040c828.out.updatedName",
                                             "functions": []
                                         }
                                     }
@@ -177,16 +196,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "assert-create": {
+        "7229592a-8f4d-4723-9f56-ef67ac3eac4e": {
             "type": "appmixer.utils.test.Assert",
             "x": 1200,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "create-contact": [
+                    "644b2a7f-6807-455a-8ea2-cff6b9950905": [
                         "contact"
                     ]
                 }
@@ -194,21 +217,21 @@
             "config": {
                 "transform": {
                     "in": {
-                        "create-contact": {
+                        "644b2a7f-6807-455a-8ea2-cff6b9950905": {
                             "contact": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
                                         "field-created-id": {
-                                            "variable": "$.create-contact.contact.id",
+                                            "variable": "$.644b2a7f-6807-455a-8ea2-cff6b9950905.contact.id",
                                             "functions": []
                                         },
                                         "field-created-name": {
-                                            "variable": "$.create-contact.contact.name",
+                                            "variable": "$.644b2a7f-6807-455a-8ea2-cff6b9950905.contact.name",
                                             "functions": []
                                         },
                                         "expected-created-name": {
-                                            "variable": "$.set-variables.out.contactName",
+                                            "variable": "$.bac858da-c74e-4b07-8875-5264f040c828.out.contactName",
                                             "functions": []
                                         }
                                     }
@@ -232,16 +255,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "assert-find": {
+        "5c49ce02-6c4e-406d-93eb-6f810fb665c6": {
             "type": "appmixer.utils.test.Assert",
             "x": 1200,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "find-contacts": [
+                    "98b3fdfc-85ee-48cb-ba76-62f7443c1021": [
                         "out"
                     ]
                 }
@@ -249,17 +276,17 @@
             "config": {
                 "transform": {
                     "in": {
-                        "find-contacts": {
+                        "98b3fdfc-85ee-48cb-ba76-62f7443c1021": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
                                         "field-found-name": {
-                                            "variable": "$.find-contacts.out.name",
+                                            "variable": "$.98b3fdfc-85ee-48cb-ba76-62f7443c1021.out.name",
                                             "functions": []
                                         },
                                         "expected-found-name": {
-                                            "variable": "$.set-variables.out.contactName",
+                                            "variable": "$.bac858da-c74e-4b07-8875-5264f040c828.out.contactName",
                                             "functions": []
                                         }
                                     }
@@ -279,16 +306,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "assert-update": {
+        "5c65b03d-a2d9-40e5-87ea-97f50700d35e": {
             "type": "appmixer.utils.test.Assert",
             "x": 1200,
             "y": 272,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "update-contact": [
+                    "ec6da3f9-be1e-4693-be9b-4573e79b1e34": [
                         "contact"
                     ]
                 }
@@ -296,17 +327,17 @@
             "config": {
                 "transform": {
                     "in": {
-                        "update-contact": {
+                        "ec6da3f9-be1e-4693-be9b-4573e79b1e34": {
                             "contact": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
                                         "field-updated-name": {
-                                            "variable": "$.update-contact.contact.name",
+                                            "variable": "$.ec6da3f9-be1e-4693-be9b-4573e79b1e34.contact.name",
                                             "functions": []
                                         },
                                         "expected-updated-name": {
-                                            "variable": "$.set-variables.out.updatedName",
+                                            "variable": "$.bac858da-c74e-4b07-8875-5264f040c828.out.updatedName",
                                             "functions": []
                                         }
                                     }
@@ -326,22 +357,26 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "after-all": {
+        "a5a2c780-e933-43e1-8b25-0d610fa49286": {
             "type": "appmixer.utils.test.AfterAll",
             "x": 1392,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "assert-create": [
+                    "7229592a-8f4d-4723-9f56-ef67ac3eac4e": [
                         "out"
                     ],
-                    "assert-find": [
+                    "5c49ce02-6c4e-406d-93eb-6f810fb665c6": [
                         "out"
                     ],
-                    "assert-update": [
+                    "5c65b03d-a2d9-40e5-87ea-97f50700d35e": [
                         "out"
                     ]
                 }
@@ -350,16 +385,20 @@
                 "properties": {
                     "timeout": 30
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "delete-contact": {
+        "56dd6e9a-af86-4c2b-8ed9-9aac7aa80a05": {
             "type": "appmixer.freshdesk.contacts.DeleteContact",
             "x": 1584,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "after-all": [
+                    "a5a2c780-e933-43e1-8b25-0d610fa49286": [
                         "out"
                     ]
                 }
@@ -367,13 +406,13 @@
             "config": {
                 "transform": {
                     "in": {
-                        "after-all": {
+                        "a5a2c780-e933-43e1-8b25-0d610fa49286": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "contactId": {
                                         "var-delete-contact-id": {
-                                            "variable": "$.create-contact.contact.id",
+                                            "variable": "$.644b2a7f-6807-455a-8ea2-cff6b9950905.contact.id",
                                             "functions": []
                                         }
                                     }
@@ -385,16 +424,20 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "process-results": {
+        "14026a14-b4e3-4f2c-9f52-eeae56b95a3d": {
             "type": "appmixer.utils.test.ProcessE2EResults",
             "x": 1776,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "delete-contact": [
+                    "56dd6e9a-af86-4c2b-8ed9-9aac7aa80a05": [
                         "out"
                     ]
                 }
@@ -406,7 +449,7 @@
                 },
                 "transform": {
                     "in": {
-                        "delete-contact": {
+                        "56dd6e9a-af86-4c2b-8ed9-9aac7aa80a05": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
@@ -414,7 +457,7 @@
                                     "testCase": {},
                                     "result": {
                                         "result-var": {
-                                            "variable": "$.after-all.out",
+                                            "variable": "$.a5a2c780-e933-43e1-8b25-0d610fa49286.out",
                                             "functions": []
                                         }
                                     }
@@ -428,6 +471,10 @@
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         }
     }

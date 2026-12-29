@@ -18,7 +18,9 @@ const statusFilter = (context) => {
     return statuses ? lib.normalizeMultiselectInput(statuses, context, 'Statuses') : [];
 };
 
-// Keep the most recently updated entries when the map grows too big.
+// Request IDs are integer-like keys, which JavaScript orders numerically: this keeps the highest IDs,
+// the newest requests. A dropped older request still fires when its status changes later (first-seen
+// rule in tick), only without previousStatus.
 const trim = (known) => {
 
     const entries = Object.entries(known);
@@ -56,7 +58,6 @@ module.exports = {
             const id = String(item.id);
             const status = statusOf(item);
             const previous = known[id];
-            delete known[id];
             known[id] = status;
 
             let changed;
