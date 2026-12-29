@@ -1,49 +1,44 @@
 {
     "name": "E2E Microsoft Teams - Channel Messaging",
-    "type": "automation",
+    "description": "Posts a root message and a reply in the first channel of the first team of the account, reacts to it, edits it, reads it back, lists the channel messages and the replies, then deletes both messages.",
     "flow": {
-        "ad00f53d-c768-4e8c-91a2-7afbdfc8e83d": {
+        "aa330393-182b-4366-8c54-585c4c4b1112": {
             "type": "appmixer.utils.controls.OnStart",
+            "label": "on-start",
             "x": 100,
-            "y": 320,
-            "source": {},
+            "y": 260,
             "version": "1.0.0",
+            "source": {},
+            "config": {},
             "errorHandling": {
                 "autoRetry": false,
                 "onError": "stopFlow"
             }
         },
-        "03d0f419-a181-4254-bb4d-7f30dee14872": {
-            "type": "appmixer.utils.controls.SetVariable",
-            "x": 300,
-            "y": 320,
+        "4bc4e80e-7fdd-4f90-bdbb-629f04b61fae": {
+            "type": "appmixer.microsoft.teams.FindTeams",
+            "label": "find-teams",
+            "x": 380,
+            "y": 260,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "ad00f53d-c768-4e8c-91a2-7afbdfc8e83d": [
+                    "aa330393-182b-4366-8c54-585c4c4b1112": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
                 "transform": {
                     "in": {
-                        "ad00f53d-c768-4e8c-91a2-7afbdfc8e83d": {
+                        "aa330393-182b-4366-8c54-585c4c4b1112": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
-                                    "variables": {}
+                                    "outputType": {}
                                 },
                                 "lambda": {
-                                    "variables": {
-                                        "ADD": [
-                                            {
-                                                "type": "text",
-                                                "name": "content",
-                                                "text": "Hello from the Microsoft connector E2E test flow."
-                                            }
-                                        ]
-                                    }
+                                    "outputType": "array"
                                 }
                             }
                         }
@@ -55,62 +50,29 @@
                 "onError": "stopFlow"
             }
         },
-        "9456a5e0-f51b-464b-82c3-730753cffbf1": {
-            "type": "appmixer.microsoft.teams.ListTeams",
-            "x": 500,
-            "y": 320,
+        "3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85": {
+            "type": "appmixer.microsoft.teams.FindChannels",
+            "label": "find-channels",
+            "x": 660,
+            "y": 260,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "03d0f419-a181-4254-bb4d-7f30dee14872": [
+                    "4bc4e80e-7fdd-4f90-bdbb-629f04b61fae": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            },
             "config": {
                 "transform": {
                     "in": {
-                        "03d0f419-a181-4254-bb4d-7f30dee14872": {
-                            "out": {
-                                "type": "json2new",
-                                "modifiers": {},
-                                "lambda": {}
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "93a8617e-9b39-46f0-93c2-4ef72546d050": {
-            "type": "appmixer.microsoft.teams.ListChannels",
-            "x": 700,
-            "y": 320,
-            "source": {
-                "in": {
-                    "9456a5e0-f51b-464b-82c3-730753cffbf1": [
-                        "out"
-                    ]
-                }
-            },
-            "version": "1.0.0",
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            },
-            "config": {
-                "transform": {
-                    "in": {
-                        "9456a5e0-f51b-464b-82c3-730753cffbf1": {
+                        "4bc4e80e-7fdd-4f90-bdbb-629f04b61fae": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "teamId": {
-                                        "9d834de0-e423-4895-8478-07afda423e31": {
-                                            "variable": "$.9456a5e0-f51b-464b-82c3-730753cffbf1.out",
+                                        "5f5b6585-fd0c-4075-8a48-b93858bdde59": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -122,43 +84,46 @@
                                                 }
                                             ]
                                         }
-                                    }
+                                    },
+                                    "outputType": {}
                                 },
                                 "lambda": {
-                                    "teamId": "{{{9d834de0-e423-4895-8478-07afda423e31}}}"
+                                    "teamId": "{{{5f5b6585-fd0c-4075-8a48-b93858bdde59}}}",
+                                    "outputType": "array"
                                 }
                             }
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "b042d148-53ee-4e2d-af9a-b87ddd31ad37": {
+        "bc835a6a-41e8-46b1-b1b7-263e06469ead": {
             "type": "appmixer.microsoft.teams.SendChannelMessage",
-            "x": 900,
-            "y": 320,
+            "label": "send-root",
+            "x": 940,
+            "y": 260,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "93a8617e-9b39-46f0-93c2-4ef72546d050": [
+                    "3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            },
             "config": {
                 "transform": {
                     "in": {
-                        "93a8617e-9b39-46f0-93c2-4ef72546d050": {
+                        "3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "teamId": {
-                                        "91601fcd-4eb6-4aa5-8c67-6055643b5021": {
-                                            "variable": "$.9456a5e0-f51b-464b-82c3-730753cffbf1.out",
+                                        "84353622-82fc-436f-a3ba-858035a4ed33": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -172,8 +137,8 @@
                                         }
                                     },
                                     "channelId": {
-                                        "af302d72-3e19-4bfa-bd8f-726797bc41d6": {
-                                            "variable": "$.93a8617e-9b39-46f0-93c2-4ef72546d050.out",
+                                        "648d004e-1051-4b4a-9bfb-b6ff24d1fcfd": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -187,49 +152,65 @@
                                         }
                                     },
                                     "content": {
-                                        "f94ae29a-33cf-421d-a8f6-96d386188f3e": {
-                                            "variable": "$.03d0f419-a181-4254-bb4d-7f30dee14872.out.content",
-                                            "functions": []
+                                        "225c83cb-4c39-437f-aa26-82fb3b3b55fc": {
+                                            "variable": "$.aa330393-182b-4366-8c54-585c4c4b1112.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
                                         }
-                                    }
+                                    },
+                                    "contentType": {},
+                                    "subject": {},
+                                    "importance": {}
                                 },
                                 "lambda": {
-                                    "teamId": "{{{91601fcd-4eb6-4aa5-8c67-6055643b5021}}}",
-                                    "channelId": "{{{af302d72-3e19-4bfa-bd8f-726797bc41d6}}}",
-                                    "content": "{{{f94ae29a-33cf-421d-a8f6-96d386188f3e}}}"
+                                    "teamId": "{{{84353622-82fc-436f-a3ba-858035a4ed33}}}",
+                                    "channelId": "{{{648d004e-1051-4b4a-9bfb-b6ff24d1fcfd}}}",
+                                    "content": "Appmixer E2E channel message {{{225c83cb-4c39-437f-aa26-82fb3b3b55fc}}}",
+                                    "contentType": "text",
+                                    "subject": "Appmixer E2E",
+                                    "importance": "high"
                                 }
                             }
                         }
                     }
                 }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
             }
         },
-        "153c1618-9909-4218-9c34-8b036b341047": {
-            "type": "appmixer.microsoft.teams.ListChannelMessages",
-            "x": 1100,
-            "y": 320,
+        "3a202f9b-99f2-4a29-8952-733d42cee851": {
+            "type": "appmixer.microsoft.teams.SendChannelMessage",
+            "label": "send-reply",
+            "x": 1220,
+            "y": 260,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "b042d148-53ee-4e2d-af9a-b87ddd31ad37": [
+                    "bc835a6a-41e8-46b1-b1b7-263e06469ead": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            },
             "config": {
                 "transform": {
                     "in": {
-                        "b042d148-53ee-4e2d-af9a-b87ddd31ad37": {
+                        "bc835a6a-41e8-46b1-b1b7-263e06469ead": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "teamId": {
-                                        "d540fc2e-d7ee-4b40-894f-95c2ab9536a1": {
-                                            "variable": "$.9456a5e0-f51b-464b-82c3-730753cffbf1.out",
+                                        "15727131-bb7a-4c99-b982-a648b5e5b1ae": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -243,8 +224,8 @@
                                         }
                                     },
                                     "channelId": {
-                                        "db555ddd-c92c-4180-a8ea-04d81e76c085": {
-                                            "variable": "$.93a8617e-9b39-46f0-93c2-4ef72546d050.out",
+                                        "303f9e8e-8928-4a8a-938f-1fd75f4e053b": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -257,65 +238,21 @@
                                             ]
                                         }
                                     },
-                                    "outputType": {},
-                                    "limit": {}
-                                },
-                                "lambda": {
-                                    "teamId": "{{{d540fc2e-d7ee-4b40-894f-95c2ab9536a1}}}",
-                                    "channelId": "{{{db555ddd-c92c-4180-a8ea-04d81e76c085}}}",
-                                    "outputType": "items",
-                                    "limit": 5
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "13662bf3-864e-43b1-a25a-f92faeff309d": {
-            "type": "appmixer.utils.test.Assert",
-            "x": 1400,
-            "y": 120,
-            "source": {
-                "in": {
-                    "9456a5e0-f51b-464b-82c3-730753cffbf1": [
-                        "out"
-                    ]
-                }
-            },
-            "version": "1.0.0",
-            "config": {
-                "transform": {
-                    "in": {
-                        "9456a5e0-f51b-464b-82c3-730753cffbf1": {
-                            "out": {
-                                "type": "json2new",
-                                "modifiers": {
-                                    "expression": {
-                                        "cfaf1a58-1475-41fa-95fe-2e30e25f40bd": {
-                                            "variable": "$.9456a5e0-f51b-464b-82c3-730753cffbf1.out",
-                                            "functions": [
-                                                {
-                                                    "name": "g_jsonPath",
-                                                    "params": [
-                                                        {
-                                                            "value": "$[0].id"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
+                                    "replyToMessageId": {
+                                        "0230a0f6-d0df-4b94-a8e0-be4e81826b19": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
                                         }
-                                    }
+                                    },
+                                    "content": {},
+                                    "contentType": {}
                                 },
                                 "lambda": {
-                                    "expression": {
-                                        "AND": [
-                                            {
-                                                "field": "{{{cfaf1a58-1475-41fa-95fe-2e30e25f40bd}}}",
-                                                "assertion": "notEmpty"
-                                            }
-                                        ]
-                                    }
+                                    "teamId": "{{{15727131-bb7a-4c99-b982-a648b5e5b1ae}}}",
+                                    "channelId": "{{{303f9e8e-8928-4a8a-938f-1fd75f4e053b}}}",
+                                    "replyToMessageId": "{{{0230a0f6-d0df-4b94-a8e0-be4e81826b19}}}",
+                                    "content": "Appmixer E2E reply",
+                                    "contentType": "html"
                                 }
                             }
                         }
@@ -327,28 +264,548 @@
                 "onError": "stopFlow"
             }
         },
-        "66b4aa4a-091a-4516-9cab-1fdc92111a1f": {
-            "type": "appmixer.utils.test.Assert",
-            "x": 1400,
+        "4e7bc570-c946-4e72-92a9-c083c32d880e": {
+            "type": "appmixer.microsoft.teams.AddReaction",
+            "label": "add-reaction",
+            "x": 1500,
             "y": 260,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "93a8617e-9b39-46f0-93c2-4ef72546d050": [
+                    "3a202f9b-99f2-4a29-8952-733d42cee851": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
                 "transform": {
                     "in": {
-                        "93a8617e-9b39-46f0-93c2-4ef72546d050": {
+                        "3a202f9b-99f2-4a29-8952-733d42cee851": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "3fbef652-3694-4a39-addb-a9cbf6eebcee": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "ee59a8ed-1e22-4776-8224-f8f123a52be4": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "1c3b003b-1acc-4da9-a470-0c60d2ff8542": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "reactionType": {}
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{3fbef652-3694-4a39-addb-a9cbf6eebcee}}}",
+                                    "channelId": "{{{ee59a8ed-1e22-4776-8224-f8f123a52be4}}}",
+                                    "messageId": "{{{1c3b003b-1acc-4da9-a470-0c60d2ff8542}}}",
+                                    "reactionType": "👍"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "da86ceb6-9188-4045-9e34-125e8a8278f3": {
+            "type": "appmixer.microsoft.teams.GetMessage",
+            "label": "get-reacted",
+            "x": 1780,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4e7bc570-c946-4e72-92a9-c083c32d880e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4e7bc570-c946-4e72-92a9-c083c32d880e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "70a31b0b-5d67-4240-8a45-a03a36c498e5": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "1c648b06-cb1f-43ce-8b3d-d905ea3cbb1f": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "afe55d77-98d6-4550-886f-4f41a782e563": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{70a31b0b-5d67-4240-8a45-a03a36c498e5}}}",
+                                    "channelId": "{{{1c648b06-cb1f-43ce-8b3d-d905ea3cbb1f}}}",
+                                    "messageId": "{{{afe55d77-98d6-4550-886f-4f41a782e563}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "43c3579d-19a2-4721-b3c6-baf0169af377": {
+            "type": "appmixer.microsoft.teams.RemoveReaction",
+            "label": "remove-reaction",
+            "x": 2060,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "da86ceb6-9188-4045-9e34-125e8a8278f3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "da86ceb6-9188-4045-9e34-125e8a8278f3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "c7ebccbb-b0bc-4d72-8df3-b128d4bccc99": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "88d86269-8361-4d69-aa1b-59ba6ff16317": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "635f285a-39fe-4aa1-8ed2-b259888fb797": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "reactionType": {}
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{c7ebccbb-b0bc-4d72-8df3-b128d4bccc99}}}",
+                                    "channelId": "{{{88d86269-8361-4d69-aa1b-59ba6ff16317}}}",
+                                    "messageId": "{{{635f285a-39fe-4aa1-8ed2-b259888fb797}}}",
+                                    "reactionType": "👍"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e85313c4-d47b-4bff-ba8a-341648b1aa15": {
+            "type": "appmixer.microsoft.teams.UpdateMessage",
+            "label": "update-root",
+            "x": 2340,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "43c3579d-19a2-4721-b3c6-baf0169af377": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "43c3579d-19a2-4721-b3c6-baf0169af377": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "9a86ee61-dca6-4a5f-a206-64f067f0abba": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "ca8f73f0-c388-45c2-b16a-3bad2859aa0a": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "22e3268e-9c99-48f5-a900-f7e66f9a678e": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "content": {},
+                                    "contentType": {}
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{9a86ee61-dca6-4a5f-a206-64f067f0abba}}}",
+                                    "channelId": "{{{ca8f73f0-c388-45c2-b16a-3bad2859aa0a}}}",
+                                    "messageId": "{{{22e3268e-9c99-48f5-a900-f7e66f9a678e}}}",
+                                    "content": "Appmixer E2E channel message (edited)",
+                                    "contentType": "text"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "27f84c54-eb6d-4f61-aea9-fcc99ae1cb29": {
+            "type": "appmixer.microsoft.teams.GetMessage",
+            "label": "get-updated",
+            "x": 2620,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e85313c4-d47b-4bff-ba8a-341648b1aa15": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e85313c4-d47b-4bff-ba8a-341648b1aa15": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "5e4f4c5c-1115-49fd-832d-2d3a6f8a1b53": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "5a0f8060-0bdd-49db-8df2-069fe4101dc8": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "e496a816-13ee-4061-81bf-6d42f84497cd": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{5e4f4c5c-1115-49fd-832d-2d3a6f8a1b53}}}",
+                                    "channelId": "{{{5a0f8060-0bdd-49db-8df2-069fe4101dc8}}}",
+                                    "messageId": "{{{e496a816-13ee-4061-81bf-6d42f84497cd}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e092c67c-8643-41cb-bd1c-7c90613533d2": {
+            "type": "appmixer.microsoft.teams.FindChannelMessages",
+            "label": "find-messages",
+            "x": 2900,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "27f84c54-eb6d-4f61-aea9-fcc99ae1cb29": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "27f84c54-eb6d-4f61-aea9-fcc99ae1cb29": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "teamId": {
+                                        "36c27a2a-5a4c-40c7-98a2-97a7bc5b2444": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "d5130cda-09f0-4b53-a86e-f981eaaafea1": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "teamId": "{{{36c27a2a-5a4c-40c7-98a2-97a7bc5b2444}}}",
+                                    "channelId": "{{{d5130cda-09f0-4b53-a86e-f981eaaafea1}}}",
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "37de411c-5af8-40e9-a7fc-face4aac729f": {
+            "type": "appmixer.microsoft.teams.FindMessageReplies",
+            "label": "find-replies",
+            "x": 3180,
+            "y": 260,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e092c67c-8643-41cb-bd1c-7c90613533d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e092c67c-8643-41cb-bd1c-7c90613533d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "teamId": {
+                                        "bb03ccb5-47bf-44b2-8700-a84945c9b79d": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "f202a995-1bd6-4558-a6ab-0467bcd06ba5": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "65e4c111-f696-4831-a885-b215652ff36b": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "teamId": "{{{bb03ccb5-47bf-44b2-8700-a84945c9b79d}}}",
+                                    "channelId": "{{{f202a995-1bd6-4558-a6ab-0467bcd06ba5}}}",
+                                    "messageId": "{{{65e4c111-f696-4831-a885-b215652ff36b}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cf479b0d-4ea1-41ff-b03b-ac79ac7513a9": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-teams",
+            "x": 620,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4bc4e80e-7fdd-4f90-bdbb-629f04b61fae": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4bc4e80e-7fdd-4f90-bdbb-629f04b61fae": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "8c78c743-9f19-44ba-8dca-26ca80bd80a4": {
-                                            "variable": "$.93a8617e-9b39-46f0-93c2-4ef72546d050.out",
+                                        "1740a5e2-c7d9-44c6-b65d-03f6e1e586a2": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
@@ -366,7 +823,7 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{8c78c743-9f19-44ba-8dca-26ca80bd80a4}}}",
+                                                "field": "{{{1740a5e2-c7d9-44c6-b65d-03f6e1e586a2}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -382,34 +839,35 @@
                 "onError": "stopFlow"
             }
         },
-        "ae9b17cb-7234-4ae7-8e74-83da37c8b5ea": {
+        "222c45de-9244-4d1f-9a15-de27d4785351": {
             "type": "appmixer.utils.test.Assert",
-            "x": 1400,
-            "y": 400,
+            "label": "assert-channels",
+            "x": 900,
+            "y": 460,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "b042d148-53ee-4e2d-af9a-b87ddd31ad37": [
+                    "3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
                 "transform": {
                     "in": {
-                        "b042d148-53ee-4e2d-af9a-b87ddd31ad37": {
+                        "3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "a4654af9-b5e3-40a9-8b85-80f5a04924fa": {
-                                            "variable": "$.b042d148-53ee-4e2d-af9a-b87ddd31ad37.out",
+                                        "85cdd020-5ec3-4e4b-a950-6c8ccb8580c8": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
                                                     "params": [
                                                         {
-                                                            "value": "$.id"
+                                                            "value": "$[0].id"
                                                         }
                                                     ]
                                                 }
@@ -421,7 +879,7 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{a4654af9-b5e3-40a9-8b85-80f5a04924fa}}}",
+                                                "field": "{{{85cdd020-5ec3-4e4b-a950-6c8ccb8580c8}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -437,34 +895,155 @@
                 "onError": "stopFlow"
             }
         },
-        "8282e42c-1fdf-480e-b12e-21b328475d57": {
+        "87dd5aa8-8d48-4ba2-bd93-796ff906508a": {
             "type": "appmixer.utils.test.Assert",
-            "x": 1400,
-            "y": 540,
+            "label": "assert-send-root",
+            "x": 1180,
+            "y": 460,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "153c1618-9909-4218-9c34-8b036b341047": [
+                    "bc835a6a-41e8-46b1-b1b7-263e06469ead": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
                 "transform": {
                     "in": {
-                        "153c1618-9909-4218-9c34-8b036b341047": {
+                        "bc835a6a-41e8-46b1-b1b7-263e06469ead": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "2f6a0a9d-f140-40d0-a860-051e14ee9bad": {
-                                            "variable": "$.153c1618-9909-4218-9c34-8b036b341047.out",
+                                        "93f5a93d-1f3f-4224-8e50-07eef643c0e5": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        },
+                                        "87c4ad74-585d-47ce-be8a-b8f7c0a17fce": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.importance",
+                                            "functions": []
+                                        },
+                                        "711ea50d-1868-4f0e-9100-13fbf0e32b60": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{93f5a93d-1f3f-4224-8e50-07eef643c0e5}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{87c4ad74-585d-47ce-be8a-b8f7c0a17fce}}}",
+                                                "assertion": "equal",
+                                                "expected": "high"
+                                            },
+                                            {
+                                                "field": "{{{711ea50d-1868-4f0e-9100-13fbf0e32b60}}}",
+                                                "assertion": "equal",
+                                                "expected": "Appmixer E2E"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9780bcd4-388d-48e9-ace8-69ffc20dbb17": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-send-reply",
+            "x": 1460,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3a202f9b-99f2-4a29-8952-733d42cee851": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3a202f9b-99f2-4a29-8952-733d42cee851": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e580014d-1e4a-4601-a78b-728c3c48ea06": {
+                                            "variable": "$.3a202f9b-99f2-4a29-8952-733d42cee851.out.id",
+                                            "functions": []
+                                        },
+                                        "c352c563-f4de-4c28-9a0d-3b6c814bd0e9": {
+                                            "variable": "$.3a202f9b-99f2-4a29-8952-733d42cee851.out.replyToId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e580014d-1e4a-4601-a78b-728c3c48ea06}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c352c563-f4de-4c28-9a0d-3b6c814bd0e9}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "40090a2a-b254-4693-aa06-bda6242002ef": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-reaction",
+            "x": 2020,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "da86ceb6-9188-4045-9e34-125e8a8278f3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "da86ceb6-9188-4045-9e34-125e8a8278f3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3cff13b9-7e32-4086-afb7-68b07d649ccb": {
+                                            "variable": "$.da86ceb6-9188-4045-9e34-125e8a8278f3.out.reactions",
                                             "functions": [
                                                 {
                                                     "name": "g_jsonPath",
                                                     "params": [
                                                         {
-                                                            "value": "$.messages[0].id"
+                                                            "value": "$[0].reactionType"
                                                         }
                                                     ]
                                                 }
@@ -476,7 +1055,7 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{2f6a0a9d-f140-40d0-a860-051e14ee9bad}}}",
+                                                "field": "{{{3cff13b9-7e32-4086-afb7-68b07d649ccb}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -492,30 +1071,202 @@
                 "onError": "stopFlow"
             }
         },
-        "c11b4949-6019-4c08-a6f6-3fd5e89986fe": {
+        "c637b4d3-251c-4de3-b8fd-67f7fce382ab": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-updated",
+            "x": 2860,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "27f84c54-eb6d-4f61-aea9-fcc99ae1cb29": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "27f84c54-eb6d-4f61-aea9-fcc99ae1cb29": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6f367a02-3109-425f-9b0f-13dad1c3239c": {
+                                            "variable": "$.27f84c54-eb6d-4f61-aea9-fcc99ae1cb29.out.body.content",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6f367a02-3109-425f-9b0f-13dad1c3239c}}}",
+                                                "assertion": "regex",
+                                                "regex": "edited"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4b299b8a-f076-4552-9acf-e7a494cbb696": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-find-messages",
+            "x": 3140,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e092c67c-8643-41cb-bd1c-7c90613533d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e092c67c-8643-41cb-bd1c-7c90613533d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d913ad4d-7a3d-4391-acbf-d5ea3cd22def": {
+                                            "variable": "$.e092c67c-8643-41cb-bd1c-7c90613533d2.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d913ad4d-7a3d-4391-acbf-d5ea3cd22def}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f6f93b78-1f23-4fd2-b9d3-c08f9b153845": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "assert-find-replies",
+            "x": 3420,
+            "y": 460,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "37de411c-5af8-40e9-a7fc-face4aac729f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "37de411c-5af8-40e9-a7fc-face4aac729f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "56737d58-3e6e-41a4-ac86-d3dfd4ee088b": {
+                                            "variable": "$.37de411c-5af8-40e9-a7fc-face4aac729f.out.id",
+                                            "functions": []
+                                        },
+                                        "ee6f02f2-ea4d-4a6e-ae70-3764672f86b6": {
+                                            "variable": "$.37de411c-5af8-40e9-a7fc-face4aac729f.out.replyToId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{56737d58-3e6e-41a4-ac86-d3dfd4ee088b}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{ee6f02f2-ea4d-4a6e-ae70-3764672f86b6}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "db42b130-ff38-4bf0-bb65-185d372404e8": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1700,
-            "y": 320,
+            "label": "after-all",
+            "x": 100,
+            "y": 780,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "13662bf3-864e-43b1-a25a-f92faeff309d": [
+                    "cf479b0d-4ea1-41ff-b03b-ac79ac7513a9": [
                         "out"
                     ],
-                    "66b4aa4a-091a-4516-9cab-1fdc92111a1f": [
+                    "222c45de-9244-4d1f-9a15-de27d4785351": [
                         "out"
                     ],
-                    "ae9b17cb-7234-4ae7-8e74-83da37c8b5ea": [
+                    "87dd5aa8-8d48-4ba2-bd93-796ff906508a": [
                         "out"
                     ],
-                    "8282e42c-1fdf-480e-b12e-21b328475d57": [
+                    "9780bcd4-388d-48e9-ace8-69ffc20dbb17": [
+                        "out"
+                    ],
+                    "40090a2a-b254-4693-aa06-bda6242002ef": [
+                        "out"
+                    ],
+                    "c637b4d3-251c-4de3-b8fd-67f7fce382ab": [
+                        "out"
+                    ],
+                    "4b299b8a-f076-4552-9acf-e7a494cbb696": [
+                        "out"
+                    ],
+                    "f6f93b78-1f23-4fd2-b9d3-c08f9b153845": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
                 "properties": {
-                    "timeout": 180
+                    "timeout": 300
                 }
             },
             "errorHandling": {
@@ -523,31 +1274,186 @@
                 "onError": "stopFlow"
             }
         },
-        "ec27290c-1cf5-476a-9d82-1758a53f2d94": {
-            "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 1900,
-            "y": 320,
+        "d27ec375-5d56-4cf5-99e9-36c4b655ab6c": {
+            "type": "appmixer.microsoft.teams.DeleteMessage",
+            "label": "delete-reply",
+            "x": 380,
+            "y": 780,
+            "version": "1.0.0",
             "source": {
                 "in": {
-                    "c11b4949-6019-4c08-a6f6-3fd5e89986fe": [
+                    "db42b130-ff38-4bf0-bb65-185d372404e8": [
                         "out"
                     ]
                 }
             },
-            "version": "1.0.0",
             "config": {
-                "properties": {},
                 "transform": {
                     "in": {
-                        "c11b4949-6019-4c08-a6f6-3fd5e89986fe": {
+                        "db42b130-ff38-4bf0-bb65-185d372404e8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "ae673511-cba0-48dd-b91b-1169e82d2a44": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "a710bd03-bc95-4a30-af95-3c3a8fab7ab4": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "e4ea7774-c201-4ffe-92ac-beb6d9065bc6": {
+                                            "variable": "$.3a202f9b-99f2-4a29-8952-733d42cee851.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "parentMessageId": {
+                                        "1c741336-eb10-4dab-8a04-e2333e0aa201": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{ae673511-cba0-48dd-b91b-1169e82d2a44}}}",
+                                    "channelId": "{{{a710bd03-bc95-4a30-af95-3c3a8fab7ab4}}}",
+                                    "messageId": "{{{e4ea7774-c201-4ffe-92ac-beb6d9065bc6}}}",
+                                    "parentMessageId": "{{{1c741336-eb10-4dab-8a04-e2333e0aa201}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bf0f4be6-f123-433a-8b11-db23403c5a49": {
+            "type": "appmixer.microsoft.teams.DeleteMessage",
+            "label": "delete-root",
+            "x": 660,
+            "y": 780,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d27ec375-5d56-4cf5-99e9-36c4b655ab6c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d27ec375-5d56-4cf5-99e9-36c4b655ab6c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "location": {},
+                                    "teamId": {
+                                        "e6c43ec5-5db4-46f0-a2e7-4461723be05a": {
+                                            "variable": "$.4bc4e80e-7fdd-4f90-bdbb-629f04b61fae.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channelId": {
+                                        "a7e01f05-91e4-44f1-aa7c-7441818096f2": {
+                                            "variable": "$.3b0c33f4-7ccf-4a1a-9b12-122d5fd5db85.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "messageId": {
+                                        "d4d30154-bdf1-4b46-8fa3-d668c97d8965": {
+                                            "variable": "$.bc835a6a-41e8-46b1-b1b7-263e06469ead.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "location": "channel",
+                                    "teamId": "{{{e6c43ec5-5db4-46f0-a2e7-4461723be05a}}}",
+                                    "channelId": "{{{a7e01f05-91e4-44f1-aa7c-7441818096f2}}}",
+                                    "messageId": "{{{d4d30154-bdf1-4b46-8fa3-d668c97d8965}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ec04439e-9659-4bae-aa84-86704dadfa40": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "label": "process-results",
+            "x": 940,
+            "y": 780,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bf0f4be6-f123-433a-8b11-db23403c5a49": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bf0f4be6-f123-433a-8b11-db23403c5a49": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "recipients": {},
                                     "testCase": {},
                                     "result": {
-                                        "951f07a4-6de6-4389-ae52-ce27788c3192": {
-                                            "variable": "$.c11b4949-6019-4c08-a6f6-3fd5e89986fe.out",
+                                        "06ca6b03-bee8-44ae-a65b-5ddb9836d3c2": {
+                                            "variable": "$.db42b130-ff38-4bf0-bb65-185d372404e8.out",
                                             "functions": []
                                         }
                                     }
@@ -555,7 +1461,7 @@
                                 "lambda": {
                                     "recipients": "test@appmixer.com",
                                     "testCase": "E2E Microsoft Teams - Channel Messaging",
-                                    "result": "{{{951f07a4-6de6-4389-ae52-ce27788c3192}}}"
+                                    "result": "{{{06ca6b03-bee8-44ae-a65b-5ddb9836d3c2}}}"
                                 }
                             }
                         }
@@ -566,6 +1472,15 @@
                 "autoRetry": false,
                 "onError": "stopFlow"
             }
+        }
+    },
+    "notes": {
+        "setup-note": {
+            "content": "Setup: the connected Microsoft account must be a member of at least one team. The flow uses the first team Find Teams returns and the first channel of it (usually General). UpdateMessage, DeleteMessage, GetMessage, FindChannelMessages and FindMessageReplies need admin consent in the tenant.",
+            "x": 40,
+            "y": 20,
+            "width": 520,
+            "height": 200
         }
     }
 }

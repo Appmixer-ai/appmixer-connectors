@@ -1,6 +1,6 @@
 {
     "name": "appmixer.microsoft.teams",
-    "version": "1.4.0",
+    "version": "2.0.0",
     "changelog": {
         "1.0.0": [
             "Initial version"
@@ -32,6 +32,17 @@
         ],
         "1.4.0": [
             "Connection: the tenant can now be preset by the admin. In Admin -> Connector Configuration, add the item 'tenantId' (a tenant ID or domain) to the 'appmixer:microsoft' configuration: users then only click Connect, and the authorize, token and refresh requests use that tenant. Needed for single-tenant app registrations. Without 'tenantId', 'microsoftTenant' and the 'common' default work as before; connections made with the 'Tenant' field keep that tenant. Connections made before without a tenant ('common') refresh their tokens against the preset tenant, which works only for users of that tenant."
+        ],
+        "2.0.0": [
+            "BREAKING: ListChannelMessages is replaced by FindChannelMessages. It reads one page of at most 50 root messages (the limit input is gone), and its Output Type values are now first / array / object / file; with 'All items at once' the messages are in 'result' (was 'messages') next to 'count'. The 1.x component also sent 'All at once' output twice and wrote an unescaped CSV; both are fixed.",
+            "BREAKING: ListTeams and ListChannels are now private dropdown sources and return { items }. Use the new FindTeams and FindChannels (name and membership-type filters, Output Type) in flows.",
+            "BREAKING: Team, Channel and Chat inputs are text fields with suggestions instead of select fields, so a value can be typed or mapped from a variable when the list cannot be loaded.",
+            "BREAKING: new Microsoft Graph scopes. Components that use them ask for consent when the account is connected from them; existing connections must be reconnected from such a component. ChannelMessage.ReadWrite, ChannelMessage.Read.All, Channel.Create and TeamMember.Read.All need admin consent in the Microsoft Entra tenant; the components that use them say so in their description.",
+            "SendChannelMessage: new inputs Content Type (text or HTML), Reply To Message ID (reply in a thread), Subject and Importance. It now fails with a clear message when Team, Channel or Content is missing, and its output port declares the message schema with examples.",
+            "New components: SendChatMessage (to a chat, or a new chat with one or more people), AddReaction, RemoveReaction, UpdateMessage, DeleteMessage, GetMessage, CreateChannel (standard or private), FindChats, FindMessageReplies and FindTeamMembers.",
+            "New triggers: NewChatMessage, NewChannelMessage and NewTeamMember, based on Microsoft Graph change notifications. A random secret per subscription authenticates every notification, subscriptions are renewed before they expire (3 days) and are rebuilt when Graph removes them.",
+            "MakeApiCall: requests go only to https://graph.microsoft.com (a full URL on another host is refused, so the account's token cannot be sent elsewhere), and failed requests carry the Graph error message.",
+            "Requests that Microsoft Graph throttles (429) are retried, honouring Retry-After, and every component uses a per-user quota. The icon is an SVG."
         ]
     }
 }

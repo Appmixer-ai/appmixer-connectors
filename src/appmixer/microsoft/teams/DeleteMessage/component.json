@@ -1,0 +1,164 @@
+{
+    "name": "appmixer.microsoft.teams.DeleteMessage",
+    "label": "Delete Message",
+    "description": "Delete a message the signed-in user sent in a channel or a chat (Teams shows \"This message has been deleted\"). Needs admin consent in the Microsoft Entra tenant.",
+    "author": "Appmixer <info@appmixer.com>",
+    "auth": {
+        "service": "appmixer:microsoft",
+        "scope": [
+            "ChannelMessage.ReadWrite",
+            "Chat.ReadWrite"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:microsoft:teams",
+        "maxWait": 5000,
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "location": {
+                        "type": "string",
+                        "enum": [
+                            "channel",
+                            "chat"
+                        ]
+                    },
+                    "teamId": {
+                        "type": "string"
+                    },
+                    "channelId": {
+                        "type": "string"
+                    },
+                    "chatId": {
+                        "type": "string"
+                    },
+                    "messageId": {
+                        "type": "string"
+                    },
+                    "parentMessageId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "location",
+                    "messageId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "location": {
+                        "type": "select",
+                        "label": "Location",
+                        "index": 1,
+                        "defaultValue": "channel",
+                        "tooltip": "Whether the message is in a team channel or in a chat.",
+                        "options": [
+                            {
+                                "label": "Channel",
+                                "value": "channel"
+                            },
+                            {
+                                "label": "Chat",
+                                "value": "chat"
+                            }
+                        ]
+                    },
+                    "teamId": {
+                        "type": "text",
+                        "label": "Team",
+                        "index": 2,
+                        "tooltip": "Pick a team, or enter the Team ID.",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/teams/ListTeams?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListTeams#toSelectArray"
+                            }
+                        },
+                        "when": {
+                            "eq": {
+                                "./location": "channel"
+                            }
+                        }
+                    },
+                    "channelId": {
+                        "type": "text",
+                        "label": "Channel",
+                        "index": 3,
+                        "tooltip": "Pick a channel of the team, or enter the Channel ID (it looks like <code>19:…@thread.tacv2</code>).",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/teams/ListChannels?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/teamId": "inputs/in/teamId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListChannels#toSelectArray"
+                            }
+                        },
+                        "when": {
+                            "eq": {
+                                "./location": "channel"
+                            }
+                        }
+                    },
+                    "chatId": {
+                        "type": "text",
+                        "label": "Chat",
+                        "index": 4,
+                        "tooltip": "Pick one of your 50 most recently active chats, or enter the Chat ID (it looks like <code>19:…@thread.v2</code>).",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/teams/ListChats?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListChats#toSelectArray"
+                            }
+                        },
+                        "when": {
+                            "eq": {
+                                "./location": "chat"
+                            }
+                        }
+                    },
+                    "messageId": {
+                        "type": "text",
+                        "label": "Message ID",
+                        "index": 5,
+                        "tooltip": "ID of the message, for example <code>1616990032035</code>. For a reply in a channel, the ID of the reply."
+                    },
+                    "parentMessageId": {
+                        "type": "text",
+                        "label": "Parent Message ID",
+                        "index": 6,
+                        "tooltip": "Only for a reply in a channel: the ID of the root message the reply belongs to. Leave empty for a root message and for chat messages.",
+                        "when": {
+                            "eq": {
+                                "./location": "channel"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTkgMTE5Ij48cGF0aCBmaWxsPSIjNDg1QkQ1IiBkPSJNODQgNDloMjJhMyAzIDAgMCAxIDMgM3YyMWExNiAxNiAwIDAgMS0zMiAwVjQ5eiIvPjxjaXJjbGUgZmlsbD0iIzM0NDBBMCIgY3g9Ijk0LjI1IiBjeT0iMjkuNiIgcj0iOS43NSIvPjxwYXRoIGZpbGw9IiM2RDgxRkYiIGQ9Ik00MCA0OWg0NGEyIDIgMCAwIDEgMiAydjQwYTI2IDI2IDAgMCAxLTQ4IDBWNTFhMiAyIDAgMCAxIDItMnoiLz48Y2lyY2xlIGZpbGw9IiM1MTYxQ0IiIGN4PSI2MS43NSIgY3k9IjI3LjI1IiByPSIxNC43NSIvPjxyZWN0IGZpbGw9IiMyRDM5OUEiIHg9IjkuOSIgeT0iMzQuNSIgd2lkdGg9IjQ5LjUiIGhlaWdodD0iNTAiIHJ4PSIzIi8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTI0LjMgNDdoMjAuNXY0LjZoLTcuNHYyMWgtNS41di0yMWgtNy42eiIvPjwvc3ZnPg=="
+}
