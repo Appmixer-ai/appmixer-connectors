@@ -1,0 +1,945 @@
+{
+    "name": "E2E Zoho - custom module records",
+    "description": "Creates, reads, updates, finds and deletes a record of a custom module; the New, Updated and Deleted Record triggers fire for it.",
+    "notes": {
+        "1d8e495e-6d67-4eec-8422-4a7d56ae2425": {
+            "x": 64,
+            "y": -400,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe Zoho CRM organization must have the custom module `Appmixer_E2E_Modules` (paid editions only). On a fresh tenant run **E2E Zoho - create custom module** once.\n\nThe connected account must be authorized with the permissions of the record components. Reconnect the account in this flow if it was connected before they existed."
+        },
+        "955f65d7-3324-4353-bf55-7967c14b319d": {
+            "x": 800,
+            "y": -400,
+            "width": 672,
+            "height": 224,
+            "content": "## ⏱ Timing\n\nThe first Wait lets the notification channels enabled at flow start become active. The second one lets Zoho index the new record, search does not return it sooner. The third one lets the update notification be handled before the record is deleted. Do not remove them."
+        }
+    },
+    "flow": {
+        "3ddc7a96-3a13-48c5-9a49-009352e2c066": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {},
+            "config": {}
+        },
+        "c5b12028-2d4b-40b9-9895-e845ac15ab1b": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "3ddc7a96-3a13-48c5-9a49-009352e2c066": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3ddc7a96-3a13-48c5-9a49-009352e2c066": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "1ee1e04c-308d-487f-98a0-013540e449a9": {
+            "type": "appmixer.zoho.crm.CreateRecord",
+            "x": 480,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "c5b12028-2d4b-40b9-9895-e845ac15ab1b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c5b12028-2d4b-40b9-9895-e845ac15ab1b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "fields": {
+                                        "3cce868d-9e69-4c92-8f4a-ba62728b5371": {
+                                            "variable": "$.3ddc7a96-3a13-48c5-9a49-009352e2c066.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "fields": {
+                                        "AND": [
+                                            {
+                                                "name": "Name",
+                                                "value": "E2E Record {{{3cce868d-9e69-4c92-8f4a-ba62728b5371}}}"
+                                            },
+                                            {
+                                                "name": "Email",
+                                                "value": "created@example.com"
+                                            },
+                                            {
+                                                "name": "Email_Opt_Out",
+                                                "value": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "cbe2898d-f4ef-48fb-a929-a32d19e2dae9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 256,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "1ee1e04c-308d-487f-98a0-013540e449a9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1ee1e04c-308d-487f-98a0-013540e449a9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "832f2907-b477-43ab-980c-5713b60d0e3d": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{832f2907-b477-43ab-980c-5713b60d0e3d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "696ffed6-5395-4057-9efc-0e65d32a5534": {
+            "type": "appmixer.zoho.crm.GetRecord",
+            "x": 688,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "1ee1e04c-308d-487f-98a0-013540e449a9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1ee1e04c-308d-487f-98a0-013540e449a9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "recordId": {
+                                        "a9ee7de2-8616-4694-85c1-1e981f3fc975": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "recordId": "{{{a9ee7de2-8616-4694-85c1-1e981f3fc975}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "e01b62be-649a-4b5c-98b2-c7e0881df3fc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 256,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "696ffed6-5395-4057-9efc-0e65d32a5534": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "696ffed6-5395-4057-9efc-0e65d32a5534": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f3b9caab-9f80-49c1-b431-edb51db18827": {
+                                            "variable": "$.696ffed6-5395-4057-9efc-0e65d32a5534.out.id",
+                                            "functions": []
+                                        },
+                                        "50e0c063-233e-4210-af69-fa8f2d0fd5a9": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        },
+                                        "1dc66f68-da57-4061-8eef-39e8dea18d92": {
+                                            "variable": "$.696ffed6-5395-4057-9efc-0e65d32a5534.out.Name",
+                                            "functions": []
+                                        },
+                                        "e0a5fa9b-fdaf-43be-8ab1-70f4454e5ef2": {
+                                            "variable": "$.696ffed6-5395-4057-9efc-0e65d32a5534.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f3b9caab-9f80-49c1-b431-edb51db18827}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{50e0c063-233e-4210-af69-fa8f2d0fd5a9}}}"
+                                            },
+                                            {
+                                                "field": "{{{1dc66f68-da57-4061-8eef-39e8dea18d92}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Record [0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{e0a5fa9b-fdaf-43be-8ab1-70f4454e5ef2}}}",
+                                                "assertion": "equal",
+                                                "expected": "created@example.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "f2268371-dc0d-4da5-b813-20258ef046e2": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 896,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "696ffed6-5395-4057-9efc-0e65d32a5534": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "696ffed6-5395-4057-9efc-0e65d32a5534": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "3fae0202-4188-4111-8de9-7bab08b11b0a": {
+            "type": "appmixer.zoho.crm.FindRecords",
+            "x": 1104,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "f2268371-dc0d-4da5-b813-20258ef046e2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f2268371-dc0d-4da5-b813-20258ef046e2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "filters": {
+                                        "44398a10-52c5-40f3-a7e5-41c7c48178f6": {
+                                            "variable": "$.696ffed6-5395-4057-9efc-0e65d32a5534.out.Name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "filters": {
+                                        "AND": [
+                                            {
+                                                "name": "Name",
+                                                "operator": "equals",
+                                                "value": "{{{44398a10-52c5-40f3-a7e5-41c7c48178f6}}}"
+                                            }
+                                        ]
+                                    },
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "3e383bf3-b339-48f0-817b-82cd779fe7e3": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 256,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "3fae0202-4188-4111-8de9-7bab08b11b0a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3fae0202-4188-4111-8de9-7bab08b11b0a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "65383f65-d245-45eb-89d9-878509f73f59": {
+                                            "variable": "$.3fae0202-4188-4111-8de9-7bab08b11b0a.out.id",
+                                            "functions": []
+                                        },
+                                        "b1ce7b5c-4c73-4f43-86d5-0aee8fb9941c": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{65383f65-d245-45eb-89d9-878509f73f59}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{b1ce7b5c-4c73-4f43-86d5-0aee8fb9941c}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "fbd302fd-0cff-4347-89b9-3255666f734f": {
+            "type": "appmixer.zoho.crm.UpdateRecord",
+            "x": 1312,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "3fae0202-4188-4111-8de9-7bab08b11b0a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3fae0202-4188-4111-8de9-7bab08b11b0a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "recordId": {
+                                        "d0bd9900-0744-48eb-9c6f-12c30443aff0": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fields": {}
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "recordId": "{{{d0bd9900-0744-48eb-9c6f-12c30443aff0}}}",
+                                    "fields": {
+                                        "AND": [
+                                            {
+                                                "name": "Email",
+                                                "value": "updated@example.com"
+                                            },
+                                            {
+                                                "name": "Email_Opt_Out",
+                                                "value": "false"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "3d2cfaa3-fdf1-44a7-ad83-410bf5d23709": {
+            "type": "appmixer.zoho.crm.GetRecord",
+            "x": 1520,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "fbd302fd-0cff-4347-89b9-3255666f734f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fbd302fd-0cff-4347-89b9-3255666f734f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "recordId": {
+                                        "d92a49fc-cbc5-4059-9641-6d7a73166053": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "recordId": "{{{d92a49fc-cbc5-4059-9641-6d7a73166053}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "b1e358d0-a9a3-41f0-b2c9-ce72bb6efe11": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 256,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "3d2cfaa3-fdf1-44a7-ad83-410bf5d23709": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d2cfaa3-fdf1-44a7-ad83-410bf5d23709": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ffb7cc26-9aed-4d01-92ce-7cab3359a0a8": {
+                                            "variable": "$.3d2cfaa3-fdf1-44a7-ad83-410bf5d23709.out.Email",
+                                            "functions": []
+                                        },
+                                        "e27e7d48-1d82-41a5-8c6d-f46893806580": {
+                                            "variable": "$.3d2cfaa3-fdf1-44a7-ad83-410bf5d23709.out.Name",
+                                            "functions": []
+                                        },
+                                        "ebcbabf0-bcf9-43c1-abaa-b1e70d0aa735": {
+                                            "variable": "$.696ffed6-5395-4057-9efc-0e65d32a5534.out.Name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ffb7cc26-9aed-4d01-92ce-7cab3359a0a8}}}",
+                                                "assertion": "equal",
+                                                "expected": "updated@example.com"
+                                            },
+                                            {
+                                                "field": "{{{e27e7d48-1d82-41a5-8c6d-f46893806580}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{ebcbabf0-bcf9-43c1-abaa-b1e70d0aa735}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "04c72a39-4383-42a8-8087-0a90a9d8e97b": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1728,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "3d2cfaa3-fdf1-44a7-ad83-410bf5d23709": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d2cfaa3-fdf1-44a7-ad83-410bf5d23709": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "ac42302e-4230-471d-9b9e-7d5bfd3f4d35": {
+            "type": "appmixer.zoho.crm.DeleteRecord",
+            "x": 1936,
+            "y": 128,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "04c72a39-4383-42a8-8087-0a90a9d8e97b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "04c72a39-4383-42a8-8087-0a90a9d8e97b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "module": {},
+                                    "recordId": {
+                                        "41bac436-9f4f-4050-a9d9-aae3a905eb3b": {
+                                            "variable": "$.1ee1e04c-308d-487f-98a0-013540e449a9.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "module": "Appmixer_E2E_Modules",
+                                    "recordId": "{{{41bac436-9f4f-4050-a9d9-aae3a905eb3b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "4cc77a76-fd51-4fe7-8266-f9814005cac6": {
+            "type": "appmixer.zoho.crm.NewRecord",
+            "x": 64,
+            "y": 448,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {},
+            "config": {
+                "properties": {
+                    "module": "Appmixer_E2E_Modules"
+                }
+            }
+        },
+        "8bf5a5ef-4cc8-4143-bb1c-0e665dc44291": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 448,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "4cc77a76-fd51-4fe7-8266-f9814005cac6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4cc77a76-fd51-4fe7-8266-f9814005cac6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fad457c5-7677-486a-b75a-c94a7bb84dcf": {
+                                            "variable": "$.4cc77a76-fd51-4fe7-8266-f9814005cac6.out.id",
+                                            "functions": []
+                                        },
+                                        "46f1852b-e2a9-46c1-ba38-5f43030dc4f0": {
+                                            "variable": "$.4cc77a76-fd51-4fe7-8266-f9814005cac6.out.Name",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fad457c5-7677-486a-b75a-c94a7bb84dcf}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{46f1852b-e2a9-46c1-ba38-5f43030dc4f0}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Record [0-9]+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "dd52fa71-e9c0-4307-b04c-a9811939d8df": {
+            "type": "appmixer.zoho.crm.UpdatedRecord",
+            "x": 64,
+            "y": 576,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {},
+            "config": {
+                "properties": {
+                    "module": "Appmixer_E2E_Modules"
+                }
+            }
+        },
+        "e2d0117c-6509-4812-b853-b9f54d1d33d1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "dd52fa71-e9c0-4307-b04c-a9811939d8df": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dd52fa71-e9c0-4307-b04c-a9811939d8df": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5d9cc366-f9a0-4235-9097-657ca2055401": {
+                                            "variable": "$.dd52fa71-e9c0-4307-b04c-a9811939d8df.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5d9cc366-f9a0-4235-9097-657ca2055401}}}",
+                                                "assertion": "equal",
+                                                "expected": "updated@example.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "21794a25-a6e6-45ab-aaa4-e09c1631c4c1": {
+            "type": "appmixer.zoho.crm.DeletedRecord",
+            "x": 64,
+            "y": 704,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {},
+            "config": {
+                "properties": {
+                    "module": "Appmixer_E2E_Modules"
+                }
+            }
+        },
+        "ba5f6d82-72f4-4d8e-9482-0d83f88348bb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 704,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "21794a25-a6e6-45ab-aaa4-e09c1631c4c1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "21794a25-a6e6-45ab-aaa4-e09c1631c4c1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "946db847-93be-4945-8063-7a816342b0a6": {
+                                            "variable": "$.21794a25-a6e6-45ab-aaa4-e09c1631c4c1.out.id",
+                                            "functions": []
+                                        },
+                                        "e8ca9263-3d68-4085-80b7-21d3e9ea1c97": {
+                                            "variable": "$.21794a25-a6e6-45ab-aaa4-e09c1631c4c1.out.module",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{946db847-93be-4945-8063-7a816342b0a6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{e8ca9263-3d68-4085-80b7-21d3e9ea1c97}}}",
+                                                "assertion": "equal",
+                                                "expected": "Appmixer_E2E_Modules"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "87ff2d0d-a3c8-43e4-b367-9c8e3e3784dd": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 448,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "cbe2898d-f4ef-48fb-a929-a32d19e2dae9": [
+                        "out"
+                    ],
+                    "e01b62be-649a-4b5c-98b2-c7e0881df3fc": [
+                        "out"
+                    ],
+                    "3e383bf3-b339-48f0-817b-82cd779fe7e3": [
+                        "out"
+                    ],
+                    "b1e358d0-a9a3-41f0-b2c9-ce72bb6efe11": [
+                        "out"
+                    ],
+                    "8bf5a5ef-4cc8-4143-bb1c-0e665dc44291": [
+                        "out"
+                    ],
+                    "e2d0117c-6509-4812-b853-b9f54d1d33d1": [
+                        "out"
+                    ],
+                    "ba5f6d82-72f4-4d8e-9482-0d83f88348bb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            }
+        },
+        "59670fdd-dd75-41e3-a4a4-01d87e8d483f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2352,
+            "y": 448,
+            "version": "1.0.0",
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "source": {
+                "in": {
+                    "87ff2d0d-a3c8-43e4-b367-9c8e3e3784dd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "87ff2d0d-a3c8-43e4-b367-9c8e3e3784dd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "9564de5e-d780-4234-abde-36367eddbae3": {
+                                            "variable": "$.87ff2d0d-a3c8-43e4-b367-9c8e3e3784dd.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Zoho - custom module records",
+                                    "result": "{{{9564de5e-d780-4234-abde-36367eddbae3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

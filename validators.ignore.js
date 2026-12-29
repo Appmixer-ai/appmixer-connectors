@@ -76,6 +76,17 @@ module.exports = [
         reason: 'The output-port source is the DynamicEntity component, which calls the Dynamics 365 metadata API to build the variable picker. That call needs an active auth session, so ignoreAuth=true is intentionally omitted — adding it would make the dropdown request unauthenticated and fail.'
     },
     {
+        validator: 'dynamic-outport-required-inputs',
+        messageIncludes: 'ignoreAuth=true',
+        paths: [
+            'zoho/crm/FindRecords/component.json',
+            'zoho/crm/GetRecord/component.json',
+            'zoho/crm/NewRecord/component.json',
+            'zoho/crm/UpdatedRecord/component.json'
+        ],
+        reason: 'The output-port source is GenerateRecordOutput, which reads the fields of the selected module (custom modules and custom fields included) from the metadata of the connected organization. That call needs the account. silentAuth=true is used instead: without an account it answers with the fields every record has.'
+    },
+    {
         validator: 'makeapicall-standards',
         messageIncludes: 'method should declare enum',
         paths: ['microsoft/dynamics/MakeApiCall/component.json'],
