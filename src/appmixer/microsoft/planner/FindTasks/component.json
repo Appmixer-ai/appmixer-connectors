@@ -1,0 +1,167 @@
+{
+    "name": "appmixer.microsoft.planner.FindTasks",
+    "label": "Find Tasks",
+    "description": "Find the tasks of a bucket or a plan, or the tasks assigned to you when neither is selected, by title and completion. Reads one page of tasks and returns at most 100 matches (the Planner API does not filter tasks); select a plan or bucket and narrow the filters if the task you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:microsoft",
+        "scope": [
+            "Tasks.Read"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:microsoft:planner",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "planId": {
+                        "type": "string"
+                    },
+                    "bucketId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "default": "all",
+                        "enum": [
+                            "all",
+                            "open",
+                            "completed"
+                        ]
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array",
+                        "enum": [
+                            "first",
+                            "array",
+                            "object",
+                            "file"
+                        ]
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "planId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Plan",
+                        "tooltip": "The plan whose tasks to find. Leave the plan and the bucket empty to find the tasks assigned to you.",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/planner/ListPlans?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "variableFetch": true
+                                },
+                                "transform": "./ListPlans#plansToSelectArray"
+                            }
+                        }
+                    },
+                    "bucketId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Bucket",
+                        "tooltip": "Only the tasks of this bucket.",
+                        "source": {
+                            "url": "/component/appmixer/microsoft/planner/ListBuckets?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/planId": "inputs/in/planId"
+                                },
+                                "properties": {
+                                    "variableFetch": true
+                                },
+                                "transform": "./ListBuckets#bucketsToSelectArray"
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Title Contains",
+                        "tooltip": "Only tasks whose title contains this text (case-insensitive)."
+                    },
+                    "status": {
+                        "type": "select",
+                        "index": 4,
+                        "label": "Status",
+                        "defaultValue": "all",
+                        "tooltip": "Only completed tasks (100 % complete), or only tasks that are not completed.",
+                        "options": [
+                            {
+                                "label": "All",
+                                "value": "all"
+                            },
+                            {
+                                "label": "Not completed",
+                                "value": "open"
+                            },
+                            {
+                                "label": "Completed",
+                                "value": "completed"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 5,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/microsoft/planner/FindTasks?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkgNyA0NSA1MCI+PHBhdGggZmlsbD0iIzE4NWMzNyIgZD0iTTIxLjc0NCw1N0gxMS4yNTZBMi4yNTYsMi4yNTYsMCwwLDEsOSw1NC43NDRWMzEuMjVsNy45MTY2Ny0yLjMzMzMzTDI0LDMxLjI1VjU0Ljc0NEEyLjI1NiwyLjI1NiwwLDAsMSwyMS43NDQsNTdaIi8+PHBhdGggZmlsbD0iIzMzYzQ4MSIgZD0iTTM4LDdINTEuNjdBMi4zMywyLjMzLDAsMCwxLDU0LDkuMzNWMzYuNjdBMi4zMywyLjMzLDAsMCwxLDUxLjY3LDM5SDM4TDM1LjMzMzMzLDIxLjkxNjY3WiIvPjxwYXRoIGZpbGw9IiMxMDdjNDEiIGQ9Ik05LDkuMzNWMzJIMjRWNDhIMzYuNjdBMi4zMywyLjMzLDAsMCwwLDM5LDQ1LjY3VjdIMTEuMzNBMi4zMywyLjMzLDAsMCwwLDksOS4zM1oiLz48cGF0aCBmaWxsPSIjMjFhMzY2IiBkPSJNMjQgN0gzOVYyNEgyNHoiLz48L3N2Zz4="
+}
