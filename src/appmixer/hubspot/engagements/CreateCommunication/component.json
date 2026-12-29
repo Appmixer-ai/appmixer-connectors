@@ -1,0 +1,217 @@
+{
+    "name": "appmixer.hubspot.engagements.CreateCommunication",
+    "description": "Log a WhatsApp, LinkedIn or SMS message (communication) on the record timeline of a contact, company, deal or ticket.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "private": false,
+    "auth": {
+        "service": "appmixer:hubspot"
+    },
+    "quota": {
+        "manager": "appmixer:hubspot",
+        "resources": "requests"
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "channelType": {
+                        "type": "string",
+                        "enum": [
+                            "WHATS_APP",
+                            "LINKEDIN_MESSAGE",
+                            "SMS"
+                        ]
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "associationTypeId": {
+                        "type": "integer"
+                    },
+                    "objectId": {
+                        "type": "string"
+                    },
+                    "hsTimestamp": {
+                        "type": "string"
+                    },
+                    "hubspotOwnerId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "channelType"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "channelType": {
+                        "type": "select",
+                        "label": "Channel",
+                        "tooltip": "The channel the message was sent or received on.",
+                        "options": [
+                            {
+                                "label": "WhatsApp",
+                                "value": "WHATS_APP"
+                            },
+                            {
+                                "label": "LinkedIn message",
+                                "value": "LINKEDIN_MESSAGE"
+                            },
+                            {
+                                "label": "SMS",
+                                "value": "SMS"
+                            }
+                        ],
+                        "index": 0
+                    },
+                    "body": {
+                        "type": "textarea",
+                        "label": "Message",
+                        "tooltip": "The text body of the message.",
+                        "index": 1
+                    },
+                    "associationTypeId": {
+                        "type": "select",
+                        "label": "Associate With",
+                        "tooltip": "The type of record the message is logged on. Used together with Object ID. <a href='https://developers.hubspot.com/docs/guides/api/crm/associations/associations-v4#association-type-id-values' target='_blank'>Association types for communications</a>",
+                        "options": [
+                            {
+                                "label": "Contact (81)",
+                                "value": 81
+                            },
+                            {
+                                "label": "Company (87)",
+                                "value": 87
+                            },
+                            {
+                                "label": "Deal (85)",
+                                "value": 85
+                            },
+                            {
+                                "label": "Ticket (83)",
+                                "value": 83
+                            }
+                        ],
+                        "defaultValue": 81,
+                        "index": 2
+                    },
+                    "objectId": {
+                        "type": "text",
+                        "label": "Object ID",
+                        "tooltip": "The ID of the contact, company, deal or ticket to log the message on. Leave empty to create the message without an association.",
+                        "index": 3
+                    },
+                    "hsTimestamp": {
+                        "type": "text",
+                        "label": "Timestamp",
+                        "tooltip": "When the message was sent or received; determines where it appears on the record timeline. A Unix timestamp in milliseconds or an ISO 8601 UTC date (e.g. 2026-01-31T12:00:00Z). Defaults to now.",
+                        "index": 4
+                    },
+                    "hubspotOwnerId": {
+                        "type": "text",
+                        "label": "Owner",
+                        "tooltip": "The HubSpot user listed as the creator of the message on the record timeline.",
+                        "source": {
+                            "url": "/component/appmixer/hubspot/crm/ListOwners?outPort=owners",
+                            "data": {
+                                "transform": "./ListOwners#ownersToSelectArray"
+                            }
+                        },
+                        "index": 5
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "ID",
+                        "example": "12021896773"
+                    },
+                    "properties": {
+                        "type": "object",
+                        "title": "Properties",
+                        "properties": {
+                            "hs_communication_channel_type": {
+                                "type": "string",
+                                "title": "Properties.Channel Type",
+                                "example": "SMS"
+                            },
+                            "hs_communication_logged_from": {
+                                "type": "string",
+                                "title": "Properties.Logged From",
+                                "example": "CRM"
+                            },
+                            "hs_communication_body": {
+                                "type": "string",
+                                "title": "Properties.Body",
+                                "example": "Texted Linda to confirm that we're ready to move forward with the contract."
+                            },
+                            "hs_timestamp": {
+                                "type": "string",
+                                "title": "Properties.Timestamp",
+                                "example": "2026-11-12T15:48:22Z"
+                            },
+                            "hubspot_owner_id": {
+                                "type": "string",
+                                "title": "Properties.Owner ID",
+                                "example": "1234567"
+                            },
+                            "hs_createdate": {
+                                "type": "string",
+                                "title": "Properties.Create Date",
+                                "example": "2026-11-29T18:35:00.484Z"
+                            },
+                            "hs_lastmodifieddate": {
+                                "type": "string",
+                                "title": "Properties.Last Modified Date",
+                                "example": "2026-11-29T18:35:00.484Z"
+                            },
+                            "hs_object_id": {
+                                "type": "string",
+                                "title": "Properties.Object ID",
+                                "example": "12021896773"
+                            }
+                        },
+                        "required": [
+                            "hs_communication_channel_type",
+                            "hs_object_id"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2026-11-29T18:35:00.484Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "title": "Updated At",
+                        "example": "2026-11-29T18:35:00.484Z"
+                    },
+                    "archived": {
+                        "type": "boolean",
+                        "title": "Archived",
+                        "example": false
+                    }
+                },
+                "required": [
+                    "id",
+                    "properties",
+                    "createdAt",
+                    "updatedAt",
+                    "archived"
+                ]
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI1MDAiIHZpZXdCb3g9IjYuMjA4NTYyODMgLjY0NDk4ODI0IDI0NC4yNjk0MzcxNyAyNTEuMjQ3MDExNzYiIHdpZHRoPSIyNTAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Im0xOTEuMzg1IDg1LjY5NHYtMjkuNTA2YTIyLjcyMiAyMi43MjIgMCAwIDAgMTMuMTAxLTIwLjQ4di0uNjc3YzAtMTIuNTQ5LTEwLjE3My0yMi43MjItMjIuNzIxLTIyLjcyMmgtLjY3OGMtMTIuNTQ5IDAtMjIuNzIyIDEwLjE3My0yMi43MjIgMjIuNzIydi42NzdhMjIuNzIyIDIyLjcyMiAwIDAgMCAxMy4xMDEgMjAuNDh2MjkuNTA2YTY0LjM0MiA2NC4zNDIgMCAwIDAgLTMwLjU5NCAxMy40N2wtODAuOTIyLTYzLjAzYy41NzctMi4wODMuODc4LTQuMjI1LjkxMi02LjM3NWEyNS42IDI1LjYgMCAxIDAgLTI1LjYzMyAyNS41NSAyNS4zMjMgMjUuMzIzIDAgMCAwIDEyLjYwNy0zLjQzbDc5LjY4NSA2Mi4wMDdjLTE0LjY1IDIyLjEzMS0xNC4yNTggNTAuOTc0Ljk4NyA3Mi43bC0yNC4yMzYgMjQuMjQzYy0xLjk2LS42MjYtNC0uOTU5LTYuMDU3LS45ODctMTEuNjA3LjAxLTIxLjAxIDkuNDIzLTIxLjAwNyAyMS4wMy4wMDMgMTEuNjA2IDkuNDEyIDIxLjAxNCAyMS4wMTggMjEuMDE3IDExLjYwNy4wMDMgMjEuMDItOS40IDIxLjAzLTIxLjAwN2EyMC43NDcgMjAuNzQ3IDAgMCAwIC0uOTg4LTYuMDU2bDIzLjk3Ni0yMy45ODVjMjEuNDIzIDE2LjQ5MiA1MC44NDYgMTcuOTEzIDczLjc1OSAzLjU2MiAyMi45MTItMTQuMzUyIDM0LjQ3NS00MS40NDYgMjguOTg1LTY3LjkxOC01LjQ5LTI2LjQ3My0yNi44NzMtNDYuNzM0LTUzLjYwMy01MC43OTJtLTkuOTM4IDk3LjA0NGEzMy4xNyAzMy4xNyAwIDEgMSAwLTY2LjMxNmMxNy44NS42MjUgMzIgMTUuMjcyIDMyLjAxIDMzLjEzNC4wMDggMTcuODYtMTQuMTI3IDMyLjUyMi0zMS45NzcgMzMuMTY1IiBmaWxsPSIjZmY3YTU5Ii8+PC9zdmc+"
+}
