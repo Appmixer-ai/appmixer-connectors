@@ -7,7 +7,7 @@ const schema = { 'id':{ 'type':'string','title':'Subscriber Id' },'email':{ 'typ
 module.exports = {
     async receive(context) {
 
-        const { outputType, status, limit } = context.messages.in.content;
+        const { outputType, status, group, limit } = context.messages.in.content;
 
         if (context.properties.generateOutputPortOptions) {
             return lib.getOutputPortOptions(context, outputType, schema, { label: 'Subscribers' });
@@ -16,6 +16,10 @@ module.exports = {
         const params = {};
         if (status) {
             params['filter[status]'] = status;
+        }
+        if (group) {
+            // A group ID or a group name.
+            params['filter[group]'] = group;
         }
         params.limit = Math.min(limit || 100, 100);
 

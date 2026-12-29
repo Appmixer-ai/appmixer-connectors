@@ -1,6 +1,6 @@
 {
     "name": "appmixer.mailerlite.core.CreateSubscriber",
-    "description": "Add a new subscriber to a mailing list. Requires subscriber email, name, and optional group IDs.",
+    "description": "Add a new subscriber, or update the subscriber with the same email address. Requires the email; name, custom fields, status and group IDs are optional.",
     "author": "Appmixer <info@appmixer.com>",
     "version": "1.0.0",
     "auth": {
@@ -22,7 +22,20 @@
                     "name": {
                         "type": "string"
                     },
-                    "groups": {}
+                    "groups": {},
+                    "fields": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "unsubscribed",
+                            "unconfirmed",
+                            "bounced",
+                            "junk"
+                        ]
+                    }
                 },
                 "required": [
                     "email"
@@ -56,6 +69,44 @@
                             }
                         },
                         "index": 2
+                    },
+                    "fields": {
+                        "type": "key-value",
+                        "label": "Custom Fields",
+                        "keyLabel": "Field Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add field",
+                        "removeLabel": "Remove field",
+                        "index": 3,
+                        "tooltip": "Custom field values keyed by the field key (for example last_name, company, phone or a key of your own field). Name above takes precedence over a name key here."
+                    },
+                    "status": {
+                        "type": "select",
+                        "label": "Status",
+                        "index": 4,
+                        "tooltip": "The subscriber status. A new subscriber defaults to Active, or Unconfirmed when the account uses double opt-in. Use Unsubscribed to import a contact who opted out. Active does not reactivate an existing subscriber who unsubscribed, bounced or was marked as junk.",
+                        "options": [
+                            {
+                                "label": "Active",
+                                "value": "active"
+                            },
+                            {
+                                "label": "Unsubscribed",
+                                "value": "unsubscribed"
+                            },
+                            {
+                                "label": "Unconfirmed",
+                                "value": "unconfirmed"
+                            },
+                            {
+                                "label": "Bounced",
+                                "value": "bounced"
+                            },
+                            {
+                                "label": "Junk",
+                                "value": "junk"
+                            }
+                        ]
                     }
                 }
             }
@@ -87,6 +138,73 @@
                     "schema": {
                         "type": "string",
                         "example": "My Tag"
+                    }
+                },
+                {
+                    "label": "Status",
+                    "value": "status",
+                    "schema": {
+                        "type": "string",
+                        "example": "active"
+                    }
+                },
+                {
+                    "label": "Fields",
+                    "value": "fields",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "title": "Fields.Name",
+                                "example": "Jane"
+                            },
+                            "last_name": {
+                                "type": "string",
+                                "title": "Fields.Last Name",
+                                "example": "Doe"
+                            },
+                            "company": {
+                                "type": "string",
+                                "title": "Fields.Company",
+                                "example": "Acme Inc"
+                            },
+                            "country": {
+                                "type": "string",
+                                "title": "Fields.Country",
+                                "example": "US"
+                            },
+                            "city": {
+                                "type": "string",
+                                "title": "Fields.City",
+                                "example": "San Francisco"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "title": "Fields.Phone",
+                                "example": "555-0100"
+                            },
+                            "state": {
+                                "type": "string",
+                                "title": "Fields.State",
+                                "example": "CA"
+                            },
+                            "z_i_p": {
+                                "type": "string",
+                                "title": "Fields.Z I P",
+                                "example": "94105"
+                            }
+                        },
+                        "example": {
+                            "name": "Jane",
+                            "last_name": "Doe",
+                            "company": "Acme Inc",
+                            "country": "US",
+                            "city": "San Francisco",
+                            "phone": "555-0100",
+                            "state": "CA",
+                            "z_i_p": "94105"
+                        }
                     }
                 },
                 {
