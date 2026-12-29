@@ -64,7 +64,7 @@ module.exports = {
 
         const client = new OpenAI(config);
         const {
-            model = 'text-embedding-004',
+            model = 'gemini-embedding-2',
             chunkSize = 500,
             chunkOverlap = 50
         } = context.messages.in.content;

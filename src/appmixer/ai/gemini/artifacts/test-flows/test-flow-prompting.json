@@ -1,0 +1,569 @@
+{
+    "name": "E2E AI Gemini - Prompting with default models",
+    "description": "SendPrompt, TransformTextToJSON and AIAgent with the new default model gemini-3.6-flash; MakeApiCall reads the new embedding default gemini-embedding-2; ListModels lists the models.",
+    "flow": {
+        "33a26ea2-e383-4961-b318-7593d83a0098": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d37e9b3e-264c-4290-937f-575379ac01d2": {
+            "type": "appmixer.ai.gemini.SendPrompt",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "33a26ea2-e383-4961-b318-7593d83a0098": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "33a26ea2-e383-4961-b318-7593d83a0098": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "prompt": {},
+                                    "model": {}
+                                },
+                                "lambda": {
+                                    "prompt": "What is the capital of France? Answer with the city name only.",
+                                    "model": "gemini-3.6-flash"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "680d0a27-9d44-457a-9c29-a540aae8982e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "d37e9b3e-264c-4290-937f-575379ac01d2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d37e9b3e-264c-4290-937f-575379ac01d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "05a9aba8-0b92-4dbb-84e5-5a7d4a620951": {
+                                            "variable": "$.d37e9b3e-264c-4290-937f-575379ac01d2.out.answer",
+                                            "functions": []
+                                        },
+                                        "dfdb215a-7731-4060-b533-126e87538d32": {
+                                            "variable": "$.d37e9b3e-264c-4290-937f-575379ac01d2.out.prompt",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{05a9aba8-0b92-4dbb-84e5-5a7d4a620951}}}",
+                                                "assertion": "regex",
+                                                "regex": "Paris"
+                                            },
+                                            {
+                                                "field": "{{{dfdb215a-7731-4060-b533-126e87538d32}}}",
+                                                "assertion": "equal",
+                                                "expected": "What is the capital of France? Answer with the city name only."
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec": {
+            "type": "appmixer.ai.gemini.TransformTextToJSON",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "d37e9b3e-264c-4290-937f-575379ac01d2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d37e9b3e-264c-4290-937f-575379ac01d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "text": {},
+                                    "jsonSchema": {},
+                                    "model": {}
+                                },
+                                "lambda": {
+                                    "text": "John Smith is 25 years old and lives in Prague.",
+                                    "jsonSchema": "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"age\":{\"type\":\"number\"}},\"required\":[\"name\",\"age\"]}",
+                                    "model": "gemini-3.6-flash"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2f3f27d5-bd00-48e5-a4df-f054564a7f69": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d813587b-aa43-41be-9879-9a4d25dd2bea": {
+                                            "variable": "$.9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec.out.json",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "610645ef-d8f6-468e-b09c-f50c34353d0d": {
+                                            "variable": "$.9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec.out.json",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.age"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d813587b-aa43-41be-9879-9a4d25dd2bea}}}",
+                                                "assertion": "regex",
+                                                "regex": "John"
+                                            },
+                                            {
+                                                "field": "{{{610645ef-d8f6-468e-b09c-f50c34353d0d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^25$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae64139c-ea7a-4c02-b49f-c9aed020a9b3": {
+            "type": "appmixer.ai.gemini.AIAgent",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "9e7b51d3-c13e-4b57-87d4-c7cc0a7cdfec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "model": {},
+                                    "instructions": {},
+                                    "prompt": {},
+                                    "threadId": {}
+                                },
+                                "lambda": {
+                                    "model": "gemini-3.6-flash",
+                                    "instructions": "You are a calculator. Reply with the numeric result only.",
+                                    "prompt": "What is 2 + 2? Answer with the number only."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d9024f5b-4718-4713-aa89-cec014a50c8f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "ae64139c-ea7a-4c02-b49f-c9aed020a9b3": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae64139c-ea7a-4c02-b49f-c9aed020a9b3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4c65357f-01fe-4071-949d-06591d3a678c": {
+                                            "variable": "$.ae64139c-ea7a-4c02-b49f-c9aed020a9b3.out.answer",
+                                            "functions": []
+                                        },
+                                        "4e242729-efd1-4c91-b32a-c5d4c11fbcfa": {
+                                            "variable": "$.ae64139c-ea7a-4c02-b49f-c9aed020a9b3.out.prompt",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4c65357f-01fe-4071-949d-06591d3a678c}}}",
+                                                "assertion": "regex",
+                                                "regex": "4"
+                                            },
+                                            {
+                                                "field": "{{{4e242729-efd1-4c91-b32a-c5d4c11fbcfa}}}",
+                                                "assertion": "equal",
+                                                "expected": "What is 2 + 2? Answer with the number only."
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e0e6a2c-574b-4301-9c8f-7e60aeb5baec": {
+            "type": "appmixer.ai.gemini.MakeApiCall",
+            "x": 896,
+            "y": 400,
+            "source": {
+                "in": {
+                    "ae64139c-ea7a-4c02-b49f-c9aed020a9b3": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae64139c-ea7a-4c02-b49f-c9aed020a9b3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/models/gemini-embedding-2",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fcd250ca-0549-4d6f-9750-5040fa06b3e2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "source": {
+                "in": {
+                    "8e0e6a2c-574b-4301-9c8f-7e60aeb5baec": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e0e6a2c-574b-4301-9c8f-7e60aeb5baec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "96e13adf-9640-49cb-8cec-520910b90c30": {
+                                            "variable": "$.8e0e6a2c-574b-4301-9c8f-7e60aeb5baec.out.status",
+                                            "functions": []
+                                        },
+                                        "a7071c6b-27b6-4750-9af6-5bc45e161c7c": {
+                                            "variable": "$.8e0e6a2c-574b-4301-9c8f-7e60aeb5baec.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{96e13adf-9640-49cb-8cec-520910b90c30}}}",
+                                                "assertion": "regex",
+                                                "regex": "^200$"
+                                            },
+                                            {
+                                                "field": "{{{a7071c6b-27b6-4750-9af6-5bc45e161c7c}}}",
+                                                "assertion": "equal",
+                                                "expected": "models/gemini-embedding-2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae518b89-dcbd-4628-aa26-bdd373556bad": {
+            "type": "appmixer.ai.gemini.ListModels",
+            "x": 1104,
+            "y": 528,
+            "source": {
+                "in": {
+                    "8e0e6a2c-574b-4301-9c8f-7e60aeb5baec": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bd20307b-b0b8-41a2-a364-53a98086cfe2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 528,
+            "source": {
+                "in": {
+                    "ae518b89-dcbd-4628-aa26-bdd373556bad": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae518b89-dcbd-4628-aa26-bdd373556bad": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6cab8150-f516-4df6-9a3a-5b9673490a29": {
+                                            "variable": "$.ae518b89-dcbd-4628-aa26-bdd373556bad.out.models",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0].name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6cab8150-f516-4df6-9a3a-5b9673490a29}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7028f571-f7eb-4010-935c-1fb3e4f8472e": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 528,
+            "source": {
+                "in": {
+                    "680d0a27-9d44-457a-9c29-a540aae8982e": [
+                        "out"
+                    ],
+                    "2f3f27d5-bd00-48e5-a4df-f054564a7f69": [
+                        "out"
+                    ],
+                    "d9024f5b-4718-4713-aa89-cec014a50c8f": [
+                        "out"
+                    ],
+                    "fcd250ca-0549-4d6f-9750-5040fa06b3e2": [
+                        "out"
+                    ],
+                    "bd20307b-b0b8-41a2-a364-53a98086cfe2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "462494e2-410c-45d5-9c2e-c1ecc95db848": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 528,
+            "source": {
+                "in": {
+                    "7028f571-f7eb-4010-935c-1fb3e4f8472e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "7028f571-f7eb-4010-935c-1fb3e4f8472e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "d96f7868-3e4e-4749-8180-a9d0e4d14db8": {
+                                            "variable": "$.7028f571-f7eb-4010-935c-1fb3e4f8472e.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.com",
+                                    "testCase": "E2E AI Gemini - Prompting with default models",
+                                    "result": "{{{d96f7868-3e4e-4749-8180-a9d0e4d14db8}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
