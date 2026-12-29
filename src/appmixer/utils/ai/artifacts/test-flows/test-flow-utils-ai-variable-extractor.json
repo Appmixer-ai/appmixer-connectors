@@ -1,0 +1,370 @@
+{
+    "name": "E2E Utils AI - VariableExtractor",
+    "description": "Extracts typed variables (Text, Number, Boolean) from inline text and from a saved text file with utils.ai VariableExtractor.",
+    "flow": {
+        "1d67ded9-52c9-4ff6-8d1a-dba8abd86427": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "74c3cc90-8cf7-420d-8055-52e2566ee555": {
+            "type": "appmixer.utils.ai.VariableExtractor",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1d67ded9-52c9-4ff6-8d1a-dba8abd86427": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1d67ded9-52c9-4ff6-8d1a-dba8abd86427": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "text": {},
+                                    "file": {},
+                                    "outputVariables": {}
+                                },
+                                "lambda": {
+                                    "text": "Jane Doe is 34 years old, lives in Berlin and works as a nurse at the city hospital.",
+                                    "outputVariables": {
+                                        "ADD": [
+                                            {
+                                                "name": "fullName",
+                                                "dataType": "string"
+                                            },
+                                            {
+                                                "name": "age",
+                                                "dataType": "number"
+                                            },
+                                            {
+                                                "name": "isEmployed",
+                                                "dataType": "boolean"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f7a3899d-2bf9-4e85-9898-19b096298dcd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "74c3cc90-8cf7-420d-8055-52e2566ee555": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "74c3cc90-8cf7-420d-8055-52e2566ee555": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6efa1d62-6fc0-4124-9c98-d1f365737272": {
+                                            "variable": "$.74c3cc90-8cf7-420d-8055-52e2566ee555.out.fullName",
+                                            "functions": []
+                                        },
+                                        "8c465ec1-ced5-42a1-ae21-6e7c5cb05241": {
+                                            "variable": "$.74c3cc90-8cf7-420d-8055-52e2566ee555.out.age",
+                                            "functions": []
+                                        },
+                                        "2de5448c-a53d-4a7b-84e5-77aee515e694": {
+                                            "variable": "$.74c3cc90-8cf7-420d-8055-52e2566ee555.out.isEmployed",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6efa1d62-6fc0-4124-9c98-d1f365737272}}}",
+                                                "assertion": "regex",
+                                                "regex": "Jane Doe"
+                                            },
+                                            {
+                                                "field": "{{{8c465ec1-ced5-42a1-ae21-6e7c5cb05241}}}",
+                                                "assertion": "equal",
+                                                "expected": "34"
+                                            },
+                                            {
+                                                "field": "{{{2de5448c-a53d-4a7b-84e5-77aee515e694}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d667edc4-e883-4b0a-a90b-5f95ab47a80b": {
+            "type": "appmixer.utils.files.SaveFile",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f7a3899d-2bf9-4e85-9898-19b096298dcd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f7a3899d-2bf9-4e85-9898-19b096298dcd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "filename": {},
+                                    "mimetype": {},
+                                    "content": {},
+                                    "contentEncoding": {}
+                                },
+                                "lambda": {
+                                    "filename": "e2e-variable-extractor-person.txt",
+                                    "mimetype": "text/plain",
+                                    "content": "Name: John Smith\nAge: 41\nEmployment: unemployed since March, currently looking for a job.",
+                                    "contentEncoding": "utf8"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f938df27-b618-4ac5-a73a-d47c2bca2ab5": {
+            "type": "appmixer.utils.ai.VariableExtractor",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d667edc4-e883-4b0a-a90b-5f95ab47a80b": [
+                        "file"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d667edc4-e883-4b0a-a90b-5f95ab47a80b": {
+                            "file": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "text": {},
+                                    "file": {
+                                        "41fbc46a-c816-499b-831e-611a8530130a": {
+                                            "variable": "$.d667edc4-e883-4b0a-a90b-5f95ab47a80b.file.fileId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputVariables": {}
+                                },
+                                "lambda": {
+                                    "text": "",
+                                    "file": "{{{41fbc46a-c816-499b-831e-611a8530130a}}}",
+                                    "outputVariables": {
+                                        "ADD": [
+                                            {
+                                                "name": "fullName",
+                                                "dataType": "string"
+                                            },
+                                            {
+                                                "name": "age",
+                                                "dataType": "number"
+                                            },
+                                            {
+                                                "name": "isEmployed",
+                                                "dataType": "boolean"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d70fc121-cc88-4de6-b5a2-0613730681d0": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f938df27-b618-4ac5-a73a-d47c2bca2ab5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f938df27-b618-4ac5-a73a-d47c2bca2ab5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a169b63c-0619-42dc-afab-0c1cf1ebef2c": {
+                                            "variable": "$.f938df27-b618-4ac5-a73a-d47c2bca2ab5.out.fullName",
+                                            "functions": []
+                                        },
+                                        "c9ebad20-2061-4df7-836d-662bfb96947b": {
+                                            "variable": "$.f938df27-b618-4ac5-a73a-d47c2bca2ab5.out.age",
+                                            "functions": []
+                                        },
+                                        "c2a08024-5403-452e-b0df-a4cee351dfdb": {
+                                            "variable": "$.f938df27-b618-4ac5-a73a-d47c2bca2ab5.out.isEmployed",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a169b63c-0619-42dc-afab-0c1cf1ebef2c}}}",
+                                                "assertion": "regex",
+                                                "regex": "John Smith"
+                                            },
+                                            {
+                                                "field": "{{{c9ebad20-2061-4df7-836d-662bfb96947b}}}",
+                                                "assertion": "equal",
+                                                "expected": "41"
+                                            },
+                                            {
+                                                "field": "{{{c2a08024-5403-452e-b0df-a4cee351dfdb}}}",
+                                                "assertion": "equal",
+                                                "expected": "false"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8a7c7229-fa8d-4373-8368-a38d29f8e2b4": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f7a3899d-2bf9-4e85-9898-19b096298dcd": [
+                        "out"
+                    ],
+                    "d70fc121-cc88-4de6-b5a2-0613730681d0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a57262dd-61bb-4aa4-a7d9-0452f55efd4c": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8a7c7229-fa8d-4373-8368-a38d29f8e2b4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "8a7c7229-fa8d-4373-8368-a38d29f8e2b4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a9daf547-703d-4709-8850-6fd22f5f3a0e": {
+                                            "variable": "$.8a7c7229-fa8d-4373-8368-a38d29f8e2b4.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Utils AI - VariableExtractor",
+                                    "result": "{{{a9daf547-703d-4709-8850-6fd22f5f3a0e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}
