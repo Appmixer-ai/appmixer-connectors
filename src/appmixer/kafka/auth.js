@@ -81,7 +81,7 @@ module.exports = {
             validate: async context => {
 
                 const client = await connections.initClient(context, context);
-                const testProducer = client.producer();
+                const testProducer = connections.createProducer(client);
                 await testProducer.connect();
                 await testProducer.disconnect();
                 return true;
