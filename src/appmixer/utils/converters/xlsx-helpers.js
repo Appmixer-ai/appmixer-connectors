@@ -4,7 +4,7 @@ const { pipeline } = require('node:stream/promises');
 const { Writable } = require('node:stream');
 const { readSheet, InvalidSpreadsheetError } = require('read-excel-file/node');
 const writeExcelFile = require('write-excel-file/node');
-const { parseDocument, DomUtils } = require('htmlparser2');
+const { parseDocument, DomUtils, ElementType } = require('htmlparser2');
 const { stringify: stringifyCsv } = require('csv-stringify/sync');
 const { getCSVReadStream, castValue } = require('./csvTransforms');
 
@@ -254,13 +254,13 @@ module.exports.HTML2Workbook = async function(readStream, context) {
 // Text of an HTML node with entities decoded; <br> becomes a line break and comments are left out.
 function htmlCellText(node) {
 
-    if (DomUtils.isText(node)) {
+    if (node.type === ElementType.Text) {
         return node.data;
     }
     if (node.name === 'br') {
         return '\n';
     }
-    if (DomUtils.isComment(node) || !node.children) {
+    if (node.type === ElementType.Comment || !node.children) {
         return '';
     }
     return node.children.map(htmlCellText).join('');
