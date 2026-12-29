@@ -1,0 +1,134 @@
+{
+    "name": "appmixer.mailgun.core.AddListMember",
+    "label": "Add List Member",
+    "description": "Add a member to a mailing list, or update the member when Update Existing is on.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "listAddress": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "vars": {
+                        "type": "string"
+                    },
+                    "subscribed": {
+                        "type": "boolean"
+                    },
+                    "upsert": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "listAddress",
+                    "address"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "listAddress": {
+                        "type": "text",
+                        "label": "Mailing List",
+                        "index": 1,
+                        "tooltip": "The email address of the mailing list (its ID). Pick one, or type the address.",
+                        "source": {
+                            "url": "/component/appmixer/mailgun/core/ListMailingLists?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListMailingLists#toSelectArray"
+                            }
+                        }
+                    },
+                    "address": {
+                        "type": "text",
+                        "label": "Member Address",
+                        "index": 2,
+                        "tooltip": "The email address of the member."
+                    },
+                    "name": {
+                        "type": "text",
+                        "label": "Name",
+                        "index": 3,
+                        "tooltip": "The member name."
+                    },
+                    "vars": {
+                        "type": "textarea",
+                        "label": "Variables",
+                        "index": 4,
+                        "tooltip": "A JSON object of custom data for the member, e.g. <code>{\"plan\": \"pro\"}</code>. Usable as <code>%recipient.plan%</code> in messages sent to the list."
+                    },
+                    "subscribed": {
+                        "type": "toggle",
+                        "label": "Subscribed",
+                        "index": 5,
+                        "defaultValue": true,
+                        "tooltip": "Whether the member receives messages sent to the list."
+                    },
+                    "upsert": {
+                        "type": "toggle",
+                        "label": "Update Existing",
+                        "index": 6,
+                        "defaultValue": false,
+                        "tooltip": "Update the member when the address is in the list already, instead of failing."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "address": {
+                        "type": "string",
+                        "title": "Address",
+                        "example": "alice@example.com"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Alice"
+                    },
+                    "subscribed": {
+                        "type": "boolean",
+                        "title": "Subscribed",
+                        "example": true
+                    },
+                    "vars": {
+                        "type": "object",
+                        "title": "Variables",
+                        "properties": {},
+                        "example": {
+                            "plan": "pro"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}

@@ -1,0 +1,144 @@
+{
+    "name": "appmixer.mailgun.core.MakeApiCall",
+    "label": "Make API Call",
+    "description": "Perform an arbitrary authorized call to the Mailgun API. Provide a path (or a full URL on the API host of your region), method, headers, query parameters and body. The Authorization header is added automatically.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:mailgun"
+    },
+    "quota": {
+        "manager": "appmixer:mailgun",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string"
+                    },
+                    "method": {
+                        "type": "string",
+                        "enum": [
+                            "GET",
+                            "POST",
+                            "PUT",
+                            "PATCH",
+                            "DELETE"
+                        ]
+                    },
+                    "headers": {
+                        "type": "string"
+                    },
+                    "parameters": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "url",
+                    "method"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "url": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "API Endpoint Path",
+                        "tooltip": "A path relative to the API host of your region (<code>https://api.mailgun.net</code> or <code>https://api.eu.mailgun.net</code>), with the version, for example <code>/v4/domains</code> or <code>/v3/mg.example.com/bounces</code>. A full URL is accepted only when it points at that host; any other host is rejected so your API key is never sent elsewhere."
+                    },
+                    "method": {
+                        "type": "select",
+                        "index": 2,
+                        "label": "HTTP Method",
+                        "defaultValue": "GET",
+                        "tooltip": "The HTTP method for the API call.",
+                        "options": [
+                            {
+                                "label": "GET",
+                                "value": "GET"
+                            },
+                            {
+                                "label": "POST",
+                                "value": "POST"
+                            },
+                            {
+                                "label": "PUT",
+                                "value": "PUT"
+                            },
+                            {
+                                "label": "PATCH",
+                                "value": "PATCH"
+                            },
+                            {
+                                "label": "DELETE",
+                                "value": "DELETE"
+                            }
+                        ]
+                    },
+                    "parameters": {
+                        "type": "key-value",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "index": 3,
+                        "label": "Query Parameters",
+                        "tooltip": "Optional query parameters, for example <code>limit</code>."
+                    },
+                    "body": {
+                        "type": "textarea",
+                        "index": 4,
+                        "label": "Request Body",
+                        "tooltip": "Optional request body as a JSON object. Mailgun takes form data, so the object is sent as <code>multipart/form-data</code> fields (an array repeats the field). Set the header <code>Content-Type: application/json</code> to send it as JSON instead."
+                    },
+                    "headers": {
+                        "type": "key-value",
+                        "keyLabel": "Key",
+                        "valueLabel": "Value",
+                        "addLabel": "Add item",
+                        "removeLabel": "Remove item",
+                        "index": 5,
+                        "label": "Request Headers",
+                        "tooltip": "Optional additional headers. The Authorization header is set automatically."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "statusCode": {
+                        "type": "integer",
+                        "title": "Status Code",
+                        "example": 200
+                    },
+                    "headers": {
+                        "type": "object",
+                        "title": "Response Headers",
+                        "properties": {}
+                    },
+                    "body": {
+                        "type": "object",
+                        "title": "Response Body",
+                        "properties": {}
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZmlsbD0iI0YwNkI2NiIgZD0iTTExLjgzNyAwYzYuNjAyIDAgMTEuOTg0IDUuMzgxIDExLjk4NCAxMS45OTQtLjAxNyAyLjk5LTMuMjY0IDQuODQtNS44NDQgMy4zMzFhMy44MDUgMy44MDUgMCAwIDEtLjA2LS4wMzVsLS4wNTUtLjAzMy0uMDIyLjA1NWMtMi41NTQgNC42My05LjE2MiA0Ljc1OC0xMS44OTQuMjMyLTIuNzMyLTQuNTI3LjQ2LTEwLjMxMyA1Ljc0Ni0xMC40MTZhNi44NjggNi44NjggMCAwIDEgNy4wMDIgNi44NjYgMS4yNjUgMS4yNjUgMCAwIDAgMi41MiAwYzAtNS4xOC00LjE5Ny05LjM4LTkuMzc3LTkuMzg3QzQuNjExIDIuNTk0LjA4MSAxMC40MSAzLjY4MyAxNi42NzNjMy4yMzggNS42MzIgMTEuMDggNi4zNTEgMTUuMjg5IDEuNDAybDEuOTk3IDEuNjg2QTExLjk1IDExLjk1IDAgMCAxIDExLjgzNyAyNEMyLjYgMjMuNzItMi44NyAxMy41NDMgMS45OTIgNS42ODRBMTIuMDA2IDEyLjAwNiAwIDAgMSAxMS44MzcgMFptMCA3Ljc0NWMtMy4yNzYtLjE2My01LjUgMy4yODEtNC4wMDMgNi4yYTQuMjYgNC4yNiAwIDAgMCA0LjAxNCAyLjMxYzMuMjc2LS4xNzEgNS4xMzctMy44MjQgMy4zNS02LjU3NWE0LjI2IDQuMjYgMCAwIDAtMy4zNi0xLjkzNVptMCAyLjUzYzEuMzI0IDAgMi4xNTIgMS40MzMgMS40OSAyLjU4YTEuNzIgMS43MiAwIDAgMS0xLjQ5Ljg2IDEuNzIgMS43MiAwIDEgMSAwLTMuNDRaIi8+PC9zdmc+"
+}
