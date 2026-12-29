@@ -44,7 +44,11 @@ module.exports = {
                         result.success.push(`${exp.field} matches regex ${exp.regex}`);
                         break;
                     default:
-                        throw new context.ContextCancelError(`Unsupported assertion: ${exp.assertion}`);
+                        // `context.ContextCancelError` does not exist, so this used to fail with
+                        // "context.ContextCancelError is not a constructor" (issue #1248).
+                        throw new Error(exp.assertion
+                            ? `Unsupported assertion type: ${exp.assertion}`
+                            : `Assertion type is not selected for field ${exp.field}`);
                 }
 
                 if (exp.type) {
