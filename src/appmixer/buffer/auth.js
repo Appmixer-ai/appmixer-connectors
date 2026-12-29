@@ -55,7 +55,11 @@ const requestToken = async (context, params) => {
         const detail = err?.response?.data;
         if (detail && (detail.error || detail.error_description)) {
             const message = [detail.error, detail.error_description].filter(Boolean).join(': ');
-            throw new Error(`Buffer token request failed (${err.response.status}): ${message}`);
+            const error = new Error(`Buffer token request failed (${err.response.status}): ${message}`);
+            // The engine reads statusCode to tell a rejected token (400/401/403: mark the account
+            // invalid) from a temporary failure. Without it an invalid_grant is retried forever.
+            error.statusCode = err.response.status;
+            throw error;
         }
         throw err;
     }

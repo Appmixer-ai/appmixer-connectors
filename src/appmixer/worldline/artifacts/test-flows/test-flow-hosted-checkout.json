@@ -1,0 +1,402 @@
+{
+    "name": "E2E Worldline - hosted checkout",
+    "description": "Create Hosted Checkout, Get Hosted Checkout, Make API Call (signed GET of the same session).",
+    "flow": {
+        "61d9784d-3781-48d1-9eac-68cc9407d629": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "093be69a-b24c-4775-9185-d0565219d238": {
+            "type": "appmixer.worldline.core.CreateHostedCheckout",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "61d9784d-3781-48d1-9eac-68cc9407d629": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "61d9784d-3781-48d1-9eac-68cc9407d629": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "amount": {},
+                                    "currencyCode": {},
+                                    "merchantReference": {},
+                                    "returnUrl": {},
+                                    "locale": {},
+                                    "authorizationMode": {},
+                                    "sessionTimeout": {},
+                                    "allowedNumberOfPaymentAttempts": {},
+                                    "showResultPage": {}
+                                },
+                                "lambda": {
+                                    "amount": 2500,
+                                    "currencyCode": "EUR",
+                                    "merchantReference": "E2E-HC",
+                                    "returnUrl": "https://example.com/worldline/return",
+                                    "locale": "en_GB",
+                                    "authorizationMode": "PRE_AUTHORIZATION",
+                                    "sessionTimeout": 30,
+                                    "allowedNumberOfPaymentAttempts": 3,
+                                    "showResultPage": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a8d8a74c-54c3-447d-888c-4231a6b18942": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "093be69a-b24c-4775-9185-d0565219d238": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "093be69a-b24c-4775-9185-d0565219d238": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "22744fed-2591-4522-bd95-b59ccad53e10": {
+                                            "variable": "$.093be69a-b24c-4775-9185-d0565219d238.out.hostedCheckoutId",
+                                            "functions": []
+                                        },
+                                        "e4492272-446d-47f1-beb6-0f658ce6466e": {
+                                            "variable": "$.093be69a-b24c-4775-9185-d0565219d238.out.redirectUrl",
+                                            "functions": []
+                                        },
+                                        "0b338c6e-e93d-4097-b33c-b626fbe9dfa6": {
+                                            "variable": "$.093be69a-b24c-4775-9185-d0565219d238.out.merchantReference",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{22744fed-2591-4522-bd95-b59ccad53e10}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{e4492272-446d-47f1-beb6-0f658ce6466e}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0b338c6e-e93d-4097-b33c-b626fbe9dfa6}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E-HC"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d4408503-4d31-4ce9-8768-6ba7ca4da0fc": {
+            "type": "appmixer.worldline.core.GetHostedCheckout",
+            "x": 688,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a8d8a74c-54c3-447d-888c-4231a6b18942": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a8d8a74c-54c3-447d-888c-4231a6b18942": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "hostedCheckoutId": {
+                                        "97be4084-463c-4430-80e1-9969db3acfdd": {
+                                            "functions": [],
+                                            "variable": "$.093be69a-b24c-4775-9185-d0565219d238.out.hostedCheckoutId"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "hostedCheckoutId": "{{{97be4084-463c-4430-80e1-9969db3acfdd}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2b19394d-cc65-43e0-b598-e4ae1dab91d2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d4408503-4d31-4ce9-8768-6ba7ca4da0fc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d4408503-4d31-4ce9-8768-6ba7ca4da0fc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d9428e35-c44e-4e72-a444-ad7e7a370fdb": {
+                                            "variable": "$.d4408503-4d31-4ce9-8768-6ba7ca4da0fc.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d9428e35-c44e-4e72-a444-ad7e7a370fdb}}}",
+                                                "assertion": "equal",
+                                                "expected": "IN_PROGRESS"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0a054b0c-ec09-404c-b6e9-61856f8229c2": {
+            "type": "appmixer.worldline.core.MakeApiCall",
+            "x": 1104,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2b19394d-cc65-43e0-b598-e4ae1dab91d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2b19394d-cc65-43e0-b598-e4ae1dab91d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "33623072-233f-49a8-9b24-70ef10c56816": {
+                                            "functions": [],
+                                            "variable": "$.093be69a-b24c-4775-9185-d0565219d238.out.hostedCheckoutId"
+                                        }
+                                    },
+                                    "method": {},
+                                    "headers": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/v2/{merchantId}/hostedcheckouts/{{{33623072-233f-49a8-9b24-70ef10c56816}}}",
+                                    "method": "GET",
+                                    "headers": "{\"X-GCS-ServerMetaInfo\": \"e2e\"}",
+                                    "parameters": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3e21b7b7-1078-4196-a440-02fa856d8b95": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0a054b0c-ec09-404c-b6e9-61856f8229c2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0a054b0c-ec09-404c-b6e9-61856f8229c2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "303cb6a7-9f39-43ad-99e2-29435778f88f": {
+                                            "variable": "$.0a054b0c-ec09-404c-b6e9-61856f8229c2.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "c8575d29-57d9-4765-9b11-36e70ed868e9": {
+                                            "variable": "$.0a054b0c-ec09-404c-b6e9-61856f8229c2.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.status"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{303cb6a7-9f39-43ad-99e2-29435778f88f}}}",
+                                                "assertion": "equal",
+                                                "expected": 200
+                                            },
+                                            {
+                                                "field": "{{{c8575d29-57d9-4765-9b11-36e70ed868e9}}}",
+                                                "assertion": "equal",
+                                                "expected": "IN_PROGRESS"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cd39b3a4-667f-40fb-bb56-12d0decd07c1": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a8d8a74c-54c3-447d-888c-4231a6b18942": [
+                        "out"
+                    ],
+                    "2b19394d-cc65-43e0-b598-e4ae1dab91d2": [
+                        "out"
+                    ],
+                    "3e21b7b7-1078-4196-a440-02fa856d8b95": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ff59dbfe-046d-449d-825c-a9b8cacd2192": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cd39b3a4-667f-40fb-bb56-12d0decd07c1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "cd39b3a4-667f-40fb-bb56-12d0decd07c1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "10d7e292-0556-4575-a187-f9719ffb00a2": {
+                                            "functions": [],
+                                            "variable": "$.cd39b3a4-667f-40fb-bb56-12d0decd07c1.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - hosted checkout",
+                                    "result": "{{{10d7e292-0556-4575-a187-f9719ffb00a2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

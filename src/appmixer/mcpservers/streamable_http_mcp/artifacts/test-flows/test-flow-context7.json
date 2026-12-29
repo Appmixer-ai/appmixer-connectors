@@ -1,0 +1,800 @@
+{
+    "name": "E2E Streamable HTTP MCP - Context7",
+    "description": "Generic Streamable HTTP MCP connector against Context7's public remote MCP server (https://mcp.context7.com/mcp, no credentials, Request headers {}): ListTools offers query-docs; CallTool resolve-library-id finds the Express library id; CallTool query-docs returns Express documentation for that id. Then the MCP server component is called the way an AI agent calls it, through its webhook: ?action=listTools offers both tools (the generic connector has no Tools selection), ?action=callTool returns the lodash library id, which also arrives on the component out port, and ?action=callTool for a tool the server does not have is answered with the reason as text and status 200. Read-only, nothing to clean up.",
+    "flow": {
+        "5e51a27d-eb3a-4e3e-803b-d159de0031d9": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ed641f58-228c-494b-84d6-8fbf6a4b1205": {
+            "type": "appmixer.mcpservers.streamable_http_mcp.ListTools",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5e51a27d-eb3a-4e3e-803b-d159de0031d9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5e51a27d-eb3a-4e3e-803b-d159de0031d9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {},
+                                "lambda": {}
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "url": "https://mcp.context7.com/mcp",
+                    "headers": "{}"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "36064824-ce55-4bcc-b55b-45af1a720243": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ed641f58-228c-494b-84d6-8fbf6a4b1205": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ed641f58-228c-494b-84d6-8fbf6a4b1205": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "bdc8cf0f-00d8-4262-8317-d5bd3a1bfbad": {
+                                            "variable": "$.ed641f58-228c-494b-84d6-8fbf6a4b1205.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        },
+                                        "0c0d085e-c4c1-4866-90b1-2428399119e7": {
+                                            "variable": "$.ed641f58-228c-494b-84d6-8fbf6a4b1205.out.tools",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='query-docs')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{bdc8cf0f-00d8-4262-8317-d5bd3a1bfbad}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0c0d085e-c4c1-4866-90b1-2428399119e7}}}",
+                                                "assertion": "equal",
+                                                "expected": "query-docs"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0fed36ab-b6ef-450f-9de3-ff0f21a7cbde": {
+            "type": "appmixer.mcpservers.streamable_http_mcp.CallTool",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "36064824-ce55-4bcc-b55b-45af1a720243": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "36064824-ce55-4bcc-b55b-45af1a720243": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "libraryName": {},
+                                    "query": {}
+                                },
+                                "lambda": {
+                                    "libraryName": "express",
+                                    "query": "routing and middleware"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "url": "https://mcp.context7.com/mcp",
+                    "headers": "{}",
+                    "tool": "resolve-library-id"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ac5fc99d-bf19-47bf-bbaf-7e441f644e1a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0fed36ab-b6ef-450f-9de3-ff0f21a7cbde": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0fed36ab-b6ef-450f-9de3-ff0f21a7cbde": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fbafd4db-e456-41fb-b438-d2a306f4dca2": {
+                                            "variable": "$.0fed36ab-b6ef-450f-9de3-ff0f21a7cbde.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fbafd4db-e456-41fb-b438-d2a306f4dca2}}}",
+                                                "assertion": "regex",
+                                                "regex": "Context7-compatible library ID: /expressjs/express"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fad216df-8a8a-44e9-9d74-4a580975d449": {
+            "type": "appmixer.mcpservers.streamable_http_mcp.CallTool",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ac5fc99d-bf19-47bf-bbaf-7e441f644e1a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ac5fc99d-bf19-47bf-bbaf-7e441f644e1a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "libraryId": {},
+                                    "query": {}
+                                },
+                                "lambda": {
+                                    "libraryId": "/expressjs/express",
+                                    "query": "How to define a GET route with app.get"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "url": "https://mcp.context7.com/mcp",
+                    "headers": "{}",
+                    "tool": "query-docs"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "936124d8-8bb0-47cc-91a3-d21ca0552a72": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fad216df-8a8a-44e9-9d74-4a580975d449": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fad216df-8a8a-44e9-9d74-4a580975d449": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e9fbf04e-f5ec-4d95-ae9e-c7770499b301": {
+                                            "variable": "$.fad216df-8a8a-44e9-9d74-4a580975d449.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e9fbf04e-f5ec-4d95-ae9e-c7770499b301}}}",
+                                                "assertion": "regex",
+                                                "regex": "expressjs/express"
+                                            },
+                                            {
+                                                "field": "{{{e9fbf04e-f5ec-4d95-ae9e-c7770499b301}}}",
+                                                "assertion": "regex",
+                                                "regex": "app\\."
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "644471a3-bd26-4035-a24f-3aefb4bbbde9": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "936124d8-8bb0-47cc-91a3-d21ca0552a72": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "936124d8-8bb0-47cc-91a3-d21ca0552a72": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "9e6c5705-010d-42a3-bc50-529e58276ac2": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/644471a3-bd26-4035-a24f-3aefb4bbbde9"
+                                                        },
+                                                        {
+                                                            "value": "/components/bdf8bacd-d7ea-46d4-9e05-feb9c2111f26"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{9e6c5705-010d-42a3-bc50-529e58276ac2}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0eaad2d3-de68-4fb1-bef9-4849f0b88b42": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "644471a3-bd26-4035-a24f-3aefb4bbbde9": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "644471a3-bd26-4035-a24f-3aefb4bbbde9": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fd8db63e-6c88-4b60-b7a6-de2f8003b8e7": {
+                                            "variable": "$.644471a3-bd26-4035-a24f-3aefb4bbbde9.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='resolve-library-id')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        },
+                                        "aca55fa5-90a6-401e-9cc9-78dd7ca009ad": {
+                                            "variable": "$.644471a3-bd26-4035-a24f-3aefb4bbbde9.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fd8db63e-6c88-4b60-b7a6-de2f8003b8e7}}}",
+                                                "assertion": "equal",
+                                                "expected": "resolve-library-id"
+                                            },
+                                            {
+                                                "field": "{{{aca55fa5-90a6-401e-9cc9-78dd7ca009ad}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0a8277eb-9a23-42b5-a811-4c90e1d97542": {
+            "type": "appmixer.utils.http.Post",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0eaad2d3-de68-4fb1-bef9-4849f0b88b42": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0eaad2d3-de68-4fb1-bef9-4849f0b88b42": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "545baf05-291d-4e0c-8e82-eb5088940494": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/0a8277eb-9a23-42b5-a811-4c90e1d97542"
+                                                        },
+                                                        {
+                                                            "value": "/components/bdf8bacd-d7ea-46d4-9e05-feb9c2111f26"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{545baf05-291d-4e0c-8e82-eb5088940494}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"resolve-library-id\", \"arguments\": {\"libraryName\": \"lodash\", \"query\": \"debounce a function\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1284fdf-5641-412b-abbf-4e933cdf8c19": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0a8277eb-9a23-42b5-a811-4c90e1d97542": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0a8277eb-9a23-42b5-a811-4c90e1d97542": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "35d8a00f-c549-494f-aac0-5a72aa4e3465": {
+                                            "variable": "$.0a8277eb-9a23-42b5-a811-4c90e1d97542.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{35d8a00f-c549-494f-aac0-5a72aa4e3465}}}",
+                                                "assertion": "regex",
+                                                "regex": "Context7-compatible library ID: /lodash/lodash"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bdf8bacd-d7ea-46d4-9e05-feb9c2111f26": {
+            "type": "appmixer.mcpservers.streamable_http_mcp.MCPServer",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "url": "https://mcp.context7.com/mcp",
+                    "headers": "{}"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bea3ca2d-cd6e-4836-ab8c-a12fccd9d5e7": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bdf8bacd-d7ea-46d4-9e05-feb9c2111f26": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bdf8bacd-d7ea-46d4-9e05-feb9c2111f26": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "63874176-d464-49e0-8827-123571f8de23": {
+                                            "variable": "$.bdf8bacd-d7ea-46d4-9e05-feb9c2111f26.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{63874176-d464-49e0-8827-123571f8de23}}}",
+                                                "assertion": "regex",
+                                                "regex": "Context7-compatible library ID: /lodash/lodash|Tool no-such-tool not found"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a4a0a670-088a-418c-9ab5-b6807f703290": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST callTool unknown tool",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b1284fdf-5641-412b-abbf-4e933cdf8c19": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1284fdf-5641-412b-abbf-4e933cdf8c19": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "6b58f1ef-d665-4ca9-820f-ecdee7d7e8eb": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/a4a0a670-088a-418c-9ab5-b6807f703290"
+                                                        },
+                                                        {
+                                                            "value": "/components/bdf8bacd-d7ea-46d4-9e05-feb9c2111f26"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{6b58f1ef-d665-4ca9-820f-ecdee7d7e8eb}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"no-such-tool\", \"arguments\": {\"query\": \"This tool does not exist.\"}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ba8f2e45-e952-473e-a8e5-31b60711b0af": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert unknown tool",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a4a0a670-088a-418c-9ab5-b6807f703290": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a4a0a670-088a-418c-9ab5-b6807f703290": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "016ca038-1ef9-4e85-b170-98a5e1c80e81": {
+                                            "variable": "$.a4a0a670-088a-418c-9ab5-b6807f703290.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{016ca038-1ef9-4e85-b170-98a5e1c80e81}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: MCP error -32602: Tool no-such-tool not found"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18336574-2407-44d4-b261-d0adc7c510a2": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2768,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "36064824-ce55-4bcc-b55b-45af1a720243": [
+                        "out"
+                    ],
+                    "ac5fc99d-bf19-47bf-bbaf-7e441f644e1a": [
+                        "out"
+                    ],
+                    "936124d8-8bb0-47cc-91a3-d21ca0552a72": [
+                        "out"
+                    ],
+                    "0eaad2d3-de68-4fb1-bef9-4849f0b88b42": [
+                        "out"
+                    ],
+                    "b1284fdf-5641-412b-abbf-4e933cdf8c19": [
+                        "out"
+                    ],
+                    "bea3ca2d-cd6e-4836-ab8c-a12fccd9d5e7": [
+                        "out"
+                    ],
+                    "ba8f2e45-e952-473e-a8e5-31b60711b0af": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "733a98cc-4620-414b-9d3f-461280894d79": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2976,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18336574-2407-44d4-b261-d0adc7c510a2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "18336574-2407-44d4-b261-d0adc7c510a2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "beabf423-8eb9-4887-9a6b-c47cfc9b3e03": {
+                                            "variable": "$.18336574-2407-44d4-b261-d0adc7c510a2.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Streamable HTTP MCP - Context7",
+                                    "result": "{{{beabf423-8eb9-4887-9a6b-c47cfc9b3e03}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

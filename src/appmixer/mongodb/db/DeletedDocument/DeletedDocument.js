@@ -9,7 +9,10 @@ const {
     processDocuments,
     closeClient,
     waitForConnectionId,
-    fetchLatestDocument
+    fetchLatestDocument,
+    isStaleResumeTokenError,
+    resetChangeStreamPosition,
+    readChangeStream
 } = require('../../common');
 
 module.exports = {
@@ -23,6 +26,9 @@ module.exports = {
 
         const isReplicaSet = await getReplicaSetStatus(client);
         await context.stateSet('isReplicaSet', isReplicaSet);
+        // Each start watches from the start time: a resume token left from an earlier run may belong
+        // to another cluster (the account was switched) and would override startAtOperationTime.
+        await context.stateUnset('resumeToken');
 
         if (isReplicaSet) {
             await setOperationalTimestamp(context);
@@ -31,8 +37,6 @@ module.exports = {
 
         const storeId = await ensureStore(context, 'DeletedDoc-' + context.componentId);
         await processDocuments({ client, context, storeId });
-
-        await client.close();
     },
 
     async stop(context) {
@@ -85,17 +89,17 @@ module.exports = {
                     startAtOperationTime = await context.stateGet('startAtOperationTime');
                 }
 
-                const changeStream = getChangeStream('delete', collection, { resumeToken, startAtOperationTime });
+                try {
+                    const changeStream = getChangeStream('delete', collection, { resumeToken, startAtOperationTime });
 
-                while (await changeStream.hasNext()) {
-                    const next = await changeStream.next();
-                    const jsonDoc = JSON.parse(JSON.stringify(next.documentKey));
-                    await context.sendJson({ document: jsonDoc }, 'out');
-                    await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
+                    await readChangeStream(context, changeStream, async (next) => {
+                        const jsonDoc = JSON.parse(JSON.stringify(next.documentKey));
+                        await context.sendJson({ document: jsonDoc }, 'out');
+                    });
+                } catch (err) {
+                    if (!isStaleResumeTokenError(err)) throw err;
+                    await resetChangeStreamPosition(context, err);
                 }
-
-                await new Promise(r => setTimeout(r, context.config.changeStreamsTimeout || 55000));
-                changeStream.close();
             } else {
                 const storeId = await context.stateGet('storeId');
                 const docIds = [];
@@ -109,7 +113,6 @@ module.exports = {
                 }
             }
         } finally {
-            await client.close();
             lock && await lock.unlock();
         }
     },

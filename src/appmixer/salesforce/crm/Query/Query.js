@@ -6,8 +6,8 @@ module.exports = {
 
         const { query, outputType } = context.messages.in.content;
 
-        if (context.properties.generateInspector) {
-            return getOutputPortOptions(context);
+        if (context.properties.generateOutputPortOptions) {
+            return getOutputPortOptions(context, outputType);
         }
 
         const params = {
@@ -41,12 +41,19 @@ module.exports = {
     }
 };
 
+// The port source maps only the Output Type, not the query: the engine skips a source whose mapped
+// input holds a variable, and most queries have one in WHERE. The record fields therefore cannot be
+// offered; One item at a time offers the record as Raw Output.
 const getOutputPortOptions = async (context, outputType) => {
 
     if (outputType === 'object') {
-        return context.sendJson([{}], 'out');
+        return context.sendJson([], 'out');
     } else if (outputType === 'array') {
-        return context.sendJson([{ label: 'Result', value: 'result' }], 'out');
+        return context.sendJson([{
+            label: 'Result',
+            value: 'result',
+            schema: { type: 'array', items: { type: 'object' } }
+        }], 'out');
     } else {
         // file
         return context.sendJson([{ label: 'File ID', value: 'fileId' }], 'out');

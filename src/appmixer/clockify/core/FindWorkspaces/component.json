@@ -1,0 +1,113 @@
+{
+    "name": "appmixer.clockify.core.FindWorkspaces",
+    "label": "Find Workspaces",
+    "description": "Find the workspaces the connected user belongs to, optionally only those where the user has one of the given roles. Clockify answers with every matching workspace in 1 response (this endpoint has no pages); narrow the filters by role if you need fewer.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:clockify"
+    },
+    "quota": {
+        "manager": "appmixer:clockify",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "roles": {
+                        "type": [
+                            "array",
+                            "string"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "roles": {
+                        "type": "multiselect",
+                        "index": 1,
+                        "label": "Roles",
+                        "tooltip": "Return only workspaces where the connected user has any of these roles. Leave empty for all workspaces.",
+                        "options": [
+                            {
+                                "label": "Owner",
+                                "value": "OWNER"
+                            },
+                            {
+                                "label": "Workspace Admin",
+                                "value": "WORKSPACE_ADMIN"
+                            },
+                            {
+                                "label": "Team Manager",
+                                "value": "TEAM_MANAGER"
+                            },
+                            {
+                                "label": "Project Manager",
+                                "value": "PROJECT_MANAGER"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 2,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the workspaces as one complete list, the first item only, one item at a time, or stored in a CSV file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/clockify/core/FindWorkspaces?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTM3LjYgMEgxMC40QzQuNjU2MjQgMCAwIDQuNjU2MjQgMCAxMC40VjM3LjZDMCA0My4zNDM4IDQuNjU2MjQgNDggMTAuNCA0OEgzNy42QzQzLjM0MzggNDggNDggNDMuMzQzOCA0OCAzNy42VjEwLjRDNDggNC42NTYyNCA0My4zNDM4IDAgMzcuNiAwWiIgZmlsbD0iIzAzQTlGNCIvPgo8cGF0aCBkPSJNMzAuODgwNSAxMy42NzMxQzMxLjcyMDEgMTIuODM0IDMxLjUzOTMgMTEuNDIzOSAzMC40MzA2IDEwLjk5OTJDMjguODgzNCAxMC40MDY3IDI3LjIwMzUgMTAuMDgyIDI1LjQ0NzggMTAuMDgyQzE3Ljc1NTQgMTAuMDgyIDExLjUxOTUgMTYuMzE0MiAxMS41MTk1IDI0LjAwMkMxMS41MTk1IDMxLjY4OTggMTcuNzU1NCAzNy45MjIgMjUuNDQ3OCAzNy45MjJDMjcuMTkyNyAzNy45MjIgMjguODYyNyAzNy42MDE0IDMwLjQwMTkgMzcuMDE1OEMzMS41MTM2IDM2LjU5MjggMzEuNjk2MSAzNS4xOCAzMC44NTUgMzQuMzM5NEMzMC4zMSAzMy43OTQ3IDI5LjQ4NTEgMzMuNjY3NiAyOC43NTM3IDMzLjkxMDZDMjcuNzE3IDM0LjI1NSAyNi42MDgyIDM0LjQ0MTUgMjUuNDU1OSAzNC40NDE1QzE5LjY4NjYgMzQuNDQxNSAxNS4wMDk3IDI5Ljc2NzMgMTUuMDA5NyAyNC4wMDE1QzE1LjAwOTcgMTguMjM1NiAxOS42ODY2IDEzLjU2MTUgMjUuNDU1OSAxMy41NjE1QzI2LjYxNjYgMTMuNTYxNSAyNy43MzMxIDEzLjc1MDcgMjguNzc2MSAxNC4wOTk5QzI5LjUwODEgMTQuMzQ1IDMwLjMzNDYgMTQuMjE4NiAzMC44ODA1IDEzLjY3MzFaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMjcuNDI3NiAyNC4wODJDMjcuNDI3NiAyNS4wNDg0IDI2LjY0NDEgMjUuODMxOSAyNS42Nzc3IDI1LjgzMTlDMjQuNzExMiAyNS44MzE5IDIzLjkyNzcgMjUuMDQ4NCAyMy45Mjc3IDI0LjA4MkMyMy45Mjc3IDIzLjExNTUgMjQuNzExMiAyMi4zMzIgMjUuNjc3NyAyMi4zMzJDMjYuNjQ0MSAyMi4zMzIgMjcuNDI3NiAyMy4xMTU1IDI3LjQyNzYgMjQuMDgyWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTI4LjUzNDYgMjEuMzk0N0MyNy45MDc3IDIwLjc2NzEgMjcuOTA3NyAxOS43NDk2IDI4LjUzNDYgMTkuMTIyTDMzLjc1NTggMTMuODk0NUMzNC4zODI2IDEzLjI2NjkgMzUuMzk5IDEzLjI2NjkgMzYuMDI1OCAxMy44OTQ1QzM2LjY1MjcgMTQuNTIyMiAzNi42NTI3IDE1LjUzOTcgMzYuMDI1OCAxNi4xNjczTDMwLjgwNDcgMjEuMzk0N0MzMC4xNzc4IDIyLjAyMjQgMjkuMTYxNSAyMi4wMjI0IDI4LjUzNDYgMjEuMzk0N1oiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik0yOC41MzQ2IDI2LjYxMTNDMjcuOTA3NyAyNy4yMzg5IDI3LjkwNzcgMjguMjU2NSAyOC41MzQ2IDI4Ljg4NDFMMzMuNzU1OCAzNC4xMTE1QzM0LjM4MjYgMzQuNzM5MSAzNS4zOTkgMzQuNzM5MSAzNi4wMjU4IDM0LjExMTVDMzYuNjUyNyAzMy40ODM5IDM2LjY1MjcgMzIuNDY2MyAzNi4wMjU4IDMxLjgzODdMMzAuODA0NyAyNi42MTEzQzMwLjE3NzggMjUuOTgzNyAyOS4xNjE1IDI1Ljk4MzcgMjguNTM0NiAyNi42MTEzWiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg=="
+}

@@ -1,0 +1,170 @@
+{
+    "name": "appmixer.datev.core.CreateBookingBatchFile",
+    "label": "Create Booking Batch File",
+    "description": "Build a DATEV-Format booking batch file (EXTF Buchungsstapel, format version 13) from a list of bookings, ready for Import Booking File. Nothing is sent to DATEV. The consultant and client number come from the connected account; take the fiscal year start and the account length from Get Fiscal Year. The file is written as UTF-8 with a byte order mark, semicolon-separated with CRLF line ends and decimal commas.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:datev",
+        "scope": [
+            "datev:accounting:extf-files-import"
+        ]
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "bookings": {
+                        "type": "string"
+                    },
+                    "fiscalYearStart": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "accountLength": {
+                        "type": "integer",
+                        "minimum": 4,
+                        "maximum": 8
+                    },
+                    "dateFrom": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "dateTo": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "label": {
+                        "type": "string",
+                        "maxLength": 30
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "chartOfAccounts": {
+                        "type": "string"
+                    },
+                    "fileName": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "bookings",
+                    "fiscalYearStart",
+                    "accountLength"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "bookings": {
+                        "type": "textarea",
+                        "index": 1,
+                        "label": "Bookings",
+                        "tooltip": "A JSON array of bookings, at most 99,999. Each booking: <code>amount</code> (positive number, required), <code>debitCredit</code> (<code>S</code> debit or <code>H</code> credit, required), <code>account</code> and <code>contraAccount</code> (account numbers, required), <code>documentDate</code> (YYYY-MM-DD, required), and optionally <code>buKey</code> (BU-Schlüssel, tax key), <code>documentNumber</code> (Belegfeld 1, up to 36 characters), <code>documentNumber2</code> (Belegfeld 2), <code>postingText</code> (Buchungstext, up to 60 characters), <code>costCenter1</code>, <code>costCenter2</code> (KOST1, KOST2) and <code>documentLink</code> (Beleglink; the ID of a document uploaded with Create Document is written as <code>BEDI \"&lt;ID&gt;\"</code>). Example: <code>[{\"amount\": 119, \"debitCredit\": \"S\", \"account\": \"1200\", \"contraAccount\": \"8400\", \"documentDate\": \"2026-11-30\", \"documentNumber\": \"RE-1001\", \"postingText\": \"Night audit 30.11.\"}]</code>"
+                    },
+                    "fiscalYearStart": {
+                        "type": "date-time",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 2,
+                        "label": "Fiscal Year Start",
+                        "tooltip": "The first day of the fiscal year the bookings belong to (WJ-Beginn), for example the Year Begin output of Get Fiscal Year. A fiscal year ID such as <code>20260101</code> is accepted too."
+                    },
+                    "accountLength": {
+                        "type": "number",
+                        "index": 3,
+                        "label": "Account Length",
+                        "tooltip": "The general ledger account length of the client (Sachkontenlänge, 4 to 8), for example the Account Length output of Get Fiscal Year."
+                    },
+                    "dateFrom": {
+                        "type": "date-time",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 4,
+                        "label": "Date From",
+                        "tooltip": "The first day the batch covers. Leave empty to use the earliest document date of the bookings."
+                    },
+                    "dateTo": {
+                        "type": "date-time",
+                        "config": {
+                            "enableTime": false
+                        },
+                        "index": 5,
+                        "label": "Date To",
+                        "tooltip": "The last day the batch covers. Leave empty to use the latest document date of the bookings. Date From and Date To must lie in the same fiscal year."
+                    },
+                    "label": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Label",
+                        "tooltip": "The description of the batch (Bezeichnung) shown in DATEV, at most 30 characters. Default: <code>Buchungsstapel</code>."
+                    },
+                    "currency": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Currency",
+                        "defaultValue": "EUR",
+                        "tooltip": "The 3-letter currency code of the batch (WKZ). Default: <code>EUR</code>."
+                    },
+                    "chartOfAccounts": {
+                        "type": "text",
+                        "index": 8,
+                        "label": "Chart of Accounts",
+                        "tooltip": "Optional DATEV standard chart of accounts (SKR) as two digits, for example <code>03</code> or <code>04</code> (the Account System output of Get Fiscal Year)."
+                    },
+                    "fileName": {
+                        "type": "text",
+                        "index": 9,
+                        "label": "File Name",
+                        "tooltip": "Optional name of the file without <code>EXTF_</code> and <code>.csv</code>, at most 51 characters of letters, digits, <code>-</code> and <code>_</code>. Default: <code>Buchungsstapel_&lt;Date From&gt;_&lt;Date To&gt;</code>."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "fileId": {
+                        "type": "string",
+                        "title": "File ID",
+                        "example": "5f8a3c2e-9b1d-4e6f-8a7c-2d4b6e8f0a1c"
+                    },
+                    "fileName": {
+                        "type": "string",
+                        "title": "File Name",
+                        "example": "EXTF_Buchungsstapel_20261101_20261130.csv"
+                    },
+                    "numberOfRecords": {
+                        "type": "integer",
+                        "title": "Number of Records",
+                        "example": 42
+                    },
+                    "dateFrom": {
+                        "type": "string",
+                        "title": "Date From",
+                        "example": "2026-11-01"
+                    },
+                    "dateTo": {
+                        "type": "string",
+                        "title": "Date To",
+                        "example": "2026-11-30"
+                    },
+                    "fiscalYearStart": {
+                        "type": "string",
+                        "title": "Fiscal Year Start",
+                        "example": "2026-01-01"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQVRFViI+PHBhdGggZmlsbD0iIzlCRDU0NyIgZD0iTTAgLjE2NXYxNi45MTc0aDIzLjkxNDdWLjE2NTFabS4wMTcgMTguMTg0MnY1LjQ4NTdoMS45ODA5YzEuNDc1NCAwIDIuNzQyOS0xLjE4MzIgMi43NDI5LTIuNzAwNS0uMDQyLTEuNjg2LTEuMDk4Mi0yLjc4NTItMi41NzM2LTIuNzg1MnptNi42MiAwLTIuMTA3OSA1LjQ4NTdINS43MDZsMS42NDIyLTQuMzQyOCAxLjM1NDYgMy40NTRoLTEuNTI0di44ODg4aDMuMDM5MmwtMi4xNTAyLTUuNDg1N1ptMi42NDk4IDB2LjkzMTJoMS43Nzc4djQuNTU0NWgxLjIxOXYtNC41NTQ1aDEuNzI3di0uOTMxMnptNS4xODk0IDB2NS40ODU3aDMuNzkyNnYtLjg4ODloLTIuNjE1OXYtMS41MTUzaDIuMzE5NnYtLjkzMTNoLTIuMzE5NnYtMS4yMTloMi40ODg5di0uOTMxMnptMy45NjIgMCAyLjE1MDIgNS40ODU3aDEuMzAzN0wyNCAxOC4zNDkyaC0yLjkwMzd2LjkzMTJoMS4zODg0bC0xLjI2OTkgMy4zMjctMS41NTc3LTQuMjU4MnptLTE3LjI4NjkuOTMxMmguOTMxM2MuOTI3MSAwIDEuNTU3Ni42NzM1IDEuNTE1MyAxLjgxMTctLjA0MiAxLjE4MDQtLjg0MjUgMS44MTE2LTEuODExNiAxLjgxMTZoLS42MzVaIi8+PC9zdmc+"
+}

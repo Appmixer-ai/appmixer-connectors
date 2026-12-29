@@ -1,0 +1,140 @@
+{
+    "name": "appmixer.lemlist.core.SendEmail",
+    "label": "Send Email",
+    "description": "Send an email to a lead or contact from a mailbox connected to lemlist, through the lemlist inbox. Reply to a thread with Reply To Activity.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:lemlist"
+    },
+    "quota": {
+        "manager": "appmixer:lemlist",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "mailboxId": {
+                        "type": "string"
+                    },
+                    "fromEmail": {
+                        "type": "string"
+                    },
+                    "leadId": {
+                        "type": "string"
+                    },
+                    "contactId": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "cc": {
+                        "type": "string"
+                    },
+                    "replyToActivityId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "mailboxId",
+                    "message"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "mailboxId": {
+                        "type": "text",
+                        "label": "Mailbox",
+                        "tooltip": "Pick the mailbox to send from, or type its ID (usm_...).",
+                        "source": {
+                            "url": "/component/appmixer/lemlist/core/ListMailboxes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListMailboxes#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "fromEmail": {
+                        "type": "text",
+                        "label": "From Address",
+                        "tooltip": "Optional. An alias of the mailbox to send from. By default the address of the mailbox.",
+                        "index": 2
+                    },
+                    "leadId": {
+                        "type": "text",
+                        "label": "Lead ID",
+                        "tooltip": "The lead (lea_...) to write to. Lead ID or Contact ID is required.",
+                        "index": 3
+                    },
+                    "contactId": {
+                        "type": "text",
+                        "label": "Contact ID",
+                        "tooltip": "The contact (ctc_...) to write to.",
+                        "index": 4
+                    },
+                    "subject": {
+                        "type": "text",
+                        "label": "Subject",
+                        "tooltip": "Subject. Required unless the email replies to a thread, which reuses the thread subject.",
+                        "index": 5
+                    },
+                    "message": {
+                        "type": "textarea",
+                        "label": "Message",
+                        "tooltip": "The message, as HTML, e.g. <p>Hello,</p><p>Following up...</p>.",
+                        "index": 6
+                    },
+                    "cc": {
+                        "type": "text",
+                        "label": "CC",
+                        "tooltip": "Optional CC addresses, comma separated.",
+                        "index": 7
+                    },
+                    "replyToActivityId": {
+                        "type": "text",
+                        "label": "Reply To Activity",
+                        "tooltip": "Optional. Reply in an existing thread: an email activity ID (act_...) or \"latest\" for the contact's most recent email.",
+                        "index": 8
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "ok"
+                ],
+                "properties": {
+                    "ok": {
+                        "type": "boolean",
+                        "title": "Sent",
+                        "example": true
+                    },
+                    "contactId": {
+                        "type": "string",
+                        "title": "Contact ID",
+                        "example": "ctc_JgrwGbHKgFoEnunBA"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAxIiBoZWlnaHQ9IjEwMSIgdmlld0JveD0iMCAwIDEwMSAxMDEiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBkPSJNMTguNzQ4OCAwLjgyODEyNUg4My4xMzVDOTIuOTY5NSAwLjgyODEyNSAxMDAuOTQyIDguODAwNTUgMTAwLjk0MiAxOC42MzVWODMuMDIxMkMxMDAuOTQyIDkyLjg1NTcgOTIuOTY5NSAxMDAuODI4IDgzLjEzNSAxMDAuODI4SDE4Ljc0ODhDOC45MTQzMSAxMDAuODI4IDAuOTQxODk1IDkyLjg1NTcgMC45NDE4OTUgODMuMDIxMlYxOC42MzVDMC45NDE4OTUgOC44MDA1NSA4LjkxNDMxIDAuODI4MTI1IDE4Ljc0ODggMC44MjgxMjVaIiBmaWxsPSIjMzE2QkZGIi8+CjxwYXRoIGQ9Ik00OC45MDg4IDI3LjcwNThINzEuNTE2OUM3Mi45NjY2IDI3LjcwNTggNzQuMTQxOCAyOC44ODA5IDc0LjE0MTggMzAuMzMwNlYzNC40MDE1Qzc0LjE0MTggMzUuODUxMiA3Mi45NjY2IDM3LjAyNjQgNzEuNTE2OSAzNy4wMjY0SDQ4LjkwODhDNDcuNDU5MSAzNy4wMjY0IDQ2LjI4NCAzNS44NTEyIDQ2LjI4NCAzNC40MDE1VjMwLjMzMDZDNDYuMjg0IDI4Ljg4MDkgNDcuNDU5MSAyNy43MDU4IDQ4LjkwODggMjcuNzA1OFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00OC45MzA0IDQ2LjI3MDZINjYuODc2OEM2OC4zMjY1IDQ2LjI3MDYgNjkuNTAxNyA0Ny40NDU4IDY5LjUwMTcgNDguODk1NVY1Mi45NDgxQzY5LjUwMTcgNTQuMzk3OCA2OC4zMjY1IDU1LjU3MjkgNjYuODc2OCA1NS41NzI5SDQ4LjkzMDRDNDcuNDgwNyA1NS41NzI5IDQ2LjMwNTUgNTQuMzk3OCA0Ni4zMDU1IDUyLjk0ODFWNDguODk1NUM0Ni4zMDU1IDQ3LjQ0NTggNDcuNDgwNyA0Ni4yNzA2IDQ4LjkzMDQgNDYuMjcwNloiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik03NC4xNTYgNjcuNDQ2NlY3MS41MDQ1Qzc0LjE1NiA3Mi45NTM0IDcyLjk4IDc0LjEyOTMgNzEuNTMxMSA3NC4xMjkzSDM4LjAwODhDMzIuNDkwMyA3My43NzY1IDI4LjA4MDYgNjkuMzY2OCAyNy43Mjc4IDYzLjg0ODNWMzAuMTUxN0MyNy43Mjc4IDI4LjcwMjggMjguOTAzOCAyNy41MjY5IDMwLjM1MjcgMjcuNTI2OUgzNC4zNzI5QzM1LjgyMTkgMjcuNTI2OSAzNi45OTc4IDI4LjcwMjggMzYuOTk3OCAzMC4xNTE3VjU4LjA5NDhDMzYuOTk3OCA2MS44NjYyIDM5LjcwOTcgNjQuODIxNyA0My40ODExIDY0LjgyMTdINzEuNTMxMUM3Mi45OCA2NC44MjE3IDc0LjE1NiA2NS45OTc2IDc0LjE1NiA2Ny40NDY2WiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg=="
+}

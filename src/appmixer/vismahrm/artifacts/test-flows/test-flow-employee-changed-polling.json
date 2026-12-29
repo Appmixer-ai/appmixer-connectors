@@ -1,0 +1,378 @@
+{
+    "name": "E2E Visma HR - Employee Changed (Polling)",
+    "description": "Employee Changed (Polling) with Events = New employees and Include Drafts: the trigger takes its baseline when the flow starts, OnStart waits a minute and creates a draft employee, and the trigger must report it as created on its next poll. Cleanup deletes the draft the trigger reported.",
+    "flow": {
+        "623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef": {
+            "type": "appmixer.vismahrm.core.EmployeeChangedPolling",
+            "x": 64,
+            "y": 144,
+            "source": {},
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "events": "created",
+                    "includeDrafts": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "592756df-f7dc-4538-84a6-a38d484f159c": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "07d6b7b6-8317-4bce-bfbe-86babbbe8676": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "592756df-f7dc-4538-84a6-a38d484f159c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "592756df-f7dc-4538-84a6-a38d484f159c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b73e693a-c92f-497b-8fc3-7810dec08d5f": {
+            "type": "appmixer.vismahrm.core.CreateEmployee",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "07d6b7b6-8317-4bce-bfbe-86babbbe8676": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "07d6b7b6-8317-4bce-bfbe-86babbbe8676": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "number": {
+                                        "d2b1647b-6784-4a5b-bb6e-961228e7f3cf": {
+                                            "variable": "$.592756df-f7dc-4538-84a6-a38d484f159c.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "MMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {
+                                        "15ad62b3-72d3-4e74-9113-c53898c14a8f": {
+                                            "variable": "$.592756df-f7dc-4538-84a6-a38d484f159c.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "MMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "isDraft": {},
+                                    "countryCode": {}
+                                },
+                                "lambda": {
+                                    "number": "P{{{d2b1647b-6784-4a5b-bb6e-961228e7f3cf}}}",
+                                    "firstName": "Appmixer",
+                                    "lastName": "E2E Trigger {{{15ad62b3-72d3-4e74-9113-c53898c14a8f}}}",
+                                    "isDraft": true,
+                                    "countryCode": "NO"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ea2c21d7-aeae-456c-8a7f-6938948f6b60": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "source": {
+                "in": {
+                    "b73e693a-c92f-497b-8fc3-7810dec08d5f": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b73e693a-c92f-497b-8fc3-7810dec08d5f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c65059e8-3dda-493a-aae4-ad09e74b9bc4": {
+                                            "variable": "$.b73e693a-c92f-497b-8fc3-7810dec08d5f.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c65059e8-3dda-493a-aae4-ad09e74b9bc4}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a8218ab7-ab70-4d7a-85a2-dd3536de2e49": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "source": {
+                "in": {
+                    "623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3b766784-8b5a-4b0f-858c-5bb899a85b8b": {
+                                            "variable": "$.623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef.out.id",
+                                            "functions": []
+                                        },
+                                        "41c75e9e-e115-4e8c-a827-9295faa89938": {
+                                            "variable": "$.623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef.out.changeType",
+                                            "functions": []
+                                        },
+                                        "c39334bf-845f-4789-933f-69e2b515fc72": {
+                                            "variable": "$.623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef.out.lastName",
+                                            "functions": []
+                                        },
+                                        "8e7cde61-b570-4447-ae08-fafdab3cc49a": {
+                                            "variable": "$.623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef.out.isDraft",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3b766784-8b5a-4b0f-858c-5bb899a85b8b}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{41c75e9e-e115-4e8c-a827-9295faa89938}}}",
+                                                "assertion": "equal",
+                                                "expected": "created"
+                                            },
+                                            {
+                                                "field": "{{{c39334bf-845f-4789-933f-69e2b515fc72}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Trigger "
+                                            },
+                                            {
+                                                "field": "{{{8e7cde61-b570-4447-ae08-fafdab3cc49a}}}",
+                                                "assertion": "equal",
+                                                "expected": "true"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0f532c39-50b1-4b3a-bc46-273c01552583": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "ea2c21d7-aeae-456c-8a7f-6938948f6b60": [
+                        "out"
+                    ],
+                    "a8218ab7-ab70-4d7a-85a2-dd3536de2e49": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "61884844-0041-43b5-b86e-7174ff8187bd": {
+            "type": "appmixer.vismahrm.core.DeleteDraftEmployee",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "0f532c39-50b1-4b3a-bc46-273c01552583": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "0f532c39-50b1-4b3a-bc46-273c01552583": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "employeeId": {
+                                        "6d1a925a-759c-44e4-a987-199389a088a7": {
+                                            "variable": "$.623c5bca-e5e9-49ab-bc7e-cc34b5aa78ef.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "employeeId": "{{{6d1a925a-759c-44e4-a987-199389a088a7}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6de6e0b1-a24a-4b73-9eae-6d0099ff1119": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "61884844-0041-43b5-b86e-7174ff8187bd": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "61884844-0041-43b5-b86e-7174ff8187bd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e57fa258-d78e-4d98-972a-e116c94bcb44": {
+                                            "variable": "$.0f532c39-50b1-4b3a-bc46-273c01552583.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Visma HR - Employee Changed (Polling)",
+                                    "result": "{{{e57fa258-d78e-4d98-972a-e116c94bcb44}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "1acee49a-5a13-4fa2-b5df-845385d92179": {
+            "x": 64,
+            "y": -288,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Timing and setup\n\nThe trigger reads every existing employee when the flow starts (its baseline) and reports only employees changed later. Keep the **Wait 1m** before Create Employee: the draft must appear after the baseline and after the first poll. The poll runs every few minutes, so AfterAll waits up to 7 minutes. Needs the write scope for Create Employee and Delete Draft Employee."
+        }
+    }
+}

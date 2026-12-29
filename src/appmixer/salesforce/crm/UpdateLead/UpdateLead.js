@@ -80,7 +80,11 @@ module.exports = {
         let lead = context.messages.lead.content;
         let leadObject = buildLead(lead);
 
-        return client.sobject('Lead').update(leadObject)
+        // An automated update should not change the lead's owner: assignment rules run only
+        // when the 'Run assignment rules' toggle is on.
+        const headers = commons.assignmentRuleHeaders('Lead', lead.runAssignmentRules, false);
+
+        return client.sobject('Lead').update(leadObject, { headers })
             .then(result => {
                 return client.sobject('Lead').retrieve(result['id']);
             })

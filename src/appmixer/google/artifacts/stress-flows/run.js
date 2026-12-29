@@ -339,7 +339,7 @@ const main = async () => {
             try {
                 cli(['flow', 'stop', flowId], { stdio: ['ignore', 'pipe', 'pipe'] });
                 if (!args.keep) {
-                    cli(['flow', 'remove', flowId], { stdio: ['ignore', 'pipe', 'pipe'] });
+                    cli(['flow', 'remove', flowId, '--yes'], { stdio: ['ignore', 'pipe', 'pipe'] });
                     log(`removed the ${label} flow`);
                 } else {
                     log(`kept the ${label} flow: ${flowId}`);

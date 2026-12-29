@@ -1,0 +1,435 @@
+{
+    "name": "E2E Seam - spaces and entrances",
+    "description": "Create a space with Make API Call, find it by its key, find an entrance of a connected access control system and delete the space.",
+    "flow": {
+        "8f4c6663-4593-4976-ad4f-b5892445ab25": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f": {
+            "type": "appmixer.seam.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8f4c6663-4593-4976-ad4f-b5892445ab25": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8f4c6663-4593-4976-ad4f-b5892445ab25": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "d2700279-3e9d-4424-a6c5-f58a6dff533f": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/spaces/create",
+                                    "method": "POST",
+                                    "body": "{\"name\": \"E2E Seam Space {{{d2700279-3e9d-4424-a6c5-f58a6dff533f}}}\", \"space_key\": \"e2e-seam-space-{{{d2700279-3e9d-4424-a6c5-f58a6dff533f}}}\"}",
+                                    "headers": "{\"Accept\": \"application/json\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3cfe3001-27b2-4983-99b8-177d62d9dde8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ce1f2dcf-0f57-4c33-8f40-e78e516253f8": {
+                                            "variable": "$.e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ce1f2dcf-0f57-4c33-8f40-e78e516253f8}}}",
+                                                "assertion": "regex",
+                                                "regex": "^200$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6797dba1-c824-4c0c-a1c1-22dcf0aca2f6": {
+            "type": "appmixer.seam.core.FindSpaces",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "spaceKey": {
+                                        "f0460aa1-d1eb-47f5-ad7a-f72df90d2cca": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.space.space_key"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f.out.body"
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "spaceKey": "{{{f0460aa1-d1eb-47f5-ad7a-f72df90d2cca}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "370fddb5-821c-40ec-b196-9a590cf549fa": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6797dba1-c824-4c0c-a1c1-22dcf0aca2f6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6797dba1-c824-4c0c-a1c1-22dcf0aca2f6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3fb4447b-d38a-4fba-8135-e61262785e5e": {
+                                            "variable": "$.6797dba1-c824-4c0c-a1c1-22dcf0aca2f6.out.name",
+                                            "functions": []
+                                        },
+                                        "f2b6c3da-f7a8-4013-a3be-a01572614bf6": {
+                                            "variable": "$.6797dba1-c824-4c0c-a1c1-22dcf0aca2f6.out.space_key",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3fb4447b-d38a-4fba-8135-e61262785e5e}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Seam Space "
+                                            },
+                                            {
+                                                "field": "{{{f2b6c3da-f7a8-4013-a3be-a01572614bf6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-seam-space-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "43fa77a2-0b0f-4721-9e54-90e533fbde09": {
+            "type": "appmixer.seam.core.FindEntrances",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6797dba1-c824-4c0c-a1c1-22dcf0aca2f6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6797dba1-c824-4c0c-a1c1-22dcf0aca2f6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1c2cfd9-9966-4a77-89fe-0f0b57bd1256": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "43fa77a2-0b0f-4721-9e54-90e533fbde09": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "43fa77a2-0b0f-4721-9e54-90e533fbde09": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "18359ecb-8afa-4db8-aed2-3f7c4570f628": {
+                                            "variable": "$.43fa77a2-0b0f-4721-9e54-90e533fbde09.out.acs_entrance_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{18359ecb-8afa-4db8-aed2-3f7c4570f628}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9bfa87b5-41ad-42c6-8af8-a435a125ea73": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3cfe3001-27b2-4983-99b8-177d62d9dde8": [
+                        "out"
+                    ],
+                    "370fddb5-821c-40ec-b196-9a590cf549fa": [
+                        "out"
+                    ],
+                    "b1c2cfd9-9966-4a77-89fe-0f0b57bd1256": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "161883ef-2245-451f-ba41-ca593a663611": {
+            "type": "appmixer.seam.core.MakeApiCall",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9bfa87b5-41ad-42c6-8af8-a435a125ea73": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9bfa87b5-41ad-42c6-8af8-a435a125ea73": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "e929cca1-872f-42c8-a629-ee98e40303bb": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.space.space_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ],
+                                            "variable": "$.e6d3c3e4-e29f-4012-8ca4-a5c2a7f24f3f.out.body"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/spaces/delete",
+                                    "method": "POST",
+                                    "body": "{\"space_id\": \"{{{e929cca1-872f-42c8-a629-ee98e40303bb}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9acaad1a-4aa7-4bb3-a212-8a13a5ccdc75": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "161883ef-2245-451f-ba41-ca593a663611": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "161883ef-2245-451f-ba41-ca593a663611": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "63e2f144-ca9f-48b1-a900-1cbb6d5fdcdf": {
+                                            "functions": [],
+                                            "variable": "$.9bfa87b5-41ad-42c6-8af8-a435a125ea73.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - spaces and entrances",
+                                    "result": "{{{63e2f144-ca9f-48b1-a900-1cbb6d5fdcdf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "2f6ca836-67c4-4ec4-a7b0-e75f68e33e27": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nFind Entrances needs a connected **access control system** with entrances in the sandbox workspace, e.g. the virtual **Salto KS** system: Seam Console > Devices > Add Devices > Salto KS, log in with jane@example.com / 1234. The space the flow creates is deleted at the end."
+        }
+    }
+}

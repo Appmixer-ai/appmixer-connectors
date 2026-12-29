@@ -2,8 +2,8 @@
   "name": "appmixer.utils.controls.ContinueEach",
   "author": "Appmixer <info@appmixer.ai>",
   "label": "Continue Each",
-  "description": "Ends one pass of a sequential Each loop. Place it after the last step that has to finish before the next item starts: it tells the Each component (with 'Sequential' turned on) that the current item is done, so Each sends the next one. This keeps the items in order even when the steps in the loop take a varying amount of time. Optionally add named values to the result - Each emits one entry per item as 'Result' on its 'done' port once the loop is over.",
-  "version": "1.0.1",
+  "description": "Ends one pass of an Each loop. In a loop created together with its Each by the designer (an engine-tracked loop), connect every branch end of the loop body to it: it collects the 'Add to Result' values of every item and, once all items are finished, fires 'out' once with the 'Result' list and the counts of completed, dropped and failed items. Used with a sequential Each without that binding (Each 'Sequential' on), it tells the Each that the current item is done so that Each sends the next one, and fires 'out' once per item; Each emits the collected 'Result' on its 'done' port.",
+  "version": "1.1.0",
   "private": false,
   "inPorts": [
     {
@@ -21,11 +21,7 @@
           "result": {
             "type": "object"
           }
-        },
-        "required": [
-          "correlationId",
-          "index"
-        ]
+        }
       },
       "inspector": {
         "inputs": {
@@ -33,14 +29,14 @@
             "type": "text",
             "label": "Correlation ID",
             "index": 1,
-            "tooltip": "Select the 'Correlation ID' variable of the Each component whose loop this component ends. It identifies the loop, so nested Each loops each need their own Continue Each."
+            "tooltip": "Select the 'Correlation ID' variable of the Each component whose loop this component ends. It identifies the loop, so nested Each loops each need their own Continue Each. Not used (leave empty) in a loop the designer created together with its Each: the engine knows which loop the item belongs to. Required otherwise."
           },
           "index": {
             "type": "number",
             "label": "Index",
             "index": 2,
             "min": 0,
-            "tooltip": "Select the 'Index' variable of the same Each component. It identifies the item that is done, so a repeated or late confirmation of another item is ignored."
+            "tooltip": "Select the 'Index' variable of the same Each component. It identifies the item that is done, so a repeated or late confirmation of another item is ignored. Not used (leave empty) in a loop the designer created together with its Each. Required otherwise."
           },
           "result": {
             "type": "expression",
@@ -49,7 +45,7 @@
             "levels": [
               "ADD"
             ],
-            "tooltip": "Named values to collect from this item, for example the ID of a record created in the loop. Every item adds one entry to the 'Result' list that the Each component emits on its 'done' port once all items are processed, in item order: an object with one field per row, e.g. {\"id\": \"1001\", \"status\": \"created\"}. A value that is empty for an item is added as null. An item skipped after 'Item Timeout' is null as a whole. Leave empty if you do not need to collect anything.",
+            "tooltip": "Named values to collect from this item, for example the ID of a record created in the loop. Every item adds one entry to the 'Result' list, in item order: an object with one field per row, e.g. {\"id\": \"1001\", \"status\": \"created\"}. A value that is empty for an item is added as null. An item that never reached this component (filtered out, failed, or skipped after 'Item Timeout') is null as a whole. In a loop the designer created together with its Each, 'Result' is on this component's 'out' port after the loop; otherwise it is on the 'done' port of Each. Leave empty if you do not need to collect anything.",
             "fields": {
               "name": {
                 "type": "text",
@@ -78,12 +74,92 @@
           "correlationId": {
             "type": "string",
             "title": "Correlation ID",
-            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "description": "Per-item output of a loop without the designer binding: the Correlation ID of the Each. Not set on the after-the-loop output."
           },
           "index": {
             "type": "integer",
             "title": "Index",
+            "example": 2,
+            "description": "Per-item output of a loop without the designer binding: the index of the item that is done. Not set on the after-the-loop output."
+          },
+          "loopId": {
+            "type": "string",
+            "title": "Loop ID",
+            "description": "After-the-loop output: the ID of the loop run.",
+            "example": "6f1c2a7e-3b9d-4c51-9e8a-2d4b7f0c1a93"
+          },
+          "result": {
+            "type": "array",
+            "title": "Result",
+            "description": "After-the-loop output: one entry per item, in item order - the 'Add to Result' fields of the item, or null for an item that never reached Continue Each.",
+            "items": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "example": [
+              {
+                "id": "1001",
+                "status": "created"
+              },
+              null,
+              {
+                "id": "1003",
+                "status": "created"
+              }
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "title": "Items Count",
+            "description": "After-the-loop output: the number of items of the loop.",
+            "example": 3
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed",
+            "description": "After-the-loop output: items that reached Continue Each. An error handled by a component's error port continues down the error branch and counts here, not under 'Failed'.",
             "example": 2
+          },
+          "dropped": {
+            "type": "integer",
+            "title": "Dropped",
+            "description": "After-the-loop output: items that finished without reaching Continue Each (filtered out, or a branch that ended earlier).",
+            "example": 1
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "After-the-loop output: items that ended with an unrecoverable error. Only errors that no error port handled count here - 0 does not mean that nothing went wrong.",
+            "example": 0
+          },
+          "errors": {
+            "type": "array",
+            "title": "Errors",
+            "description": "After-the-loop output: the unrecoverable error of every failed item.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "title": "Errors.Index",
+                  "example": 4
+                },
+                "message": {
+                  "type": "string",
+                  "title": "Errors.Message",
+                  "example": "Request failed with status code 500"
+                }
+              }
+            },
+            "example": [
+              {
+                "index": 4,
+                "message": "Request failed with status code 500"
+              }
+            ]
           }
         }
       }

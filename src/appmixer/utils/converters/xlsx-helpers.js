@@ -4,7 +4,7 @@ const { pipeline } = require('node:stream/promises');
 const { Writable } = require('node:stream');
 const { readSheet, InvalidSpreadsheetError } = require('read-excel-file/node');
 const writeExcelFile = require('write-excel-file/node');
-const { parse: parseHtml } = require('node-html-parser');
+const { parseDocument, DomUtils } = require('htmlparser2');
 const { stringify: stringifyCsv } = require('csv-stringify/sync');
 const { getCSVReadStream, castValue } = require('./csvTransforms');
 
@@ -238,16 +238,33 @@ module.exports.CSV2Workbook = async function(readStream) {
 module.exports.HTML2Workbook = async function(readStream, context) {
 
     const buffer = await readStreamToBuffer(readStream);
-    const root = parseHtml(buffer.toString());
-    const table = root.querySelector('table');
+    const document = parseDocument(buffer.toString());
+    // The first <table> in the document, all its <tr> descendants and their <th>/<td> descendants, in document order.
+    const table = DomUtils.findOne(node => node.name === 'table', document.children, true);
     if (!table) {
         throw createSpreadsheetValidationError(context, 'Invalid HTML file: no <table> element found.');
     }
-    const sheetRows = table.querySelectorAll('tr').map(tr => {
-        return tr.querySelectorAll('th, td').map(cell => castValue(cell.text.trim()));
+    const sheetRows = DomUtils.findAll(node => node.name === 'tr', table.children).map(tr => {
+        return DomUtils.findAll(node => node.name === 'th' || node.name === 'td', tr.children)
+            .map(cell => castValue(htmlCellText(cell).trim()));
     });
     return sheetRowsToTable(sheetRows);
 };
+
+// Text of an HTML node with entities decoded; <br> becomes a line break and comments are left out.
+function htmlCellText(node) {
+
+    if (DomUtils.isText(node)) {
+        return node.data;
+    }
+    if (node.name === 'br') {
+        return '\n';
+    }
+    if (DomUtils.isComment(node) || !node.children) {
+        return '';
+    }
+    return node.children.map(htmlCellText).join('');
+}
 
 module.exports.XLSX2Workbook = async function(readStream, context) {
 

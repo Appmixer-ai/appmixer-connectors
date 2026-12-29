@@ -1,19 +1,20 @@
 Perplexity MCP Server
 -------------------------------
 
-Perplexity Ask MCP Server (@chatmcp/server-perplexity-ask 0.1.0). Documentation: <a target=_blank href='https://mcp.so/server/perplexity/ppl-ai?tab=content'>https://mcp.so/server/perplexity/ppl-ai?tab=content</a>
+Web search, answers, research and reasoning by Perplexity. Documentation: https://docs.perplexity.ai/docs/getting-started/integrations/mcp-server
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-@chatmcp/server-perplexity-ask@0.1.0
+The connector calls the official remote MCP server hosted by Perplexity over Streamable HTTP:
 
-Generate Command
-----------------
+    https://api.perplexity.ai/mcp
 
-appmixer @chatmcp/server-perplexity-ask /tmp/mcpservers/src/appmixer/mcpservers/ --verbose --replace --label Perplexity --desc Perplexity Ask MCP Server --icon https://avatars.githubusercontent.com/u/110299016?v=4 --env PERPLEXITY_API_KEY --docs https://mcp.so/server/perplexity/ppl-ai?tab=content
+No MCP server runs next to the engine. The tools (`perplexity_search`, `perplexity_ask`, `perplexity_research`, `perplexity_reason`, `perplexity_context`) come from the remote server. Calls are billed at the Perplexity API rates.
+
+The directory is still named after the community package the connector started with (`@chatmcp/server-perplexity-ask`); renaming it would break saved flows.
 
 Authentication
 --------------
 
-__VAR_AUTH__
+`PERPLEXITY_API_KEY` - the Perplexity API key. It is sent as `Authorization: Bearer <key>` to the MCP server only.

@@ -1,0 +1,395 @@
+{
+    "name": "E2E lemlist - send email",
+    "description": "Picks the first email mailbox of the team's senders (GET /senders, the list the Mailbox field offers), creates a contact and sends it one email from that mailbox, then deletes the contact.",
+    "flow": {
+        "56123295-f2e5-4739-9d73-c250fc2159bc": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4d4e03f6-ba1d-4bcf-b28c-64f741b659b6": {
+            "type": "appmixer.lemlist.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "56123295-f2e5-4739-9d73-c250fc2159bc": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "56123295-f2e5-4739-9d73-c250fc2159bc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/senders",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b464974c-0fb5-4743-9c55-348e66bcc65d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "4d4e03f6-ba1d-4bcf-b28c-64f741b659b6": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4d4e03f6-ba1d-4bcf-b28c-64f741b659b6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3cc4fa29-63f6-4e2f-b947-f58f2d0a9e0f": {
+                                            "variable": "$.4d4e03f6-ba1d-4bcf-b28c-64f741b659b6.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.senders[*].channels[?(@.type=='email')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3cc4fa29-63f6-4e2f-b947-f58f2d0a9e0f}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "522ea98e-ac8d-4a85-bdad-6856c7895e0e": {
+            "type": "appmixer.lemlist.core.UpsertContact",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "4d4e03f6-ba1d-4bcf-b28c-64f741b659b6": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "4d4e03f6-ba1d-4bcf-b28c-64f741b659b6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "7b93c429-82e4-432a-8f1a-5c003a24732f": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {}
+                                },
+                                "lambda": {
+                                    "email": "test+lemlist-{{{7b93c429-82e4-432a-8f1a-5c003a24732f}}}@appmixer.ai",
+                                    "firstName": "E2E",
+                                    "lastName": "Recipient"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f3125354-b56d-41b9-9456-f826aa3d83e0": {
+            "type": "appmixer.lemlist.core.SendEmail",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "522ea98e-ac8d-4a85-bdad-6856c7895e0e": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "522ea98e-ac8d-4a85-bdad-6856c7895e0e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "mailboxId": {
+                                        "a025ec8a-2064-44cc-aedf-5557f59c7267": {
+                                            "variable": "$.4d4e03f6-ba1d-4bcf-b28c-64f741b659b6.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data.senders[*].channels[?(@.type=='email')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "contactId": {
+                                        "0d2cd566-b1ca-4150-b406-511813de7532": {
+                                            "variable": "$.522ea98e-ac8d-4a85-bdad-6856c7895e0e.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "subject": {
+                                        "f3959084-6c43-43de-977c-c9336adad393": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "message": {}
+                                },
+                                "lambda": {
+                                    "mailboxId": "{{{a025ec8a-2064-44cc-aedf-5557f59c7267}}}",
+                                    "contactId": "{{{0d2cd566-b1ca-4150-b406-511813de7532}}}",
+                                    "subject": "E2E lemlist {{{f3959084-6c43-43de-977c-c9336adad393}}}",
+                                    "message": "<p>Appmixer E2E test of the lemlist Send Email component. No reply needed.</p>"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "284a6762-28a9-416a-a7de-d430cc5adf12": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "f3125354-b56d-41b9-9456-f826aa3d83e0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "f3125354-b56d-41b9-9456-f826aa3d83e0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ae7d9f65-932c-4cbc-a856-187d4c619768": {
+                                            "variable": "$.f3125354-b56d-41b9-9456-f826aa3d83e0.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ae7d9f65-932c-4cbc-a856-187d4c619768}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1732e125-c2ff-43f6-b5db-4e30d01c8abf": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "source": {
+                "in": {
+                    "b464974c-0fb5-4743-9c55-348e66bcc65d": [
+                        "out"
+                    ],
+                    "284a6762-28a9-416a-a7de-d430cc5adf12": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3c6f6d59-22ae-4356-ab69-b6f5f11b1419": {
+            "type": "appmixer.lemlist.core.DeleteContact",
+            "x": 1312,
+            "y": 272,
+            "source": {
+                "in": {
+                    "1732e125-c2ff-43f6-b5db-4e30d01c8abf": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "1732e125-c2ff-43f6-b5db-4e30d01c8abf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "0eec6f34-3ad0-4cbd-b585-4d05b23ecfaa": {
+                                            "variable": "$.522ea98e-ac8d-4a85-bdad-6856c7895e0e.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{0eec6f34-3ad0-4cbd-b585-4d05b23ecfaa}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a46cdead-30cd-4cdd-8092-51b48a1c6262": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "source": {
+                "in": {
+                    "3c6f6d59-22ae-4356-ab69-b6f5f11b1419": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3c6f6d59-22ae-4356-ab69-b6f5f11b1419": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "340479ef-a34a-4833-9a00-98352a4d3070": {
+                                            "variable": "$.1732e125-c2ff-43f6-b5db-4e30d01c8abf.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - send email",
+                                    "result": "{{{340479ef-a34a-4833-9a00-98352a4d3070}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "5719f8bf-db43-4237-be30-4c2710ef44ea": {
+            "x": 64,
+            "y": 528,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe lemlist user who created the API key must have an **email mailbox connected** in lemlist (Settings → Senders / Email accounts). The flow sends one real email from the first mailbox of that user to test+lemlist-<timestamp>@appmixer.ai (the E2E report mailbox, plus-addressed), then deletes the contact it created."
+        }
+    }
+}

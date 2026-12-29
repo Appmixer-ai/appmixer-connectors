@@ -1,0 +1,590 @@
+{
+    "name": "E2E Microsoft Mail - Send Draft, Find, Reply, Forward",
+    "description": "Creates a draft, sends it with Send Draft, finds the sent message in Sent Items with Find Emails (folder + OData filter on the unique subject, First Item Only), replies to it with a CC and a BCC and forwards it. Deletes the sent message at the end.",
+    "flow": {
+        "bd466cdd-9a48-4c00-94ba-624f7852f872": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "838c5083-2b28-46e7-bf95-ecff1584d787": {
+            "type": "appmixer.microsoft.mail.CreateDraft",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bd466cdd-9a48-4c00-94ba-624f7852f872": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bd466cdd-9a48-4c00-94ba-624f7852f872": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "toRecipients": {},
+                                    "subject": {
+                                        "09412f98-a029-4e89-a27b-28c4fe173782": {
+                                            "variable": "$.bd466cdd-9a48-4c00-94ba-624f7852f872.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "content": {},
+                                    "contentType": {}
+                                },
+                                "lambda": {
+                                    "toRecipients": "e2e-test@appmixer.ai",
+                                    "subject": "E2E Mail Reply Forward {{{09412f98-a029-4e89-a27b-28c4fe173782}}}",
+                                    "content": "This draft is created and sent by an Appmixer E2E test of Send Draft, Find Emails, Reply To Email and Forward Email.",
+                                    "contentType": "Text"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e5ac6ae2-8e6b-4500-b763-422ce038375e": {
+            "type": "appmixer.microsoft.mail.SendDraft",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "838c5083-2b28-46e7-bf95-ecff1584d787": [
+                        "email"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "838c5083-2b28-46e7-bf95-ecff1584d787": {
+                            "email": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageId": {
+                                        "e29399b2-5e84-40fa-a12b-f08ba071fa9b": {
+                                            "variable": "$.838c5083-2b28-46e7-bf95-ecff1584d787.email.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "messageId": "{{{e29399b2-5e84-40fa-a12b-f08ba071fa9b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3bde81ee-5035-4300-b507-d001392d9e79": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e5ac6ae2-8e6b-4500-b763-422ce038375e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e5ac6ae2-8e6b-4500-b763-422ce038375e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "074f15c7-3cae-47dd-a507-3c9a11ddede1": {
+                                            "variable": "$.e5ac6ae2-8e6b-4500-b763-422ce038375e.out.messageId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{074f15c7-3cae-47dd-a507-3c9a11ddede1}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f84090c7-6448-405c-ad4b-fba14c12296c": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e5ac6ae2-8e6b-4500-b763-422ce038375e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e5ac6ae2-8e6b-4500-b763-422ce038375e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Wait (sent message lands in Sent Items)"
+        },
+        "02fe2623-5c7a-41dd-a16f-959dc3a9df65": {
+            "type": "appmixer.microsoft.mail.FindEmails",
+            "x": 896,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f84090c7-6448-405c-ad4b-fba14c12296c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f84090c7-6448-405c-ad4b-fba14c12296c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "folderId": {},
+                                    "filter": {
+                                        "74e733a8-e90b-4d11-a316-427eebed6ea2": {
+                                            "variable": "$.bd466cdd-9a48-4c00-94ba-624f7852f872.out.started",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "folderId": "sentitems",
+                                    "filter": "subject eq 'E2E Mail Reply Forward {{{74e733a8-e90b-4d11-a316-427eebed6ea2}}}'",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "17146f35-fb50-43a5-b4f0-5bb96723336c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02fe2623-5c7a-41dd-a16f-959dc3a9df65": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "02fe2623-5c7a-41dd-a16f-959dc3a9df65": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "60815dba-2900-4dc8-936f-ab5cfeff4167": {
+                                            "variable": "$.02fe2623-5c7a-41dd-a16f-959dc3a9df65.out.count",
+                                            "functions": []
+                                        },
+                                        "71c247e9-370c-4e7b-8e35-65174fbefb51": {
+                                            "variable": "$.02fe2623-5c7a-41dd-a16f-959dc3a9df65.out.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{60815dba-2900-4dc8-936f-ab5cfeff4167}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{71c247e9-370c-4e7b-8e35-65174fbefb51}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Mail Reply Forward "
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ae9576e1-b9da-4b2e-8c81-f4980e55eabe": {
+            "type": "appmixer.microsoft.mail.ReplyToEmail",
+            "x": 1104,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02fe2623-5c7a-41dd-a16f-959dc3a9df65": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "02fe2623-5c7a-41dd-a16f-959dc3a9df65": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageId": {
+                                        "0c3c87b0-a044-4b81-84b3-0707a27fb783": {
+                                            "variable": "$.02fe2623-5c7a-41dd-a16f-959dc3a9df65.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "comment": {},
+                                    "replyAll": {},
+                                    "ccRecipients": {},
+                                    "bccRecipients": {}
+                                },
+                                "lambda": {
+                                    "messageId": "{{{0c3c87b0-a044-4b81-84b3-0707a27fb783}}}",
+                                    "comment": "Reply sent by an Appmixer E2E test.",
+                                    "replyAll": false,
+                                    "ccRecipients": "e2e-test@appmixer.ai",
+                                    "bccRecipients": "e2e-test@appmixer.ai"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ab4418b2-d544-4b78-b523-153d2e20ad5b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ae9576e1-b9da-4b2e-8c81-f4980e55eabe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae9576e1-b9da-4b2e-8c81-f4980e55eabe": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0024654b-87ce-4d3d-9353-359b36a4de30": {
+                                            "variable": "$.ae9576e1-b9da-4b2e-8c81-f4980e55eabe.out.messageId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0024654b-87ce-4d3d-9353-359b36a4de30}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "33d64577-25e7-4183-a778-33d2fb725110": {
+            "type": "appmixer.microsoft.mail.ForwardEmail",
+            "x": 1312,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ae9576e1-b9da-4b2e-8c81-f4980e55eabe": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ae9576e1-b9da-4b2e-8c81-f4980e55eabe": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageId": {
+                                        "6ee19ed4-e7f7-4507-8a2a-e54e8a96fa40": {
+                                            "variable": "$.ae9576e1-b9da-4b2e-8c81-f4980e55eabe.out.messageId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "toRecipients": {},
+                                    "comment": {}
+                                },
+                                "lambda": {
+                                    "messageId": "{{{6ee19ed4-e7f7-4507-8a2a-e54e8a96fa40}}}",
+                                    "toRecipients": "e2e-test@appmixer.ai",
+                                    "comment": "Forwarded by an Appmixer E2E test."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6eafa75c-9e6b-4075-9905-d1dc5c7494f2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "33d64577-25e7-4183-a778-33d2fb725110": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "33d64577-25e7-4183-a778-33d2fb725110": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2e1ec417-6d26-416b-ac8c-074aeb5d56b3": {
+                                            "variable": "$.33d64577-25e7-4183-a778-33d2fb725110.out.messageId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2e1ec417-6d26-416b-ac8c-074aeb5d56b3}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3536286a-990d-45d2-8312-aedf1a711b7c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3bde81ee-5035-4300-b507-d001392d9e79": [
+                        "out"
+                    ],
+                    "17146f35-fb50-43a5-b4f0-5bb96723336c": [
+                        "out"
+                    ],
+                    "ab4418b2-d544-4b78-b523-153d2e20ad5b": [
+                        "out"
+                    ],
+                    "6eafa75c-9e6b-4075-9905-d1dc5c7494f2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "078505cc-377a-4a37-9788-0c8de59af0d2": {
+            "type": "appmixer.microsoft.mail.DeleteEmail",
+            "x": 1936,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3536286a-990d-45d2-8312-aedf1a711b7c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3536286a-990d-45d2-8312-aedf1a711b7c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageId": {
+                                        "599bd485-2af7-40bf-a212-bfb6c535c379": {
+                                            "variable": "$.02fe2623-5c7a-41dd-a16f-959dc3a9df65.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "messageId": "{{{599bd485-2af7-40bf-a212-bfb6c535c379}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7f0f30b9-978c-4e5b-a84f-1602118eeedf": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2144,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "078505cc-377a-4a37-9788-0c8de59af0d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "078505cc-377a-4a37-9788-0c8de59af0d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "71f09e33-bde7-42fd-a7a2-d862a958d4b7": {
+                                            "variable": "$.3536286a-990d-45d2-8312-aedf1a711b7c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Microsoft Mail - Send Draft, Find, Reply, Forward",
+                                    "result": "{{{71f09e33-bde7-42fd-a7a2-d862a958d4b7}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "b9cd6dfc-6973-447a-a275-b176c160d58c": {
+            "x": 64,
+            "y": 560,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Timing and test data\n\n- **Send Draft is asynchronous** (202 Accepted). The 1-minute **Wait** gives Exchange time to file the sent message in Sent Items before **Find Emails** looks for it. Do not remove it.\n- The subject carries the flow start time, so Find Emails matches only the message of this run.\n- Reply and Forward send real emails to e2e-test@appmixer.ai; their copies stay in Sent Items (only the original sent message is deleted)."
+        }
+    }
+}

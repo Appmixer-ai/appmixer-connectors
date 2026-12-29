@@ -17,10 +17,6 @@ describe('imperva-rule-block-ips-delete-job', () => {
             scheduleJob: sinon.stub()
         };
 
-        BlockIPRuleModel = {
-            collection: 'block_ip_rules'
-        };
-
         // Register the jobs the same way Appmixer does.
         await jobs(context);
         handler = context.scheduleJob.getCall(0).args[2];

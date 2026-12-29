@@ -1,0 +1,191 @@
+{
+    "name": "appmixer.contentful.core.GetContentType",
+    "label": "Get Content Type",
+    "description": "Get a content type with its fields. Use the field IDs it returns in the Fields of Create Entry and Update Entry.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:contentful"
+    },
+    "quota": {
+        "manager": "appmixer:contentful",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "environmentId": {
+                        "type": "string"
+                    },
+                    "contentTypeId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contentTypeId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "environmentId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Environment",
+                        "defaultValue": "master",
+                        "tooltip": "Pick an environment of the space, or type its ID. Empty means <b>master</b>.",
+                        "source": {
+                            "url": "/component/appmixer/contentful/core/ListEnvironments?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEnvironments#toSelectArray"
+                            }
+                        }
+                    },
+                    "contentTypeId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Content Type",
+                        "tooltip": "Pick a content type, or type its ID.",
+                        "source": {
+                            "url": "/component/appmixer/contentful/core/ListContentTypes?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "messages": {
+                                    "in/environmentId": "inputs/in/environmentId"
+                                },
+                                "transform": "./ListContentTypes#toSelectArray"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "fields"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Content Type ID",
+                        "example": "blogPost"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name",
+                        "example": "Blog Post"
+                    },
+                    "description": {
+                        "type": "string",
+                        "title": "Description",
+                        "example": "An article of the company blog"
+                    },
+                    "displayField": {
+                        "type": "string",
+                        "title": "Display Field",
+                        "example": "title"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "title": "Version",
+                        "example": 2
+                    },
+                    "publishedVersion": {
+                        "type": "integer",
+                        "title": "Published Version",
+                        "example": 1
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2026-11-20T14:42:00.384Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated At",
+                        "example": "2026-11-20T14:42:05.913Z"
+                    },
+                    "fields": {
+                        "type": "array",
+                        "title": "Fields",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string",
+                                    "title": "ID"
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "title": "Name"
+                                },
+                                "type": {
+                                    "type": "string",
+                                    "title": "Type"
+                                },
+                                "linkType": {
+                                    "type": "string",
+                                    "title": "Link Type"
+                                },
+                                "itemsType": {
+                                    "type": "string",
+                                    "title": "Items Type"
+                                },
+                                "required": {
+                                    "type": "boolean",
+                                    "title": "Required"
+                                },
+                                "localized": {
+                                    "type": "boolean",
+                                    "title": "Localized"
+                                },
+                                "disabled": {
+                                    "type": "boolean",
+                                    "title": "Disabled"
+                                },
+                                "omitted": {
+                                    "type": "boolean",
+                                    "title": "Omitted"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": "title",
+                                "name": "Title",
+                                "type": "Symbol",
+                                "required": true,
+                                "localized": false,
+                                "disabled": false,
+                                "omitted": false
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDkgMTQ5Ij48cGF0aCBmaWxsPSIjMTc3M2ViIiBkPSJtNTQuMDksMjAuNjJjNSw0Ljk5LDYuOTEsMTIuMyw1LDE5LjEsNi4xNS0zLjcsMTMuMi01LjY1LDIwLjM4LTUuNjRoLjE1YzEwLjU1LjAzLDIwLjY1LDQuMjcsMjguMDcsMTEuNzdoMGM1Ljk1LDYuMjUsMTUuODMsNi40OSwyMi4wOC41NSw2LjI1LTUuOTUsNi40OS0xNS44My41NS0yMi4wOC0uMTUtLjE2LS4zLS4zMS0uNDYtLjQ2LTEzLjI1LTEzLjQtMzEuMy0yMC45NS01MC4xNS0yMWgtLjI3Yy0xNC4xMS0uMDMtMjcuOSw0LjE3LTM5LjYsMTIuMDVoLjQ0YzUuMTgtLjAxLDEwLjE1LDIuMDUsMTMuODEsNS43MloiLz48cGF0aCBmaWxsPSIjZTQ0ZjIwIiBkPSJtMTE4LjQ5LDk3LjU0Yy00LjEyLDAtOC4wOCwxLjYzLTExLDQuNTNoMGMtNy40NCw3LjQtMTcuNTEsMTEuNTYtMjgsMTEuNTVoLS4xNWMtNy4yLS4wMS0xNC4yNS0xLjk5LTIwLjQtNS43My40NywxLjcuNywzLjQ2LjcsNS4yMiwwLDEwLjc5LTguNzQsMTkuNTMtMTkuNTMsMTkuNTNoLS41MWMxMS42OSw3Ljk2LDI1LjQ5LDEyLjIzLDM5LjYzLDEyLjI1aC4yN2MxOC43NC4wMywzNi43My03LjM5LDUwLTIwLjYyLDYuMTItNi4wOCw2LjE3LTE1Ljk2LjA5LTIyLjA5LTIuOTMtMi45Ni02LjkzLTQuNjItMTEuMDktNC42MnYtLjAyWiIvPjxwYXRoIGZpbGw9IiNmZmRhMDAiIGQ9Im0yNi4yOCw5OS4yOWMzLjY1LTMuNjgsOC42My01Ljc0LDEzLjgxLTUuNzIsMS43OSwwLDMuNTcuMjQsNS4yOS43Mi03LjU5LTEyLjYyLTcuNTYtMjguNDEuMDgtNDEtMTAuNDEsMi44Ni0yMS4xNi0zLjI3LTI0LjAxLTEzLjY3LS40Ni0xLjY5LS43LTMuNDMtLjctNS4xOXYtLjUzYy0xNi4zMywyNC0xNi40MSw1NS41My0uMTksNzkuNjF2LS40MWMtLjAyLTUuMTgsMi4wNC0xMC4xNiw1LjcyLTEzLjgxWiIvPjxwYXRoIGZpbGw9IiMxNzczZWIiIGQ9Im00MC4yOCwxOC4zN2MtNC40NCwwLTcuNTUsMS44NC0xMS4zMiw1LjYxLTMuNTksMy41OC00LjcyLDYuNzItNC43MywxMC40NSwwLDguODYsNy4yLDE2LjA1LDE2LjA2LDE2LjA0LDguODYsMCwxNi4wNS03LjIsMTYuMDQtMTYuMDYsMC04Ljg2LTcuMTktMTYuMDQtMTYuMDUtMTYuMDRaIi8+PHBhdGggZmlsbD0iI2U0NGYyMCIgZD0ibTI0LDExMy4xMmMwLDQuNDMsMS44NCw3LjU1LDUuNiwxMS4zMSwzLjU5LDMuNTksNi43Miw0LjczLDEwLjQ1LDQuNzQsOC44NC0uMDMsMTUuOTgtNy4yMSwxNS45NS0xNi4wNS0uMDMtOC44NC03LjIxLTE1Ljk4LTE2LjA1LTE1Ljk1LTguODIuMDMtMTUuOTUsNy4xOC0xNS45NSwxNnYtLjA1WiIvPjwvc3ZnPg=="
+}

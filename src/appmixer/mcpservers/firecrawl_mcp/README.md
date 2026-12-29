@@ -1,27 +1,18 @@
-Firecrawl (MCP Server) MCP Server
+Firecrawl MCP Server
 -------------------------------
 
-Turn websites into LLM-ready data. Ported from firecrawl-mcp 3.3.6 (pinned to MCP SDK 1.18.0) into the bundled `server.js` on MCP SDK 1.32; same six tools (firecrawl_scrape, firecrawl_map, firecrawl_search, firecrawl_crawl, firecrawl_check_crawl_status, firecrawl_extract) against the Firecrawl v2 REST API. Documentation: <a target=_blank href='https://github.com/mendableai/firecrawl-mcp-server'>https://github.com/mendableai/firecrawl-mcp-server</a>
+Turn websites into LLM-ready data. Documentation: https://docs.firecrawl.dev/mcp-server
 
-NPM Repository
---------------
+Remote MCP server
+-----------------
 
-None - the server is `server.js` in this directory (originally firecrawl-mcp@3.3.6).
+The connector calls the official remote MCP server hosted by Firecrawl over Streamable HTTP:
 
-Generate Command
-----------------
+    https://mcp.firecrawl.dev/v2/mcp
 
-Do not re-run it with `--replace`: it would point lib.js back at the npm package. Kept for reference.
-
-appmixer firecrawl-mcp /Users/jirihofman/prace/clientio/appmixer-connectors/src/appmixer/mcpservers/ --verbose --replace --label Firecrawl --desc Turn websites into LLM-ready data. --icon https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQa4UmEzjkrxR0uzg0vv8BNXM9lV8nNSLtTQ7lcduDHb0FWRrD8AvuGkzLnJ6FKWDAfy8g&usqp=CAU --env FIRECRAWL_API_KEY --docs https://github.com/mendableai/firecrawl-mcp-server
+No MCP server runs next to the engine. The tools (`firecrawl_scrape`, `firecrawl_search`, `firecrawl_map`, `firecrawl_crawl`, `firecrawl_agent`, ... - several dozen) come from the remote server. An AI agent pays for every tool definition in its context: select only the tools a flow needs in the **Tools** field of MCP - Firecrawl. MCP - Firecrawl also refuses a call for a tool left out of **Tools**.
 
 Authentication
 --------------
 
-{
-  'FIRECRAWL_API_KEY': {
-    'type': 'text',
-    'name': 'FIRECRAWL_API_KEY'
-  }
-}
-
+`FIRECRAWL_API_KEY` - the Firecrawl API key. It is sent as `Authorization: Bearer <key>`, never in the URL: to the MCP server and, when the account is connected, to the Firecrawl API (`/v2/team/credit-usage`), because the MCP server accepts any key until the first tool call.

@@ -1,0 +1,394 @@
+{
+    "name": "appmixer.hunter.core.CreateLead",
+    "label": "Create Lead",
+    "description": "Save a lead in Hunter. When a lead with the same email already exists in your team, Hunter adds it to the leads list and returns that lead instead of creating a duplicate.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:hunter"
+    },
+    "quota": {
+        "manager": "appmixer:hunter",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "string"
+                    },
+                    "company": {
+                        "type": "string"
+                    },
+                    "website": {
+                        "type": "string"
+                    },
+                    "companyIndustry": {
+                        "type": "string"
+                    },
+                    "companySize": {
+                        "type": "string"
+                    },
+                    "confidenceScore": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "countryCode": {
+                        "type": "string"
+                    },
+                    "linkedinUrl": {
+                        "type": "string"
+                    },
+                    "phoneNumber": {
+                        "type": "string"
+                    },
+                    "twitter": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "leadsListId": {
+                        "type": "string"
+                    },
+                    "customAttributes": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "email": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Email",
+                        "tooltip": "The email address of the lead. If a lead with this email already exists in your team, Hunter adds it to the list instead of creating a duplicate."
+                    },
+                    "firstName": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "First Name"
+                    },
+                    "lastName": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Last Name"
+                    },
+                    "position": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Position",
+                        "tooltip": "The job title of the lead."
+                    },
+                    "company": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Company",
+                        "tooltip": "The name of the company the lead works at."
+                    },
+                    "website": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Website",
+                        "tooltip": "The domain name of the company, e.g. reddit.com."
+                    },
+                    "companyIndustry": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Company Industry",
+                        "tooltip": "Any value; Hunter recommends one of its sectors, e.g. Internet & Telecom, Finance, Technology."
+                    },
+                    "companySize": {
+                        "type": "text",
+                        "index": 8,
+                        "label": "Company Size",
+                        "tooltip": "The size of the company, e.g. 201-500 employees."
+                    },
+                    "confidenceScore": {
+                        "type": "number",
+                        "index": 9,
+                        "label": "Confidence Score",
+                        "tooltip": "The probability that the email address is correct, 0 to 100 (the score of Find Email)."
+                    },
+                    "countryCode": {
+                        "type": "text",
+                        "index": 10,
+                        "label": "Country Code",
+                        "tooltip": "ISO 3166-1 alpha-2 code, e.g. US."
+                    },
+                    "linkedinUrl": {
+                        "type": "text",
+                        "index": 11,
+                        "label": "LinkedIn URL"
+                    },
+                    "phoneNumber": {
+                        "type": "text",
+                        "index": 12,
+                        "label": "Phone Number"
+                    },
+                    "twitter": {
+                        "type": "text",
+                        "index": 13,
+                        "label": "Twitter Handle"
+                    },
+                    "notes": {
+                        "type": "textarea",
+                        "index": 14,
+                        "label": "Notes"
+                    },
+                    "source": {
+                        "type": "text",
+                        "index": 15,
+                        "label": "Source",
+                        "tooltip": "Where the lead was found."
+                    },
+                    "leadsListId": {
+                        "type": "text",
+                        "index": 16,
+                        "label": "Leads List",
+                        "source": {
+                            "url": "/component/appmixer/hunter/core/ListLeadsLists?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListLeadsLists#toSelectArray"
+                            }
+                        },
+                        "tooltip": "Pick a static leads list, or type its ID. When empty, Hunter saves the lead in the list created last."
+                    },
+                    "customAttributes": {
+                        "type": "key-value",
+                        "index": 17,
+                        "label": "Custom Attributes",
+                        "keyLabel": "Attribute Slug",
+                        "valueLabel": "Value",
+                        "addLabel": "Add attribute",
+                        "removeLabel": "Remove attribute",
+                        "tooltip": "Values of your team's custom attributes, keyed by the attribute slug. An unknown slug fails with an error."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "title": "Lead ID",
+                        "example": 284596
+                    },
+                    "email": {
+                        "type": "string",
+                        "title": "Email",
+                        "example": "alexis@reddit.com"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "title": "First Name",
+                        "example": "Alexis"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "title": "Last Name",
+                        "example": "Ohanian"
+                    },
+                    "position": {
+                        "type": "string",
+                        "title": "Position",
+                        "example": "Cofounder"
+                    },
+                    "company": {
+                        "type": "string",
+                        "title": "Company",
+                        "example": "Reddit"
+                    },
+                    "company_industry": {
+                        "type": "string",
+                        "title": "Company Industry",
+                        "example": "Internet & Telecom"
+                    },
+                    "company_size": {
+                        "type": "string",
+                        "title": "Company Size",
+                        "example": "201-500 employees"
+                    },
+                    "confidence_score": {
+                        "type": "integer",
+                        "title": "Confidence Score",
+                        "example": 97
+                    },
+                    "website": {
+                        "type": "string",
+                        "title": "Website",
+                        "example": "reddit.com"
+                    },
+                    "country_code": {
+                        "type": "string",
+                        "title": "Country Code",
+                        "example": "US"
+                    },
+                    "source": {
+                        "type": "string",
+                        "title": "Source",
+                        "example": "Appmixer"
+                    },
+                    "department": {
+                        "type": "string",
+                        "title": "Department",
+                        "example": "executive"
+                    },
+                    "linkedin_url": {
+                        "type": "string",
+                        "title": "LinkedIn URL",
+                        "example": "https://www.linkedin.com/in/alexisohanian"
+                    },
+                    "phone_number": {
+                        "type": "string",
+                        "title": "Phone Number",
+                        "example": "+1 415 555 0100"
+                    },
+                    "twitter": {
+                        "type": "string",
+                        "title": "Twitter",
+                        "example": "alexisohanian"
+                    },
+                    "sync_status": {
+                        "type": "string",
+                        "title": "Sync Status",
+                        "example": "success"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "title": "Notes",
+                        "example": "Met at SaaStr."
+                    },
+                    "sending_status": {
+                        "type": "string",
+                        "title": "Sending Status",
+                        "example": "sent"
+                    },
+                    "last_activity_at": {
+                        "type": "string",
+                        "title": "Last Activity At",
+                        "example": "2026-11-20 09:14:03 UTC"
+                    },
+                    "last_contacted_at": {
+                        "type": "string",
+                        "title": "Last Contacted At",
+                        "example": "2026-11-18 08:00:00 UTC"
+                    },
+                    "verification": {
+                        "type": "object",
+                        "title": "Verification",
+                        "properties": {
+                            "date": {
+                                "type": "string",
+                                "title": "Verification.Date",
+                                "example": "2026-11-20"
+                            },
+                            "status": {
+                                "type": "string",
+                                "title": "Verification.Status",
+                                "example": "valid"
+                            }
+                        }
+                    },
+                    "leads_list": {
+                        "type": "object",
+                        "title": "Leads List",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "title": "Leads List.ID",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "title": "Leads List.Name",
+                                "example": "My leads list"
+                            },
+                            "leads_count": {
+                                "type": "integer",
+                                "title": "Leads List.Leads Count",
+                                "example": 42
+                            }
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2026-11-20 12:00:00 UTC"
+                    },
+                    "created_by": {
+                        "type": "integer",
+                        "title": "Created By",
+                        "example": 1
+                    },
+                    "lead_tags": {
+                        "type": "array",
+                        "title": "Lead Tags",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "title": "ID",
+                                    "example": 7
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "title": "Name",
+                                    "example": "Hot"
+                                },
+                                "color": {
+                                    "type": "string",
+                                    "title": "Color",
+                                    "example": "EF4444"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "id": 7,
+                                "name": "Hot",
+                                "color": "EF4444"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk0LjY3IDYxLjY4IDQ4IDQ4Ij48cGF0aCBkPSJtMTIzLjExNyA4Mi45NTQzYy0uOTA5LjI2MTUtMS45MTEuMjY1OS0yLjg0OS4yMjYyLTEuMDktLjA0NjEtMi4yNDUtLjE4MzktMy4yNTItLjYzMTQtLjgyOC0uMzY4MS0xLjQ5Mi0xLjAzMjItMS4xNDUtMS45OTE1LjI0Ni0uNjc2Ni43ODktMS4yODA5IDEuNDE3LTEuNjIxNi43MDctLjM4MzMgMS40ODMtLjMyMSAyLjE5LjAyNTQuNzkzLjM4ODkgMS40NTMgMS4wMjE2IDIuMDUxIDEuNjU5OS4zMTQuMzM0OC42MTMuNjgyMy45MDkgMS4wMzMyLjEzNi4xNjE1IDEuMDYgMS4wODQzLjY3OSAxLjI5OTh6bTE1LjExMy4zMjk4Yy0xLjM5OC0uMzI1NC0zLjA1LS4yMDg4LTQuNDUyLS40MzMtMi4yMDgtLjM1MzItNS40OTctMi45Mjc5LTcuMjgtNS41NDQ4LTEuMjM5LTEuODE4NS0xLjgzLTMuNjcwNi0yLjc3Ny01LjkyNzQtLjY2MS0xLjU3NTMtMi4xMDMtNi41NTc4LTQuMTE4LTQuMjI1Ni0uODMuOTYwNC0xLjc1OSA0LjEyMjEtMi40MzggNC4wNzc2LS41MDMuMTE2OC0uNTg1LS44NjI5LS43NDQtMS4yODE3LS4yODgtLjc2MDMtLjQ0Mi0xLjYzOTktLjgyOS0yLjM1NjktLjMwOS0uNTczMS0uNzE1LTEuMjU5NS0xLjMzNy0xLjUzODEtMS4xMDgtLjU2OTctMi40NDQgMS4xNDc2LTMuMTA3IDMuMTg0LS4yODQgMS4wOTE5LTIuMTg5IDMuMjA4Ni0zLjAxOSAzLjcyMDYtMy43NzYgMi4zMzAxLTExLjM1NTQgNC43ODUxLTEyLjEyODQgMTIuOTU5Ni0uMDAzMi4wMzM5IDAgLjEzNy4xMjgzLjA0NDIuOTAzOS0uNjU0NiAxMS4xNTYxLTguMDM4NyA0LjU3NjEgNi4yMzQ2LTQuMDMwNCA4Ljc0NDggMTUuNDMxIDE0LjMxMzggMTYuNDMyIDE0LjMzNTguMTM1LjAwMy4xMjUtLjA1OC4xMjktLjA5OCAxLjU1My0xMy45NTc0IDE2Ljg5Ni0xMi40ODgyIDIwLjQ2OS0xNS44MzA4IDMuNTQxLTMuMzEyMSAzLjYxMy02LjUxODIuNDk1LTcuMzIwMSIgZmlsbD0iI2ZhNTMyMCIvPjwvc3ZnPg=="
+}

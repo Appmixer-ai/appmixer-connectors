@@ -10,7 +10,7 @@ module.exports = {
     async receive(context) {
 
         const client = commons.getAsanaAPI(context.auth.accessToken);
-        const { project } = context.messages.in.content;
+        const { workspace, project } = context.messages.in.content;
         if (!workspace) {
             throw new context.CancelError('Workspace is required');
         }

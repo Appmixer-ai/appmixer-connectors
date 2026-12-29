@@ -1,0 +1,316 @@
+{
+    "name": "E2E Worldline - webhook triggers (test event)",
+    "description": "Send Test Webhook to the built-in endpoint; Payment Event and Payment Link Event receive the signed payment.test event.",
+    "flow": {
+        "2a2e0d3c-59e4-4e1c-a6cc-c51871751750": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5ec72808-420a-4fad-a1dd-c4243ba48c89": {
+            "type": "appmixer.worldline.core.SendTestWebhook",
+            "x": 272,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a2e0d3c-59e4-4e1c-a6cc-c51871751750": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2a2e0d3c-59e4-4e1c-a6cc-c51871751750": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "useBuiltInEndpoint": {}
+                                },
+                                "lambda": {
+                                    "useBuiltInEndpoint": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f115c728-7abb-416e-89b5-c180f17d9734": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 320,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5ec72808-420a-4fad-a1dd-c4243ba48c89": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5ec72808-420a-4fad-a1dd-c4243ba48c89": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "395a71f9-4f75-4e70-9120-49fe4d4a2676": {
+                                            "variable": "$.5ec72808-420a-4fad-a1dd-c4243ba48c89.out.url",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{395a71f9-4f75-4e70-9120-49fe4d4a2676}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ad6c12fe-1d8f-4d00-9849-a57d5c69afb6": {
+            "type": "appmixer.worldline.core.PaymentEvent",
+            "x": 272,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "includeTestEvents": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e76dff4-24e5-4841-97a1-7226cbfb341f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ad6c12fe-1d8f-4d00-9849-a57d5c69afb6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad6c12fe-1d8f-4d00-9849-a57d5c69afb6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c43fba82-fe76-4c0c-aabd-ad9c15ca64ee": {
+                                            "variable": "$.ad6c12fe-1d8f-4d00-9849-a57d5c69afb6.out.type",
+                                            "functions": []
+                                        },
+                                        "34285026-aeb5-448f-8d53-99cd6ae93db8": {
+                                            "variable": "$.ad6c12fe-1d8f-4d00-9849-a57d5c69afb6.out.eventId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c43fba82-fe76-4c0c-aabd-ad9c15ca64ee}}}",
+                                                "assertion": "equal",
+                                                "expected": "payment.test"
+                                            },
+                                            {
+                                                "field": "{{{34285026-aeb5-448f-8d53-99cd6ae93db8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "431b7b52-3e8d-416f-a71a-868ac271e773": {
+            "type": "appmixer.worldline.core.PaymentLinkEvent",
+            "x": 272,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "includeTestEvents": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c3a52ede-0358-498f-b496-7973dfead715": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 576,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "431b7b52-3e8d-416f-a71a-868ac271e773": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "431b7b52-3e8d-416f-a71a-868ac271e773": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b59ad64c-73a9-4b28-95da-0e2c4df3f058": {
+                                            "variable": "$.431b7b52-3e8d-416f-a71a-868ac271e773.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b59ad64c-73a9-4b28-95da-0e2c4df3f058}}}",
+                                                "assertion": "equal",
+                                                "expected": "payment.test"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cf78029f-2b98-4cbf-8c1c-3ba70443b4a2": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f115c728-7abb-416e-89b5-c180f17d9734": [
+                        "out"
+                    ],
+                    "8e76dff4-24e5-4841-97a1-7226cbfb341f": [
+                        "out"
+                    ],
+                    "c3a52ede-0358-498f-b496-7973dfead715": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5abe6734-7676-4cae-9d0c-73e7d6d88328": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 448,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cf78029f-2b98-4cbf-8c1c-3ba70443b4a2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "cf78029f-2b98-4cbf-8c1c-3ba70443b4a2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "5b9f53b4-73ba-4513-a9b9-c36492368fac": {
+                                            "functions": [],
+                                            "variable": "$.cf78029f-2b98-4cbf-8c1c-3ba70443b4a2.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Worldline - webhook triggers (test event)",
+                                    "result": "{{{5b9f53b4-73ba-4513-a9b9-c36492368fac}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "4be74827-1161-47a1-919f-dbcf30fa10d1": {
+            "x": 64,
+            "y": 16,
+            "width": 720,
+            "height": 200,
+            "content": "## ⚠️ Test data assumption — webhook keys\n\nThe Worldline account must be connected **with the Webhook Key ID and Webhook Secret** (Merchant Portal > Developer > Webhooks); the triggers refuse to start without them. Send Test Webhook sends the signed `payment.test` event straight to the built-in endpoint of this instance, so no endpoint has to be configured in the Merchant Portal. Run this flow alone: real events of other flows would also reach the triggers."
+        }
+    }
+}

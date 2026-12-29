@@ -1,0 +1,1006 @@
+{
+    "name": "E2E Contentful - triggers",
+    "description": "End-to-end test of the New Entry, Updated Entry, Entry Published and Asset Published triggers. The flow creates, updates and publishes an entry and an asset of its own.",
+    "flow": {
+        "8cfdbcbd-3a19-412d-b447-b84ab1122127": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "43322183-3a87-47cb-83de-c78b0ad55d37": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8cfdbcbd-3a19-412d-b447-b84ab1122127": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8cfdbcbd-3a19-412d-b447-b84ab1122127": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0c9b3af0-21dc-481d-8eae-aa44bc6a26cb": {
+            "type": "appmixer.contentful.core.MakeApiCall",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "43322183-3a87-47cb-83de-c78b0ad55d37": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "43322183-3a87-47cb-83de-c78b0ad55d37": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "1260908a-9417-4161-91fb-df776fc9dd54": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/environments/master/content_types/e2eTrigger{{{1260908a-9417-4161-91fb-df776fc9dd54}}}",
+                                    "method": "PUT",
+                                    "body": "{\"name\": \"E2E Article\", \"displayField\": \"title\", \"fields\": [{\"id\": \"title\", \"name\": \"Title\", \"type\": \"Symbol\", \"required\": true, \"localized\": false}, {\"id\": \"body\", \"name\": \"Body\", \"type\": \"Text\", \"required\": false, \"localized\": false}]}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "87e84ec2-f16f-4820-b6a2-eb62fbc6097c": {
+            "type": "appmixer.contentful.core.MakeApiCall",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0c9b3af0-21dc-481d-8eae-aa44bc6a26cb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0c9b3af0-21dc-481d-8eae-aa44bc6a26cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "04150adc-54dc-4817-b22e-eea3e37622f5": {
+                                            "variable": "$.0c9b3af0-21dc-481d-8eae-aa44bc6a26cb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sys.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {},
+                                    "headers": {}
+                                },
+                                "lambda": {
+                                    "url": "/environments/master/content_types/{{{04150adc-54dc-4817-b22e-eea3e37622f5}}}/published",
+                                    "method": "PUT",
+                                    "headers": "{\"X-Contentful-Version\": \"1\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "aa4c1e99-495c-4f00-b20f-0a7e9dceb582": {
+            "type": "appmixer.contentful.core.CreateEntry",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "87e84ec2-f16f-4820-b6a2-eb62fbc6097c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "87e84ec2-f16f-4820-b6a2-eb62fbc6097c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "contentTypeId": {
+                                        "cdc01156-9b80-4b04-92d1-80ca9f069086": {
+                                            "variable": "$.0c9b3af0-21dc-481d-8eae-aa44bc6a26cb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sys.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "fields": {}
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "contentTypeId": "{{{cdc01156-9b80-4b04-92d1-80ca9f069086}}}",
+                                    "fields": "{\"title\": \"E2E Trigger Entry\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9aadec42-4716-406e-afe0-ca05786d4888": {
+            "type": "appmixer.contentful.core.UpdateEntry",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "aa4c1e99-495c-4f00-b20f-0a7e9dceb582": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "aa4c1e99-495c-4f00-b20f-0a7e9dceb582": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "entryId": {
+                                        "d252d41d-3ca7-4095-9b96-a5eddc7dfe6a": {
+                                            "variable": "$.aa4c1e99-495c-4f00-b20f-0a7e9dceb582.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "fields": {}
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "entryId": "{{{d252d41d-3ca7-4095-9b96-a5eddc7dfe6a}}}",
+                                    "fields": "{\"body\": \"Updated by the Appmixer E2E test.\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "996cc0c0-0063-42a8-b229-a3b60c0d6142": {
+            "type": "appmixer.contentful.core.PublishEntry",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9aadec42-4716-406e-afe0-ca05786d4888": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9aadec42-4716-406e-afe0-ca05786d4888": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "entryId": {
+                                        "49231506-c85c-4d81-9e3c-a41833d626c9": {
+                                            "variable": "$.aa4c1e99-495c-4f00-b20f-0a7e9dceb582.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "entryId": "{{{49231506-c85c-4d81-9e3c-a41833d626c9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "84521b66-a41a-4108-894d-5e60dc388c0d": {
+            "type": "appmixer.contentful.core.CreateAsset",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "996cc0c0-0063-42a8-b229-a3b60c0d6142": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "996cc0c0-0063-42a8-b229-a3b60c0d6142": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "title": {},
+                                    "fileUrl": {},
+                                    "mimeType": {}
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "title": "E2E Trigger Asset",
+                                    "fileUrl": "https://raw.githubusercontent.com/contentful/skills/main/contentful-logo.svg",
+                                    "mimeType": "image/svg+xml"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6ae92f9f-0e4f-4e0a-9f4c-c4bbf5f0d69a": {
+            "type": "appmixer.contentful.core.PublishAsset",
+            "x": 1936,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "84521b66-a41a-4108-894d-5e60dc388c0d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "84521b66-a41a-4108-894d-5e60dc388c0d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "assetId": {
+                                        "04ba2f43-f4a7-4a3d-9974-9acab9a789e2": {
+                                            "variable": "$.84521b66-a41a-4108-894d-5e60dc388c0d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "assetId": "{{{04ba2f43-f4a7-4a3d-9974-9acab9a789e2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fc90b650-caca-4a8d-b9a6-6e1738dd52f6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6ae92f9f-0e4f-4e0a-9f4c-c4bbf5f0d69a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6ae92f9f-0e4f-4e0a-9f4c-c4bbf5f0d69a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "40334f0f-b77b-464a-b982-4851d5ec28a9": {
+                                            "variable": "$.6ae92f9f-0e4f-4e0a-9f4c-c4bbf5f0d69a.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{40334f0f-b77b-464a-b982-4851d5ec28a9}}}",
+                                                "assertion": "equal",
+                                                "expected": "published"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "403ab8c1-4263-4ff3-9139-a375ef3942ae": {
+            "type": "appmixer.contentful.core.NewEntry",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "environmentId": "master"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b799422d-9c6f-4c6d-b455-351b8c739e30": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "403ab8c1-4263-4ff3-9139-a375ef3942ae": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "403ab8c1-4263-4ff3-9139-a375ef3942ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c6ab8f6d-f75a-4c3b-a437-165b477f0595": {
+                                            "variable": "$.403ab8c1-4263-4ff3-9139-a375ef3942ae.out.id",
+                                            "functions": []
+                                        },
+                                        "729bafd8-bd47-445e-a6a1-d8e0f6a2c9dc": {
+                                            "variable": "$.403ab8c1-4263-4ff3-9139-a375ef3942ae.out.contentTypeId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c6ab8f6d-f75a-4c3b-a437-165b477f0595}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{729bafd8-bd47-445e-a6a1-d8e0f6a2c9dc}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "53b784b6-7da4-445b-b273-e9cb042a7a92": {
+            "type": "appmixer.contentful.core.UpdatedEntry",
+            "x": 64,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "environmentId": "master"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a3d4e319-48ac-41ed-83cc-92a9b83769db": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "53b784b6-7da4-445b-b273-e9cb042a7a92": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "53b784b6-7da4-445b-b273-e9cb042a7a92": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b3f2ccd7-b3fc-4ec3-85cd-0637cc150626": {
+                                            "variable": "$.53b784b6-7da4-445b-b273-e9cb042a7a92.out.id",
+                                            "functions": []
+                                        },
+                                        "673cfccd-4046-4dcd-8463-68388f166cd6": {
+                                            "variable": "$.53b784b6-7da4-445b-b273-e9cb042a7a92.out.contentTypeId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b3f2ccd7-b3fc-4ec3-85cd-0637cc150626}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{673cfccd-4046-4dcd-8463-68388f166cd6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4515490c-bfdf-416a-b8df-e4bbb6a3fac3": {
+            "type": "appmixer.contentful.core.EntryPublished",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "environmentId": "master"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "51c74c16-b196-4c36-8bf1-d4b2b6a1f9de": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4515490c-bfdf-416a-b8df-e4bbb6a3fac3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4515490c-bfdf-416a-b8df-e4bbb6a3fac3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "95e19202-6101-44aa-ab10-bd1e38bc6f3d": {
+                                            "variable": "$.4515490c-bfdf-416a-b8df-e4bbb6a3fac3.out.publishedVersion",
+                                            "functions": []
+                                        },
+                                        "23101c8e-9143-486e-86da-8f528bd83be2": {
+                                            "variable": "$.4515490c-bfdf-416a-b8df-e4bbb6a3fac3.out.contentTypeId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{95e19202-6101-44aa-ab10-bd1e38bc6f3d}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{23101c8e-9143-486e-86da-8f528bd83be2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e1aaa8c3-d3e8-4369-b7bf-cda3e08151ee": {
+            "type": "appmixer.contentful.core.AssetPublished",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "environmentId": "master"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "64a35702-07b1-4fe6-b55c-c4dac7c50878": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e1aaa8c3-d3e8-4369-b7bf-cda3e08151ee": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e1aaa8c3-d3e8-4369-b7bf-cda3e08151ee": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "3362facd-6cef-4f1d-95db-a23c20f73206": {
+                                            "variable": "$.e1aaa8c3-d3e8-4369-b7bf-cda3e08151ee.out.id",
+                                            "functions": []
+                                        },
+                                        "e8f5fab1-4392-4f54-9396-71609825c749": {
+                                            "variable": "$.e1aaa8c3-d3e8-4369-b7bf-cda3e08151ee.out.publishedVersion",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{3362facd-6cef-4f1d-95db-a23c20f73206}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{e8f5fab1-4392-4f54-9396-71609825c749}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "61dcf4bd-2fc4-4e44-8f7d-267f3926c423": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 2352,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fc90b650-caca-4a8d-b9a6-6e1738dd52f6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fc90b650-caca-4a8d-b9a6-6e1738dd52f6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1e7e64b-e33f-47d6-86e5-00b41637b94a": {
+            "type": "appmixer.contentful.core.DeleteEntry",
+            "x": 2560,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "61dcf4bd-2fc4-4e44-8f7d-267f3926c423": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "61dcf4bd-2fc4-4e44-8f7d-267f3926c423": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "entryId": {
+                                        "c0ce60f9-2d4a-4088-89e1-dccb70392b23": {
+                                            "variable": "$.aa4c1e99-495c-4f00-b20f-0a7e9dceb582.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "entryId": "{{{c0ce60f9-2d4a-4088-89e1-dccb70392b23}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "12e1bf20-96ef-43e8-a01a-ce4b2ea81f22": {
+            "type": "appmixer.contentful.core.DeleteAsset",
+            "x": 2768,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b1e7e64b-e33f-47d6-86e5-00b41637b94a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b1e7e64b-e33f-47d6-86e5-00b41637b94a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "environmentId": {},
+                                    "assetId": {
+                                        "09bc8541-71bb-4fad-907a-692947bba49f": {
+                                            "variable": "$.84521b66-a41a-4108-894d-5e60dc388c0d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "environmentId": "master",
+                                    "assetId": "{{{09bc8541-71bb-4fad-907a-692947bba49f}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "998a5f80-0a7a-431b-ab43-fd26edc10e6e": {
+            "type": "appmixer.contentful.core.MakeApiCall",
+            "x": 2976,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "12e1bf20-96ef-43e8-a01a-ce4b2ea81f22": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "12e1bf20-96ef-43e8-a01a-ce4b2ea81f22": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "6be42c12-61aa-4058-a986-1dc9198ecf56": {
+                                            "variable": "$.0c9b3af0-21dc-481d-8eae-aa44bc6a26cb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sys.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/environments/master/content_types/{{{6be42c12-61aa-4058-a986-1dc9198ecf56}}}/published",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85454e15-7626-491f-bfb8-7393c65569ef": {
+            "type": "appmixer.contentful.core.MakeApiCall",
+            "x": 3184,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "998a5f80-0a7a-431b-ab43-fd26edc10e6e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "998a5f80-0a7a-431b-ab43-fd26edc10e6e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "052b62fd-92ad-495a-8214-b9f17d704b42": {
+                                            "variable": "$.0c9b3af0-21dc-481d-8eae-aa44bc6a26cb.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.sys.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/environments/master/content_types/{{{052b62fd-92ad-495a-8214-b9f17d704b42}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3cf14e44-1abd-44a8-9fac-b66a32e501c2": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 3392,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fc90b650-caca-4a8d-b9a6-6e1738dd52f6": [
+                        "out"
+                    ],
+                    "b799422d-9c6f-4c6d-b455-351b8c739e30": [
+                        "out"
+                    ],
+                    "a3d4e319-48ac-41ed-83cc-92a9b83769db": [
+                        "out"
+                    ],
+                    "51c74c16-b196-4c36-8bf1-d4b2b6a1f9de": [
+                        "out"
+                    ],
+                    "64a35702-07b1-4fe6-b55c-c4dac7c50878": [
+                        "out"
+                    ],
+                    "85454e15-7626-491f-bfb8-7393c65569ef": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f018d891-f2bc-4c93-92e6-d6282bb94d96": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3600,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3cf14e44-1abd-44a8-9fac-b66a32e501c2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "3cf14e44-1abd-44a8-9fac-b66a32e501c2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "484ff0f4-783a-425f-a8db-295136d27337": {
+                                            "variable": "$.3cf14e44-1abd-44a8-9fac-b66a32e501c2.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Contentful - triggers",
+                                    "result": "{{{484ff0f4-783a-425f-a8db-295136d27337}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "9a4a4b92-b376-4bfa-a4cb-71522d6d691a": {
+            "x": 64,
+            "y": 1040,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Provokes its own events\n\nAt flow start each trigger registers a webhook in the Contentful space (Settings > Webhooks) for the **master** environment. The first Wait gives Contentful a minute before the flow creates a content type `e2eTrigger<timestamp>`, creates, updates and publishes an entry of it and creates and publishes an asset. Keep both Waits: the second one lets the webhook calls arrive before the entry and the asset are deleted. The triggers fire for every entry and asset of the environment, so run the flow on a test space. The webhooks are removed when the flow stops."
+        }
+    }
+}

@@ -1,0 +1,171 @@
+{
+    "name": "E2E DATEV - make API call",
+    "description": "Calls GET /accounting-clients/v2/clients/{clientId} through Make API Call.",
+    "flow": {
+        "005d5cc2-7786-4bb4-934e-f4fdd3b5d6ec": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d5c9bcc3-7ab1-4132-b8d5-3d36b78a82c5": {
+            "type": "appmixer.datev.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "005d5cc2-7786-4bb4-934e-f4fdd3b5d6ec": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "005d5cc2-7786-4bb4-934e-f4fdd3b5d6ec": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/accounting-clients/v2/clients/{clientId}",
+                                    "method": "GET"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c14a51fb-dd86-41a1-b723-7857e10d818d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d5c9bcc3-7ab1-4132-b8d5-3d36b78a82c5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d5c9bcc3-7ab1-4132-b8d5-3d36b78a82c5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "804dfeff-b30f-4c4a-aa8a-d5544d25bde6": {
+                                            "variable": "$.d5c9bcc3-7ab1-4132-b8d5-3d36b78a82c5.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{804dfeff-b30f-4c4a-aa8a-d5544d25bde6}}}",
+                                                "assertion": "regex",
+                                                "regex": "^200$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "df8091d0-65ed-42be-8c35-324fafd9124f": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c14a51fb-dd86-41a1-b723-7857e10d818d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "91f11397-9c7f-4547-b6f2-0f6062ed8a66": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "df8091d0-65ed-42be-8c35-324fafd9124f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "df8091d0-65ed-42be-8c35-324fafd9124f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "59dbe49c-442c-4886-aa23-d91e8cb93e30": {
+                                            "variable": "$.df8091d0-65ed-42be-8c35-324fafd9124f.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E DATEV - make API call",
+                                    "result": "{{{59dbe49c-442c-4886-aa23-d91e8cb93e30}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {}
+}

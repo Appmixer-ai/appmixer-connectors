@@ -1,5 +1,5 @@
 'use strict';
-const { apiCall } = require('../../lib');
+const { apiCall, nextPageUrl, walkTicketPages, withTickLock } = require('../../lib');
 
 function mapDeletedTicket(ticket) {
     return {
@@ -21,73 +21,70 @@ async function requestDeletedTickets(context, urlOrParams) {
 
     const res = await apiCall(context, { url });
     const records = (res.data || []).filter(ticket => ticket.deleted).map(mapDeletedTicket);
-    const match = (res.headers.link || '').match(/<([^>]+)>;\s*rel="next"/);
 
-    return { records, nextUrl: match ? match[1] : null };
+    return { records, nextUrl: nextPageUrl(res) };
 }
 
 module.exports = {
 
     async tick(context) {
 
-        const state = context.state || {};
-        const lookbackMs = 2 * 60 * 1000;
+        await withTickLock(context, async (lease) => {
 
-        // Deleted tickets API supports updated_since too (filter=deleted)
-        const cursorUpdatedAt = state.cursorUpdatedAt
-            ? new Date(state.cursorUpdatedAt)
-            : new Date(Date.now() - lookbackMs);
+            // Loaded under the lock: context.state may predate the save of a tick that just ended.
+            const state = await context.loadState() || {};
+            const lookbackMs = 2 * 60 * 1000;
 
-        const from = new Date(cursorUpdatedAt.getTime() - lookbackMs).toISOString();
-
-        const isFirstRun = !state.cursorUpdatedAt;
-
-        const params = new URLSearchParams({
-            filter: 'deleted',
-            updated_since: from,
-            order_by: 'updated_at',
-            order_type: 'asc',
-            per_page: '100'
-        });
-
-        let nextUrl = params;
-        let maxUpdatedAt = state.cursorUpdatedAt || null;
-        let maxTicketId = state.cursorTicketId || 0;
-
-        while (nextUrl) {
-            const { records, nextUrl: next } = await requestDeletedTickets(context, nextUrl);
-
-            for (const fields of records) {
-                const updatedAt = fields.deleted_at;
-                const ticketId = fields.id;
-
-                // On the first run, skip emission entirely (baseline-only behavior).
-                const isAfterCursor =
-                    !isFirstRun && (
-                        updatedAt > state.cursorUpdatedAt ||
-                        (updatedAt === state.cursorUpdatedAt && ticketId > (state.cursorTicketId || 0))
-                    );
-
-                if (!isAfterCursor) continue;
-
-                await context.sendJson(fields, 'ticket');
-
-                if (
-                    !maxUpdatedAt ||
-                    updatedAt > maxUpdatedAt ||
-                    (updatedAt === maxUpdatedAt && ticketId > maxTicketId)
-                ) {
-                    maxUpdatedAt = updatedAt;
-                    maxTicketId = ticketId;
-                }
+            // First run: baseline only. Nothing is emitted, so no page needs to be read.
+            if (!state.cursorUpdatedAt) {
+                await context.saveState({
+                    cursorUpdatedAt: new Date(Date.now() - lookbackMs).toISOString(),
+                    cursorTicketId: 0
+                });
+                return;
             }
 
-            nextUrl = next;
-        }
+            let cursorUpdatedAt = state.cursorUpdatedAt;
+            let cursorTicketId = state.cursorTicketId || 0;
 
-        // Always persist cursor even when no results, to prevent gaps if polling interval exceeds lookback window.
-        const cursorToSave = maxUpdatedAt || cursorUpdatedAt.toISOString();
-        await context.saveState({ cursorUpdatedAt: cursorToSave, cursorTicketId: maxTicketId });
+            // Deleted tickets API supports updated_since too (filter=deleted)
+            const from = new Date(new Date(cursorUpdatedAt).getTime() - lookbackMs).toISOString();
+
+            const params = new URLSearchParams({
+                filter: 'deleted',
+                updated_since: from,
+                order_by: 'updated_at',
+                order_type: 'asc',
+                per_page: '100'
+            });
+
+            await walkTicketPages(context, lease, {
+                firstUrl: `/tickets?${params.toString()}`,
+                resumeUrl: state.resumeUrl,
+                processPage: async (tickets) => {
+                    for (const fields of tickets.filter(ticket => ticket.deleted).map(mapDeletedTicket)) {
+                        const updatedAt = fields.deleted_at;
+                        const ticketId = fields.id;
+
+                        // Pages come in updated_at order: strict cursor check, tie-break on id.
+                        const isAfterCursor = updatedAt > cursorUpdatedAt ||
+                            (updatedAt === cursorUpdatedAt && ticketId > cursorTicketId);
+                        if (!isAfterCursor) continue;
+
+                        await lease.extendIfStale();
+                        await context.sendJson(fields, 'ticket');
+                        cursorUpdatedAt = updatedAt;
+                        cursorTicketId = ticketId;
+                    }
+                },
+                // Saved after every page: a later page that fails does not replay this one.
+                saveProgress: (resumeUrl) => context.saveState({
+                    cursorUpdatedAt,
+                    cursorTicketId,
+                    ...(resumeUrl ? { resumeUrl } : {})
+                })
+            });
+        });
     },
 
     // Flow Test Mode: emit one realistic deleted ticket without starting the flow.

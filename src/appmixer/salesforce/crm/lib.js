@@ -12,6 +12,11 @@ function getSourceCacheKey(obj) {
     return 'salesforce_source_' + crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex');
 }
 
+// Objects on which Salesforce runs the org's active assignment rules when a record is
+// created or updated through the REST API, unless the request sends 'Sforce-Auto-Assign: FALSE'.
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/headers_autoassign.htm
+const ASSIGNMENT_RULE_OBJECTS = ['account', 'case', 'lead'];
+
 module.exports = {
 
     // Expects standardized outputType: 'object', 'array', 'file'
@@ -58,6 +63,39 @@ module.exports = {
     },
 
     Date: SalesforceAPI.Date,
+
+    /**
+     * Whether Salesforce runs assignment rules when a record of the object is created or updated.
+     * @param {string} objectName - sObject API name, e.g. 'Case'.
+     * @return {boolean}
+     */
+    supportsAssignmentRules(objectName) {
+
+        return typeof objectName === 'string' && ASSIGNMENT_RULE_OBJECTS.includes(objectName.trim().toLowerCase());
+    },
+
+    /**
+     * Request headers that stop the org's active assignment rules from running on a create or update.
+     * Salesforce runs them by default (the header defaults to TRUE), so nothing is sent when the rules
+     * should run, and nothing is sent for objects that have no assignment rules.
+     * @param {string} objectName - sObject API name, e.g. 'Case'.
+     * @param {boolean|string|undefined} runAssignmentRules - the 'Run assignment rules' input.
+     * @param {boolean} defaultValue - used when the input is not set (older flows).
+     * @return {Object} headers to merge into the request
+     */
+    assignmentRuleHeaders(objectName, runAssignmentRules, defaultValue) {
+
+        if (!this.supportsAssignmentRules(objectName)) {
+            return {};
+        }
+        let run = defaultValue;
+        if (runAssignmentRules === true || runAssignmentRules === 'true') {
+            run = true;
+        } else if (runAssignmentRules === false || runAssignmentRules === 'false') {
+            run = false;
+        }
+        return run ? {} : { 'Sforce-Auto-Assign': 'FALSE' };
+    },
 
     /**
      * Fetch all Account records via the jsforce SDK.
@@ -1129,13 +1167,14 @@ module.exports = {
             }
         },
 
-        async createObject(context, { objectName, json }) {
+        async createObject(context, { objectName, json, headers = {} }) {
             const { data } = await this.salesForceRq(context, {
                 method: 'POST',
                 action: `sobjects/${objectName}`,
                 data: JSON.stringify(json),
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    ...headers
                 }
             });
 

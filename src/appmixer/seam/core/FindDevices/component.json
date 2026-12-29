@@ -1,0 +1,133 @@
+{
+    "name": "appmixer.seam.core.FindDevices",
+    "label": "Find Devices",
+    "description": "Find devices (smart locks and other devices) of the workspace by manufacturer, device type, space or connected account, or search by name. Returns at most 500 devices (one page); narrow the filters if the device you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:seam"
+    },
+    "quota": {
+        "manager": "appmixer:seam",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "search": {
+                        "type": "string"
+                    },
+                    "manufacturer": {
+                        "type": "string"
+                    },
+                    "deviceType": {
+                        "type": "string"
+                    },
+                    "spaceId": {
+                        "type": "string"
+                    },
+                    "connectedAccountId": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "search": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Search",
+                        "tooltip": "Partial match on the device name or ID."
+                    },
+                    "manufacturer": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Manufacturer",
+                        "tooltip": "Only devices of this manufacturer, e.g. august, schlage, yale, salto."
+                    },
+                    "deviceType": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Device Type",
+                        "tooltip": "Only devices of this type, e.g. august_lock."
+                    },
+                    "spaceId": {
+                        "type": "text",
+                        "index": 4,
+                        "label": "Space",
+                        "tooltip": "Only devices in this space.",
+                        "source": {
+                            "url": "/component/appmixer/seam/core/ListSpaces?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSpaces#toSelectArray"
+                            }
+                        }
+                    },
+                    "connectedAccountId": {
+                        "type": "text",
+                        "index": 5,
+                        "label": "Connected Account ID",
+                        "tooltip": "Only devices of this connected account (one connected lock system)."
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "index": 6,
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/seam/core/FindDevices?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfMjI0MV8xMDE0MjMpIj48cGF0aCBkPSJNMCA2QzAgMi42ODYyOSAyLjY4NjI5IDAgNiAwSDI2QzI5LjMxMzcgMCAzMiAyLjY4NjI5IDMyIDZWMjZDMzIgMjkuMzEzNyAyOS4zMTM3IDMyIDI2IDMySDZDMi42ODYyOSAzMiAwIDI5LjMxMzcgMCAyNlY2WiIgZmlsbD0iIzA5MEEwQiIvPjxwYXRoIGQ9Ik0xMi43NTkgNi42OTczOUMxNS41MjA1IDQuOTgyODcgMTkuMTE4MSA1LjQyMDI4IDIxLjQwNDIgNy43NDE2N0wyMS41MTM4IDcuODU1MzhMMjEuNTE0MiA3Ljg1NjAzTDIzLjUxODQgOS45ODc5OEwyMy41NjYzIDEwLjA0MDNDMjQuNTUxNiAxMS4xNDQyIDI0LjMzNTggMTIuODY1OCAyMy4wODI4IDEzLjY2NTdMMjMuMDgzIDEzLjY2NTlMMjIuODA5OCAxMy44NDNMMjMuMTU3MiAxNC4yMTM3TDIzLjE1ODMgMTQuMjE0OEwyMy4yNzAxIDE0LjMzNzhDMjUuNTcxMiAxNi45NDU5IDI1LjAyNDkgMjEuMDE1NSAyMi4wODEzIDIyLjkyMzFMMjIuMDgxNSAyMi45MjMzTDE4LjI4NDIgMjUuMzk3OUwxOC4yODE4IDI1LjM5OTRDMTguMDcxMyAyNS41MzU1IDE3Ljg1NDggMjUuNjU2NyAxNy42MzM2IDI1Ljc2MzFMMTcuNTM4NSAyNS44MDc5QzE1LjI0MTQgMjYuODYzNSAxMi40OTQxIDI2LjMzNyAxMC43Mzc4IDI0LjQ0ODlMOC4wNTA3IDIxLjU2OThDNy4wMjk0MSAyMC40ODMxIDcuMjQ2MzkgMTguNzIzNSA4LjUxMDExIDE3LjkxNjZMOS4zNDE0OSAxNy4zNzcxTDguNzU0OTEgMTYuNzQ4OEM3LjY1ODUgMTUuNTc3MSA3LjIxNDgzIDE0LjAyMTMgNy4zMTg3MSAxMi41ODU0QzcuNDIyMDUgMTEuMTU3MiA4LjA3NzU4IDkuNzU0NDUgOS4yOTc0NCA4Ljk1ODQ2TDEyLjYyNTYgNi43ODI0NkwxMi42MjYgNi43ODIwM0wxMi43NTkgNi42OTczOVpNOS4zMjI4MyAxOS4xNjk0QzkuMzIwNjggMTkuMTcwOCA5LjMxODQ4IDE5LjE3MjIgOS4zMTYzMiAxOS4xNzM1QzguODUyNTYgMTkuNDY3NiA4Ljc2MzMgMjAuMTAxOSA5LjEwNTM4IDIwLjUwOTVMOS4xMzk4OSAyMC41NDgxTDkuMTQyNDkgMjAuNTUwOUwxMS44MzA0IDIzLjQzMDlMMTEuODMxMyAyMy40MzE4TDExLjg5MzYgMjMuNDk3M0MxMy4yMDU3IDI0Ljg1MjQgMTUuMjA5OCAyNS4yMjE4IDE2Ljg5MDMgMjQuNDYxOUMxOC4wMzE0IDIzLjgzMiAxOC41NTc1IDIyLjM2MDEgMTcuOTE0OCAyMS4xMjgyTDE2LjIxMDkgMjIuMjIyM0MxNi4yMDY5IDIyLjIyNDkgMTYuMjAyOSAyMi4yMjc1IDE2LjE5ODkgMjIuMjI5OUMxNS4zNzY1IDIyLjczNjEgMTQuMzI0NiAyMi42MzI1IDEzLjYyNzEgMjEuOTYyOEwxMy41NjA3IDIxLjg5NjJMMTMuNTU1IDIxLjg5MDNMMTAuMzc2NyAxOC40ODU4TDkuMzIyODMgMTkuMTY5NFpNMTMuMjUxNCAxMi43NDY0QzEzLjI0ODYgMTIuNzQ4MyAxMy4yNDU4IDEyLjc1MDMgMTMuMjQzIDEyLjc1MjFDMTIuOTQyOCAxMi45NDMyIDEyLjg4NzggMTMuMzc2IDEzLjEzMzQgMTMuNjQwNUwxOC4xODgxIDE5LjA1NzlMMTguMTkwOSAxOS4wNjA5QzE4LjE5NjQgMTkuMDY2OSAxOC4yMDEzIDE5LjA3MzMgMTguMjA2NyAxOS4wNzkzTDE4LjIwNzIgMTkuMDc5MUwxOC4yMzU0IDE5LjExMTdMMTguNjExNyAxOS41NDdDMTkuNDkyMiAyMC41MDY1IDE5Ljc5MjMgMjEuNjUgMTkuNjYwMyAyMi43MTg0TDIxLjI2NjIgMjEuNjcyTDIxLjI2NzkgMjEuNjcwOUwyMS4zNzA0IDIxLjYwMjZDMjMuNDkyNyAyMC4xNDE2IDIzLjgzMjYgMTcuMTI0OCAyMi4wNjY4IDE1LjIzNDFMMjEuNTM2NiAxNC42Njg1TDIwLjM1MjMgMTUuNDM2NUMyMC4zNTExIDE1LjQzNzMgMjAuMzQ5OSAxNS40MzgxIDIwLjM0ODcgMTUuNDM4OUMxOS41MzU2IDE1Ljk1OTMgMTguNDc5NSAxNS44NDM3IDE3Ljc4NjYgMTUuMTc4M0wxNy43MjA2IDE1LjExMjNMMTcuNzE2MSAxNS4xMDczTDE0LjY0NjQgMTEuODMxOUwxMy4yNTE0IDEyLjc0NjRaTTEzLjM3NzEgMTAuNTExOEMxMi42MDAxIDkuNjU1NjEgMTEuMjQyOSA5LjQ3MzUzIDEwLjExMzggMTAuMjA5MUM5LjM3MTczIDEwLjY5MzIgOC44ODYyNyAxMS42MTUzIDguODA4MjkgMTIuNjkzM0M4LjczMzI4IDEzLjczMDIgOS4wNDUwNyAxNC44MjQ5IDkuNzc0IDE1LjY1MDFMOS44NDU4MyAxNS43MjkxTDkuODQ2NyAxNS43Mjk3TDE0LjY0MSAyMC44NjUxTDE0LjY3OTggMjAuOTAyNUMxNC44Nzk2IDIxLjA3ODggMTUuMTY5OSAyMS4xMDc5IDE1LjQxMzUgMjAuOTU5M0wxNi45ODA4IDE5Ljk1M0wxMi4wNDAzIDE0LjY1ODFMMTIuMDM5IDE0LjY1NjhDMTEuMTc3NSAxMy43MjkgMTEuMzMyNyAxMi4yMDQ5IDEyLjQzMjkgMTEuNDk3NUwxMy41OTQ3IDEwLjczNTZMMTMuMzk1NSAxMC41MzE0QzEzLjM4OTMgMTAuNTI1IDEzLjM4MzEgMTAuNTE4NSAxMy4zNzcxIDEwLjUxMThaTTIwLjQyNjEgOC44Nzg2QzE4LjYwMzEgNi45NDMzNCAxNS42NTQ1IDYuNTg5MDQgMTMuNDQyMiA4LjAzMjY4TDEyLjgxODEgOC40NDA2N0MxMy40MzgxIDguNjM3MDcgMTQuMDEwMyA4Ljk5MDU3IDE0LjQ3NDcgOS40OTkwNEwxNS4yOTY4IDEwLjM0MjFMMTUuMzA3IDEwLjM1MjhMMTguODAwOSAxNC4wODExTDE4Ljg0MDYgMTQuMTE5M0MxOS4wNDQ4IDE0LjI5OTUgMTkuMzMwNCAxNC4zMTc1IDE5LjU0MzUgMTQuMTgxMUwyMi4yNzA1IDEyLjQxMjlMMjIuMjc2OCAxMi40MDg4QzIyLjc0NzYgMTIuMTEwMiAyMi44NDE3IDExLjQ0NjUgMjIuNDMyNiAxMS4wMTM0TDIyLjQzMTMgMTEuMDEyMUwyMC40MjYxIDguODc4NloiIGZpbGw9IiNFRUVGRjIiLz48L2c+PGRlZnM+PGNsaXBQYXRoIGlkPSJjbGlwMF8yMjQxXzEwMTQyMyI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSJ3aGl0ZSIvPjwvY2xpcFBhdGg+PC9kZWZzPjwvc3ZnPg=="
+}

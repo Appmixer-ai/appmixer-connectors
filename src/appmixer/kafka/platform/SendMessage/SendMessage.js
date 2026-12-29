@@ -89,10 +89,13 @@ module.exports = {
             });
         }
 
+        // flowId, componentId and auth let the plugin recreate the producer on a node where it is not open
+        // without losing the flowId the connection sync job checks.
+        const { flowId, componentId, auth } = context;
         await context.callAppmixer({
             endPoint: `/plugins/appmixer/kafka/producers/${connectionId}/send`,
             method: 'POST',
-            body: payload
+            body: { ...payload, flowId, componentId, auth }
         });
 
         return context.sendJson(context.messages.in.content, 'out');

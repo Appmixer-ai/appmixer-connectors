@@ -13,7 +13,8 @@ module.exports = {
             id,
             json,
             rawJson,
-            objectName
+            objectName,
+            runAssignmentRules
         } = context.messages.in.content;
 
         let objectRecord;
@@ -25,7 +26,7 @@ module.exports = {
                 throw new context.CancelError(`The input JSON is invalid: ${json}`);
             }
         } else {
-            objectRecord = _.omit(context.messages.in.content, ['objectName', 'rawJson', 'id']);
+            objectRecord = _.omit(context.messages.in.content, ['objectName', 'rawJson', 'id', 'runAssignmentRules']);
         }
 
         await context.log({ stage: 'Updating Object record', objectRecord });
@@ -36,7 +37,10 @@ module.exports = {
             action: `sobjects/${objectName}/${id}`,
             data: JSON.stringify(objectRecord),
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                // An automated field update should not change the record's owner: unless the
+                // 'Run assignment rules' toggle is on, Account/Case/Lead updates skip assignment rules.
+                ...commons.assignmentRuleHeaders(objectName, runAssignmentRules, false)
             }
         });
 
@@ -60,7 +64,8 @@ async function generateInspector(context) {
         properties: {
             objectName: { type: 'string' },
             rawJson: { type: 'boolean' },
-            json: { type: 'string' }
+            json: { type: 'string' },
+            runAssignmentRules: { type: 'boolean' }
         },
         required
     };
@@ -76,7 +81,7 @@ async function generateInspector(context) {
             // IMPORTANT - we can list properties, which we actually can update
             if (item.updateable) {
                 res[item.name] = {
-                    index: index + 3,
+                    index: index + 6,
                     type: 'text',
                     name: item.name,
                     label: item.name,
@@ -115,18 +120,30 @@ async function generateInspector(context) {
             label: 'Input as raw JSON.',
             defaultValue: false,
             tooltip: 'Enable the toggle to set the input to raw JSON.',
-            index: 3
+            index: 4
         },
         json: {
             type: 'text',
             label: 'JSON',
             tooltip: 'The JSON representation of the object to create.',
             when: { 'eq': { './rawJson': true } },
-            index: 4
+            index: 5
         },
 
         ...fieldsInputs
     };
+
+    if (commons.supportsAssignmentRules(objectName)) {
+        inputs.runAssignmentRules = {
+            type: 'toggle',
+            label: 'Run assignment rules',
+            defaultValue: false,
+            tooltip: 'When on, Salesforce runs the org\'s active assignment rules on this update, which can change ' +
+                'the record\'s owner (for example, move a Case to a queue). When off (default), the owner is left ' +
+                'as it is. Applies to Account, Case and Lead.',
+            index: 3
+        };
+    }
 
     return context.sendJson({
         schema,

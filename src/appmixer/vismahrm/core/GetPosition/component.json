@@ -1,0 +1,183 @@
+{
+    "name": "appmixer.vismahrm.core.GetPosition",
+    "label": "Get Position",
+    "description": "Get one position of an employee with the values in effect (for an ended or future position: at its end or start). Salary is never output.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:vismahrm"
+    },
+    "quota": {
+        "manager": "appmixer:vismahrm",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "employeeId": {
+                        "type": "string"
+                    },
+                    "positionId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "employeeId",
+                    "positionId"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "employeeId": {
+                        "type": "text",
+                        "label": "Employee ID",
+                        "tooltip": "Pick an employee, or type the employee ID (e.g. from Find Employees).",
+                        "source": {
+                            "url": "/component/appmixer/vismahrm/core/ListEmployees?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListEmployees#toSelectArray"
+                            }
+                        },
+                        "index": 1
+                    },
+                    "positionId": {
+                        "type": "text",
+                        "label": "Position ID",
+                        "tooltip": "The position ID, e.g. Position ID from Get Employee or Find Positions.",
+                        "index": 2
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "isActive",
+                    "isCurrent"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Position ID",
+                        "example": "608ef0b3-b4c3-4eed-8885-b81c68c16434"
+                    },
+                    "employeeId": {
+                        "type": "string",
+                        "title": "Employee ID",
+                        "example": "08fbc0c8-6913-4d9e-8850-22ba8bd85406"
+                    },
+                    "isCurrent": {
+                        "type": "boolean",
+                        "title": "Is Current",
+                        "example": true
+                    },
+                    "isActive": {
+                        "type": "boolean",
+                        "title": "Is Active",
+                        "example": true
+                    },
+                    "activeStart": {
+                        "type": "string",
+                        "title": "Start Date",
+                        "example": "2021-03-01"
+                    },
+                    "activeEnd": {
+                        "type": "string",
+                        "title": "End Date",
+                        "example": "2026-12-31"
+                    },
+                    "typeOfPosition": {
+                        "type": "string",
+                        "title": "Type Of Position",
+                        "example": "Ordinary"
+                    },
+                    "employmentForm": {
+                        "type": "string",
+                        "title": "Employment Form",
+                        "example": "fast"
+                    },
+                    "typeOfWork": {
+                        "type": "string",
+                        "title": "Type Of Work Code",
+                        "example": "2511101"
+                    },
+                    "workTimeAgreementId": {
+                        "type": "string",
+                        "title": "Work Time Agreement ID",
+                        "example": "0387f476-2471-4816-8b94-cdabb8fe4c21"
+                    },
+                    "partTimeFactor": {
+                        "type": "number",
+                        "title": "Part-Time Factor",
+                        "example": 100
+                    },
+                    "taxUnitId": {
+                        "type": "string",
+                        "title": "Tax Unit ID",
+                        "example": "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                    },
+                    "positionEndReason": {
+                        "type": "string",
+                        "title": "Position End Reason",
+                        "example": "arbeidstakerHarSagtOppSelv"
+                    },
+                    "managerId": {
+                        "type": "string",
+                        "title": "Manager ID",
+                        "example": "5d2f8a3e-1c4b-4f6a-9e7d-2b3c4d5e6f70"
+                    },
+                    "accountingDimensions": {
+                        "type": "array",
+                        "title": "Accounting Dimensions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "dimension": {
+                                    "type": "string",
+                                    "title": "Dimension",
+                                    "example": "Avdeling"
+                                },
+                                "value": {
+                                    "type": "string",
+                                    "title": "Value",
+                                    "example": "200"
+                                }
+                            }
+                        },
+                        "example": [
+                            {
+                                "dimension": "Avdeling",
+                                "value": "200"
+                            }
+                        ]
+                    },
+                    "tagIds": {
+                        "type": "array",
+                        "title": "Tag IDs",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "808ef0b3-b4c3-4eed-8885-b81c68c16436"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMS4yOSAwIDIwMS43NyAyMDEuNzciPjx0aXRsZT5WaXNtYTwvdGl0bGU+PHBhdGggZmlsbD0iIzFiMWIxYiIgZD0iTTAsMGg0Ny4zMWwzMS43MywxNTUuMDFoLjg0TDExMS4zMiwwaDQ3Ljg3bC00Ny4zMSwyMDEuNzdINDcuMzFMMCwwWiIvPjwvc3ZnPg=="
+}

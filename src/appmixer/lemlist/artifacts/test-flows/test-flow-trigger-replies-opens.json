@@ -1,0 +1,325 @@
+{
+    "name": "E2E lemlist - reply and open triggers",
+    "customFields": {
+        "manual": "Someone opens and replies to a lemlist campaign email: the API cannot make a lead open or reply."
+    },
+    "description": "Email Replied, Lead Replied and Email Opened: a person opens and replies to a campaign email.",
+    "flow": {
+        "3d7b365b-c5f8-4814-8925-3cc9c2514429": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "54e34141-b3bb-44ce-90d5-d9dec11da303": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "3d7b365b-c5f8-4814-8925-3cc9c2514429": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3d7b365b-c5f8-4814-8925-3cc9c2514429": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "355ed3f0-9522-4cda-84fa-2b93a01f93ca": {
+            "type": "appmixer.lemlist.core.EmailReplied",
+            "x": 64,
+            "y": 272,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "421696f4-de9c-4d5d-9dfc-9ed31b42bf90": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "source": {
+                "in": {
+                    "355ed3f0-9522-4cda-84fa-2b93a01f93ca": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "355ed3f0-9522-4cda-84fa-2b93a01f93ca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "33f1c5b3-3fbf-4c4a-a7b6-c9915f8b4617": {
+                                            "variable": "$.355ed3f0-9522-4cda-84fa-2b93a01f93ca.out.type",
+                                            "functions": []
+                                        },
+                                        "eee68921-deca-4283-bf06-4a62389efaf8": {
+                                            "variable": "$.355ed3f0-9522-4cda-84fa-2b93a01f93ca.out.leadId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{33f1c5b3-3fbf-4c4a-a7b6-c9915f8b4617}}}",
+                                                "assertion": "equal",
+                                                "expected": "emailsReplied"
+                                            },
+                                            {
+                                                "field": "{{{eee68921-deca-4283-bf06-4a62389efaf8}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "76e7c553-575c-41bd-9283-19652e4b19be": {
+            "type": "appmixer.lemlist.core.LeadReplied",
+            "x": 64,
+            "y": 400,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4fd22e7f-cf7c-40ef-8343-d5653cc61e05": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 400,
+            "source": {
+                "in": {
+                    "76e7c553-575c-41bd-9283-19652e4b19be": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "76e7c553-575c-41bd-9283-19652e4b19be": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "31b7f11a-4c88-4c8a-8522-02ad4dfeb975": {
+                                            "variable": "$.76e7c553-575c-41bd-9283-19652e4b19be.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{31b7f11a-4c88-4c8a-8522-02ad4dfeb975}}}",
+                                                "assertion": "regex",
+                                                "regex": "Replied$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b4978d0f-75ba-4af4-816b-f8182e3eab07": {
+            "type": "appmixer.lemlist.core.EmailOpened",
+            "x": 64,
+            "y": 528,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0807bff8-3495-4b6a-8810-9572fdab5f35": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "source": {
+                "in": {
+                    "b4978d0f-75ba-4af4-816b-f8182e3eab07": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4978d0f-75ba-4af4-816b-f8182e3eab07": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "30f74080-7f3b-4300-8972-b82ed19d40b2": {
+                                            "variable": "$.b4978d0f-75ba-4af4-816b-f8182e3eab07.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{30f74080-7f3b-4300-8972-b82ed19d40b2}}}",
+                                                "assertion": "equal",
+                                                "expected": "emailsOpened"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3b48e4f8-d7fa-4a70-82cb-2482494b316c": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 528,
+            "source": {
+                "in": {
+                    "421696f4-de9c-4d5d-9dfc-9ed31b42bf90": [
+                        "out"
+                    ],
+                    "4fd22e7f-cf7c-40ef-8343-d5653cc61e05": [
+                        "out"
+                    ],
+                    "0807bff8-3495-4b6a-8810-9572fdab5f35": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c4ac048d-c141-47d6-a131-04747cc7b52f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 528,
+            "source": {
+                "in": {
+                    "3b48e4f8-d7fa-4a70-82cb-2482494b316c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "3b48e4f8-d7fa-4a70-82cb-2482494b316c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "c148d078-e393-485a-a0d5-4a3b69bea829": {
+                                            "variable": "$.3b48e4f8-d7fa-4a70-82cb-2482494b316c.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - reply and open triggers",
+                                    "result": "{{{c148d078-e393-485a-a0d5-4a3b69bea829}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "2e75184e-8cf2-4d2b-8898-7f194275ae5c": {
+            "x": 64,
+            "y": 784,
+            "width": 672,
+            "height": 224,
+            "content": "## Manual steps\n\n1. In lemlist, create a campaign with one email step and a connected sender mailbox.\n2. Add yourself as a lead (an inbox you can read) and launch the campaign.\n3. Start this flow, wait for the email, **open it** (with images loaded, so the open is tracked) and **reply** to it within 10 minutes.\n4. Email Opened, Email Replied and Lead Replied each fire once."
+        }
+    }
+}

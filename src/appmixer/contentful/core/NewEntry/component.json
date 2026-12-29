@@ -1,0 +1,180 @@
+{
+    "name": "appmixer.contentful.core.NewEntry",
+    "label": "New Entry",
+    "description": "Triggers when an entry is created in the environment. The flow registers a webhook in the Contentful space while it runs and removes it when it stops.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "trigger": true,
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:contentful"
+    },
+    "quota": {
+        "manager": "appmixer:contentful",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "environmentId": {
+                    "type": "string"
+                },
+                "contentTypeId": {
+                    "type": "string"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "environmentId": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Environment",
+                    "defaultValue": "master",
+                    "tooltip": "Pick an environment of the space, or type its ID. Empty means <b>master</b>.",
+                    "source": {
+                        "url": "/component/appmixer/contentful/core/ListEnvironments?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListEnvironments#toSelectArray"
+                        }
+                    }
+                },
+                "contentTypeId": {
+                    "type": "text",
+                    "index": 2,
+                    "label": "Content Type",
+                    "tooltip": "Only entries of this content type. Empty means entries of every content type.",
+                    "source": {
+                        "url": "/component/appmixer/contentful/core/ListContentTypes?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "messages": {
+                                "in/environmentId": "properties/environmentId"
+                            },
+                            "transform": "./ListContentTypes#toSelectArray"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "contentTypeId",
+                    "environmentId",
+                    "spaceId",
+                    "status",
+                    "version",
+                    "createdAt",
+                    "updatedAt",
+                    "fields",
+                    "tags"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Entry ID",
+                        "example": "5KsDBWseXY6QegucYAoacS"
+                    },
+                    "contentTypeId": {
+                        "type": "string",
+                        "title": "Content Type ID",
+                        "example": "blogPost"
+                    },
+                    "environmentId": {
+                        "type": "string",
+                        "title": "Environment ID",
+                        "example": "master"
+                    },
+                    "spaceId": {
+                        "type": "string",
+                        "title": "Space ID",
+                        "example": "yadj1kx9rmg0"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "published"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "title": "Version",
+                        "example": 3
+                    },
+                    "publishedVersion": {
+                        "type": "integer",
+                        "title": "Published Version",
+                        "example": 2
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created At",
+                        "example": "2026-11-20T14:42:00.384Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated At",
+                        "example": "2026-11-21T09:15:31.120Z"
+                    },
+                    "publishedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Published At",
+                        "example": "2026-11-21T09:15:31.120Z"
+                    },
+                    "firstPublishedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "First Published At",
+                        "example": "2026-11-20T15:02:46.472Z"
+                    },
+                    "archivedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Archived At",
+                        "example": "2026-11-25T08:00:00.000Z"
+                    },
+                    "fields": {
+                        "type": "object",
+                        "title": "Fields",
+                        "example": {
+                            "title": {
+                                "en-US": "Hello world"
+                            },
+                            "slug": {
+                                "en-US": "hello-world"
+                            }
+                        }
+                    },
+                    "tags": {
+                        "type": "array",
+                        "title": "Tags",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "featured"
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNDkgMTQ5Ij48cGF0aCBmaWxsPSIjMTc3M2ViIiBkPSJtNTQuMDksMjAuNjJjNSw0Ljk5LDYuOTEsMTIuMyw1LDE5LjEsNi4xNS0zLjcsMTMuMi01LjY1LDIwLjM4LTUuNjRoLjE1YzEwLjU1LjAzLDIwLjY1LDQuMjcsMjguMDcsMTEuNzdoMGM1Ljk1LDYuMjUsMTUuODMsNi40OSwyMi4wOC41NSw2LjI1LTUuOTUsNi40OS0xNS44My41NS0yMi4wOC0uMTUtLjE2LS4zLS4zMS0uNDYtLjQ2LTEzLjI1LTEzLjQtMzEuMy0yMC45NS01MC4xNS0yMWgtLjI3Yy0xNC4xMS0uMDMtMjcuOSw0LjE3LTM5LjYsMTIuMDVoLjQ0YzUuMTgtLjAxLDEwLjE1LDIuMDUsMTMuODEsNS43MloiLz48cGF0aCBmaWxsPSIjZTQ0ZjIwIiBkPSJtMTE4LjQ5LDk3LjU0Yy00LjEyLDAtOC4wOCwxLjYzLTExLDQuNTNoMGMtNy40NCw3LjQtMTcuNTEsMTEuNTYtMjgsMTEuNTVoLS4xNWMtNy4yLS4wMS0xNC4yNS0xLjk5LTIwLjQtNS43My40NywxLjcuNywzLjQ2LjcsNS4yMiwwLDEwLjc5LTguNzQsMTkuNTMtMTkuNTMsMTkuNTNoLS41MWMxMS42OSw3Ljk2LDI1LjQ5LDEyLjIzLDM5LjYzLDEyLjI1aC4yN2MxOC43NC4wMywzNi43My03LjM5LDUwLTIwLjYyLDYuMTItNi4wOCw2LjE3LTE1Ljk2LjA5LTIyLjA5LTIuOTMtMi45Ni02LjkzLTQuNjItMTEuMDktNC42MnYtLjAyWiIvPjxwYXRoIGZpbGw9IiNmZmRhMDAiIGQ9Im0yNi4yOCw5OS4yOWMzLjY1LTMuNjgsOC42My01Ljc0LDEzLjgxLTUuNzIsMS43OSwwLDMuNTcuMjQsNS4yOS43Mi03LjU5LTEyLjYyLTcuNTYtMjguNDEuMDgtNDEtMTAuNDEsMi44Ni0yMS4xNi0zLjI3LTI0LjAxLTEzLjY3LS40Ni0xLjY5LS43LTMuNDMtLjctNS4xOXYtLjUzYy0xNi4zMywyNC0xNi40MSw1NS41My0uMTksNzkuNjF2LS40MWMtLjAyLTUuMTgsMi4wNC0xMC4xNiw1LjcyLTEzLjgxWiIvPjxwYXRoIGZpbGw9IiMxNzczZWIiIGQ9Im00MC4yOCwxOC4zN2MtNC40NCwwLTcuNTUsMS44NC0xMS4zMiw1LjYxLTMuNTksMy41OC00LjcyLDYuNzItNC43MywxMC40NSwwLDguODYsNy4yLDE2LjA1LDE2LjA2LDE2LjA0LDguODYsMCwxNi4wNS03LjIsMTYuMDQtMTYuMDYsMC04Ljg2LTcuMTktMTYuMDQtMTYuMDUtMTYuMDRaIi8+PHBhdGggZmlsbD0iI2U0NGYyMCIgZD0ibTI0LDExMy4xMmMwLDQuNDMsMS44NCw3LjU1LDUuNiwxMS4zMSwzLjU5LDMuNTksNi43Miw0LjczLDEwLjQ1LDQuNzQsOC44NC0uMDMsMTUuOTgtNy4yMSwxNS45NS0xNi4wNS0uMDMtOC44NC03LjIxLTE1Ljk4LTE2LjA1LTE1Ljk1LTguODIuMDMtMTUuOTUsNy4xOC0xNS45NSwxNnYtLjA1WiIvPjwvc3ZnPg=="
+}

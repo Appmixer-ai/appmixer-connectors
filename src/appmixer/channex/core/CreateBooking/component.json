@@ -1,0 +1,278 @@
+{
+    "name": "appmixer.channex.core.CreateBooking",
+    "label": "Create Booking",
+    "description": "Create a booking with one room through the Booking CRS API, for offline and direct bookings. The property needs the Booking CRS application (see Install Application). Channex creates the booking asynchronously: reading it right after can answer Not Found for a moment. The Booking CRS API is in beta at Channex.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:channex"
+    },
+    "quota": {
+        "manager": "appmixer:channex",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "propertyId": {
+                        "type": "string"
+                    },
+                    "roomTypeId": {
+                        "type": "string"
+                    },
+                    "ratePlanId": {
+                        "type": "string"
+                    },
+                    "arrivalDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "departureDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "pricePerNight": {
+                        "type": "string"
+                    },
+                    "adults": {
+                        "type": "integer"
+                    },
+                    "children": {
+                        "type": "integer"
+                    },
+                    "infants": {
+                        "type": "integer"
+                    },
+                    "customerName": {
+                        "type": "string"
+                    },
+                    "customerSurname": {
+                        "type": "string"
+                    },
+                    "customerEmail": {
+                        "type": "string"
+                    },
+                    "customerPhone": {
+                        "type": "string"
+                    },
+                    "otaName": {
+                        "type": "string"
+                    },
+                    "otaReservationCode": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "ratePlanId",
+                    "arrivalDate",
+                    "departureDate",
+                    "currency",
+                    "pricePerNight",
+                    "adults",
+                    "customerName",
+                    "customerSurname"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "propertyId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Property",
+                        "tooltip": "Pick a property, or type the property ID. Required.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListProperties?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListProperties#toSelectArray"
+                            }
+                        }
+                    },
+                    "roomTypeId": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Room Type",
+                        "tooltip": "Pick a room type of the selected property, or type the room type ID. Required.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRoomTypes?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRoomTypes#toSelectArray"
+                            }
+                        }
+                    },
+                    "ratePlanId": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Rate Plan",
+                        "tooltip": "Pick a rate plan of the selected property, or type the rate plan ID.",
+                        "source": {
+                            "url": "/component/appmixer/channex/core/ListRatePlans?outPort=out",
+                            "data": {
+                                "messages": {
+                                    "in/propertyId": "inputs/in/propertyId",
+                                    "in/roomTypeId": "inputs/in/roomTypeId"
+                                },
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListRatePlans#toSelectArray"
+                            }
+                        }
+                    },
+                    "arrivalDate": {
+                        "type": "date-time",
+                        "index": 4,
+                        "label": "Arrival Date",
+                        "tooltip": "Check-in date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "departureDate": {
+                        "type": "date-time",
+                        "index": 5,
+                        "label": "Departure Date",
+                        "tooltip": "Check-out date. Must be after the arrival date.",
+                        "config": {
+                            "enableTime": false
+                        }
+                    },
+                    "currency": {
+                        "type": "text",
+                        "index": 6,
+                        "label": "Currency",
+                        "tooltip": "ISO 4217 currency code of the booking, e.g. GBP."
+                    },
+                    "pricePerNight": {
+                        "type": "text",
+                        "index": 7,
+                        "label": "Price Per Night",
+                        "tooltip": "Price of one night as a decimal amount, e.g. 120.00. Every night of the stay gets this price."
+                    },
+                    "adults": {
+                        "type": "number",
+                        "index": 8,
+                        "label": "Adults",
+                        "tooltip": "Number of adults.",
+                        "defaultValue": 1
+                    },
+                    "children": {
+                        "type": "number",
+                        "index": 9,
+                        "label": "Children",
+                        "tooltip": "Number of children. 0 when empty."
+                    },
+                    "infants": {
+                        "type": "number",
+                        "index": 10,
+                        "label": "Infants",
+                        "tooltip": "Number of infants. 0 when empty."
+                    },
+                    "customerName": {
+                        "type": "text",
+                        "index": 11,
+                        "label": "Customer First Name",
+                        "tooltip": "First name of the guest who books."
+                    },
+                    "customerSurname": {
+                        "type": "text",
+                        "index": 12,
+                        "label": "Customer Last Name",
+                        "tooltip": "Last name of the guest who books."
+                    },
+                    "customerEmail": {
+                        "type": "text",
+                        "index": 13,
+                        "label": "Customer Email",
+                        "tooltip": "Email of the guest."
+                    },
+                    "customerPhone": {
+                        "type": "text",
+                        "index": 14,
+                        "label": "Customer Phone",
+                        "tooltip": "Phone of the guest."
+                    },
+                    "otaName": {
+                        "type": "text",
+                        "index": 15,
+                        "label": "Booking Source",
+                        "tooltip": "Name of the booking source (ota_name). Offline when empty."
+                    },
+                    "otaReservationCode": {
+                        "type": "text",
+                        "index": 16,
+                        "label": "Reservation Code",
+                        "tooltip": "Your own reservation code for the booking. Generated when empty."
+                    },
+                    "notes": {
+                        "type": "textarea",
+                        "index": 17,
+                        "label": "Notes",
+                        "tooltip": "Notes for the property."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "revision_id",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Booking ID",
+                        "example": "1e2a0f1c-7a3e-4f8b-9d0c-2b5f6e7a8c9d"
+                    },
+                    "booking_id": {
+                        "type": "string",
+                        "title": "Booking ID (Booking)",
+                        "example": "1e2a0f1c-7a3e-4f8b-9d0c-2b5f6e7a8c9d"
+                    },
+                    "revision_id": {
+                        "type": "string",
+                        "title": "Revision ID",
+                        "example": "80b3b60c-5e24-45c5-ad1b-da67cd704093"
+                    },
+                    "unique_id": {
+                        "type": "string",
+                        "title": "Unique ID",
+                        "example": "OFF-AB12CD"
+                    },
+                    "status": {
+                        "type": "string",
+                        "title": "Status",
+                        "example": "new"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFFOENGMCIvPjxwYXRoIGQ9Ik0yMS42IDExLjNBNy4yIDcuMiAwIDEgMCAyMS42IDIwLjciIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=="
+}

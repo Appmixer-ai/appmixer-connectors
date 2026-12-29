@@ -1,0 +1,125 @@
+{
+    "name": "appmixer.okta.core.FindGroups",
+    "label": "Find Groups",
+    "description": "Find groups by name or type, or with an Okta search expression. Returns at most 200 groups (one page); narrow the filters if the group you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:okta"
+    },
+    "quota": {
+        "manager": "appmixer:okta",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "search": {
+                        "type": "string"
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "query": {
+                        "type": "text",
+                        "label": "Name Starts With",
+                        "tooltip": "Matches the start of the group name. Cannot be combined with the other filters.",
+                        "index": 1
+                    },
+                    "type": {
+                        "type": "select",
+                        "label": "Type",
+                        "tooltip": "Only groups of this type. Cannot be combined with the other filters.",
+                        "options": [
+                            {
+                                "label": "Any",
+                                "value": ""
+                            },
+                            {
+                                "label": "Okta group",
+                                "value": "OKTA_GROUP"
+                            },
+                            {
+                                "label": "App group (e.g. Active Directory)",
+                                "value": "APP_GROUP"
+                            },
+                            {
+                                "label": "Built-in (Everyone)",
+                                "value": "BUILT_IN"
+                            }
+                        ],
+                        "index": 2
+                    },
+                    "search": {
+                        "type": "text",
+                        "label": "Search Expression",
+                        "tooltip": "Advanced: an Okta search expression, e.g. <code>profile.name sw \"Sales\"</code>. Cannot be combined with the other filters. Search results come from an eventually consistent index.",
+                        "index": 3
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ],
+                        "index": 4
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/okta/core/FindGroups?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwN0RDMSIgZD0iTTEyIDBDNS4zODkgMCAwIDUuMzUgMCAxMnM1LjM1IDEyIDEyIDEyIDEyLTUuMzUgMTItMTJTMTguNjExIDAgMTIgMHptMCAxOGMtMy4zMjUgMC02LTIuNjc1LTYtNnMyLjY3NS02IDYtNiA2IDIuNjc1IDYgNi0yLjY3NSA2LTYgNnoiLz48L3N2Zz4="
+}

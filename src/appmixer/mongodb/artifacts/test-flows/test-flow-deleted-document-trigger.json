@@ -1,0 +1,180 @@
+{
+    "name": "E2E MongoDB - DeletedDocument trigger",
+    "description": "DeletedDocument (change stream on a replica set) fires when the flow deletes a document it created in e2e_trigger_deleted.",
+    "flow": {
+        "dc1ae2d3-70bb-417e-9e9a-9963fd87b4db": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "a1b22204-4f96-46d2-b4ae-4e77fc06e5b3": {
+            "type": "appmixer.mongodb.db.CreateDocument",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": { "dc1ae2d3-70bb-417e-9e9a-9963fd87b4db": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dc1ae2d3-70bb-417e-9e9a-9963fd87b4db": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "collection": {},
+                                    "document": {}
+                                },
+                                "lambda": {
+                                    "collection": "e2e_trigger_deleted",
+                                    "document": "{\"name\": \"E2E MongoDB deleted document\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "6ce9de76-4073-4025-b9b5-97e37d406ded": {
+            "type": "appmixer.mongodb.db.DeleteDocument",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": { "a1b22204-4f96-46d2-b4ae-4e77fc06e5b3": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a1b22204-4f96-46d2-b4ae-4e77fc06e5b3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "collection": {},
+                                    "id": {
+                                        "34c0ee4a-6da5-4bd6-9fa3-6c9d9dd58bbb": {
+                                            "variable": "$.a1b22204-4f96-46d2-b4ae-4e77fc06e5b3.out.document",
+                                            "functions": [{ "name": "g_jsonPath", "params": [{ "value": "$.id" }] }]
+                                        }
+                                    },
+                                    "quantity": {}
+                                },
+                                "lambda": {
+                                    "collection": "e2e_trigger_deleted",
+                                    "id": "{{{34c0ee4a-6da5-4bd6-9fa3-6c9d9dd58bbb}}}",
+                                    "quantity": "One"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "8deda72f-1637-42c2-838a-1523dd12c928": {
+            "type": "appmixer.mongodb.db.DeletedDocument",
+            "x": 64,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": { "collection": "e2e_trigger_deleted" }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "9b604baa-2fe7-49d2-87ef-d0de6ca4cb9c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "8deda72f-1637-42c2-838a-1523dd12c928": ["out"] }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8deda72f-1637-42c2-838a-1523dd12c928": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1821f9b8-bbf8-49b9-98a7-34c57bb6a44f": {
+                                            "variable": "$.8deda72f-1637-42c2-838a-1523dd12c928.out.document",
+                                            "functions": [{ "name": "g_jsonPath", "params": [{ "value": "$._id" }] }]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            { "field": "{{{1821f9b8-bbf8-49b9-98a7-34c57bb6a44f}}}", "assertion": "regex", "regex": "^[0-9a-f]{24}$" }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "35c1b659-1acc-4e62-884f-5e2a9e47bbb6": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "9b604baa-2fe7-49d2-87ef-d0de6ca4cb9c": ["out"] }
+            },
+            "config": {
+                "properties": { "timeout": 300 }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        },
+        "1848cc5b-8258-4b30-a6e0-c302b2e2eaa5": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": { "35c1b659-1acc-4e62-884f-5e2a9e47bbb6": ["out"] }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "35c1b659-1acc-4e62-884f-5e2a9e47bbb6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "7f7946b3-f73c-4503-808a-11d3f34113c5": {
+                                            "variable": "$.35c1b659-1acc-4e62-884f-5e2a9e47bbb6.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E MongoDB - DeletedDocument trigger",
+                                    "result": "{{{7f7946b3-f73c-4503-808a-11d3f34113c5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": { "autoRetry": false, "onError": "stopFlow" }
+        }
+    }
+}

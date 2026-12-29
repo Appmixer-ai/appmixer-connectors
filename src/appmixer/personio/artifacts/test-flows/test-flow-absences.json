@@ -1,0 +1,929 @@
+{
+    "name": "E2E Personio - absence periods",
+    "description": "Request time off for an existing employee, read, update and find it, then delete the absence.",
+    "flow": {
+        "2d7fc24b-4565-4007-b55f-3d86ef3f41dd": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "21e9d38d-ae31-4618-8e22-4dc10a1bf04e": {
+            "type": "appmixer.personio.core.FindPersons",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2d7fc24b-4565-4007-b55f-3d86ef3f41dd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2d7fc24b-4565-4007-b55f-3d86ef3f41dd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "email": "matthew.adams@personio-sample.com",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Find Test Employee"
+        },
+        "c2a7e2d4-fee5-42da-8390-54f24b2261c1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "21e9d38d-ae31-4618-8e22-4dc10a1bf04e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "21e9d38d-ae31-4618-8e22-4dc10a1bf04e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1c33d5ee-14de-4cb5-aebf-61cc669ac304": {
+                                            "variable": "$.21e9d38d-ae31-4618-8e22-4dc10a1bf04e.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1c33d5ee-14de-4cb5-aebf-61cc669ac304}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "84d194af-8555-482f-b4d4-2251f483c535": {
+            "type": "appmixer.personio.core.MakeApiCall",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c2a7e2d4-fee5-42da-8390-54f24b2261c1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c2a7e2d4-fee5-42da-8390-54f24b2261c1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/v2/absence-types",
+                                    "method": "GET",
+                                    "parameters": "{\"limit\":\"100\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4dbbbd64-9d66-4dd2-a0ab-f69a59784edc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "84d194af-8555-482f-b4d4-2251f483c535": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "84d194af-8555-482f-b4d4-2251f483c535": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5ea2e3f1-c8e0-4cf5-a2eb-bca16f83db08": {
+                                            "variable": "$.84d194af-8555-482f-b4d4-2251f483c535.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.unit=='DAY')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5ea2e3f1-c8e0-4cf5-a2eb-bca16f83db08}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "df7f638d-9c33-4aa2-996a-1a5ea36d29e7": {
+            "type": "appmixer.personio.core.CreateAbsencePeriod",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4dbbbd64-9d66-4dd2-a0ab-f69a59784edc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4dbbbd64-9d66-4dd2-a0ab-f69a59784edc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "214eb7ff-55dd-454b-988f-9badfbc9b4dd": {
+                                            "variable": "$.21e9d38d-ae31-4618-8e22-4dc10a1bf04e.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "absenceTypeId": {
+                                        "80cb26a7-8298-4f1c-9830-c3ba4e78385d": {
+                                            "variable": "$.84d194af-8555-482f-b4d4-2251f483c535.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._data[?(@.unit=='DAY')].id"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "startDate": {
+                                        "2aefac9d-93e8-43ae-afee-f367ca5d78d5": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endDate": {
+                                        "0151c79b-4d7a-4c9a-b1b0-7b9e9d2572c5": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 31
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "comment": {
+                                        "63981a19-e7e2-4321-8577-142fcc902698": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "skipApproval": {}
+                                },
+                                "lambda": {
+                                    "personId": "{{{214eb7ff-55dd-454b-988f-9badfbc9b4dd}}}",
+                                    "absenceTypeId": "{{{80cb26a7-8298-4f1c-9830-c3ba4e78385d}}}",
+                                    "startDate": "{{{2aefac9d-93e8-43ae-afee-f367ca5d78d5}}}",
+                                    "endDate": "{{{0151c79b-4d7a-4c9a-b1b0-7b9e9d2572c5}}}",
+                                    "comment": "E2E absence {{{63981a19-e7e2-4321-8577-142fcc902698}}}",
+                                    "skipApproval": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c91489f3-c085-4330-9d8e-aa2d1f8512cc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "df7f638d-9c33-4aa2-996a-1a5ea36d29e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "df7f638d-9c33-4aa2-996a-1a5ea36d29e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6a22fa0c-58dd-49f5-939c-c14ca05a8916": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        },
+                                        "a3255670-e017-452c-9859-e116f5da9542": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.person.id",
+                                            "functions": []
+                                        },
+                                        "f3c588b8-c262-4748-aed7-f3e81c601c7a": {
+                                            "variable": "$.21e9d38d-ae31-4618-8e22-4dc10a1bf04e.out.id",
+                                            "functions": []
+                                        },
+                                        "a0694bf4-b344-4b5f-8bdd-2b6cd38c4468": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.starts_from.date_time",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6a22fa0c-58dd-49f5-939c-c14ca05a8916}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a3255670-e017-452c-9859-e116f5da9542}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{f3c588b8-c262-4748-aed7-f3e81c601c7a}}}"
+                                            },
+                                            {
+                                                "field": "{{{a0694bf4-b344-4b5f-8bdd-2b6cd38c4468}}}",
+                                                "assertion": "regex",
+                                                "regex": "^\\d{4}-\\d{2}-\\d{2}T00:00:00"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "70a3a930-bd95-4fb3-818b-50845f8b4823": {
+            "type": "appmixer.personio.core.GetAbsencePeriod",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c91489f3-c085-4330-9d8e-aa2d1f8512cc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c91489f3-c085-4330-9d8e-aa2d1f8512cc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "absencePeriodId": {
+                                        "d6fe2fa0-a122-4c6d-95d6-da316dd386f1": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "absencePeriodId": "{{{d6fe2fa0-a122-4c6d-95d6-da316dd386f1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ebb1fa7b-e611-4dbb-a045-848f11ea33cb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "70a3a930-bd95-4fb3-818b-50845f8b4823": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "70a3a930-bd95-4fb3-818b-50845f8b4823": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "29aadcf8-2098-4dea-a5ba-c28d7c369fd8": {
+                                            "variable": "$.70a3a930-bd95-4fb3-818b-50845f8b4823.out.comment",
+                                            "functions": []
+                                        },
+                                        "42653303-978d-44a4-80d3-6ef5957f87b2": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{29aadcf8-2098-4dea-a5ba-c28d7c369fd8}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E absence {{{42653303-978d-44a4-80d3-6ef5957f87b2}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "72eed29b-ad90-49e6-8dac-2e5be655d576": {
+            "type": "appmixer.personio.core.UpdateAbsencePeriod",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ebb1fa7b-e611-4dbb-a045-848f11ea33cb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ebb1fa7b-e611-4dbb-a045-848f11ea33cb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "absencePeriodId": {
+                                        "bc140416-a368-401f-a557-d3c258ad39fb": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "comment": {
+                                        "359ffa87-dd11-45f5-8650-0ff155deaba8": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "skipApproval": {}
+                                },
+                                "lambda": {
+                                    "absencePeriodId": "{{{bc140416-a368-401f-a557-d3c258ad39fb}}}",
+                                    "comment": "Updated absence {{{359ffa87-dd11-45f5-8650-0ff155deaba8}}}",
+                                    "skipApproval": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "945994ef-6aa5-40ff-981d-5cb259245c5e": {
+            "type": "appmixer.personio.core.GetAbsencePeriod",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "72eed29b-ad90-49e6-8dac-2e5be655d576": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "72eed29b-ad90-49e6-8dac-2e5be655d576": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "absencePeriodId": {
+                                        "7ba31453-965c-4eee-bb13-ca31228c9bd9": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "absencePeriodId": "{{{7ba31453-965c-4eee-bb13-ca31228c9bd9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "881f32b6-6761-49fc-b121-038857dbe70f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "945994ef-6aa5-40ff-981d-5cb259245c5e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "945994ef-6aa5-40ff-981d-5cb259245c5e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "11819797-ca35-407d-a3dc-25f5f7eb63e5": {
+                                            "variable": "$.945994ef-6aa5-40ff-981d-5cb259245c5e.out.comment",
+                                            "functions": []
+                                        },
+                                        "c897ce8d-cbbd-403c-8fc1-5c7fc3643b71": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{11819797-ca35-407d-a3dc-25f5f7eb63e5}}}",
+                                                "assertion": "equal",
+                                                "expected": "Updated absence {{{c897ce8d-cbbd-403c-8fc1-5c7fc3643b71}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ba52a885-4f06-410a-933c-dfbdd5e72b5d": {
+            "type": "appmixer.personio.core.FindAbsencePeriods",
+            "x": 2768,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "881f32b6-6761-49fc-b121-038857dbe70f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "881f32b6-6761-49fc-b121-038857dbe70f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "personId": {
+                                        "43eff8fb-0b75-4f20-a7d2-47aad6a573af": {
+                                            "variable": "$.21e9d38d-ae31-4618-8e22-4dc10a1bf04e.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {},
+                                    "startsFrom": {
+                                        "9961f11a-4b7b-4914-82f0-c01e94db6e65": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "startsUntil": {
+                                        "537af568-f0dc-4222-88a4-7b190bdb8a30": {
+                                            "variable": "$.2d7fc24b-4565-4007-b55f-3d86ef3f41dd.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "personId": "{{{43eff8fb-0b75-4f20-a7d2-47aad6a573af}}}",
+                                    "outputType": "first",
+                                    "startsFrom": "{{{9961f11a-4b7b-4914-82f0-c01e94db6e65}}}",
+                                    "startsUntil": "{{{537af568-f0dc-4222-88a4-7b190bdb8a30}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03281b3f-48eb-4ecc-b774-23a0384242d9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2976,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ba52a885-4f06-410a-933c-dfbdd5e72b5d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ba52a885-4f06-410a-933c-dfbdd5e72b5d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "5b37139c-d59c-4fde-998d-bf74ad3b16c8": {
+                                            "variable": "$.ba52a885-4f06-410a-933c-dfbdd5e72b5d.out.id",
+                                            "functions": []
+                                        },
+                                        "dcbdb037-1334-4d4a-91d3-ee8a20900ec4": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{5b37139c-d59c-4fde-998d-bf74ad3b16c8}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{dcbdb037-1334-4d4a-91d3-ee8a20900ec4}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3f2e160e-53ce-47b8-837a-d5b46d270216": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 3184,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c2a7e2d4-fee5-42da-8390-54f24b2261c1": [
+                        "out"
+                    ],
+                    "4dbbbd64-9d66-4dd2-a0ab-f69a59784edc": [
+                        "out"
+                    ],
+                    "c91489f3-c085-4330-9d8e-aa2d1f8512cc": [
+                        "out"
+                    ],
+                    "ebb1fa7b-e611-4dbb-a045-848f11ea33cb": [
+                        "out"
+                    ],
+                    "881f32b6-6761-49fc-b121-038857dbe70f": [
+                        "out"
+                    ],
+                    "03281b3f-48eb-4ecc-b774-23a0384242d9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "496a714d-6305-400d-ac32-13d08d231a23": {
+            "type": "appmixer.personio.core.DeleteAbsencePeriod",
+            "x": 3392,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3f2e160e-53ce-47b8-837a-d5b46d270216": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3f2e160e-53ce-47b8-837a-d5b46d270216": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "absencePeriodId": {
+                                        "e2b0760c-87dd-448e-9f83-3a89adf72a02": {
+                                            "variable": "$.df7f638d-9c33-4aa2-996a-1a5ea36d29e7.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "absencePeriodId": "{{{e2b0760c-87dd-448e-9f83-3a89adf72a02}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "label": "Delete Absence (cleanup)"
+        },
+        "dcdbab56-0abd-4033-89ef-ebaf772d5a2b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3600,
+            "y": 912,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "496a714d-6305-400d-ac32-13d08d231a23": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "496a714d-6305-400d-ac32-13d08d231a23": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "79e128d8-e5f3-481e-b3ed-0d0d970d2ade": {
+                                            "variable": "$.3f2e160e-53ce-47b8-837a-d5b46d270216.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Personio - absence periods",
+                                    "result": "{{{79e128d8-e5f3-481e-b3ed-0d0d970d2ade}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "575f0b5c-8e6b-40b4-8f0e-053479096baa": {
+            "x": 64,
+            "y": 1200,
+            "width": 672,
+            "height": 200,
+            "content": "## Test data assumption\n\nThe employee matthew.adams@personio-sample.com (Personio sample data) exists and has an absence policy for the first day-based absence type (unit DAY) of GET /v2/absence-types, e.g. Home office. A person created through the API has no absence policy, so Personio refuses absences for it. The flow books a full day 30 days ahead and deletes it again. The API credential needs the absences read and write scopes."
+        }
+    }
+}

@@ -1,6 +1,6 @@
 {
     "name": "E2E Teamwork MCP - Tasks",
-    "description": "Teamwork.com MCP server under the module's own OAuth (appmixer:mcpservers:teamwork_mcp): ListTools offers twprojects-create_task; CallTool creates a task in the \"E2E tasks\" tasklist of the \"E2E Teamwork MCP\" project (appmixer4.eu.teamwork.com), reads it back by the id from the answer, and completes it (the MCP server has no delete tool). Needs MCP with read-write mode on in the site's Settings → AI.",
+    "description": "Teamwork.com MCP server under the module's own OAuth (appmixer:mcpservers:teamwork_mcp): ListTools offers twprojects-create_task; CallTool creates a task in the \"E2E tasks\" tasklist of the \"E2E Teamwork MCP\" project (appmixer4.eu.teamwork.com), reads it back by the id from the answer (the id typed as text), and completes it (the MCP server has no delete tool); CallTool twprojects-list_projects gets page_size and fields as text, the way the inspector text fields send them. Then the MCP server component is called the way an AI agent calls it, through its webhook: Tools is set to twprojects-get_task only, ?action=listTools offers only that tool, ?action=callTool reads the new task (also on the component out port), and ?action=callTool for twprojects-list_projects is refused without reaching Teamwork. Needs MCP with read-write mode on in the site's Settings → AI.",
     "flow": {
         "c1cb1007-1cf8-5a90-bf87-33b37956c1b6": {
             "type": "appmixer.utils.controls.OnStart",
@@ -321,10 +321,547 @@
                 "onError": "stopFlow"
             }
         },
+        "4857a278-51e9-4b4d-97c1-3af8b0dfb4db": {
+            "type": "appmixer.mcpservers.teamwork_mcp.CallTool",
+            "label": "CallTool list_projects (text inputs)",
+            "x": 688,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "30231fed-89ad-5a1f-b7f9-885f96829388": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "30231fed-89ad-5a1f-b7f9-885f96829388": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "page_size": {},
+                                    "fields": {}
+                                },
+                                "lambda": {
+                                    "page_size": "2",
+                                    "fields": "id, name"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "tool": "twprojects-list_projects"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8be3b497-3037-4efa-a760-20808e8fd919": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert list_projects",
+            "x": 896,
+            "y": -112,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4857a278-51e9-4b4d-97c1-3af8b0dfb4db": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4857a278-51e9-4b4d-97c1-3af8b0dfb4db": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a04b284f-6068-4a02-bba3-8ae8132b78ce": {
+                                            "variable": "$.4857a278-51e9-4b4d-97c1-3af8b0dfb4db.out.output",
+                                            "functions": []
+                                        },
+                                        "61e86e7c-895d-4937-bb8f-f7163bc87901": {
+                                            "variable": "$.4857a278-51e9-4b4d-97c1-3af8b0dfb4db.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a04b284f-6068-4a02-bba3-8ae8132b78ce}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"projects\":\\s*\\[\\s*\\{"
+                                            },
+                                            {
+                                                "field": "{{{61e86e7c-895d-4937-bb8f-f7163bc87901}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"pageSize\":\\s*2\\b"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f6f7b8f2-4914-4126-8d42-0b686cf27e2b": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST listTools",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2fb11f2e-93e8-5c27-a08b-7a7def79f650": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2fb11f2e-93e8-5c27-a08b-7a7def79f650": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "20a9b971-0705-4625-a902-40910027e7b8": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/f6f7b8f2-4914-4126-8d42-0b686cf27e2b"
+                                                        },
+                                                        {
+                                                            "value": "/components/c41dd362-9ab9-43cd-bd1d-033d37af896d"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{20a9b971-0705-4625-a902-40910027e7b8}}}?action=listTools",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8bef5287-227b-49b6-893a-2235a0cef81c": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert listTools",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f6f7b8f2-4914-4126-8d42-0b686cf27e2b": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f6f7b8f2-4914-4126-8d42-0b686cf27e2b": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e773bd55-4ba9-4e84-bbfe-19bd993e33c7": {
+                                            "variable": "$.f6f7b8f2-4914-4126-8d42-0b686cf27e2b.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='twprojects-get_task')].name"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ]
+                                        },
+                                        "bd91d7d6-38df-4ffc-8c3a-4024a2b9982f": {
+                                            "variable": "$.f6f7b8f2-4914-4126-8d42-0b686cf27e2b.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_length"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e773bd55-4ba9-4e84-bbfe-19bd993e33c7}}}",
+                                                "assertion": "equal",
+                                                "expected": "twprojects-get_task"
+                                            },
+                                            {
+                                                "field": "{{{bd91d7d6-38df-4ffc-8c3a-4024a2b9982f}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f6c0195a-12a8-40d2-8de2-859fa0778b4f": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST callTool get_task",
+            "x": 1936,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8bef5287-227b-49b6-893a-2235a0cef81c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8bef5287-227b-49b6-893a-2235a0cef81c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "09203e04-ca42-48bd-87f9-6ea82847f44f": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/f6c0195a-12a8-40d2-8de2-859fa0778b4f"
+                                                        },
+                                                        {
+                                                            "value": "/components/c41dd362-9ab9-43cd-bd1d-033d37af896d"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {
+                                        "4e0ef356-ab7e-41ff-97b7-deb0c456752e": {
+                                            "variable": "$.3d10257b-68e8-5b06-96a0-0f6a265424b9.out.output",
+                                            "functions": [
+                                                {
+                                                    "name": "g_split",
+                                                    "params": [
+                                                        {
+                                                            "value": " "
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "g_last"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "{{{09203e04-ca42-48bd-87f9-6ea82847f44f}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"twprojects-get_task\", \"arguments\": {\"id\": {{{4e0ef356-ab7e-41ff-97b7-deb0c456752e}}}, \"fields\": [\"id\", \"name\"]}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2e6b2cfb-5870-4493-9dcb-d3eee1353dca": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert callTool get_task",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f6c0195a-12a8-40d2-8de2-859fa0778b4f": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f6c0195a-12a8-40d2-8de2-859fa0778b4f": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6fc31919-ba0e-477b-9cf7-d236841c4a91": {
+                                            "variable": "$.f6c0195a-12a8-40d2-8de2-859fa0778b4f.response.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "285cca51-41b5-4d62-b083-ad29b87e820f": {
+                                            "variable": "$.c1cb1007-1cf8-5a90-bf87-33b37956c1b6.out.started",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6fc31919-ba0e-477b-9cf7-d236841c4a91}}}",
+                                                "assertion": "regex",
+                                                "regex": "\"name\":\\s*\"E2E Teamwork MCP task {{{285cca51-41b5-4d62-b083-ad29b87e820f}}}\""
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bdfb4581-cbf2-4cfb-a73a-a427d8b0eddc": {
+            "type": "appmixer.utils.http.Post",
+            "label": "POST callTool not enabled",
+            "x": 2352,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2e6b2cfb-5870-4493-9dcb-d3eee1353dca": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2e6b2cfb-5870-4493-9dcb-d3eee1353dca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "3eead7a1-74fb-4627-bc0f-749b2a0d8693": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_webhookUrl"
+                                                },
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "/components/bdfb4581-cbf2-4cfb-a73a-a427d8b0eddc"
+                                                        },
+                                                        {
+                                                            "value": "/components/c41dd362-9ab9-43cd-bd1d-033d37af896d"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "headers": {},
+                                    "bodyType": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "{{{3eead7a1-74fb-4627-bc0f-749b2a0d8693}}}?action=callTool",
+                                    "headers": "{\"Content-Type\": \"application/json\"}",
+                                    "bodyType": "raw",
+                                    "body": "{\"name\": \"twprojects-list_projects\", \"arguments\": {\"page_size\": 1}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f098aa93-d280-433c-ae3c-407083ab4661": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert tool not enabled",
+            "x": 2560,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bdfb4581-cbf2-4cfb-a73a-a427d8b0eddc": [
+                        "response"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bdfb4581-cbf2-4cfb-a73a-a427d8b0eddc": {
+                            "response": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a20cfdf3-a2ec-4692-8c21-00555ffaa66d": {
+                                            "variable": "$.bdfb4581-cbf2-4cfb-a73a-a427d8b0eddc.response.body",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a20cfdf3-a2ec-4692-8c21-00555ffaa66d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^Error calling tool: the tool twprojects-list_projects is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c41dd362-9ab9-43cd-bd1d-033d37af896d": {
+            "type": "appmixer.mcpservers.teamwork_mcp.MCPServer",
+            "x": 64,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "tools": [
+                        "twprojects-get_task"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "745c8d75-32bb-4bfc-a1ef-9900b733e33f": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert MCPServer out",
+            "x": 272,
+            "y": 784,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c41dd362-9ab9-43cd-bd1d-033d37af896d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c41dd362-9ab9-43cd-bd1d-033d37af896d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "63c787da-2d89-40c9-b040-4e0f5abfccb3": {
+                                            "variable": "$.c41dd362-9ab9-43cd-bd1d-033d37af896d.out.output",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{63c787da-2d89-40c9-b040-4e0f5abfccb3}}}",
+                                                "assertion": "regex",
+                                                "regex": "E2E Teamwork MCP task|is not enabled on this MCP server"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
         "f3ac3907-a369-5237-a623-df431bd80c77": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 1520,
-            "y": 272,
+            "x": 2768,
+            "y": 528,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -335,6 +872,21 @@
                         "out"
                     ],
                     "2fb11f2e-93e8-5c27-a08b-7a7def79f650": [
+                        "out"
+                    ],
+                    "8be3b497-3037-4efa-a760-20808e8fd919": [
+                        "out"
+                    ],
+                    "8bef5287-227b-49b6-893a-2235a0cef81c": [
+                        "out"
+                    ],
+                    "2e6b2cfb-5870-4493-9dcb-d3eee1353dca": [
+                        "out"
+                    ],
+                    "f098aa93-d280-433c-ae3c-407083ab4661": [
+                        "out"
+                    ],
+                    "745c8d75-32bb-4bfc-a1ef-9900b733e33f": [
                         "out"
                     ]
                 }
@@ -351,8 +903,8 @@
         },
         "3e750118-05f0-5ab1-b958-fe1c802918f5": {
             "type": "appmixer.mcpservers.teamwork_mcp.CallTool",
-            "x": 1728,
-            "y": 272,
+            "x": 2976,
+            "y": 528,
             "version": "1.0.0",
             "source": {
                 "in": {
@@ -405,8 +957,8 @@
         },
         "47b8644c-2450-5223-a577-d12fe6338c7c": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 1936,
-            "y": 272,
+            "x": 3184,
+            "y": 528,
             "version": "1.0.0",
             "source": {
                 "in": {

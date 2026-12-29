@@ -1,0 +1,490 @@
+{
+    "name": "E2E Seam - access method issued trigger",
+    "description": "Create an access grant with a PIN code on the virtual Salto KS FRONT_DOOR lock and wait for the Access Method Issued trigger.",
+    "flow": {
+        "aff97835-e472-4865-a52d-a34fb333f4aa": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "983b0107-906d-4294-bbd2-0a478d88bf7e": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "aff97835-e472-4865-a52d-a34fb333f4aa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "aff97835-e472-4865-a52d-a34fb333f4aa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4ee9dc30-2663-40b0-9f3a-185b9ffce5c9": {
+            "type": "appmixer.seam.core.FindDevices",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "983b0107-906d-4294-bbd2-0a478d88bf7e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "983b0107-906d-4294-bbd2-0a478d88bf7e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "manufacturer": {},
+                                    "search": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "manufacturer": "salto",
+                                    "search": "FRONT_DOOR",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "41f506be-501f-4407-96d7-38808360de25": {
+            "type": "appmixer.seam.core.CreateAccessGrant",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4ee9dc30-2663-40b0-9f3a-185b9ffce5c9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4ee9dc30-2663-40b0-9f3a-185b9ffce5c9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "guestFullName": {},
+                                    "guestKey": {
+                                        "2d48bc88-2249-437d-9e26-252404a515b5": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "deviceIds": {
+                                        "8a633a9b-078f-428a-9e1d-beed5bb8e804": {
+                                            "functions": [],
+                                            "variable": "$.4ee9dc30-2663-40b0-9f3a-185b9ffce5c9.out.device_id"
+                                        }
+                                    },
+                                    "startsAt": {
+                                        "cc819f7e-4d7d-438b-a714-410a5775a051": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endsAt": {
+                                        "f0dd6614-5729-4a88-9805-eac1bc7920a3": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": 1
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "accessModes": {},
+                                    "name": {},
+                                    "waitMinutes": {}
+                                },
+                                "lambda": {
+                                    "guestFullName": "E2E Seam Trigger Guest",
+                                    "guestKey": "e2e-seam-trigger-guest-{{{2d48bc88-2249-437d-9e26-252404a515b5}}}",
+                                    "deviceIds": "{{{8a633a9b-078f-428a-9e1d-beed5bb8e804}}}",
+                                    "startsAt": "{{{cc819f7e-4d7d-438b-a714-410a5775a051}}}",
+                                    "endsAt": "{{{f0dd6614-5729-4a88-9805-eac1bc7920a3}}}",
+                                    "accessModes": "code",
+                                    "name": "E2E Seam Trigger Grant",
+                                    "waitMinutes": 0
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8176bbe4-e144-4986-84f3-3375db4d31e8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "41f506be-501f-4407-96d7-38808360de25": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "41f506be-501f-4407-96d7-38808360de25": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d1862ae6-5b7d-456a-b739-36ce0b24765c": {
+                                            "variable": "$.41f506be-501f-4407-96d7-38808360de25.out.access_grant_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d1862ae6-5b7d-456a-b739-36ce0b24765c}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9b073577-853d-4db3-a297-40c378eb10c2": {
+            "type": "appmixer.seam.core.AccessMethodIssued",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bcf4e1c0-2d2d-4659-aacc-844e4e0d36fd": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9b073577-853d-4db3-a297-40c378eb10c2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9b073577-853d-4db3-a297-40c378eb10c2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "4acd184c-a9c4-47cc-8716-3c54ae9809c8": {
+                                            "variable": "$.9b073577-853d-4db3-a297-40c378eb10c2.out.event_type",
+                                            "functions": []
+                                        },
+                                        "6e67e199-a458-42b8-939f-567f45ddb7d8": {
+                                            "variable": "$.9b073577-853d-4db3-a297-40c378eb10c2.out.access_method_id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{4acd184c-a9c4-47cc-8716-3c54ae9809c8}}}",
+                                                "assertion": "regex",
+                                                "regex": "^access_method\\.(re)?issued$"
+                                            },
+                                            {
+                                                "field": "{{{6e67e199-a458-42b8-939f-567f45ddb7d8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0de9b90a-939c-48bc-bb5f-895de8fa8102": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8176bbe4-e144-4986-84f3-3375db4d31e8": [
+                        "out"
+                    ],
+                    "bcf4e1c0-2d2d-4659-aacc-844e4e0d36fd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "858d8937-d04d-457b-bfbd-51050f6a5ea0": {
+            "type": "appmixer.seam.core.GetAccessGrant",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0de9b90a-939c-48bc-bb5f-895de8fa8102": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0de9b90a-939c-48bc-bb5f-895de8fa8102": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "78fef9ed-8f81-4c69-8d8d-9638efc88727": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_first"
+                                                }
+                                            ],
+                                            "variable": "$.9b073577-853d-4db3-a297-40c378eb10c2.out.access_grant_ids"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{78fef9ed-8f81-4c69-8d8d-9638efc88727}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bb83a419-8939-4415-8782-e98957e01503": {
+            "type": "appmixer.seam.core.DeleteAccessGrant",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "858d8937-d04d-457b-bfbd-51050f6a5ea0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "858d8937-d04d-457b-bfbd-51050f6a5ea0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "accessGrantId": {
+                                        "4eaff1ae-5d48-4d33-b998-174de35c1ad7": {
+                                            "functions": [],
+                                            "variable": "$.858d8937-d04d-457b-bfbd-51050f6a5ea0.out.access_grant_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "accessGrantId": "{{{4eaff1ae-5d48-4d33-b998-174de35c1ad7}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "89e3735e-66ef-4a52-8574-00709cd25abd": {
+            "type": "appmixer.seam.core.DeleteUserIdentity",
+            "x": 1728,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bb83a419-8939-4415-8782-e98957e01503": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bb83a419-8939-4415-8782-e98957e01503": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "userIdentityId": {
+                                        "c46d9fbb-f480-4c42-a70e-4b2a40500839": {
+                                            "functions": [],
+                                            "variable": "$.858d8937-d04d-457b-bfbd-51050f6a5ea0.out.user_identity_id"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "userIdentityId": "{{{c46d9fbb-f480-4c42-a70e-4b2a40500839}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5eac9b9c-175a-4901-915f-e469938140b9": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "89e3735e-66ef-4a52-8574-00709cd25abd": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "89e3735e-66ef-4a52-8574-00709cd25abd": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "0fa4823a-b7aa-46ea-b59d-a8083a4e8d24": {
+                                            "functions": [],
+                                            "variable": "$.0de9b90a-939c-48bc-bb5f-895de8fa8102.out"
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Seam - access method issued trigger",
+                                    "result": "{{{0fa4823a-b7aa-46ea-b59d-a8083a4e8d24}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "5867d779-3a3d-4db0-9cb8-f38aed4c0b38": {
+            "x": 64,
+            "y": 432,
+            "width": 720,
+            "height": 256,
+            "content": "## ⚠️ Test data assumption\n\nThe flow uses the **FRONT_DOOR** lock of a **virtual Salto KS** system in the Seam sandbox workspace. In Seam Console open **Devices > Add Devices**, pick **Salto KS**, log in with jane@example.com / 1234 and select **Main Site**. Use a Salto lock, not a virtual August lock: in the sandbox, PIN codes on August locks are set on the device but their access method never becomes issued. The Wait lets the Seam webhook registration settle before the grant is created; the trigger fires when Seam issues the PIN code. Cleanup deletes the grant and the guest named in the event."
+        }
+    }
+}

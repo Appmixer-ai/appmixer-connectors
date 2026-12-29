@@ -1,0 +1,442 @@
+{
+    "name": "E2E Utils Controls - Each bound loop dropped item",
+    "description": "Engine-tracked sequential loop where a Condition filters out the item 50: its 'true' branch ends inside the loop, so that item finishes without reaching Continue Each. The engine reports it as dropped, the loop does not wait for it (no Item Timeout), and the Result has null in its place. The Assert requires Result [e2e-10, null, e2e-30], count 3, completed 2, dropped 1, failed 0.",
+    "flow": {
+        "783c7527-700a-4ffb-8861-428f9bd2f8eb": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "aa0cb09f-2f31-4953-9159-39951826f697": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "label": "Items",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "783c7527-700a-4ffb-8861-428f9bd2f8eb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "783c7527-700a-4ffb-8861-428f9bd2f8eb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "list",
+                                                "text": "[10,50,30]"
+                                            },
+                                            {
+                                                "type": "text",
+                                                "name": "prefix",
+                                                "text": "e2e"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dd48294d-cfda-484b-85dc-30b6c6ce9548": {
+            "type": "appmixer.utils.controls.Each",
+            "label": "Each (sequential, bound)",
+            "x": 480,
+            "y": 16,
+            "version": "1.6.0",
+            "source": {
+                "in": {
+                    "aa0cb09f-2f31-4953-9159-39951826f697": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "aa0cb09f-2f31-4953-9159-39951826f697": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "list": {
+                                        "f4de3a1b-60c6-47a1-8db7-9001d642415d": {
+                                            "variable": "$.aa0cb09f-2f31-4953-9159-39951826f697.out.list",
+                                            "functions": []
+                                        }
+                                    },
+                                    "sequential": {}
+                                },
+                                "lambda": {
+                                    "list": "{{{f4de3a1b-60c6-47a1-8db7-9001d642415d}}}",
+                                    "sequential": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bb6e29c3-e4b0-4d7c-9752-6c858f18d279": {
+            "type": "appmixer.utils.controls.Condition",
+            "label": "Drop item 50",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dd48294d-cfda-484b-85dc-30b6c6ce9548": [
+                        "item"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dd48294d-cfda-484b-85dc-30b6c6ce9548": {
+                            "item": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c451a9ad-1ab8-4863-8fa1-cc65e9519186": {
+                                            "variable": "$.dd48294d-cfda-484b-85dc-30b6c6ce9548.item.value",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{c451a9ad-1ab8-4863-8fa1-cc65e9519186}}}",
+                                                        "operator": "=",
+                                                        "value": "50"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dadcd515-d341-41f9-af7a-0d326f47b501": {
+            "type": "appmixer.utils.controls.CodeBlock",
+            "label": "Work (varying latency)",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bb6e29c3-e4b0-4d7c-9752-6c858f18d279": [
+                        "false"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bb6e29c3-e4b0-4d7c-9752-6c858f18d279": {
+                            "false": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "code": {},
+                                    "variables": {
+                                        "6c4da37a-8bc0-4a66-bd14-6bacb3999ef8": {
+                                            "variable": "$.dd48294d-cfda-484b-85dc-30b6c6ce9548.item.value",
+                                            "functions": []
+                                        },
+                                        "da334a50-a0c2-4317-b069-9d3469fce7fe": {
+                                            "variable": "$.aa0cb09f-2f31-4953-9159-39951826f697.out.prefix",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "code": "(function() { var end = Date.now() + Number($data.ms); while (Date.now() < end) {} return $data.prefix + '-' + $data.ms; })()",
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "ms",
+                                                "text": "{{{6c4da37a-8bc0-4a66-bd14-6bacb3999ef8}}}"
+                                            },
+                                            {
+                                                "type": "text",
+                                                "name": "prefix",
+                                                "text": "{{{da334a50-a0c2-4317-b069-9d3469fce7fe}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "26510ac9-7e92-445a-ab80-885ee78772dc": {
+            "type": "appmixer.utils.controls.ContinueEach",
+            "label": "Continue Each (bound)",
+            "x": 1104,
+            "y": 16,
+            "version": "1.1.0",
+            "loop": {
+                "eachId": "dd48294d-cfda-484b-85dc-30b6c6ce9548"
+            },
+            "source": {
+                "in": {
+                    "dadcd515-d341-41f9-af7a-0d326f47b501": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "dadcd515-d341-41f9-af7a-0d326f47b501": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "result": {
+                                        "cbe3b6aa-0f38-47a0-b0a0-4459ae54dfc6": {
+                                            "variable": "$.dadcd515-d341-41f9-af7a-0d326f47b501.out.result",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "result": {
+                                        "ADD": [
+                                            {
+                                                "name": "id",
+                                                "value": "{{{cbe3b6aa-0f38-47a0-b0a0-4459ae54dfc6}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "caa3207c-efe1-404e-9ac9-95eb4347a050": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert loop summary (once, item order)",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "26510ac9-7e92-445a-ab80-885ee78772dc": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "26510ac9-7e92-445a-ab80-885ee78772dc": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8833136a-3cbd-4bdb-ae38-547240a2e6e7": {
+                                            "variable": "$.26510ac9-7e92-445a-ab80-885ee78772dc.out.result",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "fa0e7823-96c7-4855-9c0c-8573664f3663": {
+                                            "variable": "$.26510ac9-7e92-445a-ab80-885ee78772dc.out.count",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "6e645806-ca48-4dc5-9618-30ae64c945d4": {
+                                            "variable": "$.26510ac9-7e92-445a-ab80-885ee78772dc.out.completed",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "09cb7cfe-1922-4b76-883a-3d730b3f907e": {
+                                            "variable": "$.26510ac9-7e92-445a-ab80-885ee78772dc.out.dropped",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        },
+                                        "50ec967c-32fd-4b9d-91de-293ade36e779": {
+                                            "variable": "$.26510ac9-7e92-445a-ab80-885ee78772dc.out.failed",
+                                            "functions": [
+                                                {
+                                                    "name": "g_stringify"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8833136a-3cbd-4bdb-ae38-547240a2e6e7}}}",
+                                                "assertion": "equal",
+                                                "expected": "[{\"id\":\"e2e-10\"},null,{\"id\":\"e2e-30\"}]"
+                                            },
+                                            {
+                                                "field": "{{{fa0e7823-96c7-4855-9c0c-8573664f3663}}}",
+                                                "assertion": "equal",
+                                                "expected": "3"
+                                            },
+                                            {
+                                                "field": "{{{6e645806-ca48-4dc5-9618-30ae64c945d4}}}",
+                                                "assertion": "equal",
+                                                "expected": "2"
+                                            },
+                                            {
+                                                "field": "{{{09cb7cfe-1922-4b76-883a-3d730b3f907e}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{50ec967c-32fd-4b9d-91de-293ade36e779}}}",
+                                                "assertion": "equal",
+                                                "expected": "0"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "125cd556-0b90-4de0-8a86-fda9eb022128": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1520,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "caa3207c-efe1-404e-9ac9-95eb4347a050": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f9b3bb1b-2516-43dc-948b-be32da29a033": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1728,
+            "y": 16,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "125cd556-0b90-4de0-8a86-fda9eb022128": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "125cd556-0b90-4de0-8a86-fda9eb022128": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "e003f58c-f7dd-4d59-bdf3-3e0719b6ddd1": {
+                                            "variable": "$.125cd556-0b90-4de0-8a86-fda9eb022128.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Utils Controls - Each bound loop dropped item",
+                                    "result": "{{{e003f58c-f7dd-4d59-bdf3-3e0719b6ddd1}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

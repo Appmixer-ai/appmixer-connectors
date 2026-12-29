@@ -1,5 +1,15 @@
 'use strict';
-const { apiCall, normalizeMultiselectInput } = require('../../lib');
+const {
+    LockLostError,
+    apiCall,
+    normalizeMultiselectInput,
+    walkTicketPages,
+    withTickLock
+} = require('../../lib');
+
+// Pages of updated tickets (100 each) read per tick. Lower than for the other ticket triggers:
+// each ticket also costs a conversations request and, when it has a new one, a ticket request.
+const MAX_CONVERSATION_PAGES_PER_TICK = 2;
 
 async function fetchConversations(context, ticketId) {
     const res = await apiCall(context, {
@@ -50,141 +60,137 @@ module.exports = {
 
     async tick(context) {
 
-        const { ignoredAgentIds, includeTypes } = getFilters(context);
+        await withTickLock(context, async (lease) => {
 
-        const state = context.state || {};
-        const lookbackMs = 2 * 60 * 1000;
+            const { ignoredAgentIds, includeTypes } = getFilters(context);
 
-        // flowStartedAt: set once on the very first tick. Any conversation created after this
-        // timestamp on a ticket we're seeing for the first time is treated as new.
-        const flowStartedAt = state.flowStartedAt || new Date().toISOString();
-        const isFirstRun = !state.flowStartedAt;
+            // Loaded under the lock: context.state may predate the save of a tick that just ended.
+            const state = await context.loadState() || {};
+            const lookbackMs = 2 * 60 * 1000;
 
-        // knownMaxConvId: { [ticketId]: number } — highest conversation id seen per ticket
-        const knownMaxConvId = state.knownMaxConvId || {};
-        const newKnownMaxConvId = { ...knownMaxConvId };
+            // flowStartedAt: set once on the very first tick. Any conversation created after this
+            // timestamp on a ticket we're seeing for the first time is treated as new.
+            const flowStartedAt = state.flowStartedAt || new Date().toISOString();
+            const isFirstRun = !state.flowStartedAt;
 
-        // Step 1: use updated_since to get only recently-updated tickets.
-        // A ticket's updated_at bumps when a new conversation is added, so this is precise.
-        const cursorUpdatedAt = state.cursorUpdatedAt
-            ? new Date(state.cursorUpdatedAt)
-            : new Date(Date.now() - lookbackMs);
+            // knownMaxConvId: { [ticketId]: number } — highest conversation id seen per ticket
+            const knownMaxConvId = { ...(state.knownMaxConvId || {}) };
 
-        const from = new Date(cursorUpdatedAt.getTime() - lookbackMs).toISOString();
+            // Step 1: use updated_since to get only recently-updated tickets.
+            // A ticket's updated_at bumps when a new conversation is added, so this is precise.
+            const startCursor = state.cursorUpdatedAt
+                ? new Date(state.cursorUpdatedAt)
+                : new Date(Date.now() - lookbackMs);
 
-        const params = new URLSearchParams({
-            updated_since: from,
-            order_by: 'updated_at',
-            order_type: 'asc',
-            per_page: '100'
-        });
+            const from = new Date(startCursor.getTime() - lookbackMs).toISOString();
 
-        let nextUrl = `/tickets?${params.toString()}`;
-        let maxUpdatedAt = state.cursorUpdatedAt || null;
-        let maxTicketId = state.cursorTicketId || 0;
+            const params = new URLSearchParams({
+                updated_since: from,
+                order_by: 'updated_at',
+                order_type: 'asc',
+                per_page: '100'
+            });
 
-        const updatedTickets = [];
+            let cursorUpdatedAt = state.cursorUpdatedAt || null;
+            let cursorTicketId = state.cursorTicketId || 0;
 
-        while (nextUrl) {
-            const res = await apiCall(context, { url: nextUrl });
-            const tickets = res.data || [];
-
-            for (const ticket of tickets) {
-                const updatedAt = ticket.updated_at;
+            // Step 2: for each recently-updated ticket of a page, fetch conversations and detect
+            // new ones. Pages come in updated_at order, so the cursor and the known conversation
+            // ids are saved after every page and a later page that fails does not replay this one.
+            const processTicket = async (ticket) => {
                 const ticketId = ticket.id;
 
-                const isAfterCursor =
-                    !state.cursorUpdatedAt ||
-                    updatedAt > state.cursorUpdatedAt ||
-                    (updatedAt === state.cursorUpdatedAt && ticketId > (state.cursorTicketId || 0));
+                let conversations;
+                try {
+                    await lease.extend();
+                    conversations = await fetchConversations(context, ticketId);
+                } catch (err) {
+                    if (err instanceof LockLostError) throw err;
+                    return;
+                }
 
-                if (isAfterCursor) {
-                    updatedTickets.push(ticket);
+                const prevMaxId = knownMaxConvId[ticketId] != null ? knownMaxConvId[ticketId] : null;
+                let newMaxId = prevMaxId;
 
-                    if (
-                        !maxUpdatedAt ||
-                        updatedAt > maxUpdatedAt ||
-                        (updatedAt === maxUpdatedAt && ticketId > maxTicketId)
-                    ) {
-                        maxUpdatedAt = updatedAt;
-                        maxTicketId = ticketId;
+                // Track the highest conv id seen this tick for this ticket
+                for (const conv of conversations) {
+                    if (newMaxId === null || conv.id > newMaxId) {
+                        newMaxId = conv.id;
                     }
                 }
-            }
 
-            const match = (res.headers.link || '').match(/<([^>]+)>;\s*rel="next"/);
-            nextUrl = match ? match[1] : null;
-        }
+                // Determine which conversations are "new":
+                // - If we've seen this ticket before: any conv with id > prevMaxId
+                // - If first encounter: any conv created after flowStartedAt (catches the case where
+                //   the user adds a conversation right after starting the flow, before the first tick
+                //   had a chance to record baseline state for this ticket)
+                const isNewConv = (conv) => {
+                    if (prevMaxId !== null) {
+                        return conv.id > prevMaxId;
+                    }
+                    // First encounter — only emit conversations created after the flow started
+                    return conv.created_at >= flowStartedAt;
+                };
 
-        // Step 2: for each recently-updated ticket, fetch conversations and detect new ones
-        for (const ticket of updatedTickets) {
-            const ticketId = ticket.id;
+                // On the very first run ever, just record state without emitting anything —
+                // we have no baseline to compare against and don't want to flood with old data.
+                if (!isFirstRun) {
+                    // Fetch full ticket for output (lazy, only if we'll actually emit)
+                    let fullTicket = ticket;
+                    let fetchedFullTicket = false;
 
-            let conversations;
-            try {
-                conversations = await fetchConversations(context, ticketId);
-            } catch (err) {
-                continue;
-            }
+                    for (const conv of conversations) {
+                        if (!isNewConv(conv)) continue;
+                        if (!isIncludedConversation(conv, includeTypes, ignoredAgentIds)) continue;
 
-            const prevMaxId = knownMaxConvId[ticketId] != null ? knownMaxConvId[ticketId] : null;
-            let newMaxId = prevMaxId;
+                        if (!fetchedFullTicket) {
+                            try {
+                                await lease.extend();
+                                fullTicket = await fetchFullTicket(context, ticketId);
+                            } catch (err) {
+                                if (err instanceof LockLostError) throw err;
+                                // fallback to summary
+                            }
+                            fetchedFullTicket = true;
+                        }
 
-            // Track the highest conv id seen this tick for this ticket
-            for (const conv of conversations) {
-                if (newMaxId === null || conv.id > newMaxId) {
-                    newMaxId = conv.id;
+                        await lease.extendIfStale();
+                        await context.sendJson(toConversationEvent(conv, conversations, fullTicket), 'out');
+                    }
                 }
-            }
 
-            // Determine which conversations are "new":
-            // - If we've seen this ticket before: any conv with id > prevMaxId
-            // - If first encounter: any conv created after flowStartedAt (catches the case where
-            //   the user adds a conversation right after starting the flow, before the first tick
-            //   had a chance to record baseline state for this ticket)
-            const isNewConv = (conv) => {
-                if (prevMaxId !== null) {
-                    return conv.id > prevMaxId;
-                }
-                // First encounter — only emit conversations created after the flow started
-                return conv.created_at >= flowStartedAt;
+                knownMaxConvId[ticketId] = newMaxId;
             };
 
-            // On the very first run ever, just record state without emitting anything —
-            // we have no baseline to compare against and don't want to flood with old data.
-            if (isFirstRun) {
-                newKnownMaxConvId[ticketId] = newMaxId;
-                continue;
-            }
+            await walkTicketPages(context, lease, {
+                firstUrl: `/tickets?${params.toString()}`,
+                resumeUrl: state.resumeUrl,
+                // Every ticket of a page costs one or two more requests, so fewer pages per tick.
+                maxPages: MAX_CONVERSATION_PAGES_PER_TICK,
+                processPage: async (tickets) => {
+                    for (const ticket of tickets) {
+                        const updatedAt = ticket.updated_at;
+                        const ticketId = ticket.id;
 
-            // Fetch full ticket for output (lazy, only if we'll actually emit)
-            let fullTicket = ticket;
-            let fetchedFullTicket = false;
+                        const isAfterCursor =
+                            !cursorUpdatedAt ||
+                            updatedAt > cursorUpdatedAt ||
+                            (updatedAt === cursorUpdatedAt && ticketId > cursorTicketId);
+                        if (!isAfterCursor) continue;
 
-            for (const conv of conversations) {
-                if (!isNewConv(conv)) continue;
-                if (!isIncludedConversation(conv, includeTypes, ignoredAgentIds)) continue;
-
-                if (!fetchedFullTicket) {
-                    try {
-                        fullTicket = await fetchFullTicket(context, ticketId);
-                    } catch (err) {
-                        // fallback to summary
+                        await processTicket(ticket);
+                        cursorUpdatedAt = updatedAt;
+                        cursorTicketId = ticketId;
                     }
-                    fetchedFullTicket = true;
-                }
-
-                await context.sendJson(toConversationEvent(conv, conversations, fullTicket), 'out');
-            }
-
-            newKnownMaxConvId[ticketId] = newMaxId;
-        }
-
-        await context.saveState({
-            flowStartedAt,
-            cursorUpdatedAt: maxUpdatedAt || state.cursorUpdatedAt,
-            cursorTicketId: maxTicketId,
-            knownMaxConvId: newKnownMaxConvId
+                },
+                saveProgress: (resumeUrl) => context.saveState({
+                    flowStartedAt,
+                    cursorUpdatedAt,
+                    cursorTicketId,
+                    knownMaxConvId,
+                    ...(resumeUrl ? { resumeUrl } : {})
+                })
+            });
         });
     },
 

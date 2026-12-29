@@ -58,16 +58,17 @@ module.exports = {
                 tmpFile = `${tmpDir.name}/key.crt`;
                 fs.writeFileSync(tmpFile, options.tlsCAFileContent);
                 options.tlsCAFile = tmpFile;
+                // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+                delete options.tlsCAFileContent;
             } catch (err) {
                 await context.service.stateUnset(connectionId);
                 throw new Error(`Failed to create TLS certificate: ${err.message}`);
             }
         }
 
-        // Create a new MongoDB client
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            // Create a new MongoDB client
+            const client = new MongoClient(connectionUri, options);
             // Connect to MongoDB
             await client.connect();
             MONGO_CONNECTOR_OPEN_CONNECTIONS[connectionId] = client;
@@ -110,7 +111,7 @@ module.exports = {
         if (resumeToken) {
             options.startAfter = { _data: resumeToken };
         } else if (startAtOperationTime) {
-            options.startAtOperationTime = new Timestamp(1, startAtOperationTime);
+            options.startAtOperationTime = new Timestamp({ t: startAtOperationTime, i: 1 });
         }
 
         return collection.watch([matchStage], options);
@@ -147,6 +148,49 @@ module.exports = {
     async setOperationalTimestamp(context) {
         const ts = Math.floor(Date.now() / 1000);
         await context.stateSet('startAtOperationTime', ts);
+    },
+
+    // Code 280 (ChangeStreamFatalError, "cannot resume stream; the resume token was not found"):
+    // the stored resume token is not in the oplog of the cluster the account points to now (the
+    // account was switched to another cluster, a restore, a migration). Resuming from it fails on
+    // every tick, so the trigger never recovers on its own.
+    isStaleResumeTokenError(err) {
+        return !!err && (err.code === 280 || err.codeName === 'ChangeStreamFatalError');
+    },
+
+    // Drop the stale resume token and watch from now on, so the next tick opens the change stream
+    // with a fresh startAtOperationTime instead of failing again.
+    async resetChangeStreamPosition(context, err) {
+        await context.stateUnset('resumeToken');
+        await module.exports.setOperationalTimestamp(context);
+        await context.log({
+            step: 'resumeTokenReset',
+            message: 'The stored change stream resume token is not valid for this database (was the connection changed?). ' +
+                'Watching for changes from now on; changes made before this point are not emitted.',
+            error: err.message
+        });
+    },
+
+    // Emit the changes the stream has now and return, so tick() ends and the next tick continues.
+    // hasNext() waits for the next change indefinitely: the tick never returned, held the lock, and
+    // stopping the flow waited for it until the client was closed under it ("Operation interrupted
+    // because client was closed", "Polling timed out calling tick method"). tryNext() returns null
+    // once the server has no more changes (one getMore, bounded by the server's maxAwaitTimeMS).
+    // The resume token is stored after every change and after the last (possibly empty) batch:
+    // the post-batch token moves the position forward even when nothing matched, so the next tick
+    // does not scan the oplog from the flow start again.
+    async readChangeStream(context, changeStream, emit) {
+        try {
+            let change;
+            while ((change = await changeStream.tryNext()) !== null) {
+                await emit(change);
+                await context.stateSet('resumeToken', changeStream.resumeToken['_data']);
+            }
+            const token = changeStream.resumeToken && changeStream.resumeToken['_data'];
+            if (token) await context.stateSet('resumeToken', token);
+        } finally {
+            await changeStream.close();
+        }
     },
 
     async processDocuments({ lock, client, context, storeId, docIds }) {
@@ -219,11 +263,12 @@ module.exports = {
             tmpFile = `${tmpDir.name}/key.crt`;
             fs.writeFileSync(tmpFile, options.tlsCAFileContent);
             options.tlsCAFile = tmpFile;
+            // Not a driver option: the driver rejects it ("option tlscafilecontent is not supported").
+            delete options.tlsCAFileContent;
         }
 
-        const client = new MongoClient(connectionUri, options);
-
         try {
+            const client = new MongoClient(connectionUri, options);
             await client.connect();
             return client;  // Temporary client returned directly for auth
         } finally {

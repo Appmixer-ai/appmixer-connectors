@@ -1,0 +1,113 @@
+{
+    "name": "appmixer.algolia.core.UpdateIndexSettings",
+    "label": "Update Index Settings",
+    "description": "Change settings of an index, for example searchable attributes, attributes for faceting or custom ranking. Settings you leave out keep their value.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:algolia"
+    },
+    "quota": {
+        "manager": "appmixer:algolia",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "indexName": {
+                        "type": "string"
+                    },
+                    "settings": {
+                        "type": "string"
+                    },
+                    "forwardToReplicas": {
+                        "type": "boolean"
+                    },
+                    "waitForIndexing": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "indexName",
+                    "settings"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "indexName": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Index Name",
+                        "tooltip": "Name of the index. Pick one, or type an index name.",
+                        "source": {
+                            "url": "/component/appmixer/algolia/core/ListIndices?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListIndices#toSelectArray"
+                            }
+                        }
+                    },
+                    "settings": {
+                        "type": "textarea",
+                        "index": 2,
+                        "label": "Settings",
+                        "tooltip": "The settings to change, as a JSON object, for example <code>{\"searchableAttributes\": [\"name\", \"description\"], \"attributesForFaceting\": [\"category\"]}</code>. See the <a href=\"https://www.algolia.com/doc/rest-api/search/set-settings\" target=\"_blank\">index settings</a>."
+                    },
+                    "forwardToReplicas": {
+                        "type": "toggle",
+                        "index": 3,
+                        "label": "Forward to Replicas",
+                        "defaultValue": false,
+                        "tooltip": "Apply the changes to the replicas of the index as well."
+                    },
+                    "waitForIndexing": {
+                        "type": "toggle",
+                        "index": 4,
+                        "label": "Wait for Indexing",
+                        "defaultValue": false,
+                        "tooltip": "Algolia applies writes asynchronously. When on, the component sends its output only after Algolia has published the change, so a Get or Search right after it sees the change. Usually under a second; a long indexing queue can delay the output by minutes (up to 15)."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "taskID",
+                    "indexName"
+                ],
+                "properties": {
+                    "taskID": {
+                        "type": "integer",
+                        "title": "Task ID",
+                        "example": 1514562690001
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "title": "Updated At",
+                        "example": "2026-12-12T09:15:00.000Z",
+                        "format": "date-time"
+                    },
+                    "indexName": {
+                        "type": "string",
+                        "title": "Index Name",
+                        "example": "products"
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwM0RGRiIgZD0iTTEyIDBDNS40NDUgMCAuMTAzIDUuMjg1LjAxIDExLjgxN2MtLjA5NyA2LjYzNCA1LjI4NSAxMi4xMzEgMTEuOTIgMTIuMTdhMTEuOTEgMTEuOTEgMCAwIDAgNS43NzUtMS40NDMuMjgxLjI4MSAwIDAgMCAuMDUyLS40NTdsLTEuMTIyLS45OTRhLjc5Ljc5IDAgMCAwLS44MzMtLjE0IDkuNjkzIDkuNjkzIDAgMCAxLTMuOTIzLjc3Yy01LjM2LS4wNjctOS42OTItNC41MjctOS42MDctOS44ODguMDg0LTUuMjkzIDQuNDE3LTkuNTczIDkuNzMtOS41NzNoOS43M3YxNy4yOTZsLTUuNTIyLTQuOTA3YS40MDcuNDA3IDAgMCAwLS41OTYuMDYzIDQuNTIgNC41MiAwIDAgMS0zLjkzNCAxLjc5MyA0LjUzOCA0LjUzOCAwIDAgMS00LjE5Mi00LjE2OCA0LjUzIDQuNTMgMCAwIDEgNC41MTItNC44NzIgNC41MzIgNC41MzIgMCAwIDEgNC41MDkgNC4xMjZjLjAxOC4yMDUuMTEuMzk3LjI2NS41MzNsMS40MzggMS4yNzVhLjI4LjI4IDAgMCAwIC40NjItLjE1OCA2LjgyIDYuODIgMCAwIDAgLjA5OS0xLjcyNWMtLjIzMi0zLjM3Ni0yLjk2Ni02LjA5Mi02LjM0NS02LjMtMy44NzMtLjI0LTcuMTEgMi43OS03LjIxNCA2LjU4OC0uMSAzLjcgMi45MzMgNi44OTIgNi42MzQgNi45NzRhNi43NSA2Ljc1IDAgMCAwIDQuMTM2LTEuMjk0bDcuMjEyIDYuMzk0YS40OC40OCAwIDAgMCAuNzk3LS4zNlYuNDU2QS40NTYuNDU2IDAgMCAwIDIzLjU0IDBaIi8+PC9zdmc+"
+}

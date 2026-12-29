@@ -1,0 +1,134 @@
+{
+    "name": "appmixer.datev.core.FindBookingFileImports",
+    "label": "Find Booking File Imports",
+    "description": "Find DATEV-Format files sent to the client (Buchungsdatenservice jobs) by reference ID, file name or result, for example to check whether a batch was already transferred: DATEV requires that the same bookings are transferred only once. Returns at most the 100 newest jobs DATEV lists (one page); narrow the filters if the job you need is not among them.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:datev",
+        "scope": [
+            "datev:accounting:extf-files-import"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:datev",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "referenceId": {
+                        "type": "string"
+                    },
+                    "fileName": {
+                        "type": "string"
+                    },
+                    "result": {
+                        "type": "string",
+                        "enum": [
+                            "",
+                            "pending",
+                            "succeeded",
+                            "failed"
+                        ]
+                    },
+                    "outputType": {
+                        "type": "string",
+                        "default": "array"
+                    }
+                }
+            },
+            "inspector": {
+                "inputs": {
+                    "referenceId": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Reference ID",
+                        "tooltip": "Return only jobs with exactly this reference ID (the Reference ID given to Import Booking File)."
+                    },
+                    "fileName": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "File Name",
+                        "tooltip": "Return only jobs whose file name contains this text (case-insensitive)."
+                    },
+                    "result": {
+                        "type": "select",
+                        "index": 3,
+                        "label": "Result",
+                        "tooltip": "Return only jobs with this result.",
+                        "options": [
+                            {
+                                "label": "All",
+                                "value": ""
+                            },
+                            {
+                                "label": "Pending",
+                                "value": "pending"
+                            },
+                            {
+                                "label": "Succeeded",
+                                "value": "succeeded"
+                            },
+                            {
+                                "label": "Failed",
+                                "value": "failed"
+                            }
+                        ]
+                    },
+                    "outputType": {
+                        "type": "select",
+                        "label": "Output Type",
+                        "index": 4,
+                        "defaultValue": "array",
+                        "tooltip": "Choose whether you want to receive the result set as one complete list, or first item only or one item at a time or stream the items to a file.",
+                        "options": [
+                            {
+                                "label": "First Item Only",
+                                "value": "first"
+                            },
+                            {
+                                "label": "All items at once",
+                                "value": "array"
+                            },
+                            {
+                                "label": "One item at a time",
+                                "value": "object"
+                            },
+                            {
+                                "label": "Store to CSV file",
+                                "value": "file"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "source": {
+                "url": "/component/appmixer/datev/core/FindBookingFileImports?outPort=out&ignoreAuth=true",
+                "data": {
+                    "properties": {
+                        "generateOutputPortOptions": true
+                    },
+                    "messages": {
+                        "in/outputType": "inputs/in/outputType"
+                    }
+                }
+            }
+        },
+        {
+            "name": "notFound"
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJEQVRFViI+PHBhdGggZmlsbD0iIzlCRDU0NyIgZD0iTTAgLjE2NXYxNi45MTc0aDIzLjkxNDdWLjE2NTFabS4wMTcgMTguMTg0MnY1LjQ4NTdoMS45ODA5YzEuNDc1NCAwIDIuNzQyOS0xLjE4MzIgMi43NDI5LTIuNzAwNS0uMDQyLTEuNjg2LTEuMDk4Mi0yLjc4NTItMi41NzM2LTIuNzg1MnptNi42MiAwLTIuMTA3OSA1LjQ4NTdINS43MDZsMS42NDIyLTQuMzQyOCAxLjM1NDYgMy40NTRoLTEuNTI0di44ODg4aDMuMDM5MmwtMi4xNTAyLTUuNDg1N1ptMi42NDk4IDB2LjkzMTJoMS43Nzc4djQuNTU0NWgxLjIxOXYtNC41NTQ1aDEuNzI3di0uOTMxMnptNS4xODk0IDB2NS40ODU3aDMuNzkyNnYtLjg4ODloLTIuNjE1OXYtMS41MTUzaDIuMzE5NnYtLjkzMTNoLTIuMzE5NnYtMS4yMTloMi40ODg5di0uOTMxMnptMy45NjIgMCAyLjE1MDIgNS40ODU3aDEuMzAzN0wyNCAxOC4zNDkyaC0yLjkwMzd2LjkzMTJoMS4zODg0bC0xLjI2OTkgMy4zMjctMS41NTc3LTQuMjU4MnptLTE3LjI4NjkuOTMxMmguOTMxM2MuOTI3MSAwIDEuNTU3Ni42NzM1IDEuNTE1MyAxLjgxMTctLjA0MiAxLjE4MDQtLjg0MjUgMS44MTE2LTEuODExNiAxLjgxMTZoLS42MzVaIi8+PC9zdmc+"
+}

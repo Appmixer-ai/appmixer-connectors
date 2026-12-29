@@ -1,0 +1,1300 @@
+{
+    "name": "E2E lemlist - campaign leads",
+    "description": "Creates a draft campaign (Make API Call), reads it back, finds it, adds a lead, updates and reads the lead, finds the campaign leads, marks the lead interested, pauses and resumes it, then deletes the lead and its contact and archives the campaign.",
+    "flow": {
+        "e46de409-4e91-46da-9c62-7c48b9c275a4": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a6dc4602-b787-4517-aa22-5a83886445d7": {
+            "type": "appmixer.lemlist.core.MakeApiCall",
+            "x": 272,
+            "y": 16,
+            "source": {
+                "in": {
+                    "e46de409-4e91-46da-9c62-7c48b9c275a4": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "e46de409-4e91-46da-9c62-7c48b9c275a4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {
+                                        "a8aa06b9-2607-495f-8337-9196d38f73cc": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "url": "/campaigns",
+                                    "method": "POST",
+                                    "body": "{\"name\": \"E2E lemlist {{{a8aa06b9-2607-495f-8337-9196d38f73cc}}}\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c9ccefd1-e333-41f2-8215-4a136f30be99": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "source": {
+                "in": {
+                    "a6dc4602-b787-4517-aa22-5a83886445d7": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a6dc4602-b787-4517-aa22-5a83886445d7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b4360a4f-530b-4b5e-835b-c6ab912671d2": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b4360a4f-530b-4b5e-835b-c6ab912671d2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^cam_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "590bdd94-4c9c-419c-9303-0e8952652112": {
+            "type": "appmixer.lemlist.core.GetCampaign",
+            "x": 480,
+            "y": 144,
+            "source": {
+                "in": {
+                    "a6dc4602-b787-4517-aa22-5a83886445d7": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a6dc4602-b787-4517-aa22-5a83886445d7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "103d4e7b-f437-4f57-ac1a-6eb082ddd4df": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{103d4e7b-f437-4f57-ac1a-6eb082ddd4df}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d31c1000-f346-45c4-9f21-b731d3d3ebbc": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "source": {
+                "in": {
+                    "590bdd94-4c9c-419c-9303-0e8952652112": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "590bdd94-4c9c-419c-9303-0e8952652112": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "48553960-b178-43c7-a15b-5a25ebbf94fa": {
+                                            "variable": "$.590bdd94-4c9c-419c-9303-0e8952652112.out.name",
+                                            "functions": []
+                                        },
+                                        "a80b1707-c469-4822-8606-b5788046b49f": {
+                                            "variable": "$.590bdd94-4c9c-419c-9303-0e8952652112.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{48553960-b178-43c7-a15b-5a25ebbf94fa}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E lemlist "
+                                            },
+                                            {
+                                                "field": "{{{a80b1707-c469-4822-8606-b5788046b49f}}}",
+                                                "assertion": "regex",
+                                                "regex": "^cam_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "480dd852-ee94-45b9-bb57-5f312410fa74": {
+            "type": "appmixer.lemlist.core.FindCampaigns",
+            "x": 688,
+            "y": 272,
+            "source": {
+                "in": {
+                    "590bdd94-4c9c-419c-9303-0e8952652112": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "590bdd94-4c9c-419c-9303-0e8952652112": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "name": "E2E lemlist",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fd8a0bec-50ef-49de-89d9-6bf4d617ac22": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 272,
+            "source": {
+                "in": {
+                    "480dd852-ee94-45b9-bb57-5f312410fa74": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "480dd852-ee94-45b9-bb57-5f312410fa74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f711726e-93d8-47bf-a396-b2c2b84359f9": {
+                                            "variable": "$.480dd852-ee94-45b9-bb57-5f312410fa74.out.name",
+                                            "functions": []
+                                        },
+                                        "c24c13af-038f-4321-9291-2987ad7e2643": {
+                                            "variable": "$.480dd852-ee94-45b9-bb57-5f312410fa74.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f711726e-93d8-47bf-a396-b2c2b84359f9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E lemlist "
+                                            },
+                                            {
+                                                "field": "{{{c24c13af-038f-4321-9291-2987ad7e2643}}}",
+                                                "assertion": "regex",
+                                                "regex": "^cam_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "618f4590-9963-499c-ab49-e086b7fb6259": {
+            "type": "appmixer.lemlist.core.CreateLeadInCampaign",
+            "x": 896,
+            "y": 400,
+            "source": {
+                "in": {
+                    "480dd852-ee94-45b9-bb57-5f312410fa74": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "480dd852-ee94-45b9-bb57-5f312410fa74": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "22af5a1a-b828-4f1e-85ac-262c5951e6f1": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "email": {
+                                        "44760152-f937-402d-90a9-1d2aa145cde0": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "lastName": {},
+                                    "companyName": {},
+                                    "jobTitle": {},
+                                    "updateStrategy": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{22af5a1a-b828-4f1e-85ac-262c5951e6f1}}}",
+                                    "email": "e2e-lemlist-lead-{{{44760152-f937-402d-90a9-1d2aa145cde0}}}@appmixer-test.com",
+                                    "firstName": "E2E",
+                                    "lastName": "Lead",
+                                    "companyName": "Appmixer Test",
+                                    "jobTitle": "Tester",
+                                    "updateStrategy": "overwrite"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "60c9a714-9797-4f36-9ae2-51bb25c23ef2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 400,
+            "source": {
+                "in": {
+                    "618f4590-9963-499c-ab49-e086b7fb6259": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "618f4590-9963-499c-ab49-e086b7fb6259": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "a0a2f5a9-73c1-4ccd-b9e5-7172554c1cf9": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        },
+                                        "917d4812-b492-40ac-8da1-463d0f3d82a2": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out.email",
+                                            "functions": []
+                                        },
+                                        "87ceb68c-0091-45f8-a205-19fed15137fb": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{a0a2f5a9-73c1-4ccd-b9e5-7172554c1cf9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            },
+                                            {
+                                                "field": "{{{917d4812-b492-40ac-8da1-463d0f3d82a2}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-lemlist-lead-"
+                                            },
+                                            {
+                                                "field": "{{{87ceb68c-0091-45f8-a205-19fed15137fb}}}",
+                                                "assertion": "regex",
+                                                "regex": "^ctc_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "90af3a2a-6f1a-480c-a495-bc8ff18647c9": {
+            "type": "appmixer.lemlist.core.UpdateLeadInCampaign",
+            "x": 1104,
+            "y": 528,
+            "source": {
+                "in": {
+                    "618f4590-9963-499c-ab49-e086b7fb6259": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "618f4590-9963-499c-ab49-e086b7fb6259": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "8f8eb34c-4283-4b66-8f71-ac8872835fdf": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "leadId": {
+                                        "65395315-727f-4e9a-9fd6-12ada42ccc36": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "firstName": {},
+                                    "jobTitle": {},
+                                    "updateStrategy": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{8f8eb34c-4283-4b66-8f71-ac8872835fdf}}}",
+                                    "leadId": "{{{65395315-727f-4e9a-9fd6-12ada42ccc36}}}",
+                                    "firstName": "E2EUpdated",
+                                    "jobTitle": "QA Engineer",
+                                    "updateStrategy": "overwrite"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "379e78d9-4e8d-4df5-8d36-570ba9b0f45c": {
+            "type": "appmixer.lemlist.core.GetLead",
+            "x": 1312,
+            "y": 656,
+            "source": {
+                "in": {
+                    "90af3a2a-6f1a-480c-a495-bc8ff18647c9": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "90af3a2a-6f1a-480c-a495-bc8ff18647c9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "lead": {
+                                        "17e554a2-db28-44b8-abe6-996ecccf93c9": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "campaignId": {
+                                        "72a11a26-0c54-4eee-9ee0-33a766a4b26e": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "lead": "{{{17e554a2-db28-44b8-abe6-996ecccf93c9}}}",
+                                    "campaignId": "{{{72a11a26-0c54-4eee-9ee0-33a766a4b26e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "647999f5-60d5-489c-8dc0-62b9ae92cfeb": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 656,
+            "source": {
+                "in": {
+                    "379e78d9-4e8d-4df5-8d36-570ba9b0f45c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "379e78d9-4e8d-4df5-8d36-570ba9b0f45c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "601d7f45-58b0-412a-bf2b-82cac57eb9bc": {
+                                            "variable": "$.379e78d9-4e8d-4df5-8d36-570ba9b0f45c.out._id",
+                                            "functions": []
+                                        },
+                                        "70364a2f-178e-45d6-b139-11f8e8aafc33": {
+                                            "variable": "$.379e78d9-4e8d-4df5-8d36-570ba9b0f45c.out.variables.firstName",
+                                            "functions": []
+                                        },
+                                        "04eb68ae-76f3-4793-90ba-d393d6059efe": {
+                                            "variable": "$.379e78d9-4e8d-4df5-8d36-570ba9b0f45c.out.variables.email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{601d7f45-58b0-412a-bf2b-82cac57eb9bc}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            },
+                                            {
+                                                "field": "{{{70364a2f-178e-45d6-b139-11f8e8aafc33}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2EUpdated"
+                                            },
+                                            {
+                                                "field": "{{{04eb68ae-76f3-4793-90ba-d393d6059efe}}}",
+                                                "assertion": "regex",
+                                                "regex": "^e2e-lemlist-lead-"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b802e85f-8dc1-425e-af0d-cab15dc058c0": {
+            "type": "appmixer.lemlist.core.FindCampaignLeads",
+            "x": 1520,
+            "y": 784,
+            "source": {
+                "in": {
+                    "379e78d9-4e8d-4df5-8d36-570ba9b0f45c": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "379e78d9-4e8d-4df5-8d36-570ba9b0f45c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "4fa78b02-2c77-4636-9cd0-2fca6c5d4236": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{4fa78b02-2c77-4636-9cd0-2fca6c5d4236}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eb6a12e6-3a71-40a9-b73b-fe7ffa24bc0b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 784,
+            "source": {
+                "in": {
+                    "b802e85f-8dc1-425e-af0d-cab15dc058c0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b802e85f-8dc1-425e-af0d-cab15dc058c0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d92e69fe-d433-4a04-91d2-5ad937a8b6dd": {
+                                            "variable": "$.b802e85f-8dc1-425e-af0d-cab15dc058c0.out._id",
+                                            "functions": []
+                                        },
+                                        "c2dc2a52-0b45-4b6e-bba0-81ca83124b3e": {
+                                            "variable": "$.b802e85f-8dc1-425e-af0d-cab15dc058c0.out.state",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d92e69fe-d433-4a04-91d2-5ad937a8b6dd}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            },
+                                            {
+                                                "field": "{{{c2dc2a52-0b45-4b6e-bba0-81ca83124b3e}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "85ae6d78-f1ff-41bf-8c08-7f5229f74060": {
+            "type": "appmixer.lemlist.core.MarkLeadInterested",
+            "x": 1728,
+            "y": 912,
+            "source": {
+                "in": {
+                    "b802e85f-8dc1-425e-af0d-cab15dc058c0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "b802e85f-8dc1-425e-af0d-cab15dc058c0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "lead": {
+                                        "8a9069cb-197e-41d2-9288-6d4c85f8d11d": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "campaignId": {
+                                        "7b8ccef9-d9ea-4701-a662-96d5b5bf08f3": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "lead": "{{{8a9069cb-197e-41d2-9288-6d4c85f8d11d}}}",
+                                    "campaignId": "{{{7b8ccef9-d9ea-4701-a662-96d5b5bf08f3}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "055d184f-8e7d-4d90-8c76-43d58f6606c6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 912,
+            "source": {
+                "in": {
+                    "85ae6d78-f1ff-41bf-8c08-7f5229f74060": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "85ae6d78-f1ff-41bf-8c08-7f5229f74060": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "fdc996f6-3639-4ad9-9cb9-b7558737c905": {
+                                            "variable": "$.85ae6d78-f1ff-41bf-8c08-7f5229f74060.out.leads",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{fdc996f6-3639-4ad9-9cb9-b7558737c905}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7fb71af0-767b-479a-b05e-d15a73baa2ae": {
+            "type": "appmixer.lemlist.core.PauseLead",
+            "x": 1936,
+            "y": 1040,
+            "source": {
+                "in": {
+                    "85ae6d78-f1ff-41bf-8c08-7f5229f74060": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "85ae6d78-f1ff-41bf-8c08-7f5229f74060": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "leadId": {
+                                        "8e46cad8-bd1a-4fde-8cae-97b8783360d8": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "campaignId": {
+                                        "d5fc506f-add4-4bfe-9537-52d2f4b4301b": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "leadId": "{{{8e46cad8-bd1a-4fde-8cae-97b8783360d8}}}",
+                                    "campaignId": "{{{d5fc506f-add4-4bfe-9537-52d2f4b4301b}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2c5f8ec5-dba5-4af4-8a3e-981dff0be892": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2144,
+            "y": 1040,
+            "source": {
+                "in": {
+                    "7fb71af0-767b-479a-b05e-d15a73baa2ae": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7fb71af0-767b-479a-b05e-d15a73baa2ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "07401774-a3f4-4fc3-b7be-2306b10a3c1d": {
+                                            "variable": "$.7fb71af0-767b-479a-b05e-d15a73baa2ae.out.leads",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{07401774-a3f4-4fc3-b7be-2306b10a3c1d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a062d8b0-cde7-48f5-b032-f394ae47bdc2": {
+            "type": "appmixer.lemlist.core.ResumeLead",
+            "x": 2144,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "7fb71af0-767b-479a-b05e-d15a73baa2ae": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "7fb71af0-767b-479a-b05e-d15a73baa2ae": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "leadId": {
+                                        "a4a1bcb5-044d-40e1-8874-297e67825113": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "leadId": "{{{a4a1bcb5-044d-40e1-8874-297e67825113}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "20327244-b584-4523-a681-c2d5f7c97956": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2352,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "a062d8b0-cde7-48f5-b032-f394ae47bdc2": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "a062d8b0-cde7-48f5-b032-f394ae47bdc2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6740fca8-2b8a-4e99-9973-5d6c900e4398": {
+                                            "variable": "$.a062d8b0-cde7-48f5-b032-f394ae47bdc2.out.leads",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6740fca8-2b8a-4e99-9973-5d6c900e4398}}}",
+                                                "assertion": "regex",
+                                                "regex": "^lea_"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "405fcd21-3603-41c7-b685-6475ee5d66f1": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2560,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "c9ccefd1-e333-41f2-8215-4a136f30be99": [
+                        "out"
+                    ],
+                    "d31c1000-f346-45c4-9f21-b731d3d3ebbc": [
+                        "out"
+                    ],
+                    "fd8a0bec-50ef-49de-89d9-6bf4d617ac22": [
+                        "out"
+                    ],
+                    "60c9a714-9797-4f36-9ae2-51bb25c23ef2": [
+                        "out"
+                    ],
+                    "647999f5-60d5-489c-8dc0-62b9ae92cfeb": [
+                        "out"
+                    ],
+                    "eb6a12e6-3a71-40a9-b73b-fe7ffa24bc0b": [
+                        "out"
+                    ],
+                    "055d184f-8e7d-4d90-8c76-43d58f6606c6": [
+                        "out"
+                    ],
+                    "2c5f8ec5-dba5-4af4-8a3e-981dff0be892": [
+                        "out"
+                    ],
+                    "20327244-b584-4523-a681-c2d5f7c97956": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47f53837-74ba-4f75-b0ed-628055b53de0": {
+            "type": "appmixer.lemlist.core.DeleteLeadFromCampaign",
+            "x": 2768,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "405fcd21-3603-41c7-b685-6475ee5d66f1": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "405fcd21-3603-41c7-b685-6475ee5d66f1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "campaignId": {
+                                        "a9c857ae-ea29-4fba-833a-40d36e041e7f": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "leadId": {
+                                        "cc1c7441-70b8-4c9f-94e4-5b4ec71d0061": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out._id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "mode": {}
+                                },
+                                "lambda": {
+                                    "campaignId": "{{{a9c857ae-ea29-4fba-833a-40d36e041e7f}}}",
+                                    "leadId": "{{{cc1c7441-70b8-4c9f-94e4-5b4ec71d0061}}}",
+                                    "mode": "remove"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d77383be-f899-482f-9806-c7078f5abc63": {
+            "type": "appmixer.lemlist.core.DeleteContact",
+            "x": 2976,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "47f53837-74ba-4f75-b0ed-628055b53de0": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "47f53837-74ba-4f75-b0ed-628055b53de0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contact": {
+                                        "01e1038d-643f-4296-97f9-ecf6a9dc7807": {
+                                            "variable": "$.618f4590-9963-499c-ab49-e086b7fb6259.out.contactId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contact": "{{{01e1038d-643f-4296-97f9-ecf6a9dc7807}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "56d9547b-ac20-4f75-b2a1-07d11693ed92": {
+            "type": "appmixer.lemlist.core.MakeApiCall",
+            "x": 3184,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "d77383be-f899-482f-9806-c7078f5abc63": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "d77383be-f899-482f-9806-c7078f5abc63": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "c61ae25c-0960-4ea5-846d-5eebc304ce20": {
+                                            "variable": "$.a6dc4602-b787-4517-aa22-5a83886445d7.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$._id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/campaigns/{{{c61ae25c-0960-4ea5-846d-5eebc304ce20}}}/archive",
+                                    "method": "POST"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b1125419-668d-4cba-8a10-97d66f6ae88f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3392,
+            "y": 1168,
+            "source": {
+                "in": {
+                    "56d9547b-ac20-4f75-b2a1-07d11693ed92": [
+                        "out"
+                    ]
+                }
+            },
+            "version": "1.0.0",
+            "config": {
+                "transform": {
+                    "in": {
+                        "56d9547b-ac20-4f75-b2a1-07d11693ed92": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "36241aa7-40ba-4213-9652-3c9c08e3d02d": {
+                                            "variable": "$.405fcd21-3603-41c7-b685-6475ee5d66f1.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E lemlist - campaign leads",
+                                    "result": "{{{36241aa7-40ba-4213-9652-3c9c08e3d02d}}}"
+                                }
+                            }
+                        }
+                    }
+                },
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "72b41161-fc9e-455a-bb64-03fe5f21057e": {
+            "x": 64,
+            "y": 1424,
+            "width": 672,
+            "height": 224,
+            "content": "## Test data\n\nThe flow creates its own draft campaign with Make API Call (POST /campaigns) and archives it at the end: lemlist has no endpoint to delete a campaign, so every run leaves one archived campaign named \"E2E lemlist <timestamp>\". Find Campaigns expects that campaign to be the newest whose name contains \"E2E lemlist\"."
+        }
+    }
+}
