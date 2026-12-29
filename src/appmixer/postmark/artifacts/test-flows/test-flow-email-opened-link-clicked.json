@@ -1,0 +1,385 @@
+{
+    "name": "E2E Postmark - Email Opened, Link Clicked",
+    "description": "Sends a tracked email; a person opens it and clicks its link, which fires Email Opened and Link Clicked.",
+    "customFields": {
+        "manual": "A person must open the email sent to test@appmixer.ai and click its link within 7 minutes of the start; Postmark only reports opens and clicks made by a mail client."
+    },
+    "flow": {
+        "539a3813-3315-495d-85b3-a458523d828b": {
+            "type": "appmixer.postmark.core.EmailOpened",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound",
+                    "postFirstOpenOnly": true
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ee6e711d-9543-479b-a555-deda1b24e585": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "539a3813-3315-495d-85b3-a458523d828b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "539a3813-3315-495d-85b3-a458523d828b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2faf288f-2243-4fc5-8af2-c7802a04c820": {
+                                            "variable": "$.539a3813-3315-495d-85b3-a458523d828b.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "e2a865c3-9523-4e36-adbd-b34387100b0b": {
+                                            "variable": "$.539a3813-3315-495d-85b3-a458523d828b.out.MessageID",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2faf288f-2243-4fc5-8af2-c7802a04c820}}}",
+                                                "assertion": "equal",
+                                                "expected": "Open"
+                                            },
+                                            {
+                                                "field": "{{{e2a865c3-9523-4e36-adbd-b34387100b0b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "445b10ea-0ce1-411c-9d85-304fe649a712": {
+            "type": "appmixer.postmark.core.LinkClicked",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bfa62169-9659-43be-b4a9-50e4f57c6c41": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "445b10ea-0ce1-411c-9d85-304fe649a712": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "445b10ea-0ce1-411c-9d85-304fe649a712": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f67158d7-1600-463b-b2da-3b89ccba3d3e": {
+                                            "variable": "$.445b10ea-0ce1-411c-9d85-304fe649a712.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "a484f679-ac77-407b-a8f7-7ef2a6b2f552": {
+                                            "variable": "$.445b10ea-0ce1-411c-9d85-304fe649a712.out.OriginalLink",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{f67158d7-1600-463b-b2da-3b89ccba3d3e}}}",
+                                                "assertion": "equal",
+                                                "expected": "Click"
+                                            },
+                                            {
+                                                "field": "{{{a484f679-ac77-407b-a8f7-7ef2a6b2f552}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1c1915f7-9afa-4fd1-9f6c-875670f431ac": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "04607d62-9c36-45f0-87e8-c12a6e9ce9d2": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1c1915f7-9afa-4fd1-9f6c-875670f431ac": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1c1915f7-9afa-4fd1-9f6c-875670f431ac": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "993382de-9f8b-4652-9511-bf43ead93bd9": {
+            "type": "appmixer.postmark.core.SendEmail",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "04607d62-9c36-45f0-87e8-c12a6e9ce9d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "04607d62-9c36-45f0-87e8-c12a6e9ce9d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {},
+                                    "to": {},
+                                    "subject": {},
+                                    "htmlBody": {},
+                                    "tag": {},
+                                    "messageStream": {},
+                                    "trackOpens": {},
+                                    "trackLinks": {}
+                                },
+                                "lambda": {
+                                    "from": "test@appmixer.ai",
+                                    "to": "test@appmixer.ai",
+                                    "subject": "E2E Postmark tracking",
+                                    "htmlBody": "<p>Open this email and click <a href=\"https://www.appmixer.com\">this link</a>.</p>",
+                                    "tag": "e2e-tracking",
+                                    "messageStream": "outbound",
+                                    "trackOpens": true,
+                                    "trackLinks": "HtmlOnly"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "765772c3-0a59-4c04-8c6d-560e9e468714": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "993382de-9f8b-4652-9511-bf43ead93bd9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "993382de-9f8b-4652-9511-bf43ead93bd9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "259e463a-b561-4069-a46d-23e77407b167": {
+                                            "variable": "$.993382de-9f8b-4652-9511-bf43ead93bd9.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "2952f70c-d70f-49cf-8ea9-dcd396b8f5cb": {
+                                            "variable": "$.993382de-9f8b-4652-9511-bf43ead93bd9.out.ErrorCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{259e463a-b561-4069-a46d-23e77407b167}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{2952f70c-d70f-49cf-8ea9-dcd396b8f5cb}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "02da20a2-0ebf-45e9-aedf-31c232b168d1": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ee6e711d-9543-479b-a555-deda1b24e585": [
+                        "out"
+                    ],
+                    "bfa62169-9659-43be-b4a9-50e4f57c6c41": [
+                        "out"
+                    ],
+                    "765772c3-0a59-4c04-8c6d-560e9e468714": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f2c972b5-6147-46ac-9a7f-0965fa02464e": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "02da20a2-0ebf-45e9-aedf-31c232b168d1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "02da20a2-0ebf-45e9-aedf-31c232b168d1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "375775da-582e-49c0-8e7e-8a1a0599bf0e": {
+                                            "variable": "$.02da20a2-0ebf-45e9-aedf-31c232b168d1.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Email Opened, Link Clicked",
+                                    "result": "{{{375775da-582e-49c0-8e7e-8a1a0599bf0e}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "37974893-bbef-41cb-9a7d-fa4f6e03620a": {
+            "x": 64,
+            "y": 816,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Manual run\n\nStart the flow, then open the email **E2E Postmark tracking** in the test@appmixer.ai mailbox (with images shown) and click its link, within 7 minutes. The email is sent from test@appmixer.ai, which needs a confirmed sender signature on the Postmark server."
+        }
+    }
+}

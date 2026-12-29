@@ -1,0 +1,509 @@
+{
+    "name": "E2E Postmark - Email Bounced, Find Bounces, Activate Bounce",
+    "description": "Sends an email to Postmark's hard-bounce test address, waits for Email Bounced, finds the bounce and reactivates the address.",
+    "flow": {
+        "4c0549fe-9500-4e84-b2a6-8953ea1497c1": {
+            "type": "appmixer.postmark.core.EmailBounced",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound",
+                    "includeContent": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b7577220-b1cc-4413-b1e1-2ed8aa960918": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4c0549fe-9500-4e84-b2a6-8953ea1497c1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "4c0549fe-9500-4e84-b2a6-8953ea1497c1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1e58a1f7-2aa7-45f3-b5eb-8cc854cfce48": {
+                                            "variable": "$.4c0549fe-9500-4e84-b2a6-8953ea1497c1.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "e5f29680-bff6-4ceb-87ed-d3390b638ffd": {
+                                            "variable": "$.4c0549fe-9500-4e84-b2a6-8953ea1497c1.out.Email",
+                                            "functions": []
+                                        },
+                                        "1afac596-6d70-4e0d-bf78-0860ae7ccf0b": {
+                                            "variable": "$.4c0549fe-9500-4e84-b2a6-8953ea1497c1.out.ID",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1e58a1f7-2aa7-45f3-b5eb-8cc854cfce48}}}",
+                                                "assertion": "equal",
+                                                "expected": "Bounce"
+                                            },
+                                            {
+                                                "field": "{{{e5f29680-bff6-4ceb-87ed-d3390b638ffd}}}",
+                                                "assertion": "equal",
+                                                "expected": "hardbounce@bounce-testing.postmarkapp.com"
+                                            },
+                                            {
+                                                "field": "{{{1afac596-6d70-4e0d-bf78-0860ae7ccf0b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0f235866-d96c-4d73-acd3-fe3b3e91650c": {
+            "type": "appmixer.postmark.core.FindBounces",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b7577220-b1cc-4413-b1e1-2ed8aa960918": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b7577220-b1cc-4413-b1e1-2ed8aa960918": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageId": {
+                                        "dd366044-2294-4cd6-8626-442973740231": {
+                                            "variable": "$.4c0549fe-9500-4e84-b2a6-8953ea1497c1.out.MessageID",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "messageId": "{{{dd366044-2294-4cd6-8626-442973740231}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "caa136cd-e3a1-4fc0-8f11-5cedc3651025": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0f235866-d96c-4d73-acd3-fe3b3e91650c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0f235866-d96c-4d73-acd3-fe3b3e91650c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e8ff1f2f-0e9e-4639-9e1d-ce836d9e9e70": {
+                                            "variable": "$.0f235866-d96c-4d73-acd3-fe3b3e91650c.out.ID",
+                                            "functions": []
+                                        },
+                                        "b739460b-7554-43d0-b8a1-98eb0c6a1a2f": {
+                                            "variable": "$.0f235866-d96c-4d73-acd3-fe3b3e91650c.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e8ff1f2f-0e9e-4639-9e1d-ce836d9e9e70}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{b739460b-7554-43d0-b8a1-98eb0c6a1a2f}}}",
+                                                "assertion": "equal",
+                                                "expected": "hardbounce@bounce-testing.postmarkapp.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "291b1361-00ac-43ec-b12b-fd1e33d50756": {
+            "type": "appmixer.postmark.core.ActivateBounce",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "caa136cd-e3a1-4fc0-8f11-5cedc3651025": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "caa136cd-e3a1-4fc0-8f11-5cedc3651025": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "bounceId": {
+                                        "5906e2e8-07e3-4fbe-bf4c-29a614ae72c9": {
+                                            "variable": "$.0f235866-d96c-4d73-acd3-fe3b3e91650c.out.ID",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "bounceId": "{{{5906e2e8-07e3-4fbe-bf4c-29a614ae72c9}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "12edc120-fcb3-4e47-bb5d-60ea1687c7a2": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "291b1361-00ac-43ec-b12b-fd1e33d50756": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "291b1361-00ac-43ec-b12b-fd1e33d50756": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c1b924e7-02df-4e6e-9b95-33b21ef6e08c": {
+                                            "variable": "$.291b1361-00ac-43ec-b12b-fd1e33d50756.out.ID",
+                                            "functions": []
+                                        },
+                                        "d7eb1a90-0e0c-43d3-8c88-982fb837fb58": {
+                                            "variable": "$.291b1361-00ac-43ec-b12b-fd1e33d50756.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c1b924e7-02df-4e6e-9b95-33b21ef6e08c}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{d7eb1a90-0e0c-43d3-8c88-982fb837fb58}}}",
+                                                "assertion": "equal",
+                                                "expected": "hardbounce@bounce-testing.postmarkapp.com"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "23a64fff-7469-4842-9dd4-b532bbb6f3e7": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81efc8a3-4916-4edd-8649-117e58b97015": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "23a64fff-7469-4842-9dd4-b532bbb6f3e7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "23a64fff-7469-4842-9dd4-b532bbb6f3e7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b251ea38-d965-4d33-aacd-6bccf92bd097": {
+            "type": "appmixer.postmark.core.SendEmail",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "81efc8a3-4916-4edd-8649-117e58b97015": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "81efc8a3-4916-4edd-8649-117e58b97015": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {},
+                                    "to": {},
+                                    "subject": {},
+                                    "textBody": {},
+                                    "tag": {},
+                                    "messageStream": {}
+                                },
+                                "lambda": {
+                                    "from": "test@appmixer.ai",
+                                    "to": "hardbounce@bounce-testing.postmarkapp.com",
+                                    "subject": "E2E Postmark bounce",
+                                    "textBody": "E2E bounce test email sent by the Appmixer Postmark connector.",
+                                    "tag": "e2e-bounce",
+                                    "messageStream": "outbound"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "47ae1b28-f073-4806-967c-44aff094ee41": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b251ea38-d965-4d33-aacd-6bccf92bd097": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b251ea38-d965-4d33-aacd-6bccf92bd097": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e1cd7590-13d5-4206-bdc0-de98f27e1275": {
+                                            "variable": "$.b251ea38-d965-4d33-aacd-6bccf92bd097.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "a5832b87-be72-419c-8246-32cc51625b17": {
+                                            "variable": "$.b251ea38-d965-4d33-aacd-6bccf92bd097.out.ErrorCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e1cd7590-13d5-4206-bdc0-de98f27e1275}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a5832b87-be72-419c-8246-32cc51625b17}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4e1a7e1a-64c7-4f45-85cc-500a5f10831d": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "12edc120-fcb3-4e47-bb5d-60ea1687c7a2": [
+                        "out"
+                    ],
+                    "47ae1b28-f073-4806-967c-44aff094ee41": [
+                        "out"
+                    ],
+                    "b7577220-b1cc-4413-b1e1-2ed8aa960918": [
+                        "out"
+                    ],
+                    "caa136cd-e3a1-4fc0-8f11-5cedc3651025": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4d15497d-d499-4870-b6f7-82edda490d9f": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4e1a7e1a-64c7-4f45-85cc-500a5f10831d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "4e1a7e1a-64c7-4f45-85cc-500a5f10831d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "2e2b28fd-7399-4f42-953d-47000f39c28c": {
+                                            "variable": "$.4e1a7e1a-64c7-4f45-85cc-500a5f10831d.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Email Bounced, Find Bounces, Activate Bounce",
+                                    "result": "{{{2e2b28fd-7399-4f42-953d-47000f39c28c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "3bae8666-c208-4f5c-bad6-058c5b2adef4": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe emails are sent from and to **test@appmixer.ai**: the connected Postmark server needs a confirmed sender signature for that address (or the verified domain appmixer.ai). An account still pending approval can only send to its own domain.\n\nPostmark turns mail to **hardbounce@bounce-testing.postmarkapp.com** into a hard bounce and deactivates the address; the flow reactivates it with Activate Bounce. If a run stops before that, reactivate the address in Postmark before the next run."
+        }
+    }
+}

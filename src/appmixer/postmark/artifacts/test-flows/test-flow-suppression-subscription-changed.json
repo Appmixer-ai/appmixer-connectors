@@ -1,0 +1,402 @@
+{
+    "name": "E2E Postmark - Create Suppression, Subscription Changed, Make API Call",
+    "description": "Suppresses an address, waits for Subscription Changed, then removes the suppression with Make API Call.",
+    "flow": {
+        "1214545b-686f-4104-8292-2d3cafeef94e": {
+            "type": "appmixer.postmark.core.SubscriptionChanged",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9b44900b-313c-4f69-a2fd-2b5b4ddfb525": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1214545b-686f-4104-8292-2d3cafeef94e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1214545b-686f-4104-8292-2d3cafeef94e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "57ad7bc8-7ac0-4847-855c-52ba6e3f451a": {
+                                            "variable": "$.1214545b-686f-4104-8292-2d3cafeef94e.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "69f664f4-6109-40d8-86fe-0dfe32379bd9": {
+                                            "variable": "$.1214545b-686f-4104-8292-2d3cafeef94e.out.Recipient",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{57ad7bc8-7ac0-4847-855c-52ba6e3f451a}}}",
+                                                "assertion": "equal",
+                                                "expected": "SubscriptionChange"
+                                            },
+                                            {
+                                                "field": "{{{69f664f4-6109-40d8-86fe-0dfe32379bd9}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8432f9b6-e585-4aee-9fc3-a0635aa274ef": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73843162-caab-4134-85a4-df32b4e7a7d0": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8432f9b6-e585-4aee-9fc3-a0635aa274ef": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8432f9b6-e585-4aee-9fc3-a0635aa274ef": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "43cf9380-280a-42eb-a2df-fd94c394d6b0": {
+            "type": "appmixer.postmark.core.CreateSuppression",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "73843162-caab-4134-85a4-df32b4e7a7d0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "73843162-caab-4134-85a4-df32b4e7a7d0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "messageStream": {},
+                                    "emailAddress": {}
+                                },
+                                "lambda": {
+                                    "messageStream": "outbound",
+                                    "emailAddress": "e2e-suppression@appmixer.ai"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "12423ec1-2223-467c-a4c8-d3e9742f425f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "43cf9380-280a-42eb-a2df-fd94c394d6b0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "43cf9380-280a-42eb-a2df-fd94c394d6b0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "97ebf568-12ae-451e-96c3-151f44a0638a": {
+                                            "variable": "$.43cf9380-280a-42eb-a2df-fd94c394d6b0.out.Status",
+                                            "functions": []
+                                        },
+                                        "12b3bec0-cb5b-46f6-acae-bd54ab16a42f": {
+                                            "variable": "$.43cf9380-280a-42eb-a2df-fd94c394d6b0.out.EmailAddress",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{97ebf568-12ae-451e-96c3-151f44a0638a}}}",
+                                                "assertion": "equal",
+                                                "expected": "Suppressed"
+                                            },
+                                            {
+                                                "field": "{{{12b3bec0-cb5b-46f6-acae-bd54ab16a42f}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-suppression@appmixer.ai"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ededa5d3-f19b-4a35-b607-554b9d13e45d": {
+            "type": "appmixer.postmark.core.MakeApiCall",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "12423ec1-2223-467c-a4c8-d3e9742f425f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "12423ec1-2223-467c-a4c8-d3e9742f425f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "body": {}
+                                },
+                                "lambda": {
+                                    "url": "/message-streams/outbound/suppressions/delete",
+                                    "method": "POST",
+                                    "body": "{\"Suppressions\":[{\"EmailAddress\":\"e2e-suppression@appmixer.ai\"}]}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1351644f-d56c-48f8-9e78-4238c28ca993": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ededa5d3-f19b-4a35-b607-554b9d13e45d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ededa5d3-f19b-4a35-b607-554b9d13e45d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8d3b3940-c956-4eb4-a11e-6485b5e170d1": {
+                                            "variable": "$.ededa5d3-f19b-4a35-b607-554b9d13e45d.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "2b710133-63bb-4eab-a873-d5c44b44811a": {
+                                            "variable": "$.ededa5d3-f19b-4a35-b607-554b9d13e45d.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.Suppressions[0].Status"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8d3b3940-c956-4eb4-a11e-6485b5e170d1}}}",
+                                                "assertion": "regex",
+                                                "regex": "^200$"
+                                            },
+                                            {
+                                                "field": "{{{2b710133-63bb-4eab-a873-d5c44b44811a}}}",
+                                                "assertion": "equal",
+                                                "expected": "Deleted"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6148c504-7289-40b3-b4f5-8366574a4584": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9b44900b-313c-4f69-a2fd-2b5b4ddfb525": [
+                        "out"
+                    ],
+                    "1351644f-d56c-48f8-9e78-4238c28ca993": [
+                        "out"
+                    ],
+                    "12423ec1-2223-467c-a4c8-d3e9742f425f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b0784517-d1ea-423d-a5d5-c9eef8a166ff": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6148c504-7289-40b3-b4f5-8366574a4584": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "6148c504-7289-40b3-b4f5-8366574a4584": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "be870446-9b6a-4135-bbee-dd10e3e0a250": {
+                                            "variable": "$.6148c504-7289-40b3-b4f5-8366574a4584.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Create Suppression, Subscription Changed, Make API Call",
+                                    "result": "{{{be870446-9b6a-4135-bbee-dd10e3e0a250}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "28923514-a924-4ba8-981a-4e6ac1a581a8": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 192,
+            "content": "## ⚠️ Test data assumption\n\nThe flow suppresses **e2e-suppression@appmixer.ai** on the **outbound** stream and removes the suppression again with Make API Call (POST /message-streams/outbound/suppressions/delete). Subscription Changed fires for every suppression change of the stream, so the trigger lane only checks the event, not the address."
+        }
+    }
+}

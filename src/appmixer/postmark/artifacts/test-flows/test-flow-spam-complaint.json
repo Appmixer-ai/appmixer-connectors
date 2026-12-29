@@ -1,0 +1,307 @@
+{
+    "name": "E2E Postmark - Spam Complaint",
+    "description": "Sends an email; a person reports it as spam in a mailbox whose provider sends feedback to Postmark, which fires Spam Complaint.",
+    "customFields": {
+        "manual": "Postmark has no test address for spam complaints: a person must mark the email as spam in a mailbox of a provider with a feedback loop (e.g. Yahoo, Outlook.com) within 7 minutes. Set that address as To of Send Email first."
+    },
+    "flow": {
+        "91c5cf50-75c3-41b2-936d-7cff00353166": {
+            "type": "appmixer.postmark.core.SpamComplaint",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "messageStream": "outbound",
+                    "includeContent": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "403efdad-29c2-421c-a7c7-d479f5b3f62e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "91c5cf50-75c3-41b2-936d-7cff00353166": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "91c5cf50-75c3-41b2-936d-7cff00353166": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8bb43638-4164-4532-8f48-71f905ba2416": {
+                                            "variable": "$.91c5cf50-75c3-41b2-936d-7cff00353166.out.RecordType",
+                                            "functions": []
+                                        },
+                                        "eb45f89c-b139-4751-9e22-159b41b8d549": {
+                                            "variable": "$.91c5cf50-75c3-41b2-936d-7cff00353166.out.Email",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8bb43638-4164-4532-8f48-71f905ba2416}}}",
+                                                "assertion": "equal",
+                                                "expected": "SpamComplaint"
+                                            },
+                                            {
+                                                "field": "{{{eb45f89c-b139-4751-9e22-159b41b8d549}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5ee07b5c-ea15-4d76-819d-ee5d8e2937a2": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "deddf7f1-0bad-4d52-8d9c-f56f862f675c": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5ee07b5c-ea15-4d76-819d-ee5d8e2937a2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5ee07b5c-ea15-4d76-819d-ee5d8e2937a2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b2d29238-d033-4c4a-990c-874ca72a0c55": {
+            "type": "appmixer.postmark.core.SendEmail",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "deddf7f1-0bad-4d52-8d9c-f56f862f675c": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "deddf7f1-0bad-4d52-8d9c-f56f862f675c": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "from": {},
+                                    "to": {},
+                                    "subject": {},
+                                    "textBody": {},
+                                    "tag": {},
+                                    "messageStream": {}
+                                },
+                                "lambda": {
+                                    "from": "test@appmixer.ai",
+                                    "to": "test@appmixer.ai",
+                                    "subject": "E2E Postmark spam complaint",
+                                    "textBody": "Mark this email as spam.",
+                                    "tag": "e2e-spam",
+                                    "messageStream": "outbound"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "81f6496d-1bdb-4755-ae83-3113b610a694": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b2d29238-d033-4c4a-990c-874ca72a0c55": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b2d29238-d033-4c4a-990c-874ca72a0c55": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e2dc18b5-342e-4451-bfde-ed38b892d637": {
+                                            "variable": "$.b2d29238-d033-4c4a-990c-874ca72a0c55.out.MessageID",
+                                            "functions": []
+                                        },
+                                        "5595bbe2-271d-485a-8a7e-214732301674": {
+                                            "variable": "$.b2d29238-d033-4c4a-990c-874ca72a0c55.out.ErrorCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e2dc18b5-342e-4451-bfde-ed38b892d637}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{5595bbe2-271d-485a-8a7e-214732301674}}}",
+                                                "assertion": "regex",
+                                                "regex": "^0$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d74dc2bd-3a72-4be3-ba43-7512fb20b1fa": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "403efdad-29c2-421c-a7c7-d479f5b3f62e": [
+                        "out"
+                    ],
+                    "81f6496d-1bdb-4755-ae83-3113b610a694": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "80fa449a-1405-4f9a-bd2c-3853fc572766": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d74dc2bd-3a72-4be3-ba43-7512fb20b1fa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "d74dc2bd-3a72-4be3-ba43-7512fb20b1fa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "517fb758-b997-4075-9a8e-3c7024ab4aaa": {
+                                            "variable": "$.d74dc2bd-3a72-4be3-ba43-7512fb20b1fa.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Postmark - Spam Complaint",
+                                    "result": "{{{517fb758-b997-4075-9a8e-3c7024ab4aaa}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "0f104091-7cdd-477d-8f91-94764f445ddb": {
+            "x": 64,
+            "y": 560,
+            "width": 720,
+            "height": 224,
+            "content": "## ⚠️ Manual run\n\nPostmark cannot fake a spam complaint. Put a Yahoo or Outlook.com address you control into **To** of Send Email, start the flow, and mark the email **E2E Postmark spam complaint** as spam within 7 minutes. Postmark then deactivates that address; reactivate it afterwards (Activate Bounce or the Postmark UI)."
+        }
+    }
+}

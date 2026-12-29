@@ -1,0 +1,212 @@
+{
+    "name": "appmixer.postmark.core.LinkClicked",
+    "label": "Link Clicked",
+    "description": "Triggers when a recipient clicks a tracked link in an email of the message stream. Needs link tracking on the email or the server.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "webhook": true,
+    "auth": {
+        "service": "appmixer:postmark"
+    },
+    "quota": {
+        "manager": "appmixer:postmark",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "properties": {
+        "schema": {
+            "type": "object",
+            "properties": {
+                "messageStream": {
+                    "type": "string"
+                }
+            }
+        },
+        "inspector": {
+            "inputs": {
+                "messageStream": {
+                    "type": "text",
+                    "index": 1,
+                    "label": "Message Stream",
+                    "tooltip": "Pick the outbound message stream to watch, or type its ID. Empty means the default transactional stream <code>outbound</code>.",
+                    "source": {
+                        "url": "/component/appmixer/postmark/core/ListMessageStreams?outPort=out",
+                        "data": {
+                            "properties": {
+                                "isSource": true
+                            },
+                            "transform": "./ListMessageStreams#toSelectArray"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "RecordType",
+                    "MessageID",
+                    "Recipient",
+                    "ReceivedAt",
+                    "OriginalLink"
+                ],
+                "properties": {
+                    "RecordType": {
+                        "type": "string",
+                        "title": "Record Type",
+                        "example": "Click"
+                    },
+                    "MessageID": {
+                        "type": "string",
+                        "title": "Message ID",
+                        "example": "00000000-0000-0000-0000-000000000000"
+                    },
+                    "Recipient": {
+                        "type": "string",
+                        "title": "Recipient",
+                        "example": "john@example.com"
+                    },
+                    "ReceivedAt": {
+                        "type": "string",
+                        "title": "Received At",
+                        "example": "2026-12-05T10:59:43Z",
+                        "format": "date-time"
+                    },
+                    "OriginalLink": {
+                        "type": "string",
+                        "title": "Original Link",
+                        "example": "https://example.com"
+                    },
+                    "ClickLocation": {
+                        "type": "string",
+                        "title": "Click Location",
+                        "example": "HTML"
+                    },
+                    "Platform": {
+                        "type": "string",
+                        "title": "Platform",
+                        "example": "Desktop"
+                    },
+                    "UserAgent": {
+                        "type": "string",
+                        "title": "User Agent",
+                        "example": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.153 Safari/537.36"
+                    },
+                    "Client": {
+                        "type": "object",
+                        "title": "Client",
+                        "properties": {
+                            "Name": {
+                                "type": "string",
+                                "title": "Client.Name",
+                                "example": "Chrome 35.0.1916.153"
+                            },
+                            "Company": {
+                                "type": "string",
+                                "title": "Client.Company",
+                                "example": "Google"
+                            },
+                            "Family": {
+                                "type": "string",
+                                "title": "Client.Family",
+                                "example": "Chrome"
+                            }
+                        }
+                    },
+                    "OS": {
+                        "type": "object",
+                        "title": "OS",
+                        "properties": {
+                            "Name": {
+                                "type": "string",
+                                "title": "OS.Name",
+                                "example": "OS X 10.7 Lion"
+                            },
+                            "Company": {
+                                "type": "string",
+                                "title": "OS.Company",
+                                "example": "Apple Computer, Inc."
+                            },
+                            "Family": {
+                                "type": "string",
+                                "title": "OS.Family",
+                                "example": "OS X 10"
+                            }
+                        }
+                    },
+                    "Geo": {
+                        "type": "object",
+                        "title": "Geo",
+                        "properties": {
+                            "CountryISOCode": {
+                                "type": "string",
+                                "title": "Geo.Country ISO Code",
+                                "example": "RS"
+                            },
+                            "Country": {
+                                "type": "string",
+                                "title": "Geo.Country",
+                                "example": "Serbia"
+                            },
+                            "RegionISOCode": {
+                                "type": "string",
+                                "title": "Geo.Region ISO Code",
+                                "example": "VO"
+                            },
+                            "Region": {
+                                "type": "string",
+                                "title": "Geo.Region",
+                                "example": "Autonomna Pokrajina Vojvodina"
+                            },
+                            "City": {
+                                "type": "string",
+                                "title": "Geo.City",
+                                "example": "Novi Sad"
+                            },
+                            "Zip": {
+                                "type": "string",
+                                "title": "Geo.Zip",
+                                "example": "21000"
+                            },
+                            "Coords": {
+                                "type": "string",
+                                "title": "Geo.Coords",
+                                "example": "45.2517,19.8369"
+                            },
+                            "IP": {
+                                "type": "string",
+                                "title": "Geo.IP",
+                                "example": "188.2.95.4"
+                            }
+                        }
+                    },
+                    "Tag": {
+                        "type": "string",
+                        "title": "Tag",
+                        "example": "welcome-email"
+                    },
+                    "MessageStream": {
+                        "type": "string",
+                        "title": "Message Stream",
+                        "example": "outbound"
+                    },
+                    "Metadata": {
+                        "type": "object",
+                        "title": "Metadata",
+                        "example": {
+                            "example": "value",
+                            "example_2": "value"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHZpZXdCb3g9IjAgMCAzMCAzMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0zMCAyNy40MjE5VjI4LjgyODFDMjkuMzUyOCAyOC44MjgxIDI4LjgyODEgMjkuMzUyOCAyOC44MjgxIDMwSDI3LjQyMTlDMjcuNDIxOSAyOS4zNTI4IDI2Ljg5NzIgMjguODI4MSAyNi4yNSAyOC44MjgxQzI1LjYwMjggMjguODI4MSAyNS4wNzgxIDI5LjM1MjggMjUuMDc4MSAzMEgyMy42NzE5QzIzLjY3MTkgMjkuMzUyOCAyMy4xNDcyIDI4LjgyODEgMjIuNSAyOC44MjgxQzIxLjg1MjggMjguODI4MSAyMS4zMjgxIDI5LjM1MjggMjEuMzI4MSAzMEgxOS45MjE5QzE5LjkyMTkgMjkuMzUyOCAxOS4zOTcyIDI4LjgyODEgMTguNzUgMjguODI4MUMxOC4xMDI4IDI4LjgyODEgMTcuNTc4MSAyOS4zNTI4IDE3LjU3ODEgMzBIMTYuMTcxOUMxNi4xNzE5IDI5LjM1MjggMTUuNjQ3MiAyOC44MjgxIDE1IDI4LjgyODFDMTQuMzUyOCAyOC44MjgxIDEzLjgyODEgMjkuMzUyOCAxMy44MjgxIDMwSDEyLjQyMTlDMTIuNDIxOSAyOS4zNTI4IDExLjg5NzIgMjguODI4MSAxMS4yNSAyOC44MjgxQzEwLjYwMjggMjguODI4MSAxMC4wNzgxIDI5LjM1MjggMTAuMDc4MSAzMEg4LjY3MTg4QzguNjcxODggMjkuMzUyOCA4LjE0NzIxIDI4LjgyODEgNy41IDI4LjgyODFDNi44NTI3OSAyOC44MjgxIDYuMzI4MTIgMjkuMzUyOCA2LjMyODEyIDMwSDQuOTIxODhDNC45MjE4OCAyOS41ODEzIDQuNjk4NTIgMjkuMTk0NSA0LjMzNTk0IDI4Ljk4NTFDMy45NzMzNiAyOC43NzU4IDMuNTI2NjQgMjguNzc1OCAzLjE2NDA2IDI4Ljk4NTFDMi44MDE0OCAyOS4xOTQ1IDIuNTc4MTIgMjkuNTgxMyAyLjU3ODEyIDMwSDEuMTcxODhDMS4xNzE4OCAyOS4zNTI4IDAuNjQ3MjA5IDI4LjgyODEgMCAyOC44MjgxVjI3LjQyMTlDMC42NDcyMDkgMjcuNDIxOSAxLjE3MTg4IDI2Ljg5NzIgMS4xNzE4OCAyNi4yNUMxLjE3MTg4IDI1LjYwMjggMC42NDcyMDkgMjUuMDc4MSAwIDI1LjA3ODFWMjMuNjcxOUMwLjY0NzIwOSAyMy42NzE5IDEuMTcxODggMjMuMTQ3MiAxLjE3MTg4IDIyLjVDMS4xNzE4OCAyMS44NTI4IDAuNjQ3MjA5IDIxLjMyODEgMCAyMS4zMjgxVjE5LjkyMTlDMC42NDcyMDkgMTkuOTIxOSAxLjE3MTg4IDE5LjM5NzIgMS4xNzE4OCAxOC43NUMxLjE3MTg4IDE4LjEwMjggMC42NDcyMDkgMTcuNTc4MSAwIDE3LjU3ODFWMTYuMTcxOUMwLjY0NzIwOSAxNi4xNzE5IDEuMTcxODggMTUuNjQ3MiAxLjE3MTg4IDE1QzEuMTcxODggMTQuMzUyOCAwLjY0NzIwOSAxMy44MjgxIDAgMTMuODI4MVYxMi40MjE5QzAuNjQ3MjA5IDEyLjQyMTkgMS4xNzE4OCAxMS44OTcyIDEuMTcxODggMTEuMjVDMS4xNzE4OCAxMC42MDI4IDAuNjQ3MjA5IDEwLjA3ODEgMCAxMC4wNzgxVjguNjcxODhDMC42NDcyMDkgOC42NzE4OCAxLjE3MTg4IDguMTQ3MjEgMS4xNzE4OCA3LjVDMS4xNzE4OCA2Ljg1Mjc5IDAuNjQ3MjA5IDYuMzI4MTIgMCA2LjMyODEyVjQuOTIxODhDMC42NDcyMDkgNC45MjE4NyAxLjE3MTg4IDQuMzk3MjEgMS4xNzE4OCAzLjc1QzEuMTcxODggMy4xMDI3OSAwLjY0NzIwOSAyLjU3ODEzIDAgMi41NzgxMlYxLjE3MTg4QzAuNjQ3MjA5IDEuMTcxODggMS4xNzE4OCAwLjY0NzIwOSAxLjE3MTg4IDBIMi41NzgxMkMyLjU3ODEzIDAuNjQ3MjA5IDMuMTAyNzkgMS4xNzE4OCAzLjc1IDEuMTcxODhDNC4zOTcyMSAxLjE3MTg4IDQuOTIxODcgMC42NDcyMDkgNC45MjE4OCAwSDYuMzI4MTJDNi4zMjgxMiAwLjY0NzIwOSA2Ljg1Mjc5IDEuMTcxODggNy41IDEuMTcxODhDOC4xNDcyMSAxLjE3MTg4IDguNjcxODggMC42NDcyMDkgOC42NzE4OCAwSDEwLjA3ODFDMTAuMDc4MSAwLjY0NzIwOSAxMC42MDI4IDEuMTcxODggMTEuMjUgMS4xNzE4OEMxMS44OTcyIDEuMTcxODggMTIuNDIxOSAwLjY0NzIwOSAxMi40MjE5IDBIMTMuODI4MUMxMy44MjgxIDAuNjQ3MjA5IDE0LjM1MjggMS4xNzE4OCAxNSAxLjE3MTg4QzE1LjY0NzIgMS4xNzE4OCAxNi4xNzE5IDAuNjQ3MjA5IDE2LjE3MTkgMEgxNy41NzgxQzE3LjU3ODEgMC42NDcyMDkgMTguMTAyOCAxLjE3MTg4IDE4Ljc1IDEuMTcxODhDMTkuMzk3MiAxLjE3MTg4IDE5LjkyMTkgMC42NDcyMDkgMTkuOTIxOSAwSDIxLjMyODFDMjEuMzI4MSAwLjY0NzIwOSAyMS44NTI4IDEuMTcxODggMjIuNSAxLjE3MTg4QzIzLjE0NzIgMS4xNzE4OCAyMy42NzE5IDAuNjQ3MjA5IDIzLjY3MTkgMEgyNS4wNzgxQzI1LjA3ODEgMC42NDcyMDkgMjUuNjAyOCAxLjE3MTg4IDI2LjI1IDEuMTcxODhDMjYuODk3MiAxLjE3MTg4IDI3LjQyMTkgMC42NDcyMDkgMjcuNDIxOSAwSDI4LjgyODFDMjguODI4MSAwLjY0NzIwOSAyOS4zNTI4IDEuMTcxODggMzAgMS4xNzE4OFYyLjU3ODEyQzI5LjM1MjggMi41NzgxMiAyOC44MjgxIDMuMTAyNzkgMjguODI4MSAzLjc1QzI4LjgyODEgNC4zOTcyMSAyOS4zNTI4IDQuOTIxODggMzAgNC45MjE4OFY2LjMyODEyQzI5LjM1MjggNi4zMjgxMiAyOC44MjgxIDYuODUyNzkgMjguODI4MSA3LjVDMjguODI4MSA4LjE0NzIxIDI5LjM1MjggOC42NzE4OCAzMCA4LjY3MTg4VjEwLjA3ODFDMjkuMzUyOCAxMC4wNzgxIDI4LjgyODEgMTAuNjAyOCAyOC44MjgxIDExLjI1QzI4LjgyODEgMTEuODk3MiAyOS4zNTI4IDEyLjQyMTkgMzAgMTIuNDIxOVYxMy44MjgxQzI5LjU4MTMgMTMuODI4MSAyOS4xOTQ1IDE0LjA1MTUgMjguOTg1MSAxNC40MTQxQzI4Ljc3NTggMTQuNzc2NiAyOC43NzU4IDE1LjIyMzQgMjguOTg1MSAxNS41ODU5QzI5LjE5NDUgMTUuOTQ4NSAyOS41ODEzIDE2LjE3MTkgMzAgMTYuMTcxOVYxNy41NzgxQzI5LjM1MjggMTcuNTc4MSAyOC44MjgxIDE4LjEwMjggMjguODI4MSAxOC43NUMyOC44MjgxIDE5LjM5NzIgMjkuMzUyOCAxOS45MjE5IDMwIDE5LjkyMTlWMjEuMzI4MUMyOS4zNTI4IDIxLjMyODEgMjguODI4MSAyMS44NTI4IDI4LjgyODEgMjIuNUMyOC44MjgxIDIzLjE0NzIgMjkuMzUyOCAyMy42NzE5IDMwIDIzLjY3MTlWMjUuMDc4MUMyOS4zNTI4IDI1LjA3ODEgMjguODI4MSAyNS42MDI4IDI4LjgyODEgMjYuMjVDMjguODI4MSAyNi44OTcyIDI5LjM1MjggMjcuNDIxOSAzMCAyNy40MjE5VjI3LjQyMTlaIiBmaWxsPSIjRkZERTAwIi8+CjxwYXRoIGQ9Ik04LjcwMzEyIDIxLjM4MDRIOS42Mzg0NkMxMC4xMTg4IDIxLjM4MDQgMTAuNDIyMSAyMS4wNzA1IDEwLjQyMjEgMjAuNTc5OFY5LjYyODg1QzEwLjQyMjEgOS4xMzgxMiAxMC4xMTg4IDguODI4MTkgOS42Mzg0NiA4LjgyODE5SDguNzAzMTJWNi40MDAzOUgxNS40NzhDMTkuMTE4MiA2LjQwMDM5IDIyIDguMjg1ODEgMjIgMTEuODc1OUMyMiAxNS40OTE3IDE5LjExODIgMTcuMzc3MiAxNS40NzggMTcuMzc3MkgxMy4xNTIzVjIwLjU3OThDMTMuMTUyMyAyMS4wNzA1IDEzLjQ1NTYgMjEuMzgwNCAxMy45NjEyIDIxLjM4MDRIMTUuODU3MVYyMy44MzQxSDguNzAzMTJWMjEuMzgwNFpNMTUuMjc1NyAxNC44NDZDMTcuNjc3MyAxNC44NDYgMTkuMDY3NiAxMy44MTI5IDE5LjA2NzYgMTEuOTI3NUMxOS4wNjc2IDkuOTkwNDQgMTcuNjc3MyA5LjAwODk5IDE1LjI3NTcgOS4wMDg5OUgxMy4xNTIzVjE0Ljg3MTlIMTUuMjc1N1YxNC44NDZaIiBmaWxsPSJibGFjayIvPgo8L3N2Zz4K"
+}
