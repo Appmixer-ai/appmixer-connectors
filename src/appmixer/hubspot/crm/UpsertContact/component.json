@@ -1,0 +1,275 @@
+{
+    "name": "appmixer.hubspot.crm.UpsertContact",
+    "description": "Create a contact, or update it when a contact with the given email already exists. The Created output tells which of the two happened.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "private": false,
+    "auth": {
+        "service": "appmixer:hubspot"
+    },
+    "quota": {
+        "manager": "appmixer:hubspot",
+        "resources": "requests",
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "firstname": {
+                        "type": "string"
+                    },
+                    "lastname": {
+                        "type": "string"
+                    },
+                    "website": {
+                        "type": "string"
+                    },
+                    "company": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "zip": {
+                        "type": "string"
+                    },
+                    "additionalProperties": {
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "email": {
+                        "type": "text",
+                        "label": "Email",
+                        "tooltip": "The contact's email. It identifies the contact: when a contact with this email exists, it is updated, otherwise a new contact is created.",
+                        "index": 1
+                    },
+                    "firstname": {
+                        "type": "text",
+                        "label": "First name",
+                        "tooltip": "The contact's first name. Leave empty to keep the current value of an existing contact.",
+                        "index": 2
+                    },
+                    "lastname": {
+                        "type": "text",
+                        "label": "Last name",
+                        "tooltip": "The contact's last name. Leave empty to keep the current value of an existing contact.",
+                        "index": 3
+                    },
+                    "phone": {
+                        "type": "text",
+                        "label": "Phone",
+                        "tooltip": "The contact's phone number. Leave empty to keep the current value of an existing contact.",
+                        "index": 4
+                    },
+                    "website": {
+                        "type": "text",
+                        "label": "Website",
+                        "tooltip": "The contact's website. Leave empty to keep the current value of an existing contact.",
+                        "index": 5
+                    },
+                    "company": {
+                        "type": "text",
+                        "label": "Company",
+                        "tooltip": "The contact's company. Leave empty to keep the current value of an existing contact.",
+                        "index": 6
+                    },
+                    "address": {
+                        "type": "text",
+                        "label": "Address",
+                        "tooltip": "The contact's address. Leave empty to keep the current value of an existing contact.",
+                        "index": 7
+                    },
+                    "city": {
+                        "type": "text",
+                        "label": "City",
+                        "tooltip": "The contact's city. Leave empty to keep the current value of an existing contact.",
+                        "index": 8
+                    },
+                    "state": {
+                        "type": "text",
+                        "label": "State",
+                        "tooltip": "The contact's state. Leave empty to keep the current value of an existing contact.",
+                        "index": 9
+                    },
+                    "zip": {
+                        "type": "text",
+                        "label": "Zip",
+                        "tooltip": "The contact's zip. Leave empty to keep the current value of an existing contact.",
+                        "index": 10
+                    },
+                    "additionalProperties": {
+                        "type": "expression",
+                        "label": "Additional Properties",
+                        "tooltip": "Other HubSpot or custom contact properties to set, e.g. a custom property created in your HubSpot account.",
+                        "exclusiveFields": [
+                            "name"
+                        ],
+                        "index": 11,
+                        "levels": [
+                            "AND"
+                        ],
+                        "fields": {
+                            "name": {
+                                "type": "select",
+                                "label": "Property",
+                                "tooltip": "The property to add to the contact.",
+                                "index": 1,
+                                "source": {
+                                    "url": "/component/appmixer/hubspot/crm/GetContactsProperties?outPort=out",
+                                    "data": {
+                                        "transform": "./GetContactsProperties#additionalFieldsToSelectArray"
+                                    }
+                                }
+                            },
+                            "value": {
+                                "type": "text",
+                                "label": "Value",
+                                "tooltip": "The value for the property.",
+                                "index": 2
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "created",
+                    "properties",
+                    "createdAt",
+                    "updatedAt"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Contact ID",
+                        "example": "38533722672"
+                    },
+                    "created": {
+                        "type": "boolean",
+                        "title": "Created",
+                        "example": true
+                    },
+                    "properties": {
+                        "type": "object",
+                        "title": "Properties",
+                        "required": [],
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "title": "Properties.Email",
+                                "example": "jane.doe@example.com"
+                            },
+                            "firstname": {
+                                "type": "string",
+                                "title": "Properties.First Name",
+                                "example": "Jane"
+                            },
+                            "lastname": {
+                                "type": "string",
+                                "title": "Properties.Last Name",
+                                "example": "Doe"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "title": "Properties.Phone",
+                                "example": "+15551234567"
+                            },
+                            "website": {
+                                "type": "string",
+                                "title": "Properties.Website",
+                                "example": "https://www.example.com"
+                            },
+                            "company": {
+                                "type": "string",
+                                "title": "Properties.Company",
+                                "example": "Acme Inc."
+                            },
+                            "address": {
+                                "type": "string",
+                                "title": "Properties.Address",
+                                "example": "25 First Street"
+                            },
+                            "city": {
+                                "type": "string",
+                                "title": "Properties.City",
+                                "example": "Cambridge"
+                            },
+                            "state": {
+                                "type": "string",
+                                "title": "Properties.State",
+                                "example": "MA"
+                            },
+                            "zip": {
+                                "type": "string",
+                                "title": "Properties.Zip",
+                                "example": "02141"
+                            },
+                            "createdate": {
+                                "type": "string",
+                                "title": "Properties.Create Date",
+                                "example": "2026-07-24T12:00:00.000Z"
+                            },
+                            "lastmodifieddate": {
+                                "type": "string",
+                                "title": "Properties.Last Modified Date",
+                                "example": "2026-07-24T12:05:00.000Z"
+                            },
+                            "hs_object_id": {
+                                "type": "string",
+                                "title": "Properties.Record ID",
+                                "example": "38533722672"
+                            }
+                        }
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "title": "Created At",
+                        "example": "2026-07-24T12:00:00.000Z"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "title": "Updated At",
+                        "example": "2026-07-24T12:05:00.000Z"
+                    },
+                    "archived": {
+                        "type": "boolean",
+                        "title": "Archived",
+                        "example": false
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9IjI1MDAiIHZpZXdCb3g9IjYuMjA4NTYyODMgLjY0NDk4ODI0IDI0NC4yNjk0MzcxNyAyNTEuMjQ3MDExNzYiIHdpZHRoPSIyNTAwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Im0xOTEuMzg1IDg1LjY5NHYtMjkuNTA2YTIyLjcyMiAyMi43MjIgMCAwIDAgMTMuMTAxLTIwLjQ4di0uNjc3YzAtMTIuNTQ5LTEwLjE3My0yMi43MjItMjIuNzIxLTIyLjcyMmgtLjY3OGMtMTIuNTQ5IDAtMjIuNzIyIDEwLjE3My0yMi43MjIgMjIuNzIydi42NzdhMjIuNzIyIDIyLjcyMiAwIDAgMCAxMy4xMDEgMjAuNDh2MjkuNTA2YTY0LjM0MiA2NC4zNDIgMCAwIDAgLTMwLjU5NCAxMy40N2wtODAuOTIyLTYzLjAzYy41NzctMi4wODMuODc4LTQuMjI1LjkxMi02LjM3NWEyNS42IDI1LjYgMCAxIDAgLTI1LjYzMyAyNS41NSAyNS4zMjMgMjUuMzIzIDAgMCAwIDEyLjYwNy0zLjQzbDc5LjY4NSA2Mi4wMDdjLTE0LjY1IDIyLjEzMS0xNC4yNTggNTAuOTc0Ljk4NyA3Mi43bC0yNC4yMzYgMjQuMjQzYy0xLjk2LS42MjYtNC0uOTU5LTYuMDU3LS45ODctMTEuNjA3LjAxLTIxLjAxIDkuNDIzLTIxLjAwNyAyMS4wMy4wMDMgMTEuNjA2IDkuNDEyIDIxLjAxNCAyMS4wMTggMjEuMDE3IDExLjYwNy4wMDMgMjEuMDItOS40IDIxLjAzLTIxLjAwN2EyMC43NDcgMjAuNzQ3IDAgMCAwIC0uOTg4LTYuMDU2bDIzLjk3Ni0yMy45ODVjMjEuNDIzIDE2LjQ5MiA1MC44NDYgMTcuOTEzIDczLjc1OSAzLjU2MiAyMi45MTItMTQuMzUyIDM0LjQ3NS00MS40NDYgMjguOTg1LTY3LjkxOC01LjQ5LTI2LjQ3My0yNi44NzMtNDYuNzM0LTUzLjYwMy01MC43OTJtLTkuOTM4IDk3LjA0NGEzMy4xNyAzMy4xNyAwIDEgMSAwLTY2LjMxNmMxNy44NS42MjUgMzIgMTUuMjcyIDMyLjAxIDMzLjEzNC4wMDggMTcuODYtMTQuMTI3IDMyLjUyMi0zMS45NzcgMzMuMTY1IiBmaWxsPSIjZmY3YTU5Ii8+PC9zdmc+"
+}

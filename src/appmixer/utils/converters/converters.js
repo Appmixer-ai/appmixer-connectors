@@ -6,7 +6,9 @@ let pdfjslib;
 const {
     getCSVReadStream,
     csvToJsonTransform,
-    jsonToCsvTransform
+    jsonToCsvTransform,
+    jsonArrayGuard,
+    jsonObjectItemGuard
 } = require('./csvTransforms');
 
 module.exports = {
@@ -83,11 +85,14 @@ module.exports = {
     jsonToCsv: async function(context, { sourceFileId, jsonPath = '*', newFileName }) {
 
         const readStream = await context.getFileReadStream(sourceFileId);
+        const createError = message => new context.CancelError(message);
 
         return new Promise((resolve, reject) => {
             const stream = pipeline(
                 readStream,
+                jsonArrayGuard(createError),
                 JSONStream.parse(jsonPath),
+                jsonObjectItemGuard(createError),
                 jsonToCsvTransform(),
                 (e) => {
                     if (e) reject(e);
