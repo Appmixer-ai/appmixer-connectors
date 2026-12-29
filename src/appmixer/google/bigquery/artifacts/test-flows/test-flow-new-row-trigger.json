@@ -1,0 +1,190 @@
+{
+    "name": "E2E Google BigQuery - new row trigger",
+    "description": "Runs NewRow on a 150-row query (more than one 100-row batch) plus one row whose id changes every 30 seconds, and asserts the new row is emitted.",
+    "flow": {
+        "ffe03ed2-0a7e-4088-82d2-4b8e6c137726": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cca2df3a-17f9-43c5-924c-356d95b6ca37": {
+            "type": "appmixer.google.bigquery.NewRow",
+            "label": "NewRow",
+            "x": 64,
+            "y": 144,
+            "source": {},
+            "version": "1.0.2",
+            "config": {
+                "properties": {
+                    "projectId": "appmixer-qa",
+                    "query": "SELECT id, 'row' AS name FROM UNNEST(GENERATE_ARRAY(1, 150)) AS id WHERE ? >= 0 UNION ALL SELECT DIV(UNIX_SECONDS(CURRENT_TIMESTAMP()), 30) AS id, 'e2e-new' AS name",
+                    "idField": "id",
+                    "detectOnStop": false
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "dcb4d4f8-eba5-4b20-a544-0c848ced0946": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cca2df3a-17f9-43c5-924c-356d95b6ca37": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cca2df3a-17f9-43c5-924c-356d95b6ca37": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "423c8bc8-b052-4f22-992b-f954db370920": {
+                                            "variable": "$.cca2df3a-17f9-43c5-924c-356d95b6ca37.out.row",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.name"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "fa1ded86-b295-46dd-8958-bc5ab3e46ea5": {
+                                            "variable": "$.cca2df3a-17f9-43c5-924c-356d95b6ca37.out.row",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{423c8bc8-b052-4f22-992b-f954db370920}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-new"
+                                            },
+                                            {
+                                                "field": "{{{fa1ded86-b295-46dd-8958-bc5ab3e46ea5}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]{8,}$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "45e30f70-a38f-44be-aacc-58c9f1a12b36": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "dcb4d4f8-eba5-4b20-a544-0c848ced0946": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 300
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7427427f-eadd-4205-9cae-a00e65ce124a": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "45e30f70-a38f-44be-aacc-58c9f1a12b36": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "45e30f70-a38f-44be-aacc-58c9f1a12b36": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "664afc6f-fd12-4501-831e-017377ede270": {
+                                            "variable": "$.45e30f70-a38f-44be-aacc-58c9f1a12b36.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google BigQuery - new row trigger",
+                                    "result": "{{{664afc6f-fd12-4501-831e-017377ede270}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "1f2d4e10-b9ee-4c81-9f4f-0b77636862c1": {
+            "x": 272,
+            "y": -224,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe trigger polls a **synthetic query** (no table needed): 150 static rows from `GENERATE_ARRAY` plus one row whose `id` is the current 30-second slot, so a new id appears every 30 seconds. The first poll stores the baseline; a later poll sees the new id and emits it.\n\n- 151 rows > the 100-row batch, so every poll extends the trigger's lock between batches.\n- Requires a connected Google account that can run query jobs in the BigQuery project `appmixer-qa` (change `projectId` on another tenant).\n- The `WHERE ? >= 0` keeps the `?` timestamp placeholder bound without filtering rows. Do not remove it."
+        }
+    }
+}

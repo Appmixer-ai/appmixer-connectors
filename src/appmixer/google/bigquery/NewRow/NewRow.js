@@ -8,8 +8,10 @@ async function processNewRowStream(rowsStream, context, storeId, idField, lock) 
 
     let nRows = 0;
     const streamProcessor = new StreamProcessor();
-    streamProcessor.onBatchProcessed(() => {
-        lock.extend(parseInt(context.config.lockExtendTime, 10) || 1000 * 60 * 2);
+    streamProcessor.onBatchProcessed(async () => {
+        // A lock that cannot be extended stops the run: processStream rejects, updatedSince stays
+        // where it was and the next tick queries the same rows again.
+        await lock.extend(parseInt(context.config.lockExtendTime, 10) || 1000 * 60 * 2);
     });
     await streamProcessor.processStream(rowsStream, context, storeId, idField, (storeId, rowId, row) => {
         nRows++;
@@ -78,7 +80,7 @@ async function startRoutine(context) {
 
     } finally {
         if (lock) {
-            lock.unlock();
+            await lock.unlock();
         }
     }
 }
@@ -128,7 +130,7 @@ module.exports = {
             await context.stateSet('updatedSince', now);
         } finally {
             if (lock) {
-                lock.unlock();
+                await lock.unlock();
             }
         }
     },
