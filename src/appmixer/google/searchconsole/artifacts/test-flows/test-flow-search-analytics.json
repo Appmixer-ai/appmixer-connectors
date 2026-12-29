@@ -1,0 +1,363 @@
+{
+    "name": "E2E Google Search Console - search analytics",
+    "description": "Find Sites (owner) → Query Search Analytics (last 30 days by date) → Inspect URL (the property home page) → Assert.",
+    "notes": {
+        "b74e6ff7-16dc-4b85-bedb-6c76e208b91a": {
+            "x": 64,
+            "y": -272,
+            "width": 672,
+            "height": 192,
+            "content": "## ⚠️ Test data assumption\n\nThe connected Google account must own at least one verified Search Console property (permission **Owner**). The flow takes the first one Find Sites returns with Permission Level Owner. See artifacts/test-flows/README.md.\n\nQuery Search Analytics may return no rows for a property without traffic; the Assert only checks that it answered."
+        }
+    },
+    "flow": {
+        "e4305f66-3edb-4d3c-b7fe-90472da3c5e9": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e6de5142-5164-4cb5-b9de-6e76214d3d35": {
+            "type": "appmixer.google.searchconsole.FindSites",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e4305f66-3edb-4d3c-b7fe-90472da3c5e9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e4305f66-3edb-4d3c-b7fe-90472da3c5e9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "permissionLevel": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "permissionLevel": "siteOwner",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5d502bb2-b475-4f1d-84a3-46bde80048d7": {
+            "type": "appmixer.google.searchconsole.QuerySearchAnalytics",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e6de5142-5164-4cb5-b9de-6e76214d3d35": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e6de5142-5164-4cb5-b9de-6e76214d3d35": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteUrl": {
+                                        "504cffc4-969f-46ee-a55b-7d03e8b559b4": {
+                                            "variable": "$.e6de5142-5164-4cb5-b9de-6e76214d3d35.out.siteUrl",
+                                            "functions": []
+                                        }
+                                    },
+                                    "startDate": {
+                                        "f3f7d456-494e-4b0d-84c0-c2db137a1377": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": -30
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "endDate": {
+                                        "00a15e99-a7c9-4df7-a6c6-5053f06879e1": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "days": {
+                                                            "value": -1
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYY-MM-DD"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "dimensions": {},
+                                    "type": {},
+                                    "dataState": {},
+                                    "aggregationType": {},
+                                    "rowLimit": {},
+                                    "startRow": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "siteUrl": "{{{504cffc4-969f-46ee-a55b-7d03e8b559b4}}}",
+                                    "startDate": "{{{f3f7d456-494e-4b0d-84c0-c2db137a1377}}}",
+                                    "endDate": "{{{00a15e99-a7c9-4df7-a6c6-5053f06879e1}}}",
+                                    "dimensions": [
+                                        "date"
+                                    ],
+                                    "type": "web",
+                                    "dataState": "all",
+                                    "aggregationType": "auto",
+                                    "rowLimit": 31,
+                                    "startRow": 0,
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f2a09652-4889-4b8a-81b7-11a416e0c94a": {
+            "type": "appmixer.google.searchconsole.InspectUrl",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "5d502bb2-b475-4f1d-84a3-46bde80048d7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5d502bb2-b475-4f1d-84a3-46bde80048d7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteUrl": {
+                                        "ebee4c85-5f69-46b9-928f-a6b9cd280564": {
+                                            "variable": "$.e6de5142-5164-4cb5-b9de-6e76214d3d35.out.siteUrl",
+                                            "functions": []
+                                        }
+                                    },
+                                    "inspectionUrl": {
+                                        "336fd24c-1503-4aec-8374-fada90448015": {
+                                            "variable": "$.e6de5142-5164-4cb5-b9de-6e76214d3d35.out.siteUrl",
+                                            "functions": [
+                                                {
+                                                    "name": "g_replace",
+                                                    "params": [
+                                                        {
+                                                            "value": "sc-domain:"
+                                                        },
+                                                        {
+                                                            "value": "https://"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "languageCode": {}
+                                },
+                                "lambda": {
+                                    "siteUrl": "{{{ebee4c85-5f69-46b9-928f-a6b9cd280564}}}",
+                                    "inspectionUrl": "{{{336fd24c-1503-4aec-8374-fada90448015}}}",
+                                    "languageCode": "en-US"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "59fcecf2-2326-440e-b792-305728cdc7f5": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f2a09652-4889-4b8a-81b7-11a416e0c94a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f2a09652-4889-4b8a-81b7-11a416e0c94a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "251fa374-2666-490e-a3e0-488c10942130": {
+                                            "variable": "$.e6de5142-5164-4cb5-b9de-6e76214d3d35.out.permissionLevel",
+                                            "functions": []
+                                        },
+                                        "203dda76-ca5e-4f56-a5a3-c93c1e6cb24d": {
+                                            "variable": "$.5d502bb2-b475-4f1d-84a3-46bde80048d7.out.count",
+                                            "functions": []
+                                        },
+                                        "468f711b-1f8f-4fd3-9692-929d16310b0f": {
+                                            "variable": "$.f2a09652-4889-4b8a-81b7-11a416e0c94a.out.indexStatusResult.verdict",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{251fa374-2666-490e-a3e0-488c10942130}}}",
+                                                "assertion": "equal",
+                                                "expected": "siteOwner"
+                                            },
+                                            {
+                                                "field": "{{{203dda76-ca5e-4f56-a5a3-c93c1e6cb24d}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{468f711b-1f8f-4fd3-9692-929d16310b0f}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2a325577-302d-41a8-8d94-fcf2341aec10": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "59fcecf2-2326-440e-b792-305728cdc7f5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 120
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "61e9ad0a-9253-43c5-9f53-4288df5a88ba": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2a325577-302d-41a8-8d94-fcf2341aec10": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "2a325577-302d-41a8-8d94-fcf2341aec10": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "bdb9bc60-d925-43b1-9a93-f3d8a084963c": {
+                                            "variable": "$.2a325577-302d-41a8-8d94-fcf2341aec10.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google Search Console - search analytics",
+                                    "result": "{{{bdb9bc60-d925-43b1-9a93-f3d8a084963c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

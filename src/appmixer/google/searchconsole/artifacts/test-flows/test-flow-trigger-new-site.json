@@ -1,0 +1,328 @@
+{
+    "name": "E2E Google Search Console - new site trigger",
+    "description": "New Site (polling): the flow adds a unique property after the first poll; the trigger reports it and the flow deletes it.",
+    "notes": {
+        "2ecd115b-72fd-489c-8899-62055340b628": {
+            "x": 64,
+            "y": -272,
+            "width": 672,
+            "height": 192,
+            "content": "## ⏱ Timing\n\nThe Wait lets New Site record its baseline on the first tick: a property added before that is never reported. The flow adds **https://appmixer-e2e-t-<timestamp>.example.com/** after it and deletes it once the trigger fires. Do not run it in parallel with the sites flow."
+        }
+    },
+    "flow": {
+        "ad09ec2f-9575-437d-9333-18d21e55aa61": {
+            "type": "appmixer.google.searchconsole.NewSite",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1c5d5c43-2c4a-478d-a4f0-d955aea8d55f": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ad09ec2f-9575-437d-9333-18d21e55aa61": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ad09ec2f-9575-437d-9333-18d21e55aa61": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e64c9ad1-117f-4e72-9d30-179492f74aad": {
+                                            "variable": "$.ad09ec2f-9575-437d-9333-18d21e55aa61.out.siteUrl",
+                                            "functions": []
+                                        },
+                                        "0962b5e7-ed4a-4bc1-a8c2-1309a9a457ed": {
+                                            "variable": "$.ad09ec2f-9575-437d-9333-18d21e55aa61.out.permissionLevel",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e64c9ad1-117f-4e72-9d30-179492f74aad}}}",
+                                                "assertion": "regex",
+                                                "regex": "^https://appmixer-e2e-t-[0-9]+\\.example\\.com/$"
+                                            },
+                                            {
+                                                "field": "{{{0962b5e7-ed4a-4bc1-a8c2-1309a9a457ed}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3b40d934-c4c3-4500-a05e-887f0441d069": {
+            "type": "appmixer.google.searchconsole.DeleteSite",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1c5d5c43-2c4a-478d-a4f0-d955aea8d55f": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1c5d5c43-2c4a-478d-a4f0-d955aea8d55f": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteUrl": {
+                                        "5b22f87b-f96a-4fd5-800a-653b3985bbbf": {
+                                            "variable": "$.ad09ec2f-9575-437d-9333-18d21e55aa61.out.siteUrl",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteUrl": "{{{5b22f87b-f96a-4fd5-800a-653b3985bbbf}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bdf5188f-555b-4aa2-a3cc-aaccbee33c1e": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b246f970-0ad9-48ae-988b-4abd896dd33a": {
+            "type": "appmixer.utils.controls.SetVariable",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bdf5188f-555b-4aa2-a3cc-aaccbee33c1e": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bdf5188f-555b-4aa2-a3cc-aaccbee33c1e": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "variables": {
+                                        "83967303-e1db-4243-8f97-89dfa7fe3da4": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "variables": {
+                                        "ADD": [
+                                            {
+                                                "type": "text",
+                                                "name": "uuid",
+                                                "text": "{{{83967303-e1db-4243-8f97-89dfa7fe3da4}}}"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3f219e2b-1273-43c2-8f48-26b556abbfc9": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b246f970-0ad9-48ae-988b-4abd896dd33a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b246f970-0ad9-48ae-988b-4abd896dd33a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "df7ad88d-d3bb-463a-ad6f-6b9b872a2008": {
+            "type": "appmixer.google.searchconsole.AddSite",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "3f219e2b-1273-43c2-8f48-26b556abbfc9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "3f219e2b-1273-43c2-8f48-26b556abbfc9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "siteUrl": {
+                                        "3769b88f-d49d-422e-9d84-679b3b403591": {
+                                            "variable": "$.b246f970-0ad9-48ae-988b-4abd896dd33a.out.uuid",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "siteUrl": "https://appmixer-e2e-t-{{{3769b88f-d49d-422e-9d84-679b3b403591}}}.example.com/"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "de38967b-eaeb-4dcb-8f08-8230625618ca": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1c5d5c43-2c4a-478d-a4f0-d955aea8d55f": [
+                        "out"
+                    ],
+                    "3b40d934-c4c3-4500-a05e-887f0441d069": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f665c654-5088-4330-9c17-e56f16ab2c15": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "de38967b-eaeb-4dcb-8f08-8230625618ca": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "de38967b-eaeb-4dcb-8f08-8230625618ca": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "89c265ec-2ee2-4147-b609-d201a5e2af8c": {
+                                            "variable": "$.de38967b-eaeb-4dcb-8f08-8230625618ca.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Google Search Console - new site trigger",
+                                    "result": "{{{89c265ec-2ee2-4147-b609-d201a5e2af8c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

@@ -1,0 +1,296 @@
+{
+    "name": "appmixer.google.searchconsole.InspectUrl",
+    "label": "Inspect URL",
+    "description": "Get the indexed status of a URL as Google sees it: whether it is indexed, when it was crawled, its canonical URL and its rich results and AMP status. Limited to 2,000 inspections per day and 600 per minute for each property.",
+    "author": "Appmixer <info@appmixer.com>",
+    "version": "1.0.0",
+    "auth": {
+        "service": "appmixer:google",
+        "scope": [
+            "https://www.googleapis.com/auth/webmasters"
+        ]
+    },
+    "quota": {
+        "manager": "appmixer:google:searchconsole",
+        "resources": [
+            "requests",
+            "urlInspection"
+        ],
+        "scope": {
+            "userId": "{{userId}}"
+        }
+    },
+    "inPorts": [
+        {
+            "name": "in",
+            "schema": {
+                "type": "object",
+                "properties": {
+                    "siteUrl": {
+                        "type": "string"
+                    },
+                    "inspectionUrl": {
+                        "type": "string"
+                    },
+                    "languageCode": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "siteUrl",
+                    "inspectionUrl"
+                ]
+            },
+            "inspector": {
+                "inputs": {
+                    "siteUrl": {
+                        "type": "text",
+                        "index": 1,
+                        "label": "Site URL",
+                        "source": {
+                            "url": "/component/appmixer/google/searchconsole/ListSites?outPort=out",
+                            "data": {
+                                "properties": {
+                                    "isSource": true
+                                },
+                                "transform": "./ListSites#toSelectArray"
+                            }
+                        },
+                        "tooltip": "Pick a property, or type its URL as Search Console shows it: <code>https://www.example.com/</code> for a URL-prefix property (with the trailing slash) or <code>sc-domain:example.com</code> for a Domain property."
+                    },
+                    "inspectionUrl": {
+                        "type": "text",
+                        "index": 2,
+                        "label": "Inspection URL",
+                        "tooltip": "The full URL to inspect. It must be on the property, for example <code>https://www.example.com/pricing</code>."
+                    },
+                    "languageCode": {
+                        "type": "text",
+                        "index": 3,
+                        "label": "Language Code",
+                        "tooltip": "Language of the issue messages, as an IETF BCP-47 code, for example <code>en-US</code> (default) or <code>de-CH</code>."
+                    }
+                }
+            }
+        }
+    ],
+    "outPorts": [
+        {
+            "name": "out",
+            "schema": {
+                "type": "object",
+                "required": [
+                    "indexStatusResult"
+                ],
+                "properties": {
+                    "inspectionResultLink": {
+                        "type": "string",
+                        "title": "Inspection Result Link",
+                        "example": "https://search.google.com/search-console/inspect?resource_id=sc-domain:example.com&id=AbC123"
+                    },
+                    "indexStatusResult": {
+                        "type": "object",
+                        "title": "Index Status",
+                        "properties": {
+                            "verdict": {
+                                "type": "string",
+                                "title": "Index Status.Verdict",
+                                "example": "PASS"
+                            },
+                            "coverageState": {
+                                "type": "string",
+                                "title": "Index Status.Coverage State",
+                                "example": "Submitted and indexed"
+                            },
+                            "robotsTxtState": {
+                                "type": "string",
+                                "title": "Index Status.Robots.txt State",
+                                "example": "ALLOWED"
+                            },
+                            "indexingState": {
+                                "type": "string",
+                                "title": "Index Status.Indexing State",
+                                "example": "INDEXING_ALLOWED"
+                            },
+                            "lastCrawlTime": {
+                                "type": "string",
+                                "format": "date-time",
+                                "title": "Index Status.Last Crawl Time",
+                                "example": "2026-11-28T06:41:22Z"
+                            },
+                            "pageFetchState": {
+                                "type": "string",
+                                "title": "Index Status.Page Fetch State",
+                                "example": "SUCCESSFUL"
+                            },
+                            "googleCanonical": {
+                                "type": "string",
+                                "title": "Index Status.Google Canonical",
+                                "example": "https://www.example.com/pricing"
+                            },
+                            "userCanonical": {
+                                "type": "string",
+                                "title": "Index Status.User Canonical",
+                                "example": "https://www.example.com/pricing"
+                            },
+                            "crawledAs": {
+                                "type": "string",
+                                "title": "Index Status.Crawled As",
+                                "example": "MOBILE"
+                            },
+                            "sitemap": {
+                                "type": "array",
+                                "title": "Index Status.Sitemaps",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "https://www.example.com/sitemap.xml"
+                                ]
+                            },
+                            "referringUrls": {
+                                "type": "array",
+                                "title": "Index Status.Referring URLs",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "https://www.example.com/"
+                                ]
+                            }
+                        }
+                    },
+                    "mobileUsabilityResult": {
+                        "type": "object",
+                        "title": "Mobile Usability",
+                        "properties": {
+                            "verdict": {
+                                "type": "string",
+                                "title": "Mobile Usability.Verdict",
+                                "example": "VERDICT_UNSPECIFIED"
+                            },
+                            "issues": {
+                                "type": "array",
+                                "title": "Mobile Usability.Issues",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "issueType": {
+                                            "type": "string",
+                                            "title": "Issue Type",
+                                            "example": "USE_LEGIBLE_FONT_SIZES"
+                                        },
+                                        "severity": {
+                                            "type": "string",
+                                            "title": "Severity",
+                                            "example": "WARNING"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "title": "Message",
+                                            "example": "Text too small to read"
+                                        }
+                                    }
+                                },
+                                "example": []
+                            }
+                        }
+                    },
+                    "richResultsResult": {
+                        "type": "object",
+                        "title": "Rich Results",
+                        "properties": {
+                            "verdict": {
+                                "type": "string",
+                                "title": "Rich Results.Verdict",
+                                "example": "PASS"
+                            },
+                            "detectedItems": {
+                                "type": "array",
+                                "title": "Rich Results.Detected Items",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "richResultType": {
+                                            "type": "string",
+                                            "title": "Rich Result Type",
+                                            "example": "Breadcrumbs"
+                                        },
+                                        "items": {
+                                            "type": "array",
+                                            "title": "Items",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {}
+                                            },
+                                            "example": [
+                                                {
+                                                    "name": "Unnamed item",
+                                                    "issues": []
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "richResultType": "Breadcrumbs",
+                                        "items": [
+                                            {
+                                                "name": "Unnamed item",
+                                                "issues": []
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "ampResult": {
+                        "type": "object",
+                        "title": "AMP",
+                        "properties": {
+                            "verdict": {
+                                "type": "string",
+                                "title": "AMP.Verdict",
+                                "example": "PASS"
+                            },
+                            "ampUrl": {
+                                "type": "string",
+                                "title": "AMP.AMP URL",
+                                "example": "https://www.example.com/amp/pricing"
+                            },
+                            "indexingState": {
+                                "type": "string",
+                                "title": "AMP.Indexing State",
+                                "example": "AMP_INDEXING_ALLOWED"
+                            },
+                            "ampIndexStatusVerdict": {
+                                "type": "string",
+                                "title": "AMP.Index Status Verdict",
+                                "example": "PASS"
+                            },
+                            "pageFetchState": {
+                                "type": "string",
+                                "title": "AMP.Page Fetch State",
+                                "example": "SUCCESSFUL"
+                            },
+                            "robotsTxtState": {
+                                "type": "string",
+                                "title": "AMP.Robots.txt State",
+                                "example": "ALLOWED"
+                            },
+                            "lastCrawlTime": {
+                                "type": "string",
+                                "format": "date-time",
+                                "title": "AMP.Last Crawl Time",
+                                "example": "2026-11-28T06:41:22Z"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHZpZXdCb3g9IjQgMy43NSAzMiAzMiI+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0ibTExLjA4MSAzMC41MjctNC43MiA0LjcyMWEuOTMzLjkzMyAwIDAgMS0xLjMxNyAwbC0uMjkyLS4yOTJhLjkzMy45MzMgMCAwIDEgMC0xLjMxNmw0LjcyLTQuNzIxYS45MzMuOTMzIDAgMCAxIDEuMzE4IDBsLjI5MS4yOTFhLjkzLjkzIDAgMCAxIDAgMS4zMTciLz48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMjMuNzUgMzIuNWg2LjA0MmE2LjA0IDYuMDQgMCAwIDAgNi4wNDEtNi4wNDJ2LTE2LjI1YTYuMDQgNi4wNCAwIDAgMC02LjA0MS02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDF6Ii8+PHBhdGggZmlsbD0iI0ZCQkMwNCIgZD0iTTEzLjc1IDMyLjVhNi4wNCA2LjA0IDAgMCAwIDYuMDQyLTYuMDQyIDYuMDQgNi4wNCAwIDAgMC02LjA0Mi02LjA0MSA2LjA0IDYuMDQgMCAwIDAtNi4wNDIgNi4wNDFBNi4wNCA2LjA0IDAgMCAwIDEzLjc1IDMyLjUiLz48cGF0aCBmaWxsPSIjMzRBODUzIiBkPSJNMjcuOTcgMzIuNWgtNS44ODdhNi4wNCA2LjA0IDAgMCAxLTYuMDQxLTYuMDQydi03LjkxNmE2LjA0IDYuMDQgMCAwIDEgNi4wNDEtNi4wNDIgNi4wNCA2LjA0IDAgMCAxIDYuMDQyIDYuMDQydjEzLjgwNGEuMTU0LjE1NCAwIDAgMS0uMTU0LjE1NHoiLz48cGF0aCBmaWxsPSIjMTk2N0QyIiBkPSJNMjguMTI1IDMyLjM0NlYxOC41NDJhNi4wNCA2LjA0IDAgMCAwLTQuMzc1LTUuODA3VjMyLjVoNC4yMmEuMTU0LjE1NCAwIDAgMCAuMTU1LS4xNTQiLz48cGF0aCBmaWxsPSIjRUE0MzM1IiBkPSJNMTkuNzkyIDI2LjU3NWE2LjA0IDYuMDQgMCAwIDAtMy43NS01LjU5djUuNTljMCAxLjcyLjcyIDMuMjczIDEuODc1IDQuMzczYTYuMDIgNi4wMiAwIDAgMCAxLjg3NS00LjM3MyIvPjwvc3ZnPg=="
+}
