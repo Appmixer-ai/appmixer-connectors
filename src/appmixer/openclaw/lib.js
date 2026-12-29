@@ -1,8 +1,17 @@
 'use strict';
 
-const DEFAULT_HOOKS_PATH = '/hooks';
-// One path segment of the hooks prefix, or a mapped hook's name: no slash, no dot-only segment
-const SEGMENT = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]*$/;
+const crypto = require('crypto');
+
+// Every route of the Flow Bridge plugin for OpenClaw (openclaw-flow-bridge) lives under this prefix
+const PLUGIN_PATH = '/plugins/flow-bridge';
+// The echo of a call (its own ID, the agent or task, the correlation ID) rides in the callback
+// URL, not in component state: one component has one webhook URL for all its calls, and the
+// result can arrive before a state write after the call would have committed.
+const ECHO_PARAM = 'echo';
+// The echo is signed with a key derived from the plugin secret and the component ID, so a caller
+// who did not get the URL from this component cannot make Done or Progress fire. Derived, not
+// kept in state: stopping a flow wipes its state, and runs started before keep reporting.
+const SIGNATURE_PARAM = 'sig';
 
 /**
  * A CancelError when a component context is at hand (a bad input or account value does not
@@ -16,12 +25,12 @@ function failure(context, message) {
 }
 
 /**
- * The first line of a gateway error response: `{ ok: false, error }` JSON, or plain text
- * for early method/auth/path failures.
+ * The reason in a plugin error response (`{ ok: false, error }`), or the first line of a plain
+ * text answer from a proxy.
  * @param {object} error error thrown by context.httpRequest
  * @returns {string}
  */
-function gatewayErrorText(error) {
+function errorText(error) {
 
     const data = error.response && error.response.data;
     if (data && typeof data === 'object') {
@@ -30,14 +39,38 @@ function gatewayErrorText(error) {
     return String(data || error.message || '').split('\n')[0].slice(0, 500);
 }
 
+function sign(secret, value) {
+
+    return crypto.createHmac('sha256', secret).update(value).digest('hex');
+}
+
+function signingKey(context) {
+
+    const secret = (context.auth || {}).secret;
+    return secret ? sign(secret, `appmixer.openclaw:${context.componentId}`) : null;
+}
+
+function signatureMatches(key, raw, signature) {
+
+    if (!key || typeof signature !== 'string' || !/^[0-9a-f]{64}$/.test(signature)) return false;
+    const expected = Buffer.from(sign(key, raw), 'hex');
+    const actual = Buffer.from(signature, 'hex');
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+}
+
+function text(value) {
+
+    return value === undefined || value === null ? '' : String(value);
+}
+
 module.exports = {
 
-    DEFAULT_HOOKS_PATH,
+    PLUGIN_PATH,
 
     /**
-     * The origin of the gateway the account points at. The account's hook token is sent to
-     * it, so it must be an https URL with no credentials in it; any path, query or fragment
-     * typed into the field is dropped.
+     * The origin of the gateway the account points at. The plugin secret is sent to it, so it
+     * must be an https URL with no credentials in it; any path, query or fragment typed into
+     * the field is dropped.
      * @param {string} value the Gateway URL account field
      * @param {object} [context] component context, for CancelError
      * @returns {string} e.g. https://openclaw.example.com
@@ -51,60 +84,12 @@ module.exports = {
             throw failure(context, `Gateway URL is not a valid URL: ${value}`);
         }
         if (parsed.protocol !== 'https:') {
-            throw failure(context, 'Gateway URL must use https: the hook token travels with every request.');
+            throw failure(context, 'Gateway URL must use https: the plugin secret travels with every request.');
         }
         if (parsed.username || parsed.password) {
             throw failure(context, 'Gateway URL must not contain credentials.');
         }
         return parsed.origin;
-    },
-
-    /**
-     * The hooks prefix of the gateway (`hooks.path` in its config), `/hooks` when empty.
-     * @param {string} value the Hooks Path account field
-     * @param {object} [context] component context, for CancelError
-     * @returns {string} e.g. /hooks
-     */
-    hooksPath(value, context) {
-
-        const trimmed = String(value || '').trim().replace(/\/+$/, '');
-        if (!trimmed) {
-            return DEFAULT_HOOKS_PATH;
-        }
-        const segments = trimmed.replace(/^\//, '').split('/');
-        if (!segments.every(segment => SEGMENT.test(segment))) {
-            throw failure(context, `Hooks Path must be a plain path such as /hooks, got ${value}.`);
-        }
-        return '/' + segments.join('/');
-    },
-
-    /**
-     * The URL every hook lives under: the gateway origin plus the hooks prefix.
-     * @param {object} auth the account (context.auth in a component, the context in auth.js)
-     * @param {object} [context] component context, for CancelError
-     * @returns {string} e.g. https://openclaw.example.com/hooks
-     */
-    hooksBaseUrl(auth, context) {
-
-        const origin = module.exports.gatewayOrigin(auth.gatewayUrl, context);
-        return origin + module.exports.hooksPath(auth.hooksPath, context);
-    },
-
-    /**
-     * A mapped hook's name, as the last path segment: letters, digits, dot, dash, underscore.
-     * @param {object} context component context
-     * @param {string} name
-     * @returns {string}
-     */
-    hookName(context, name) {
-
-        const trimmed = String(name || '').trim().replace(/^\/+/, '');
-        if (!SEGMENT.test(trimmed)) {
-            throw new context.CancelError(
-                `Hook must be the name of a mapped hook such as github-issue (letters, digits, ".", "-", "_"), got ${name}.`
-            );
-        }
-        return trimmed;
     },
 
     /**
@@ -114,62 +99,184 @@ module.exports = {
      */
     authHeaders(auth) {
 
-        return { 'Authorization': `Bearer ${auth.token}` };
+        return { 'Authorization': `Bearer ${auth.secret}` };
     },
 
     /**
-     * POST a JSON body to a path under the hooks prefix. Gateway answers that a retry cannot
-     * fix (bad token, no such hook, invalid payload, body too large) become a CancelError with
-     * the gateway's own reason; throttling, admission timeouts and outages are rethrown so
-     * the engine retries them.
+     * A request to a route of the plugin. Answers a retry cannot fix (bad secret, no plugin, a
+     * request the plugin refused) become a CancelError with the plugin's own reason; throttling
+     * and outages are rethrown so the engine retries them.
      * @param {object} context component context
-     * @param {string} path e.g. /agent or /github-issue
-     * @param {object} data JSON body
-     * @param {object} [options]
-     * @param {string} [options.idempotencyKey] replay key for agent admission
-     * @returns {Promise<{ status: number, data: any }>}
+     * @param {object} options
+     * @param {string} [options.method]
+     * @param {string} options.path e.g. /run
+     * @param {object} [options.data]
+     * @returns {Promise<object>} the response body
      */
-    async postHook(context, path, data, { idempotencyKey } = {}) {
+    async pluginRequest(context, { method = 'GET', path, data }) {
 
-        const url = module.exports.hooksBaseUrl(context.auth, context) + path;
-        const headers = module.exports.authHeaders(context.auth);
-        if (idempotencyKey) {
-            headers['Idempotency-Key'] = String(idempotencyKey);
-        }
+        const url = module.exports.gatewayOrigin(context.auth.gatewayUrl, context) + PLUGIN_PATH + path;
         try {
-            const response = await context.httpRequest({ method: 'POST', url, headers, data });
-            return { status: response.status, data: response.data };
+            const headers = module.exports.authHeaders(context.auth);
+            const response = await context.httpRequest({ method, url, headers, data });
+            return response.data;
         } catch (error) {
             const status = error.response && error.response.status;
-            const reason = gatewayErrorText(error);
+            const reason = errorText(error);
             if (status === 401) {
-                throw new context.CancelError(`The gateway rejected the hook token (HTTP 401) at ${url}. Reconnect the account with the current hooks.token.`);
+                throw new context.CancelError('The gateway rejected the plugin secret (HTTP 401). Reconnect the account with the current secret.');
             }
-            if (status === 403 || status === 404) {
+            if (status === 404 && !(error.response.data && error.response.data.ok === false)) {
                 throw new context.CancelError(
                     // eslint-disable-next-line max-len
-                    `No hook at ${url} (HTTP ${status}). Check that hooks are enabled, that a mapping matches this path, and that a reverse proxy forwards it.`
+                    `No Flow Bridge plugin at ${url} (HTTP 404). Install and enable the openclaw-flow-bridge plugin on the gateway, and check that a reverse proxy forwards ${PLUGIN_PATH}/.`
                 );
             }
-            if (status === 400 || status === 409 || status === 413) {
+            if (status >= 400 && status < 500 && status !== 408 && status !== 429) {
                 throw new context.CancelError(`The gateway refused the request (HTTP ${status}): ${reason}`);
-            }
-            if (status === 500) {
-                throw new context.CancelError(`The hook's mapping or transform failed on the gateway (HTTP 500): ${reason}`);
             }
             throw new Error(status ? `OpenClaw gateway answered HTTP ${status}: ${reason}` : `OpenClaw gateway unreachable: ${error.message}`);
         }
     },
 
     /**
+     * Start a job on the plugin with this component's signed callback URL, and send Out.
+     * @param {object} context component context
+     * @param {object} request the /run body without callbackUrl
+     * @param {object} echo what Progress and Done repeat: { agent } or { task }, correlationId
+     */
+    async startJob(context, request, echo) {
+
+        const key = signingKey(context);
+        if (!key) {
+            throw new context.CancelError('The account has no plugin secret: reconnect the OpenClaw account.');
+        }
+        const signed = { ...echo, callId: crypto.randomUUID() };
+        const raw = JSON.stringify(signed);
+        const base = context.getWebhookUrl();
+        const separator = base.indexOf('?') === -1 ? '?' : '&';
+        const callbackUrl = `${base}${separator}${ECHO_PARAM}=${encodeURIComponent(raw)}&${SIGNATURE_PARAM}=${sign(key, raw)}`;
+
+        const data = await module.exports.pluginRequest(context, { method: 'POST', path: '/run', data: { ...request, callbackUrl } });
+        if (!data || !data.jobId) {
+            // Without a job ID nothing links the run to this flow: fail instead of a silent Done
+            throw new context.CancelError('The gateway accepted the request but returned no job ID, so no result can come back.');
+        }
+        return context.sendJson({
+            jobId: data.jobId,
+            runId: text(data.runId),
+            sessionKey: text(data.sessionKey),
+            ...echo
+        }, 'out');
+    },
+
+    /**
+     * The plugin reporting back: Progress for `"final": false`, Done for the result. Anything
+     * can POST to the webhook URL; only the URL this component handed out carries an echo with
+     * a valid signature.
+     * @param {object} context component context
+     */
+    async handleCallback(context) {
+
+        const content = context.messages.webhook.content || {};
+        const query = content.query || {};
+        const raw = query[ECHO_PARAM];
+        let echo = null;
+        if (typeof raw === 'string' && signatureMatches(signingKey(context), raw, query[SIGNATURE_PARAM])) {
+            try {
+                echo = JSON.parse(raw);
+            } catch (error) {
+                echo = null;
+            }
+        }
+        const body = content.data && typeof content.data === 'object' && !Array.isArray(content.data) ? content.data : null;
+        if (!echo || typeof echo !== 'object' || !body || !body.jobId) {
+            await context.log({ step: 'ignored-callback', reason: 'no valid signature, or no job ID in the body' });
+            return context.response({ ok: false, error: 'unknown job' }, 403);
+        }
+
+        // callId only makes each URL unique; it is not repeated on the ports
+        const repeat = { ...echo };
+        delete repeat.callId;
+        try {
+            if (body.final === false) {
+                await context.sendJson({
+                    jobId: text(body.jobId),
+                    ...repeat,
+                    message: text(body.message),
+                    data: body.data === undefined ? null : body.data
+                }, 'progress');
+            } else {
+                await context.sendJson({
+                    jobId: text(body.jobId),
+                    runId: text(body.runId),
+                    ...repeat,
+                    status: text(body.status) || 'ok',
+                    output: text(body.output),
+                    result: body.result === undefined ? null : body.result,
+                    error: text(body.error)
+                }, 'done');
+            }
+        } finally {
+            // Acknowledge even if the emit threw: without a 2xx the plugin retries, and the
+            // retry re-runs whatever just failed.
+            await context.response({ ok: true });
+        }
+    },
+
+    /**
+     * GET /info of the plugin (agents and tasks), cached for the dropdowns.
+     * @param {object} context component context
+     * @returns {Promise<{ agents: string[], tasks: object[] }>}
+     */
+    async getInfo(context) {
+
+        const key = 'openclaw-info-' + crypto.createHash('sha256')
+            .update(JSON.stringify({ gatewayUrl: context.auth.gatewayUrl, secret: context.auth.secret }))
+            .digest('hex');
+        let lock;
+        try {
+            lock = await context.lock(key);
+            const cached = await context.staticCache.get(key);
+            if (cached) return cached;
+            const data = await module.exports.pluginRequest(context, { path: '/info' });
+            const info = {
+                agents: Array.isArray(data && data.agents) ? data.agents : [],
+                tasks: Array.isArray(data && data.tasks) ? data.tasks : []
+            };
+            await context.staticCache.set(key, info, context.config.listCacheTTL || (2 * 60 * 1000));
+            return info;
+        } finally {
+            if (lock) await lock.unlock();
+        }
+    },
+
+    /**
+     * A whole number of seconds from an optional input.
+     * @param {object} context component context
+     * @param {*} value
+     * @param {string} label
+     * @returns {number|undefined}
+     */
+    seconds(context, value, label) {
+
+        if (value === undefined || value === null || value === '') return undefined;
+        const number = Number(value);
+        if (!Number.isInteger(number) || number < 1) {
+            throw new context.CancelError(`${label} must be a whole number of seconds.`);
+        }
+        return number;
+    },
+
+    /**
      * Resolve a user supplied endpoint (relative path or absolute URL) against the gateway
-     * origin and refuse anything that would send the hook token somewhere else.
+     * origin and refuse anything that would send the plugin secret somewhere else.
      *
      * Resolving through the WHATWG URL parser and comparing the resulting origin also rejects
      * protocol-relative input such as `//example.com/x`, which would otherwise silently resolve
      * to a foreign host.
      * @param {object} context Appmixer component context
-     * @param {string} url relative path (e.g. '/hooks/agent') or absolute URL on the gateway
+     * @param {string} url relative path (e.g. '/plugins/flow-bridge/info') or absolute URL on the gateway
      * @returns {string} absolute URL on the gateway
      */
     resolveApiUrl(context, url) {
@@ -228,11 +335,12 @@ module.exports = {
      * ('{"Accept":"application/json"}'). A plain object and an array of
      * {key, value} rows (also as a JSON string) are accepted too, for values
      * mapped from a variable. Accepting only the array form silently drops
-     * every header and query parameter the user set.
+     * every row the user set.
      * @param {string|object|Array<{key: string, value: *}>} value
+     * @param {string} [label]
      * @returns {object}
      */
-    kvToObject(value) {
+    kvToObject(value, label = 'Request Headers and Query Parameters') {
 
         let input = value;
         if (typeof input === 'string') {
@@ -242,7 +350,7 @@ module.exports = {
             try {
                 input = JSON.parse(input);
             } catch (error) {
-                throw new Error('Request Headers and Query Parameters must be a JSON object of key-value pairs.');
+                throw new Error(`${label} must be a JSON object of key-value pairs.`);
             }
         }
         if (!input || typeof input !== 'object') {
