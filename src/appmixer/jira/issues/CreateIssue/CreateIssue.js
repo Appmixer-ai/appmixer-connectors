@@ -2,6 +2,38 @@
 
 const commons = require('../../jira-commons');
 
+function toLabelList(value) {
+
+    if (value === undefined || value === null || value === '') {
+        return [];
+    }
+    const items = Array.isArray(value) ? value : String(value).split(',');
+    return items
+        .map(item => (typeof item === 'string' ? item.trim() : item))
+        .filter(item => item !== undefined && item !== null && item !== '');
+}
+
+// Merge Additional Labels (a comma-separated string, labels that may not exist in Jira yet)
+// into the `labels` field. `labels` may arrive as an array or a comma-separated string
+// from a variable.
+function mergeLabels(issueInfo) {
+
+    const { additionalLabels } = issueInfo;
+    delete issueInfo.additionalLabels;
+
+    if (issueInfo.labels === undefined && toLabelList(additionalLabels).length === 0) {
+        return issueInfo;
+    }
+
+    const labels = [...new Set([...toLabelList(issueInfo.labels), ...toLabelList(additionalLabels)])];
+    if (labels.length > 0) {
+        issueInfo.labels = labels;
+    } else {
+        delete issueInfo.labels;
+    }
+    return issueInfo;
+}
+
 function buildIssue(issueInfo) {
 
     const {
@@ -103,7 +135,11 @@ module.exports = {
             }
         }
 
+        mergeLabels(issue);
+
         const result = await commons.post(`${apiUrl}issue`, context, buildIssue(issue));
         return context.sendJson(result, 'out');
-    }
+    },
+
+    mergeLabels
 };

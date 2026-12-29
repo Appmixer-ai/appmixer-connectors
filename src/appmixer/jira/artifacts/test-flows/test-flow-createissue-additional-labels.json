@@ -1,0 +1,271 @@
+{
+    "name": "E2E Jira - CreateIssue additional labels",
+    "description": "CreateIssue with Additional Labels (a label that does not exist in Jira yet), read back with GetIssue, then deleted.",
+    "flow": {
+        "ea5a0bd3-13b1-494f-a645-be16a2c2eeea": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1fd37fad-8981-4230-99d7-71cf86350896": {
+            "type": "appmixer.jira.issues.CreateIssue",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ea5a0bd3-13b1-494f-a645-be16a2c2eeea": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "project": "10036",
+                    "issueType": "10048"
+                },
+                "transform": {
+                    "in": {
+                        "ea5a0bd3-13b1-494f-a645-be16a2c2eeea": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "summary": {},
+                                    "additionalLabels": {}
+                                },
+                                "lambda": {
+                                    "summary": "E2E additional labels",
+                                    "additionalLabels": " e2e-appmixer-additional-label , e2e-appmixer-additional-label"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c211e9e1-201e-4bf2-8b64-88f342e94b4c": {
+            "type": "appmixer.jira.issues.GetIssue",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1fd37fad-8981-4230-99d7-71cf86350896": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1fd37fad-8981-4230-99d7-71cf86350896": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "id": {
+                                        "e223fd3d-15e7-40dc-94f9-2122b1539d44": {
+                                            "variable": "$.1fd37fad-8981-4230-99d7-71cf86350896.out.key",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "id": "{{{e223fd3d-15e7-40dc-94f9-2122b1539d44}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6557d547-d681-4bea-81d7-bb3e3606f6b9": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "label": "Assert labels",
+            "source": {
+                "in": {
+                    "c211e9e1-201e-4bf2-8b64-88f342e94b4c": [
+                        "issue"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c211e9e1-201e-4bf2-8b64-88f342e94b4c": {
+                            "issue": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "53452edd-0e06-45a2-96cc-128ca813354b": {
+                                            "variable": "$.c211e9e1-201e-4bf2-8b64-88f342e94b4c.issue.fields.labels",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[0]"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{53452edd-0e06-45a2-96cc-128ca813354b}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-appmixer-additional-label"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0c70bd95-2114-480a-987b-b8deaa25e507": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6557d547-d681-4bea-81d7-bb3e3606f6b9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "88ecf7b1-dd0b-4d9a-b5b7-12e712334147": {
+            "type": "appmixer.jira.issues.DeleteIssue",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0c70bd95-2114-480a-987b-b8deaa25e507": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0c70bd95-2114-480a-987b-b8deaa25e507": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "id": {
+                                        "57ab68ee-dc8d-4806-9fe8-cf4b45c27226": {
+                                            "variable": "$.1fd37fad-8981-4230-99d7-71cf86350896.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "id": "{{{57ab68ee-dc8d-4806-9fe8-cf4b45c27226}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d7129411-5548-4a7b-9557-cd42e3ecda14": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "88ecf7b1-dd0b-4d9a-b5b7-12e712334147": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "88ecf7b1-dd0b-4d9a-b5b7-12e712334147": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "f272e5fd-6fb9-41c7-ba39-0187ec80a309": {
+                                            "variable": "$.0c70bd95-2114-480a-987b-b8deaa25e507.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Jira - CreateIssue additional labels",
+                                    "result": "{{{f272e5fd-6fb9-41c7-ba39-0187ec80a309}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "5fd65de8-775e-4b92-9dbc-72d3790e85b1": {
+            "x": 64,
+            "y": 320,
+            "width": 672,
+            "height": 200,
+            "content": "## ⚠️ Test data assumption\n\nCreateIssue uses project `10036` and issue type `10048` (the same as the other Jira flows). The Labels field must be on that issue type's create screen. If the test tenant differs, set both properties to a project and issue type that exist there.\n\nThe label `e2e-appmixer-additional-label` is sent twice in Additional Labels; the component de-duplicates it, so the issue gets it once."
+        }
+    }
+}

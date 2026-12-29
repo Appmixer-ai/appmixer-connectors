@@ -6,7 +6,23 @@ const excludeFields = ['components', 'issuetype', 'attachment', 'issuelinks', 'p
 
 function createMetaToInspector(fields) {
 
-    return commons.toInspector(fields, excludeFields);
+    const inspector = commons.toInspector(fields, excludeFields);
+
+    // The Labels multiselect offers only labels that already exist in Jira.
+    // Additional Labels takes new ones too; CreateIssue merges both into `labels`.
+    if (inspector.inputs.labels) {
+        inspector.schema.properties.additionalLabels = { type: 'string' };
+        inspector.inputs.additionalLabels = {
+            label: 'Additional Labels',
+            type: 'text',
+            index: inspector.inputs.labels.index + 0.5,
+            tooltip: 'Comma-separated labels to add to the issue, including labels that do not exist ' +
+                'in Jira yet, e.g. <code>customer-request, urgent</code>. They are added to the labels ' +
+                'selected in Labels.'
+        };
+    }
+
+    return inspector;
 }
 
 function updateMetaToInspector(fields) {
