@@ -323,6 +323,28 @@ const idFromCreated = (response) => {
 };
 
 /**
+ * The request body of Create Employee and Update Employee: the named inputs over Additional Fields,
+ * empty inputs left out.
+ */
+const employeeBody = (context, input) => {
+
+    const additional = parseFieldsObject(context, input.additionalFields, 'Additional Fields');
+    return compact({
+        ...additional,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        workEmail: input.workEmail,
+        jobTitle: input.jobTitle,
+        department: input.department,
+        division: input.division,
+        location: input.location,
+        hireDate: toDate(context, input.hireDate, 'Hire Date'),
+        mobilePhone: input.mobilePhone,
+        workPhone: input.workPhone
+    });
+};
+
+/**
  * The changed-employees feed (GET /api/v1/employees/changed): { latest, employees: { id: {...} } }
  * as an array, newest first.
  * @returns {Promise<{latest: string, changes: Array<{employeeId: string, action: string, lastChanged: string}>}>}
@@ -479,8 +501,18 @@ const toEmployeeEventOutput = async (context, event) => {
     if (event.eventType === 'employee.deleted') {
         return event;
     }
-    const employee = await getEmployee(context, event.employeeId);
-    return { ...employee, ...event };
+    try {
+        const employee = await getEmployee(context, event.employeeId);
+        return { ...employee, ...event };
+    } catch (err) {
+        // The connected user may not see the employee (403), or it is gone already (404): the event
+        // still fires, without the record. Throwing would make BambooHR redeliver into the same failure.
+        if (!/returned (403|404)/.test(err.message)) {
+            throw err;
+        }
+        await context.log({ step: 'Employee not readable, emitting the event only', employeeId: event.employeeId, error: err.message });
+        return { id: event.employeeId, ...event };
+    }
 };
 
 /**
@@ -512,15 +544,16 @@ const receiveEmployeeWebhook = async (context, event) => {
     try {
         lock = await context.lock(cacheKey, { ttl: 10 * 1000, retryDelay: 500, maxRetryCount: 3 });
         if (await context.staticCache.get(cacheKey)) {
-            return context.response({});
+            return;
         }
         const output = await toEmployeeEventOutput(context, payload);
         await context.sendJson(output, 'out');
         await context.staticCache.set(cacheKey, true, 60 * 60 * 1000);
     } finally {
         lock && await lock.unlock();
+        // Always acknowledge a verified call: a failure here would fail again on every redelivery.
+        await context.response({});
     }
-    return context.response({});
 };
 
 /**
@@ -568,7 +601,7 @@ const getCached = async (context, path, params) => {
         await context.staticCache.set(key, data, context.config.listCacheTTL || (2 * 60 * 1000));
         return data;
     } finally {
-        lock && lock.unlock();
+        lock && await lock.unlock();
     }
 };
 
@@ -737,6 +770,7 @@ module.exports = {
 
     getEmployee,
     idFromCreated,
+    employeeBody,
     getChangedEmployees,
 
     listTimeOffRequests,

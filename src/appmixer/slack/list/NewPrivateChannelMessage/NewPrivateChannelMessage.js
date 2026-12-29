@@ -30,10 +30,7 @@ module.exports = {
             channel: channelId, oldest: sinceToCompare, limit: 1000
         });
 
-
-        if (response_metadata?.next_cursor) {
-            options.cursor = response_metadata.next_cursor;
-        }
+        let cursor = response_metadata?.next_cursor;
 
         // If there are more messages, we need to fetch them
         if (has_more) {
@@ -42,12 +39,12 @@ module.exports = {
             while (has_more && i < safeguard) {
                 i++;
                 const nextResponse = await web.conversations.history({
-                    channel: channelId, oldest: sinceToCompare, limit: 1000, cursor: options.cursor
+                    channel: channelId, oldest: sinceToCompare, limit: 1000, cursor
                 });
                 messages.push(...nextResponse.messages);
                 has_more = nextResponse.has_more;
                 if (nextResponse.response_metadata?.next_cursor) {
-                    options.cursor = nextResponse.response_metadata.next_cursor;
+                    cursor = nextResponse.response_metadata.next_cursor;
                 }
                 if (!has_more) {
                     break;

@@ -1,5 +1,8 @@
 'use strict';
 
+// Graph API error code for an invalid or expired access token.
+const INVALID_TOKEN_CODE = 190;
+
 module.exports = {
 
     type: 'oauth2',
@@ -74,12 +77,25 @@ module.exports = {
 
         validateAccessToken: async context => {
 
+            const url = `https://graph.facebook.com/v25.0/me?access_token=${context.accessToken}`;
             try {
-                const url = `https://graph.facebook.com/v25.0/me?access_token=${context.accessToken}`;
                 await context.httpRequest.get(url);
-                return true;
             } catch (err) {
-                return false;
+                const status = err.response?.status ?? err.statusCode;
+                const fbError = err.response?.data?.error;
+                // Meta answers a rejected (expired, revoked, malformed) token with HTTP 400 and error code 190.
+                // https://developers.facebook.com/docs/graph-api/guides/error-handling
+                if (fbError?.code === INVALID_TOKEN_CODE || status === 401) {
+                    throw new context.InvalidTokenError(fbError?.message || err.message);
+                }
+                // Meta uses 4xx for rate limits and permission errors too (codes 4, 17, 32, 613, ...).
+                // Throw without the HTTP status so the engine does not take them for a rejected token.
+                const message = fbError?.message || err.message;
+                const error = new Error(`Facebook token validation failed${status ? ` (HTTP ${status})` : ''}: ${message}`);
+                if (fbError?.code !== undefined) {
+                    error.code = fbError.code;
+                }
+                throw error;
             }
         }
     }

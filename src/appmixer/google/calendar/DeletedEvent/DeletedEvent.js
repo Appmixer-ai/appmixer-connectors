@@ -1,16 +1,16 @@
 'use strict';
 const { calendar: googleCalendar } = require('@googleapis/calendar');
 const commons = require('../../google-commons');
-const Promise = require('bluebird');
+const { pollEvents } = require('../lib');
 
 // Google API client & helpers resolving to the response body for convenience
 const calendar = googleCalendar('v3');
-const listEvents = params => calendar.events.list(params).then(res => res.data);
+const listEvents = (params, options) => calendar.events.list(params, options).then(res => res.data);
 
 // Shared fetch: one page of events for a calendar ordered by their last modification, including
 // the deleted (cancelled) ones. Both tick() and test() go through this so the emitted item shape
 // stays identical. `updatedMin` is optional (test() omits the baseline).
-async function getEvents(context, { calendarId, updatedMin, nextPageToken } = {}) {
+async function getEvents(context, { calendarId, updatedMin, nextPageToken, requestOptions } = {}) {
 
     const payload = {
         auth: commons.getOauth2Client(context.auth),
@@ -25,7 +25,7 @@ async function getEvents(context, { calendarId, updatedMin, nextPageToken } = {}
         ...(nextPageToken ? { pageToken: nextPageToken } : {})
     };
 
-    const data = await listEvents(payload);
+    const data = await listEvents(payload, requestOptions);
     const { nextPageToken: responsePageToken, items } = data;
     return { nextPageToken: responsePageToken, items: items || [] };
 }
@@ -50,26 +50,12 @@ module.exports = {
 
         const { calendarId } = context.properties;
 
-        let now = new Date().toISOString();
-
-        const state = await context.loadState();
-        const since = state.since || now;
-
-        let deletedItems = [];
-
-        let { nextPageToken, items } = await getEvents(context, { calendarId, updatedMin: since });
-        deletedItems = deletedItems.concat(items.filter(item => isDeleted(item, since)));
-        while (nextPageToken) {
-            const response = await getEvents(context, { calendarId, updatedMin: since, nextPageToken });
-            nextPageToken = response.nextPageToken;
-            deletedItems = deletedItems.concat(response.items.filter(item => isDeleted(item, since)));
-        }
-
-        await Promise.map(deletedItems, item => {
-            return context.sendJson(Object.assign({ calendarId: calendarId }, item), 'out');
-        }, { concurrency: 5 });
-
-        await context.saveState({ since: now });
+        // Locked, bounded and resumable paging - see lib.js (issue #2838).
+        await pollEvents(context, {
+            getPage: options => getEvents(context, { calendarId, ...options }),
+            filter: isDeleted,
+            emit: item => context.sendJson(Object.assign({ calendarId: calendarId }, item), 'out')
+        });
     },
 
     // Flow Test Mode: emit one realistic deleted event without starting the flow. Uses the same

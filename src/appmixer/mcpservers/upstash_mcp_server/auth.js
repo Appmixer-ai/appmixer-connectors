@@ -47,7 +47,9 @@ module.exports = {
                         : (data?.error?.message || data?.error || data?.message);
                     const reasonText = typeof reason === 'string' && reason ? reason : undefined;
                     if ([401, 403].includes(status)) {
-                        throw new Error(reasonText
+                        // Only InvalidTokenError marks an API key account invalid: the engine does not
+                        // read the status in validate. Never for a 429, a 5xx or a network failure.
+                        throw new context.InvalidTokenError(reasonText
                             ? `Upstash rejected the email and API key: ${reasonText}`
                             : 'Upstash rejected the email and API key.');
                     }

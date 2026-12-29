@@ -40,13 +40,27 @@ module.exports = {
 
         requestAccessToken: 'https://api.hubapi.com/oauth/v1/token',
 
-        requestProfileInfo: {
-            method: 'GET',
-            url: 'https://api.hubapi.com/oauth/v1/access-tokens/{{accessToken}}',
-            headers: {
-                'Authorization': 'Bearer {{accessToken}}',
-                'User-Agent': 'AppMixer'
-            }
+        // The token-info response also holds the access token itself (`token`, `signed_access_token`).
+        // profileInfo is stored unencrypted and returned by GET /accounts, so keep only the fields we use:
+        // `user` names the account, `hub_id` is read by BaseSubscriptionComponent.js and commons.js.
+        requestProfileInfo: async (context) => {
+
+            const { data } = await context.httpRequest({
+                method: 'GET',
+                url: `https://api.hubapi.com/oauth/v1/access-tokens/${encodeURIComponent(context.accessToken)}`,
+                headers: {
+                    'Authorization': `Bearer ${context.accessToken}`,
+                    'User-Agent': 'AppMixer'
+                }
+            });
+
+            return {
+                user: data.user,
+                user_id: data.user_id,
+                hub_id: data.hub_id,
+                hub_domain: data.hub_domain,
+                app_id: data.app_id
+            };
         },
 
         refreshAccessToken: 'https://api.hubapi.com/oauth/v1/token',

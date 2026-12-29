@@ -111,25 +111,17 @@ module.exports = {
             return response.data;
         },
 
+        // The engine ignores the return value and reads the status of the thrown error:
+        // a 401 from Constant Contact means a rejected token, other errors are temporary.
         validateAccessToken: async (context) => {
-            try {
-                await context.httpRequest({
-                    method: 'GET',
-                    url: 'https://api.cc.email/v3/account/summary',
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${context.accessToken}`
-                    }
-                });
-                return true;
-            } catch (error) {
-                // If we get a 401 Unauthorized, the token is invalid
-                if (error.response && error.response.status === 401) {
-                    return false;
+            await context.httpRequest({
+                method: 'GET',
+                url: 'https://api.cc.email/v3/account/summary',
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${context.accessToken}`
                 }
-                // Re-throw other errors
-                throw error;
-            }
+            });
         }
     }
 };

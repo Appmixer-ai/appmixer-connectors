@@ -1,0 +1,877 @@
+{
+    "name": "E2E Freshdesk - Ticket Triggers",
+    "description": "End-to-end test of the Freshdesk ticket polling triggers: a ticket created, replied to, updated and deleted by the flow fires New Ticket, New Conversation, Updated Ticket and Deleted Ticket.",
+    "flow": {
+        "755c9fe5-9dfb-46fb-bf1f-c56702071a64": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "03d01103-7a1e-48fa-ba6a-b584f8d92574": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "755c9fe5-9dfb-46fb-bf1f-c56702071a64": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "755c9fe5-9dfb-46fb-bf1f-c56702071a64": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "2m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "923fa522-29f5-41cd-be1e-bb2396077351": {
+            "type": "appmixer.freshdesk.tickets.CreateTicket",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "03d01103-7a1e-48fa-ba6a-b584f8d92574": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "03d01103-7a1e-48fa-ba6a-b584f8d92574": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "subject": {
+                                        "d84a4166-51d3-4c7b-b5b3-c684c1b1df5c": {
+                                            "variable": "$.755c9fe5-9dfb-46fb-bf1f-c56702071a64.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "description": {},
+                                    "requesterEmail": {},
+                                    "status": {},
+                                    "priority": {}
+                                },
+                                "lambda": {
+                                    "subject": "E2E Freshdesk Ticket Triggers {{{d84a4166-51d3-4c7b-b5b3-c684c1b1df5c}}}",
+                                    "description": "Ticket created by the Freshdesk ticket triggers E2E flow.",
+                                    "requesterEmail": "e2e-test@appmixer.ai",
+                                    "status": 2,
+                                    "priority": 1
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e6b38bf-9319-4a0e-90f7-02a50a76bdf8": {
+            "type": "appmixer.freshdesk.tickets.CreateReply",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "923fa522-29f5-41cd-be1e-bb2396077351": [
+                        "newTicket"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "923fa522-29f5-41cd-be1e-bb2396077351": {
+                            "newTicket": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketId": {
+                                        "8c46afea-78bc-44e4-85dd-fdc2fd09d407": {
+                                            "variable": "$.923fa522-29f5-41cd-be1e-bb2396077351.newTicket.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "body": {
+                                        "6163db87-b946-43dc-973a-ad8a63c2ca55": {
+                                            "variable": "$.755c9fe5-9dfb-46fb-bf1f-c56702071a64.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "ticketId": "{{{8c46afea-78bc-44e4-85dd-fdc2fd09d407}}}",
+                                    "body": "E2E trigger reply {{{6163db87-b946-43dc-973a-ad8a63c2ca55}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "581f6f63-d962-4b6d-837d-01de4aba2c8d": {
+            "type": "appmixer.freshdesk.tickets.UpdateTicket",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8e6b38bf-9319-4a0e-90f7-02a50a76bdf8": [
+                        "newReply"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8e6b38bf-9319-4a0e-90f7-02a50a76bdf8": {
+                            "newReply": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketId": {
+                                        "2c582bb3-00ed-4b23-8540-74e8a46f2e3f": {
+                                            "variable": "$.923fa522-29f5-41cd-be1e-bb2396077351.newTicket.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "subject": {
+                                        "92bcccc7-3391-4c7d-9116-92a7928d2159": {
+                                            "variable": "$.755c9fe5-9dfb-46fb-bf1f-c56702071a64.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "priority": {}
+                                },
+                                "lambda": {
+                                    "ticketId": "{{{2c582bb3-00ed-4b23-8540-74e8a46f2e3f}}}",
+                                    "subject": "E2E Freshdesk Ticket Triggers Updated {{{92bcccc7-3391-4c7d-9116-92a7928d2159}}}",
+                                    "priority": 3
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eb06b077-6016-46a1-87b4-a19217f1df39": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "581f6f63-d962-4b6d-837d-01de4aba2c8d": [
+                        "updatedTicket"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "581f6f63-d962-4b6d-837d-01de4aba2c8d": {
+                            "updatedTicket": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "3m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "20ba009c-24e7-45d3-aaee-2d19bd6f1e27": {
+            "type": "appmixer.freshdesk.tickets.DeleteTicket",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "eb06b077-6016-46a1-87b4-a19217f1df39": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "eb06b077-6016-46a1-87b4-a19217f1df39": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "ticketId": {
+                                        "bf74f91b-3e7e-4154-9598-2f70bc80d593": {
+                                            "variable": "$.923fa522-29f5-41cd-be1e-bb2396077351.newTicket.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "ticketId": "{{{bf74f91b-3e7e-4154-9598-2f70bc80d593}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "69463368-4451-44fc-9e57-475ac728f688": {
+            "type": "appmixer.freshdesk.tickets.NewTicket",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "48915aa8-4a90-4de9-857a-df347d592f16": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "69463368-4451-44fc-9e57-475ac728f688": [
+                        "ticket"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "69463368-4451-44fc-9e57-475ac728f688": {
+                            "ticket": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "f8a6cb8c-4786-4f13-a519-069511de06bd": {
+                                            "variable": "$.69463368-4451-44fc-9e57-475ac728f688.ticket.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{f8a6cb8c-4786-4f13-a519-069511de06bd}}}",
+                                                        "operator": "contains",
+                                                        "value": "E2E Freshdesk Ticket Triggers"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d190f578-e297-4584-98aa-7232bf7ff82d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "48915aa8-4a90-4de9-857a-df347d592f16": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "48915aa8-4a90-4de9-857a-df347d592f16": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "2207b979-82f1-4d5f-8cc7-49319194e041": {
+                                            "variable": "$.69463368-4451-44fc-9e57-475ac728f688.ticket.id",
+                                            "functions": []
+                                        },
+                                        "3b2e11e9-e9f4-444f-8967-06a00fa484ac": {
+                                            "variable": "$.69463368-4451-44fc-9e57-475ac728f688.ticket.subject",
+                                            "functions": []
+                                        },
+                                        "332df7cb-6d07-485c-a402-db2fc3640941": {
+                                            "variable": "$.69463368-4451-44fc-9e57-475ac728f688.ticket.createdAt",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{2207b979-82f1-4d5f-8cc7-49319194e041}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{3b2e11e9-e9f4-444f-8967-06a00fa484ac}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Freshdesk Ticket Triggers"
+                                            },
+                                            {
+                                                "field": "{{{332df7cb-6d07-485c-a402-db2fc3640941}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eee0bf67-da9b-4e29-96c4-0072ac228aca": {
+            "type": "appmixer.freshdesk.tickets.UpdatedTicket",
+            "x": 64,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bbd034dd-862d-44c0-98e3-6a360564ab82": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "eee0bf67-da9b-4e29-96c4-0072ac228aca": [
+                        "ticket"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "eee0bf67-da9b-4e29-96c4-0072ac228aca": {
+                            "ticket": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "18381a98-ac07-41e6-8122-3080b7f39002": {
+                                            "variable": "$.eee0bf67-da9b-4e29-96c4-0072ac228aca.ticket.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{18381a98-ac07-41e6-8122-3080b7f39002}}}",
+                                                        "operator": "contains",
+                                                        "value": "E2E Freshdesk Ticket Triggers Updated"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b99674a8-2f0e-45fc-a7c4-a8e19601b356": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bbd034dd-862d-44c0-98e3-6a360564ab82": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "bbd034dd-862d-44c0-98e3-6a360564ab82": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "82ac0ceb-1128-4be0-99e0-339ed9e23db7": {
+                                            "variable": "$.eee0bf67-da9b-4e29-96c4-0072ac228aca.ticket.id",
+                                            "functions": []
+                                        },
+                                        "c355f12b-1739-439c-a0b0-c4046d69546b": {
+                                            "variable": "$.eee0bf67-da9b-4e29-96c4-0072ac228aca.ticket.priority",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{82ac0ceb-1128-4be0-99e0-339ed9e23db7}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{c355f12b-1739-439c-a0b0-c4046d69546b}}}",
+                                                "assertion": "equal",
+                                                "expected": "3"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "987db954-7450-42ca-adb4-c33e0db3b116": {
+            "type": "appmixer.freshdesk.tickets.NewConversation",
+            "x": 64,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "include": [
+                        "conversations",
+                        "notes"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2381faf2-d987-4137-801c-d396c6e9389b": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "987db954-7450-42ca-adb4-c33e0db3b116": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "987db954-7450-42ca-adb4-c33e0db3b116": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8b10c714-59c5-4d9f-a7f3-65f1383e29bf": {
+                                            "variable": "$.987db954-7450-42ca-adb4-c33e0db3b116.out.ticket.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{8b10c714-59c5-4d9f-a7f3-65f1383e29bf}}}",
+                                                        "operator": "contains",
+                                                        "value": "E2E Freshdesk Ticket Triggers"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3df5f1a5-9d45-4074-b218-5e309aaebcb8": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2381faf2-d987-4137-801c-d396c6e9389b": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2381faf2-d987-4137-801c-d396c6e9389b": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dffbb60d-9245-4df7-b5d6-23420dec4bf3": {
+                                            "variable": "$.987db954-7450-42ca-adb4-c33e0db3b116.out.conversationType",
+                                            "functions": []
+                                        },
+                                        "e3e0b531-39ff-4c28-a1e4-0f6fa8ede619": {
+                                            "variable": "$.987db954-7450-42ca-adb4-c33e0db3b116.out.conversation.body_text",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{dffbb60d-9245-4df7-b5d6-23420dec4bf3}}}",
+                                                "assertion": "equal",
+                                                "expected": "reply"
+                                            },
+                                            {
+                                                "field": "{{{e3e0b531-39ff-4c28-a1e4-0f6fa8ede619}}}",
+                                                "assertion": "regex",
+                                                "regex": "E2E trigger reply"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d": {
+            "type": "appmixer.freshdesk.tickets.DeletedTicket",
+            "x": 64,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {}
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "701e3cd2-6b7d-4a0e-8d01-fe3d30d386f5": {
+            "type": "appmixer.utils.controls.Condition",
+            "x": 272,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d": [
+                        "ticket"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d": {
+                            "ticket": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "dfe6d1db-7c4a-4116-8b0d-e49eb8f7dbdf": {
+                                            "variable": "$.e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d.ticket.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{dfe6d1db-7c4a-4116-8b0d-e49eb8f7dbdf}}}",
+                                                        "operator": "contains",
+                                                        "value": "E2E Freshdesk Ticket Triggers"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6c76558e-daed-4d7f-8a83-43ad11b0afa6": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 656,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "701e3cd2-6b7d-4a0e-8d01-fe3d30d386f5": [
+                        "true"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "701e3cd2-6b7d-4a0e-8d01-fe3d30d386f5": {
+                            "true": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "1b94badd-7c6e-46cb-b756-15a068ac03d6": {
+                                            "variable": "$.e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d.ticket.id",
+                                            "functions": []
+                                        },
+                                        "2bb0b727-e9f5-4ba6-9da2-b7c60787ec68": {
+                                            "variable": "$.e9ccf9ef-f92a-4bf0-b81a-5c2e1b7bec0d.ticket.subject",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{1b94badd-7c6e-46cb-b756-15a068ac03d6}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{2bb0b727-e9f5-4ba6-9da2-b7c60787ec68}}}",
+                                                "assertion": "regex",
+                                                "regex": "^E2E Freshdesk Ticket Triggers Updated"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bad201c9-1c8d-4410-9870-537f6f94bda2": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1728,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d190f578-e297-4584-98aa-7232bf7ff82d": [
+                        "out"
+                    ],
+                    "b99674a8-2f0e-45fc-a7c4-a8e19601b356": [
+                        "out"
+                    ],
+                    "3df5f1a5-9d45-4074-b218-5e309aaebcb8": [
+                        "out"
+                    ],
+                    "6c76558e-daed-4d7f-8a83-43ad11b0afa6": [
+                        "out"
+                    ],
+                    "20ba009c-24e7-45d3-aaee-2d19bd6f1e27": [
+                        "ticketId"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 600
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c4725e21-c782-44d5-9598-b0367b9f9a68": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1936,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "bad201c9-1c8d-4410-9870-537f6f94bda2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "69cd26f6e2b144c4b022fd1e",
+                    "failedStoreId": "69cd26f6e92e34e939fd2d1a"
+                },
+                "transform": {
+                    "in": {
+                        "bad201c9-1c8d-4410-9870-537f6f94bda2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "41abe367-b937-44ad-920d-fa3a63d79140": {
+                                            "variable": "$.bad201c9-1c8d-4410-9870-537f6f94bda2.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Freshdesk - Ticket Triggers",
+                                    "result": "{{{41abe367-b937-44ad-920d-fa3a63d79140}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "c07ae002-1cd8-4c98-b7e4-0590a42a0a37": {
+            "x": 64,
+            "y": 800,
+            "width": 672,
+            "height": 256,
+            "content": "## ⚠️ Timing — do not remove the Waits\n\nAll four triggers are polling triggers (tick every minute) that record a baseline on their first tick and only emit what changes after it.\n\n- **Wait 2m** before Create Ticket: the provoke must come after the first tick, or New Conversation takes the reply into its baseline and never emits it.\n- **Wait 3m** before Delete Ticket: New Ticket, Updated Ticket and New Conversation read `/tickets`, which drops deleted tickets — they must poll the ticket before it is deleted.\n\nThe Conditions keep only this flow's ticket (subject starts with `E2E Freshdesk Ticket Triggers`), since the triggers see every ticket of the account. Uses requester `e2e-test@appmixer.ai`, like the Reply and Note flow."
+        }
+    }
+}

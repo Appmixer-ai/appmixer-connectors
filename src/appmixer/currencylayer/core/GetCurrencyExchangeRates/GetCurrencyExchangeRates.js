@@ -4,18 +4,17 @@ const { sendArrayOutput } = require('../commons');
 module.exports = {
     async receive(context) {
         const generateOutputPortOptions = context.properties.generateOutputPortOptions;
-        const { outputType } = context.messages.in.content;
-        if (!source) {
-            throw new context.CancelError('Currency Source is required');
-        }
-
+        const { source, outputType } = context.messages.in.content;
 
         if (generateOutputPortOptions) {
             return this.getOutputPortOptions(context, outputType);
         }
-        const params = {
-            source: context.messages.in.content.source
-        };
+
+        if (!source) {
+            throw new context.CancelError('Currency Source is required');
+        }
+
+        const params = { source };
         const data = await fetchData(context, 'live', params);
         const result = data.quotes;
         const exchangeRates = Object.keys(result).map(currencies=>{

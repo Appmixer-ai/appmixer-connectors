@@ -107,28 +107,43 @@ module.exports = {
         },
 
         /**
-         * Validate that the access token is still valid
+         * Validate that the access token is still valid.
+         * The engine ignores the return value and decides by the thrown error: an HTTP 400/401/403
+         * (Linear answers 401 to a revoked token) or a context.InvalidTokenError means a rejected token,
+         * so the HTTP client's error is not caught here.
          * @param context
-         * @returns {Promise<boolean>}
+         * @returns {Promise<object>}
          */
         validateAccessToken: async context => {
-            try {
-                const response = await context.httpRequest({
-                    method: 'POST',
-                    url: 'https://api.linear.app/graphql',
-                    headers: {
-                        'Authorization': `Bearer ${context.accessToken}`,
-                        'Content-Type': 'application/json'
-                    },
-                    data: {
-                        query: '{ viewer { id } }'
-                    }
-                });
+            const response = await context.httpRequest({
+                method: 'POST',
+                url: 'https://api.linear.app/graphql',
+                headers: {
+                    'Authorization': `Bearer ${context.accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                data: {
+                    query: '{ viewer { id } }'
+                }
+            });
 
-                return !!(response.data && response.data.data && response.data.data.viewer);
-            } catch (error) {
-                return false;
+            const viewer = response?.data?.data?.viewer;
+            if (viewer) {
+                return viewer;
             }
+
+            // A 200 without a viewer: GraphQL reports the problem in `errors`
+            const errors = Array.isArray(response?.data?.errors) ? response.data.errors : [];
+            const message = errors.map(e => e?.message).filter(Boolean).join('; ');
+            const isAuthError = errors.some(e => {
+                const code = String(e?.extensions?.code || '').toUpperCase();
+                const type = String(e?.extensions?.type || '').toLowerCase();
+                return code === 'AUTHENTICATION_ERROR' || code === 'UNAUTHENTICATED' || type === 'authentication error';
+            });
+            if (isAuthError) {
+                throw new context.InvalidTokenError(`Linear rejected the access token: ${message || 'authentication error'}`);
+            }
+            throw new Error(`Failed to validate the Linear access token${message ? ': ' + message : ': no viewer in the response'}`);
         }
 
     }

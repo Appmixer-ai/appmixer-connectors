@@ -307,6 +307,9 @@ describe('mcpservers modelcontextprotocol_server_github', function() {
 
     describe('auth.js validate', function() {
 
+        // The engine's auth context offers InvalidTokenError: only that marks an API key account invalid.
+        class InvalidTokenError extends Error {}
+
         const TOKEN = 'ghp_secretToken1234567890abcdef';
         // An error shaped like the one context.httpRequest (axios) throws: its config holds the
         // request headers.
@@ -317,6 +320,7 @@ describe('mcpservers modelcontextprotocol_server_github', function() {
         const validate = (error) => {
             const auth = require(path.join(DIR, 'auth.js')).definition();
             return auth.validate({
+                InvalidTokenError,
                 GITHUB_PERSONAL_ACCESS_TOKEN: TOKEN,
                 httpRequest: async () => {
                     throw error;
@@ -330,6 +334,29 @@ describe('mcpservers modelcontextprotocol_server_github', function() {
                 validate(httpError(401, 'unauthorized: token authentication failed\n')),
                 err => err.message === 'GitHub rejected the personal access token: unauthorized: token authentication failed'
                     && tokenFree(err)
+            );
+        });
+
+        it('marks the account invalid when the key is rejected (401/403)', async function() {
+            await assert.rejects(
+                validate(httpError(401, 'unauthorized: token authentication failed\n')),
+                err => err instanceof InvalidTokenError && tokenFree(err)
+            );
+            await assert.rejects(
+                validate(httpError(403, '')),
+                err => err instanceof InvalidTokenError && tokenFree(err)
+            );
+        });
+
+        it('keeps a plain Error for a rate limit, a server error and a network failure', async function() {
+            await assert.rejects(validate(httpError(429, {})), err => err.constructor === Error && tokenFree(err));
+            await assert.rejects(validate(httpError(503, {})), err => err.constructor === Error && tokenFree(err));
+            await assert.rejects(
+                validate(Object.assign(new Error('getaddrinfo ENOTFOUND'), {
+                    code: 'ENOTFOUND',
+                    config: { headers: { Authorization: `Bearer ${TOKEN}` } }
+                })),
+                err => err.constructor === Error && tokenFree(err)
             );
         });
 

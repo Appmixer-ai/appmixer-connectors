@@ -33,8 +33,10 @@ module.exports = {
                     'Authorization': `OAuth ${context.accessToken}`
                 }
             }).then(result => {
-                if (result.error && result.error === 'invalid_token') {
-                    throw new context.InvalidTokenError(result.error);
+                // Mailchimp answers a rejected token with HTTP 200 and { error: 'invalid_token' } in the body.
+                const error = result?.data?.error;
+                if (error === 'invalid_token') {
+                    throw new context.InvalidTokenError(result.data.error_description || error);
                 }
             });
         }

@@ -113,6 +113,40 @@ describe('appmixer.buffer', function() {
             assert.strictEqual(body.get('refresh_token'), 'refresh-1');
             assert.strictEqual(tokens.refreshToken, 'refresh-2');
         });
+
+        const httpError = (status, data) => Object.assign(new Error(`Request failed with status code ${status}`), {
+            response: { status, data }
+        });
+
+        it('a rejected refresh token (400 invalid_grant) throws with statusCode 400', async function() {
+
+            const context = { ...authContext(), refreshToken: 'refresh-1' };
+            context.httpRequest = sinon.stub().rejects(httpError(400, {
+                error: 'invalid_grant',
+                error_description: 'Refresh token is invalid'
+            }));
+
+            await assert.rejects(() => auth.definition.refreshAccessToken(context), (err) => {
+                assert.strictEqual(err.statusCode, 400);
+                assert.match(err.message, /invalid_grant: Refresh token is invalid/);
+                assert(!err.message.includes('secret-1'));
+                return true;
+            });
+        });
+
+        it('a 503 from the token endpoint is not reported as a rejected token', async function() {
+
+            for (const data of [{ error: 'temporarily_unavailable' }, 'Service Unavailable']) {
+                const context = { ...authContext(), refreshToken: 'refresh-1' };
+                context.httpRequest = sinon.stub().rejects(httpError(503, data));
+
+                await assert.rejects(() => auth.definition.refreshAccessToken(context), (err) => {
+                    const status = err.statusCode ?? err.response?.status;
+                    assert(![400, 401, 403].includes(status), `status ${status} would invalidate the account`);
+                    return true;
+                });
+            }
+        });
     });
 
     describe('lib.graphql', function() {

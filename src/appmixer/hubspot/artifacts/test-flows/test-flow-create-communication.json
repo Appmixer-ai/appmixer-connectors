@@ -1,0 +1,338 @@
+{
+    "name": "E2E HubSpot - Create Communication",
+    "description": "Creates a contact, logs an SMS communication on it with Create Communication, asserts the result, then deletes the communication (Make API Call) and the contact.",
+    "type": "automation",
+    "flow": {
+        "099d5a76-27f8-4550-a56c-3cf541087c4d": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "75605a34-4459-408c-84af-35b931d6b24d": {
+            "type": "appmixer.hubspot.crm.CreateContact",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.2",
+            "source": {
+                "in": {
+                    "099d5a76-27f8-4550-a56c-3cf541087c4d": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "099d5a76-27f8-4550-a56c-3cf541087c4d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "email": {
+                                        "86b7d9aa-a2c1-4bbd-b973-c89593d6991e": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "firstname": {},
+                                    "lastname": {}
+                                },
+                                "lambda": {
+                                    "email": "e2e-communication-{{{86b7d9aa-a2c1-4bbd-b973-c89593d6991e}}}@example.com",
+                                    "firstname": "E2E",
+                                    "lastname": "CommunicationTarget"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "d0c9cf04-d590-480f-92aa-6679c4b93cb2": {
+            "type": "appmixer.hubspot.engagements.CreateCommunication",
+            "x": 480,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "75605a34-4459-408c-84af-35b931d6b24d": [
+                        "contact"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "75605a34-4459-408c-84af-35b931d6b24d": {
+                            "contact": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "channelType": {},
+                                    "body": {},
+                                    "associationTypeId": {},
+                                    "objectId": {
+                                        "cfc6eb72-3f4d-4e4e-922e-d700f3062ab4": {
+                                            "variable": "$.75605a34-4459-408c-84af-35b931d6b24d.contact.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "channelType": "SMS",
+                                    "body": "E2E: texted the contact to confirm the contract.",
+                                    "associationTypeId": 81,
+                                    "objectId": "{{{cfc6eb72-3f4d-4e4e-922e-d700f3062ab4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "920b441a-d11e-4104-8ca2-d1a01d3b36de": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d0c9cf04-d590-480f-92aa-6679c4b93cb2": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d0c9cf04-d590-480f-92aa-6679c4b93cb2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "cbde735c-79f8-4208-970d-efe07d529f3a": {
+                                            "variable": "$.d0c9cf04-d590-480f-92aa-6679c4b93cb2.out.id",
+                                            "functions": []
+                                        },
+                                        "a55887ec-3f2b-4a94-897f-997948a5d649": {
+                                            "variable": "$.d0c9cf04-d590-480f-92aa-6679c4b93cb2.out.properties.hs_communication_channel_type",
+                                            "functions": []
+                                        },
+                                        "08b7fa13-2f13-4680-808b-a3df87995206": {
+                                            "variable": "$.d0c9cf04-d590-480f-92aa-6679c4b93cb2.out.properties.hs_communication_body",
+                                            "functions": []
+                                        },
+                                        "f8647e98-3c0e-4b93-ba5a-caaf018dcaa1": {
+                                            "variable": "$.d0c9cf04-d590-480f-92aa-6679c4b93cb2.out.archived",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{cbde735c-79f8-4208-970d-efe07d529f3a}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{a55887ec-3f2b-4a94-897f-997948a5d649}}}",
+                                                "assertion": "regex",
+                                                "regex": "^\\s*SMS\\s*$"
+                                            },
+                                            {
+                                                "field": "{{{08b7fa13-2f13-4680-808b-a3df87995206}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E: texted the contact to confirm the contract."
+                                            },
+                                            {
+                                                "field": "{{{f8647e98-3c0e-4b93-ba5a-caaf018dcaa1}}}",
+                                                "assertion": "equal",
+                                                "expected": "false"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "7652a3f1-c8b5-43ea-be18-ae800a9a6ec9": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "920b441a-d11e-4104-8ca2-d1a01d3b36de": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            }
+        },
+        "5e6563c5-884b-4747-a614-5d43732aa291": {
+            "type": "appmixer.hubspot.core.MakeApiCall",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7652a3f1-c8b5-43ea-be18-ae800a9a6ec9": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7652a3f1-c8b5-43ea-be18-ae800a9a6ec9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "c3b9f7e1-3b0c-41c6-b151-db6afc41c99c": {
+                                            "variable": "$.d0c9cf04-d590-480f-92aa-6679c4b93cb2.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/crm/v3/objects/communications/{{{c3b9f7e1-3b0c-41c6-b151-db6afc41c99c}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "ac135b7c-49e5-4250-bafb-461e2da8381b": {
+            "type": "appmixer.hubspot.crm.DeleteContact",
+            "x": 1312,
+            "y": 144,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "5e6563c5-884b-4747-a614-5d43732aa291": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "5e6563c5-884b-4747-a614-5d43732aa291": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "contactId": {
+                                        "18d44568-23c3-4a8b-aa40-6c1755ccedf4": {
+                                            "variable": "$.75605a34-4459-408c-84af-35b931d6b24d.contact.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "contactId": "{{{18d44568-23c3-4a8b-aa40-6c1755ccedf4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "2d07b2d3-259f-4902-a0de-b1025ca5568b": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1520,
+            "y": 144,
+            "version": "1.0.1",
+            "source": {
+                "in": {
+                    "ac135b7c-49e5-4250-bafb-461e2da8381b": [
+                        "out"
+                    ]
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            },
+            "config": {
+                "properties": {},
+                "transform": {
+                    "in": {
+                        "ac135b7c-49e5-4250-bafb-461e2da8381b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "da7cd6b4-ddd0-45bb-931c-ed085a676512": {
+                                            "variable": "$.7652a3f1-c8b5-43ea-be18-ae800a9a6ec9.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.com",
+                                    "testCase": "E2E HubSpot - Create Communication",
+                                    "result": "{{{da7cd6b4-ddd0-45bb-931c-ed085a676512}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "notes": {
+        "e7871127-77dc-46ae-b413-2edd4fc941b1": {
+            "x": 64,
+            "y": 304,
+            "width": 560,
+            "height": 170,
+            "content": "## Test data\n\nNo portal data required: the flow creates a contact, logs an SMS on it and deletes both (the communication through Make API Call, as there is no Delete Communication component)."
+        }
+    }
+}
