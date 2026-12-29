@@ -91,6 +91,34 @@ describe('Condition Component', () => {
         });
     });
 
+    describe('isTrue / isFalse', () => {
+
+        [true, 'true', 'TRUE', ' True '].forEach(input => {
+            it(`isTrue routes ${JSON.stringify(input)} to true and isFalse to false`, () => {
+                assert.strictEqual(run({ input, operator: 'isTrue' }), 'true');
+                assert.strictEqual(run({ input, operator: 'isFalse' }), 'false');
+            });
+        });
+
+        [false, 'false', 'FALSE', ' False '].forEach(input => {
+            it(`isFalse routes ${JSON.stringify(input)} to true and isTrue to false`, () => {
+                assert.strictEqual(run({ input, operator: 'isFalse' }), 'true');
+                assert.strictEqual(run({ input, operator: 'isTrue' }), 'false');
+            });
+        });
+
+        [undefined, null, '', 0, 1, '1', 'yes', {}, []].forEach(input => {
+            it(`routes ${JSON.stringify(input)} to false for both isTrue and isFalse`, () => {
+                assert.strictEqual(run({ input, operator: 'isTrue' }), 'false');
+                assert.strictEqual(run({ input, operator: 'isFalse' }), 'false');
+            });
+        });
+
+        it('ignores a value typed into the clause', () => {
+            assert.strictEqual(run({ input: true, operator: 'isTrue', value: 'false' }), 'true');
+        });
+    });
+
     describe('operator', () => {
 
         function runExpression(expression) {
